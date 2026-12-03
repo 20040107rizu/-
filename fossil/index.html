@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>ホネホネ発掘隊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui-art.css">
 </head>
 <body>
 <div id="app">
@@ -16,30 +19,30 @@
   </section>
 
   <section id="museum" class="screen">
-    <header><span class="goldBox">💰 <b id="gold">0</b>G</span><span id="progress"></span></header>
+    <header><span class="goldBox"><i class="ic" data-ic="gold">💰</i> <b id="gold">0</b>G</span><span id="progress"></span></header>
     <div class="prof"><img id="profImg" alt=""><p id="profTip"></p></div>
     <div id="teamMini"></div>
     <nav class="menu">
-      <button id="goDig" class="big">⛏ 発掘に行く</button>
-      <button id="goTeam">🦖 なかま</button>
-      <button id="goDex">📖 図鑑</button>
-      <button id="goShop">🛒 ショップ</button>
+      <button id="goDig" class="big"><i class="ic" data-ic="menu_dig">⛏</i> 発掘に行く</button>
+      <button id="goTeam"><i class="ic" data-ic="menu_team">🦖</i> なかま</button>
+      <button id="goDex"><i class="ic" data-ic="menu_dex">📖</i> 図鑑</button>
+      <button id="goShop"><i class="ic" data-ic="menu_shop">🛒</i> ショップ</button>
     </nav>
     <div id="starter" class="panel"></div>
   </section>
 
   <section id="areas" class="screen">
-    <header><button class="back">← もどる</button><h2>どこを掘る？</h2></header>
+    <header><button class="back"><i class="ic" data-ic="back">←</i> もどる</button><h2>どこを掘る？</h2></header>
     <div id="areaList"></div>
   </section>
 
   <section id="explore" class="screen">
-    <header><button id="exploreBack">← 博物館へ</button><h2 id="exploreName"></h2></header>
+    <header><button id="exploreBack"><i class="ic" data-ic="back">←</i> 博物館へ</button><h2 id="exploreName"></h2></header>
     <canvas id="exploreCanvas"></canvas>
-    <div class="radar"><div id="radarBars" class="bars"><i></i><i></i><i></i><i></i></div><span id="radarText"></span></div>
+    <div class="radar"><i class="ic" data-ic="radar">📡</i><div id="radarBars" class="bars"><i></i><i></i><i></i><i></i></div><span id="radarText"></span></div>
     <div class="controls">
       <div id="dpad"><button data-d="up">▲</button><button data-d="left">◀</button><button data-d="right">▶</button><button data-d="down">▼</button></div>
-      <button id="digBtn">⛏<br>掘る</button>
+      <button id="digBtn"><i class="ic" data-ic="dig">⛏</i><br>掘る</button>
     </div>
   </section>
 
@@ -51,8 +54,8 @@
     </div>
     <canvas id="cleanCanvas"></canvas>
     <div class="tools">
-      <button class="tool" data-tool="hammer"><span class="ti">🔨</span>ハンマー</button>
-      <button class="tool" data-tool="drill"><span class="ti">🪛</span>ドリル</button>
+      <button class="tool" data-tool="hammer"><i class="ic ti" data-ic="hammer">🔨</i>ハンマー</button>
+      <button class="tool" data-tool="drill"><i class="ic ti" data-ic="drill">🪛</i>ドリル</button>
       <button id="cleanDone" class="done">できた！</button>
     </div>
     <p id="cleanHint" class="hint"></p>
@@ -66,22 +69,22 @@
     <div id="meRow" class="row"></div>
     <div id="stGauge"></div>
     <div id="moveBox"></div>
-    <div class="bBtns"><button id="swapBtn">⇄ 入れかえ</button><button id="runBtn">にげる</button><button id="endBtn" class="big">ターン終了</button></div>
+    <div class="bBtns"><button id="swapBtn"><i class="ic" data-ic="swap">⇄</i> 入れかえ</button><button id="runBtn"><i class="ic" data-ic="run">💨</i> にげる</button><button id="endBtn" class="big">ターン終了</button></div>
   </section>
 
   <section id="team" class="screen">
-    <header><button class="back">← もどる</button><h2>なかま</h2></header>
+    <header><button class="back"><i class="ic" data-ic="back">←</i> もどる</button><h2>なかま</h2></header>
     <p id="teamOrder"></p>
     <div id="teamList"></div>
   </section>
 
   <section id="dex" class="screen">
-    <header><button class="back">← もどる</button><h2>図鑑</h2></header>
+    <header><button class="back"><i class="ic" data-ic="back">←</i> もどる</button><h2>図鑑</h2></header>
     <div id="dexList"></div>
   </section>
 
   <section id="shop" class="screen">
-    <header><button class="back">← もどる</button><h2>ショップ</h2><span class="goldBox">💰 <b id="shopGold">0</b>G</span></header>
+    <header><button class="back"><i class="ic" data-ic="back">←</i> もどる</button><h2>ショップ</h2><span class="goldBox"><i class="ic" data-ic="gold">💰</i> <b id="shopGold">0</b>G</span></header>
     <div id="shopList"></div>
   </section>
 

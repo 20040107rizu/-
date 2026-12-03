@@ -1,0 +1,55 @@
+/* ChatGPT で作ったデザイン部品を使う見た目。
+   絵が art/ にあるときだけ <html> に a-ui-btn_main などのクラスがつき、ここのルールが効く（ないときは style.css のまま）。
+   のびる部品は border-image（9分割）。tools/import-art.js が大きさをそろえるので、切る位置は決まった数字:
+     ボタン 384×144 → 角 56px、枠(panel) 512×512 → 角 120px、枠(frame) 512×512 → 角 100px */
+
+/* ---------- ボタン ---------- */
+.a-ui-btn_sub button { border: 18px solid transparent; border-image: var(--a-ui-btn_sub) 56 fill / 18px stretch; background: none; box-shadow: none; padding: 2px 4px; }
+.a-ui-btn_main button.big { border: 18px solid transparent; border-image: var(--a-ui-btn_main) 56 fill / 18px stretch; background: none; box-shadow: none; padding: 4px 6px; }
+.a-ui-btn_ok #clean .done { border: 12px solid transparent; border-image: var(--a-ui-btn_ok) 56 fill / 12px stretch; white-space: nowrap; background: none; box-shadow: none; padding: 2px 4px; }
+.a-ui-btn_move #moveBox .move { border: 18px solid transparent; border-image: var(--a-ui-btn_move) 56 fill / 18px stretch; background: none; box-shadow: none; padding: 0 4px; color: #3a2a1a; }
+.a-ui-btn_move #moveBox .move.on { filter: brightness(1.25) drop-shadow(0 0 6px #ffe066); color: inherit; }
+.a-ui-btn_tool #clean .tool { border: 12px solid transparent; border-image: var(--a-ui-btn_tool) 56 fill / 12px stretch; white-space: nowrap; background: none; box-shadow: none; padding: 0 2px; }
+.a-ui-btn_tool_on #clean .tool.on { border: 12px solid transparent; border-image: var(--a-ui-btn_tool_on) 56 fill / 12px stretch; background: none; color: inherit; }
+.a-ui-btn_dig #digBtn { background: var(--a-ui-btn_dig) center / contain no-repeat; border: none; box-shadow: none; text-shadow: 0 2px 3px #000; }
+.a-ui-btn_dig #digBtn:not(.ready) { filter: grayscale(.7) brightness(.85); }
+.a-ui-dpad_arrow #dpad button { background: var(--a-ui-dpad_arrow) center / contain no-repeat; border: none; box-shadow: none; color: transparent; }
+.a-ui-dpad_arrow #dpad [data-d=right] { rotate: 90deg; }
+.a-ui-dpad_arrow #dpad [data-d=down] { rotate: 180deg; }
+.a-ui-dpad_arrow #dpad [data-d=left] { rotate: -90deg; }
+/* 絵のボタンは押した時に少し暗く */
+html[class*="a-ui-btn"] button:active { filter: brightness(.85); }
+
+/* ---------- 枠 ---------- */
+.a-ui-panel #talk, .a-ui-panel #battleLog, .a-ui-panel .resMsg, .a-ui-panel .prof p {
+  border: 30px solid transparent; border-image: var(--a-ui-panel) 120 fill / 30px stretch; background: none; border-radius: 0; padding: 0 4px;
+}
+.a-ui-panel #talk { padding: 0; }
+.a-ui-card .tcard, .a-ui-card .dcard, .a-ui-card #teamOrder, .a-ui-card .radar, .a-ui-card .foeHead, .a-ui-card .goldBox, .a-ui-card #toast,
+.a-ui-card #moveBox .hint, .a-ui-card button.shopItem {
+  border: 24px solid transparent; border-image: var(--a-ui-card) 120 fill / 24px stretch; background: none; border-radius: 0; box-shadow: none; padding: 0 4px;
+}
+.a-ui-card .tcard.in { filter: drop-shadow(0 0 5px #ffe066); }
+.a-ui-unit_frame .unit { border: 22px solid transparent; border-image: var(--a-ui-unit_frame) 120 fill / 22px stretch; background: none; border-radius: 0; padding: 0; }
+.a-ui-unit_frame .unit.sel { box-shadow: none; filter: drop-shadow(0 0 8px #ffe066); }
+.a-ui-title_plate header h2, .a-ui-title_plate #clean h2 {
+  flex: none; border: 22px solid transparent; border-image: var(--a-ui-title_plate) 120 fill / 22px stretch; padding: 0 8px; margin: 0 auto;
+}
+/* 枠つきのキャンバス（中は透明）。枠の分だけ外に広がるので content-box にする */
+.a-ui-tray #cleanCanvas { box-sizing: content-box; width: min(calc(100% - 44px), 380px); border: 22px solid transparent; border-image: var(--a-ui-tray) 100 / 22px stretch; border-radius: 0; box-shadow: none; }
+.a-ui-map_frame #exploreCanvas { box-sizing: content-box; border: 22px solid transparent; border-image: var(--a-ui-map_frame) 100 / 22px stretch; border-radius: 0; }
+
+/* ---------- 小さな部品 ---------- */
+.a-ui-result_rays .reviveImg { background: var(--a-ui-result_rays) center / 130% no-repeat; }
+.a-ui-badge .rank { background: var(--a-ui-badge) center / contain no-repeat !important; width: 2em; height: 2em; line-height: 2em; text-shadow: 0 2px 2px #000, 0 0 4px #000; }
+.a-icon-st_on #stGauge i.on { background: var(--a-icon-st_on) center / contain no-repeat; border: none; width: 22px; height: 22px; }
+.a-icon-st_off #stGauge i:not(.on) { background: var(--a-icon-st_off) center / contain no-repeat; border: none; width: 22px; height: 22px; }
+html[class*="a-icon-el_"] .el { background: none; padding: 0; }
+.el .ic img { width: 1.4em; height: 1.4em; }
+
+/* ---------- 画面の背景 ---------- */
+.a-bg-areas #areas { background: var(--a-bg-areas) center / cover; }
+.a-bg-clean #clean { background: var(--a-bg-clean) center / cover; }
+.a-bg-team #team { background: var(--a-bg-team) center / cover; }
+.a-bg-dex #dex { background: var(--a-bg-dex) center / cover; }
+.a-bg-shop #shop { background: var(--a-bg-shop) center / cover; }

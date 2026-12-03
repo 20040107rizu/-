@@ -36,7 +36,7 @@
     const c = Game.el('div', `unit p${idx} ${u.side}${alive(u) ? '' : ' ko'}${B.sel === u ? ' sel' : ''}${u.acted && u.side === 'me' ? ' acted' : ''}`);
     const im = Game.el('img'); im.src = Art.creatureURL(u.id); im.draggable = false;
     const hpPct = Math.max(0, u.hp / u.max * 100);
-    c.append(im, Game.el('div', 'uname', `<b class="el el-${u.el}">${DATA.ELEMENTS[u.el].name}</b>${u.sp.name} <small>Lv${u.lv}</small>`),
+    c.append(im, Game.el('div', 'uname', `<b class="el el-${u.el}">${Art.icon('el_' + u.el, DATA.ELEMENTS[u.el].name)}</b>${u.sp.name} <small>Lv${u.lv}</small>`),
       Game.el('div', 'hpbar', `<i style="width:${hpPct}%" class="${hpPct < 30 ? 'low' : ''}"></i>`),
       Game.el('div', 'hptext', `${Math.max(0, u.hp)}/${u.max}${u.guard ? ' 🛡' : ''}${u.burn ? ' 🔥' : ''}${u.stun ? ' 💫' : ''}`));
     c.dataset.side = u.side; c.dataset.idx = idx;
@@ -58,7 +58,7 @@
       else u.moves.forEach(mid => {
         const m = DATA.MOVES[mid];
         const el = m.el || u.el;
-        const b = Game.el('button', `move el-${el}${B.move === mid ? ' on' : ''}`, `<b>${m.name}</b><small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : { heal: '回復' + (m.all ? '・全体' : ''), guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}　ST${m.st}</small>`);
+        const b = Game.el('button', `move el-${el}${B.move === mid ? ' on' : ''}`, `<b>${Art.icon('el_' + el)}${m.name}</b><small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : { heal: '回復' + (m.all ? '・全体' : ''), guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}　ST${m.st}</small>`);
         b.disabled = m.st > B.st.me;
         b.onclick = () => chooseMove(u, mid);
         box.append(b);

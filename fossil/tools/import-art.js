@@ -14,6 +14,11 @@ if (!SRC || !fs.existsSync(SRC)) { console.error('使い方: node tools/import-a
 const only = ((process.argv.find(a => a.startsWith('--only=')) || '').slice(7)).split(',').filter(Boolean);
 const ART = path.join(__dirname, '..', 'art');
 
+const DATA = require('../js/data.js');
+// デザイン部品は種類で決める（ui-art.css の切る位置と合わせる）
+const UI_KIND = Object.fromEntries(DATA.UI_ART.map(([k, kind]) => [k, kind]));
+const KIND_RULE = { button: [[384, 144], 'stretch'], panel: [[512, 512], 'stretch'], frame: [[512, 512], 'stretch'], icon: [128, 'center'], bg: [1080, 'keep'] };
+const CENTER_SIZE = { 'ui/btn_dig': 256, 'ui/dpad_arrow': 128, 'ui/result_rays': 512, 'ui/badge': 128 };
 const RULES = {
   creature: [512, 'feet'], chara: [256, 'feet'], fossil: [384, 'center'], icon: [128, 'center'],
   tile: [128, 'tile'], rock: [512, 'tile'], bg: [1080, 'keep'], ui: [800, 'keep'],
@@ -51,12 +56,18 @@ async function place(buf, size, mode, rel) {
   let n = 0;
   for (const rel of files.sort()) {
     if (only.length && !only.some(o => rel.startsWith(o))) continue;
-    const top = rel.split('/')[0], rule = RULES[top];
+    const top = rel.split('/')[0], key = rel.replace(/\.(png|webp|jpe?g)$/i, '');
+    const kind = UI_KIND[key];
+    const rule = CENTER_SIZE[key] ? [CENTER_SIZE[key], 'center'] : kind ? KIND_RULE[kind === 'center' ? 'icon' : kind] : RULES[top];
     if (!rule) { console.log('? しらないフォルダ', rel); continue; }
     const [size, mode] = rule;
     const src = fs.readFileSync(path.join(SRC, rel));
     let out;
-    if (mode === 'feet' || mode === 'center') out = await place(src, size, mode, rel);
+    if (mode === 'stretch') { // のびる部品: 透明なふちを切って、決まった大きさにぴったり合わせる
+      const t = await trim(src);
+      if (t.opaque && kind !== 'panel') console.log('！ 背景が透明になっていないかも:', rel);
+      out = await sharp(t.buf).resize(size[0], size[1], { fit: 'fill', kernel: 'lanczos3' }).png({ compressionLevel: 9, palette: true, quality: 92 }).toBuffer();
+    } else if (mode === 'feet' || mode === 'center') out = await place(src, size, mode, rel);
     else if (mode === 'tile') out = await sharp(src).resize(size, size, { fit: 'cover', kernel: 'lanczos3' }).png({ compressionLevel: 9, palette: true, quality: 90 }).toBuffer();
     else { const m = await sharp(src).metadata(); out = await sharp(src).resize({ width: Math.min(m.width, size), withoutEnlargement: true }).png({ compressionLevel: 9, palette: true, quality: 90 }).toBuffer(); }
     const dest = path.join(ART, rel.replace(/\.(webp|jpe?g)$/i, '.png'));

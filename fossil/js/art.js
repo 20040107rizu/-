@@ -11,6 +11,7 @@
       'icon/hammer', 'icon/drill', 'icon/radar', 'icon/gold', 'icon/rock'];
     for (const s of DATA.SPECIES) { keys.push('creature/' + s.id); for (const p of DATA.PART_ORDER) keys.push(`fossil/${s.id}_${p}`); }
     for (const a of DATA.AREAS) keys.push(`tile/${a.id}_ground`, `tile/${a.id}_block`, `rock/${a.id}`, `bg/${a.id}`, `chara/boss_${a.id}`);
+    for (const [k] of DATA.UI_ART) keys.push(k);
     return keys;
   }
 
@@ -27,6 +28,19 @@
   }
 
   const img = k => imgs[k] || null;
+
+  // デザイン部品: ある絵ごとに <html> に a-ui-btn_main のようなクラスと --a-ui-btn_main の変数をつける（ui-art.css が使う）
+  const cssName = k => 'a-' + k.replace('/', '-');
+  function applyUI() {
+    const root = document.documentElement;
+    for (const k of Object.keys(imgs)) {
+      root.classList.add(cssName(k));
+      root.style.setProperty('--' + cssName(k), `url("${imgs[k].src}")`);
+    }
+    document.querySelectorAll('.ic[data-ic]').forEach(e => { const im = img('icon/' + e.dataset.ic); if (im) e.innerHTML = `<img src="${im.src}" alt="">`; });
+  }
+  // アイコン（絵がなければ文字）
+  function icon(name, fallback) { const im = img('icon/' + name); return im ? `<i class="ic"><img src="${im.src}" alt=""></i>` : (fallback || ''); }
 
   function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; }
 
@@ -146,5 +160,5 @@
     return (cache[k] = c.toDataURL());
   }
 
-  window.Art = { load, img, creatureCanvas, creatureURL, fossilCanvas, charaURL, allKeys, rng, hash };
+  window.Art = { load, img, applyUI, icon, creatureCanvas, creatureURL, fossilCanvas, charaURL, allKeys, rng, hash };
 })();

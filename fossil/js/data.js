@@ -134,7 +134,35 @@
     { id: 'radar2', name: 'レーダー Lv2', price: 500, text: '遠くの化石まで反応する' },
   ];
 
-  const DATA = { ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP };
+  // 画面のデザイン部品。kind: button=のびるボタン / panel=のびる枠(中もぬる) / frame=のびる枠(中は透明)
+  //  icon=アイコン / center=まん中に置く絵 / bg=画面の背景（縦長）
+  const UI_ART = [
+    ['ui/btn_main', 'button', '大事なボタン（はじめる・発掘に行く・ターン終了・OK）'],
+    ['ui/btn_sub', 'button', 'ふつうのボタン（もどる・なかま・図鑑など）'],
+    ['ui/btn_ok', 'button', '決定ボタン（できた！）'],
+    ['ui/btn_move', 'button', 'バトルの技ボタン'],
+    ['ui/btn_tool', 'button', '道具ボタン（えらんでいない）'],
+    ['ui/btn_tool_on', 'button', '道具ボタン（えらんでいる）'],
+    ['ui/btn_dig', 'center', '丸い「掘る」ボタン'],
+    ['ui/dpad_arrow', 'center', '十字キーの矢印ボタン（上向き1枚を回して使う）'],
+    ['ui/panel', 'panel', '明るい紙の枠（会話・メッセージ）'],
+    ['ui/card', 'panel', '暗い板の枠（カード・ショップ・お金・レーダー）'],
+    ['ui/unit_frame', 'panel', 'バトルのキャラ枠'],
+    ['ui/title_plate', 'panel', '画面の見出しの札'],
+    ['ui/tray', 'frame', 'クリーニング台の枠'],
+    ['ui/map_frame', 'frame', '探索マップの枠'],
+    ['ui/result_rays', 'center', 'ふっかつした時の後光'],
+    ['ui/badge', 'center', '点数ランクのメダル（文字なし）'],
+    ['icon/menu_dig', 'icon', 'メニュー: 発掘'], ['icon/menu_team', 'icon', 'メニュー: なかま'],
+    ['icon/menu_dex', 'icon', 'メニュー: 図鑑'], ['icon/menu_shop', 'icon', 'メニュー: ショップ'],
+    ['icon/back', 'icon', 'もどる'], ['icon/dig', 'icon', '掘る'], ['icon/swap', 'icon', '入れかえ'], ['icon/run', 'icon', 'にげる'],
+    ['icon/st_on', 'icon', 'スタミナ（ある）'], ['icon/st_off', 'icon', 'スタミナ（ない）'],
+    ['icon/el_fire', 'icon', '属性: 火'], ['icon/el_leaf', 'icon', '属性: 草'], ['icon/el_water', 'icon', '属性: 水'], ['icon/el_none', 'icon', '属性: 無'],
+    ['bg/areas', 'bg', 'エリアえらびの背景'], ['bg/clean', 'bg', 'クリーニングの背景'], ['bg/team', 'bg', 'なかま画面の背景'],
+    ['bg/dex', 'bg', '図鑑の背景'], ['bg/shop', 'bg', 'ショップの背景'],
+  ];
+
+  const DATA = { ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, UI_ART };
   DATA.species = id => SPECIES.find(s => s.id === id);
   if (typeof module !== 'undefined') module.exports = DATA; else root.DATA = DATA;
 })(this);

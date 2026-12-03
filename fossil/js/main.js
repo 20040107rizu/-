@@ -83,7 +83,7 @@
       const c = Game.el('div', 'tcard' + (inTeam >= 0 ? ' in' : ''));
       const im = Game.el('img'); im.src = Art.creatureURL(id);
       const parts = DATA.PART_ORDER.map(p => `<span class="${d.parts[p] != null ? 'got' : ''}">${DATA.PARTS[p].name}${d.parts[p] != null ? d.parts[p] : ''}</span>`).join('');
-      c.append(im, Game.el('div', 'tinfo', `<b><i class="el el-${sp.el}">${DATA.ELEMENTS[sp.el].name}</i>${sp.name}</b> Lv${d.lv} <small>${sp.role}</small>
+      c.append(im, Game.el('div', 'tinfo', `<b><i class="el el-${sp.el}">${Art.icon('el_' + sp.el, DATA.ELEMENTS[sp.el].name)}</i>${sp.name}</b> Lv${d.lv} <small>${sp.role}</small>
         <div class="stats">HP${s.hp} こうげき${s.atk} ぼうぎょ${s.def} すばやさ${s.spd}</div>
         <div class="parts">${parts}</div>
         <div class="moves">${Game.movesOf(id, Game.ownedParts(id).length).map(m => DATA.MOVES[m].name).join('・')}</div>
@@ -143,8 +143,7 @@
     $('goShop').onclick = shop;
     document.querySelectorAll('.back').forEach(b => b.onclick = () => { Sfx.play('tap'); museum(); });
     $('resetBtn').onclick = () => { if (confirm('セーブデータを消して 最初からにする？')) { Game.reset(); location.reload(); } };
-    const ic = Art.img('icon/hammer'); if (ic) document.querySelector('[data-tool=hammer] .ti').style.backgroundImage = `url(${ic.src})`;
-    const id = Art.img('icon/drill'); if (id) document.querySelector('[data-tool=drill] .ti').style.backgroundImage = `url(${id.src})`;
+    Art.applyUI();
     title();
   }
 

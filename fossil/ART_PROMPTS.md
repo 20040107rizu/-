@@ -1,11 +1,11 @@
 # ホネホネ発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 96 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 131 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
    > これから子ども向けの化石発掘RPGの絵をたくさん作ってもらいます。全部同じ絵柄でそろえてください。1回に1枚ずつ、指示文どおりに作ってください。背景透明と書いてあるものは必ず透明なPNGにしてください。
-2. 「1. まず最初に」の3枚を作ってもらって、絵の感じを決める（気に入らなければここで直してもらう）。
+2. 「1. まず最初に」の4枚を作ってもらって、絵の感じを決める（気に入らなければここで直してもらう）。
 3. あとは同じチャットで、1つずつ指示文をコピーして送る。チャットが長くなって絵柄がずれてきたら、新しいチャットに今までの絵を2〜3枚見本として貼ってから続ける。
 4. できた絵は **見出しのファイル名のとおり** に保存して、GitHub の `art-upload` ブランチの `incoming-fossil/` フォルダに、フォルダ分けのまま入れる（例: `incoming-fossil/creature/flarex.png`）。
 5. 全部でなくても、できた分だけ入れて「入れた」と言ってくれればゲームに取りこみます。入っていない絵は、今の仮の絵のままで動きます。
@@ -14,9 +14,11 @@
 - 背景透明の絵（キャラ・化石・人・アイコン）は **必ず透明** に。白い背景だと化石の形がわからなくなります。
 - 生き物は全部 **右向き**（敵はゲームの中で左右反転します）。
 - 化石は「岩から取り出した骨だけ」。岩や地面はゲームが描くので入れない。
+- ボタンと枠は、ゲームが横や縦に **のばして** 使う。飾りは四すみとふちだけにして、まん中は無地にしてもらう。文字は入れない（文字はゲームが上に書く）。
+- 枠（`ui/tray`・`ui/map_frame`）はまん中が透明。まん中が埋まっていたら作り直してもらう。
 - 既存のゲームやアニメのキャラに似せない。作品名は書かない。
 
-## 1. まず最初に（絵の感じを決める3枚）
+## 1. まず最初に（絵の感じを決める4枚）
 
 ### `chara/player.png`
 ```
@@ -31,6 +33,11 @@ Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-c
 ### `fossil/flarex_head.png`
 ```
 Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL with the lower jaw and teeth (eye socket holes visible), from a tyrannosaurus-like theropod. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+```
+
+### `ui/btn_main.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A big main button: a wide rounded-rectangle plate, bright orange-amber with a lighter top edge and a darker bottom lip that looks pressable. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Wide image 1536x1024 with the button filling it (about 3:1 shape centered, transparent around it).
 ```
 
 ## 2. キャラ（ふっかつした生き物）
@@ -476,7 +483,109 @@ Background illustration for a kids' fossil-digging adventure RPG, bright cel-sha
 Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Inside a cozy natural history museum lab: a huge dinosaur skeleton on display in the back, wooden shelves with fossils, a big round revival machine with glowing glass tubes, warm lights.
 ```
 
-## 6. タイトル・アイコン
+### `bg/areas.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: An illustrated treasure-style island map seen from above: a forest, a sea coast, a volcano and a glacier, dotted paths between them, a museum by the harbor.
+```
+
+### `bg/clean.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: A fossil cleaning workbench in a museum lab seen from the front: wooden table, brushes, small hammers, lamps, a magnifier, shelves blurred in the back. Keep the center of the image plain because the rock is placed there.
+```
+
+### `bg/team.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: A cozy room in the museum where revived creatures rest: soft hay beds, warm lights, wooden walls with photos and maps.
+```
+
+### `bg/dex.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: A museum archive room: tall bookshelves full of field notebooks, fossil drawers, a globe, warm lamp light.
+```
+
+### `bg/shop.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: A small digging-tools shop: hammers, drills, helmets and radars on wooden shelves, a counter, warm and welcoming.
+```
+
+## 6. ボタン・枠（画面のデザイン）
+
+### `ui/btn_sub.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A normal button: a wide rounded-rectangle plate of warm brown wood with a lighter top edge, a darker bottom lip and small brass rivets in the corners. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Wide image 1536x1024 with the button filling it (about 3:1 shape centered, transparent around it).
+```
+
+### `ui/btn_ok.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A confirm button: a wide rounded-rectangle plate, fresh leaf green with a lighter top edge and a darker bottom lip. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Wide image 1536x1024 with the button filling it (about 3:1 shape centered, transparent around it).
+```
+
+### `ui/btn_move.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A battle move button: a wide rounded-rectangle plate of light sandstone with a thin brass border and a darker bottom lip. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Wide image 1536x1024 with the button filling it (about 3:1 shape centered, transparent around it).
+```
+
+### `ui/btn_tool.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A tool select button (not selected): a rounded-rectangle plate of muted dark wood. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Wide image 1536x1024 with the button filling it (about 3:1 shape centered, transparent around it).
+```
+
+### `ui/btn_tool_on.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. The same tool select button but SELECTED: golden-yellow plate with a soft glowing rim. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Wide image 1536x1024 with the button filling it (about 3:1 shape centered, transparent around it).
+```
+
+### `ui/btn_dig.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A big round action button for digging: a thick red-orange round button like an arcade button set in a brass ring, with a small crossed shovel-and-pickaxe emblem in the middle. Square 1024x1024, fully transparent background.
+```
+
+### `ui/dpad_arrow.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. One direction-pad key: a rounded square brown-wood key with a big cream arrow pointing straight UP engraved on it. Square 1024x1024, fully transparent background.
+```
+
+### `ui/panel.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A message window: a rounded rectangle of light cream parchment paper, with a thin wooden border and small brass corner pieces. The inside must be light so dark text is easy to read. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Square 1024x1024.
+```
+
+### `ui/card.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A card / info panel: a rounded rectangle of dark brown wood with a lighter wood border and small brass corner rivets. The inside must be dark and plain so light text is easy to read. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Square 1024x1024.
+```
+
+### `ui/unit_frame.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A frame for a monster card in battle: a rounded rectangle with a sandstone border, small bone-shaped corner ornaments, and a dark semi-plain inside. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Square 1024x1024.
+```
+
+### `ui/title_plate.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A title sign plate: a wooden signboard rounded rectangle with a cream inner area and rope details on the left and right edges. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Square 1024x1024.
+```
+
+### `ui/tray.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A square frame for a fossil-cleaning work tray: a thick wooden tray rim with brass corners and a few tools-scratches, seen from the front. The CENTER MUST BE FULLY TRANSPARENT (it is only a frame). IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Square 1024x1024.
+```
+
+### `ui/map_frame.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A frame for an exploration map: a thick rim like an old treasure map border made of wood and rope, with small compass ornaments in the corners. The CENTER MUST BE FULLY TRANSPARENT (it is only a frame). IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Square 1024x1024.
+```
+
+### `ui/result_rays.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A celebration burst: warm golden light rays radiating from the center with a few sparkles, soft and bright, for behind a revived creature. Square 1024x1024, fully transparent background.
+```
+
+### `ui/badge.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A round medal badge with a ribbon-free gold rim and a plain flat center (a letter will be written on it by the game). Square 1024x1024, fully transparent background.
+```
+
+## 7. タイトル・アイコン
 
 ### `ui/logo.png`
 ```
@@ -506,5 +615,75 @@ Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy
 ### `icon/rock.png`
 ```
 Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A round brown rock with a hint of a fossil bone sticking out.
+```
+
+### `icon/menu_dig.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A pickaxe and a small shovel crossed over a pile of dirt.
+```
+
+### `icon/menu_team.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A happy little green dinosaur head with a small bone.
+```
+
+### `icon/menu_dex.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. An open field notebook / encyclopedia with a dinosaur footprint on the page.
+```
+
+### `icon/menu_shop.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A small market shop bag with a wrench and a coin.
+```
+
+### `icon/back.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A chunky curved arrow pointing left.
+```
+
+### `icon/dig.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A shovel digging into the ground with dirt flying.
+```
+
+### `icon/swap.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. Two curved arrows chasing each other in a circle (swap).
+```
+
+### `icon/run.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A running shoe with speed lines.
+```
+
+### `icon/st_on.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A glowing round amber energy gem (full).
+```
+
+### `icon/st_off.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. The same round gem but empty: dull, dark gray-brown, no glow.
+```
+
+### `icon/el_fire.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A round element badge with a red-orange flame symbol.
+```
+
+### `icon/el_leaf.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A round element badge with a green leaf symbol.
+```
+
+### `icon/el_water.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A round element badge with a blue water drop symbol.
+```
+
+### `icon/el_none.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A round element badge with a beige stone/rock symbol.
 ```
 

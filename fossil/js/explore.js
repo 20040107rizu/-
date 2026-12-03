@@ -44,6 +44,8 @@
     const m = gen(area);
     st = { area, ...m, px: 4, py: H - 2, dx: 4, dy: H - 2, path: [], busy: false, ping: 0, sig: 0, last: performance.now() };
     document.getElementById('exploreName').textContent = area.name;
+    const bg = Art.img('bg/' + area.id);
+    document.getElementById('explore').style.backgroundImage = bg ? `linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url(${bg.src})` : '';
     Game.show('explore');
     resize();
     updateSignal();
@@ -53,7 +55,8 @@
   let ts = 40;
   function resize() {
     const c = document.getElementById('exploreCanvas');
-    const wmax = Math.min(window.innerWidth - 16, 460), hmax = window.innerHeight - 250;
+    const fr = Art.img('ui/map_frame') ? 44 : 0; // 枠の絵があれば、その分小さく
+    const wmax = Math.min(window.innerWidth - 16, 460) - fr, hmax = window.innerHeight - 250 - fr;
     ts = Math.floor(Math.min(wmax / W, hmax / H));
     const dpr = window.devicePixelRatio || 1;
     c.width = W * ts * dpr; c.height = H * ts * dpr; c.style.width = W * ts + 'px'; c.style.height = H * ts + 'px';
