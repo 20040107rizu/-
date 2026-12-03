@@ -1,0 +1,14 @@
+{
+  "name": "honehone-hakkutsutai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "化石を掘ってクリーニングし、ふっかつさせて戦うブラウザゲーム",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "prompts": "node tools/art-prompts.js",
+    "import": "node tools/import-art.js"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.5"
+  }
+}

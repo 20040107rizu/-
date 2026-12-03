@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+// ChatGPT で作った絵（art-upload ブランチの incoming-fossil/）を、ゲーム用の大きさにして art/ に入れる
+//   node tools/import-art.js <incoming-fossil のフォルダ> [--only=creature/,fossil/]
+// ・creature / chara: 透明なふちを切り、足もとを下から8%にそろえて正方形に
+// ・fossil / icon: 透明なふちを切ってまん中に
+// ・tile / rock: そのまま縮小（つなぎ目が合うように）
+// ・bg / ui: 大きいものだけ縮める
+const fs = require('fs');
+const path = require('path');
+const sharp = require('sharp');
+
+const SRC = process.argv[2];
+if (!SRC || !fs.existsSync(SRC)) { console.error('使い方: node tools/import-art.js <incoming-fossil のフォルダ>'); process.exit(1); }
+const only = ((process.argv.find(a => a.startsWith('--only=')) || '').slice(7)).split(',').filter(Boolean);
+const ART = path.join(__dirname, '..', 'art');
+
+const RULES = {
+  creature: [512, 'feet'], chara: [256, 'feet'], fossil: [384, 'center'], icon: [128, 'center'],
+  tile: [128, 'tile'], rock: [512, 'tile'], bg: [1080, 'keep'], ui: [800, 'keep'],
+};
+
+async function trim(buf) {
+  const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  let x0 = info.width, y0 = info.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
+    if (data[(y * info.width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  if (x1 < 0) return { buf, w: info.width, h: info.height, opaque: false };
+  const opaque = x0 === 0 && y0 === 0 && x1 === info.width - 1 && y1 === info.height - 1 && data[3] > 250;
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  return { buf: await sharp(buf).extract({ left: x0, top: y0, width: w, height: h }).png().toBuffer(), w, h, opaque };
+}
+
+async function place(buf, size, mode, rel) {
+  const t = await trim(buf);
+  if (t.opaque) console.log('！ 背景が透明になっていないかも:', rel);
+  const maxW = size * (mode === 'feet' ? 0.96 : 0.9), maxH = size * (mode === 'feet' ? 0.88 : 0.9);
+  const k = Math.min(maxW / t.w, maxH / t.h);
+  const w = Math.max(1, Math.round(t.w * k)), h = Math.max(1, Math.round(t.h * k));
+  const inner = await sharp(t.buf).resize(w, h, { kernel: 'lanczos3' }).png().toBuffer();
+  const left = Math.round((size - w) / 2);
+  const top = mode === 'feet' ? Math.round(size * 0.92 - h) : Math.round((size - h) / 2);
+  return sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: inner, left, top }]).png({ compressionLevel: 9, palette: true, quality: 92, effort: 8 }).toBuffer();
+}
+
+(async () => {
+  const files = [];
+  const walk = dir => { for (const f of fs.readdirSync(dir)) { const p = path.join(dir, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.(png|webp|jpe?g)$/i.test(f)) files.push(path.relative(SRC, p).split(path.sep).join('/')); } };
+  walk(SRC);
+  let n = 0;
+  for (const rel of files.sort()) {
+    if (only.length && !only.some(o => rel.startsWith(o))) continue;
+    const top = rel.split('/')[0], rule = RULES[top];
+    if (!rule) { console.log('? しらないフォルダ', rel); continue; }
+    const [size, mode] = rule;
+    const src = fs.readFileSync(path.join(SRC, rel));
+    let out;
+    if (mode === 'feet' || mode === 'center') out = await place(src, size, mode, rel);
+    else if (mode === 'tile') out = await sharp(src).resize(size, size, { fit: 'cover', kernel: 'lanczos3' }).png({ compressionLevel: 9, palette: true, quality: 90 }).toBuffer();
+    else { const m = await sharp(src).metadata(); out = await sharp(src).resize({ width: Math.min(m.width, size), withoutEnlargement: true }).png({ compressionLevel: 9, palette: true, quality: 90 }).toBuffer(); }
+    const dest = path.join(ART, rel.replace(/\.(webp|jpe?g)$/i, '.png'));
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, out);
+    n++;
+  }
+  // ゲームが読む絵の一覧（ない絵を読みに行かないように）
+  const list = [];
+  const walkArt = dir => { for (const f of fs.readdirSync(dir)) { const p = path.join(dir, f); if (fs.statSync(p).isDirectory()) walkArt(p); else if (f.endsWith('.png')) list.push(path.relative(ART, p).split(path.sep).join('/').replace(/\.png$/, '')); } };
+  walkArt(ART);
+  fs.writeFileSync(path.join(ART, 'list.json'), JSON.stringify(list.sort(), null, 1) + '\n');
+  console.log(`取りこみ: ${n}枚（art/ にある絵: ${list.length}枚）`);
+})();

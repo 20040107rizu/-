@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ホネホネ発掘隊</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <section id="title" class="screen on">
+    <div id="logo"><h1>ホネホネ<br>発掘隊</h1><p>掘って・けずって・よみがえらせろ！</p></div>
+    <button id="startBtn" class="big">はじめる</button>
+    <button id="resetBtn" class="small">さいしょから</button>
+  </section>
+
+  <section id="museum" class="screen">
+    <header><span class="goldBox">💰 <b id="gold">0</b>G</span><span id="progress"></span></header>
+    <div class="prof"><img id="profImg" alt=""><p id="profTip"></p></div>
+    <div id="teamMini"></div>
+    <nav class="menu">
+      <button id="goDig" class="big">⛏ 発掘に行く</button>
+      <button id="goTeam">🦖 なかま</button>
+      <button id="goDex">📖 図鑑</button>
+      <button id="goShop">🛒 ショップ</button>
+    </nav>
+    <div id="starter" class="panel"></div>
+  </section>
+
+  <section id="areas" class="screen">
+    <header><button class="back">← もどる</button><h2>どこを掘る？</h2></header>
+    <div id="areaList"></div>
+  </section>
+
+  <section id="explore" class="screen">
+    <header><button id="exploreBack">← 博物館へ</button><h2 id="exploreName"></h2></header>
+    <canvas id="exploreCanvas"></canvas>
+    <div class="radar"><div id="radarBars" class="bars"><i></i><i></i><i></i><i></i></div><span id="radarText"></span></div>
+    <div class="controls">
+      <div id="dpad"><button data-d="up">▲</button><button data-d="left">◀</button><button data-d="right">▶</button><button data-d="down">▼</button></div>
+      <button id="digBtn">⛏<br>掘る</button>
+    </div>
+  </section>
+
+  <section id="clean" class="screen">
+    <h2 id="cleanTitle"></h2>
+    <div class="meters">
+      <div>⏱ <b id="cleanTime">0</b>秒<div class="bar"><i id="cleanTimeBar"></i></div></div>
+      <div>出た <b id="cleanExposed">0</b>%　化石 <b id="cleanHealth">100</b>%<div class="bar hp"><i id="cleanHealthBar"></i></div></div>
+    </div>
+    <canvas id="cleanCanvas"></canvas>
+    <div class="tools">
+      <button class="tool" data-tool="hammer"><span class="ti">🔨</span>ハンマー</button>
+      <button class="tool" data-tool="drill"><span class="ti">🪛</span>ドリル</button>
+      <button id="cleanDone" class="done">できた！</button>
+    </div>
+    <p id="cleanHint" class="hint"></p>
+    <div id="cleanResult" class="panel"></div>
+  </section>
+
+  <section id="battle" class="screen">
+    <div class="foeHead" id="foeName"></div>
+    <div id="foeRow" class="row"></div>
+    <div id="battleLog"></div>
+    <div id="meRow" class="row"></div>
+    <div id="stGauge"></div>
+    <div id="moveBox"></div>
+    <div class="bBtns"><button id="swapBtn">⇄ 入れかえ</button><button id="runBtn">にげる</button><button id="endBtn" class="big">ターン終了</button></div>
+  </section>
+
+  <section id="team" class="screen">
+    <header><button class="back">← もどる</button><h2>なかま</h2></header>
+    <p id="teamOrder"></p>
+    <div id="teamList"></div>
+  </section>
+
+  <section id="dex" class="screen">
+    <header><button class="back">← もどる</button><h2>図鑑</h2></header>
+    <div id="dexList"></div>
+  </section>
+
+  <section id="shop" class="screen">
+    <header><button class="back">← もどる</button><h2>ショップ</h2><span class="goldBox">💰 <b id="shopGold">0</b>G</span></header>
+    <div id="shopList"></div>
+  </section>
+
+  <div id="talk"><img id="talkFace" alt=""><p id="talkText"></p><span class="next">▼</span></div>
+  <div id="toast"></div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+<script src="js/clean.js"></script>
+<script src="js/explore.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

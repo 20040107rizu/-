@@ -1,0 +1,227 @@
+// 発掘エリア: 歩いてレーダーで化石を探し、掘る。ホネドロ団とバトル
+(function () {
+  const W = 9, H = 13;
+  let st = null;
+
+  function pickWeighted(table, r) {
+    const sum = table.reduce((a, t) => a + t[1], 0); let x = r() * sum;
+    for (const t of table) if ((x -= t[1]) < 0) return t[0];
+    return table[0][0];
+  }
+
+  function gen(area) {
+    const r = Art.rng(Date.now() & 0xffffffff);
+    const block = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const edge = x === 0 || y === 0 || x === W - 1 || y === H - 1;
+      block[y * W + x] = edge || r() < 0.2 ? 1 : 0;
+    }
+    // 下のまん中(スタート)から上のまん中(ボス)まで道をほる
+    let x = 4, y = H - 2;
+    block[y * W + x] = 0;
+    while (y > 1) {
+      const m = r();
+      if (m < 0.5) y--; else if (m < 0.75) x = Math.max(1, x - 1); else x = Math.min(W - 2, x + 1);
+      block[y * W + x] = 0;
+    }
+    while (x !== 4) { x += x < 4 ? 1 : -1; block[y * W + x] = 0; }
+    // 行ける所
+    const reach = new Uint8Array(W * H), q = [[4, H - 2]]; reach[(H - 2) * W + 4] = 1;
+    while (q.length) { const [a, b] = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = a + dx, ny = b + dy, i = ny * W + nx; if (!block[i] && !reach[i]) { reach[i] = 1; q.push([nx, ny]); } } }
+    for (let i = 0; i < W * H; i++) if (!reach[i]) block[i] = 1; // 行けない所はふさぐ
+    const free = []; for (let i = 0; i < W * H; i++) if (reach[i]) free.push(i);
+    const used = new Set([(H - 2) * W + 4, (H - 3) * W + 4, 1 * W + 4]);
+    const take = () => { for (let k = 0; k < 200; k++) { const i = free[Math.floor(r() * free.length)]; if (!used.has(i)) { used.add(i); return i; } } return null; };
+    const spots = [];
+    for (let k = 0; k < 6; k++) { const i = take(); if (i != null) spots.push({ i, sp: pickWeighted(area.table, r), part: pickWeighted([['head', 4], ['body', 2], ['tail', 2], ['legs', 2]], r) }); }
+    const npcs = area.rivals.map((rv, k) => ({ i: take(), rival: rv, key: 'chara/rival', k }));
+    if (!Game.S.cleared[area.id]) npcs.push({ i: 1 * W + 4, rival: area.boss, key: 'chara/boss_' + area.id, boss: true });
+    return { block, spots, npcs: npcs.filter(n => n.i != null) };
+  }
+
+  function start(areaId) {
+    const area = DATA.AREAS.find(a => a.id === areaId);
+    const m = gen(area);
+    st = { area, ...m, px: 4, py: H - 2, dx: 4, dy: H - 2, path: [], busy: false, ping: 0, sig: 0, last: performance.now() };
+    document.getElementById('exploreName').textContent = area.name;
+    Game.show('explore');
+    resize();
+    updateSignal();
+    requestAnimationFrame(loop);
+  }
+
+  let ts = 40;
+  function resize() {
+    const c = document.getElementById('exploreCanvas');
+    const wmax = Math.min(window.innerWidth - 16, 460), hmax = window.innerHeight - 250;
+    ts = Math.floor(Math.min(wmax / W, hmax / H));
+    const dpr = window.devicePixelRatio || 1;
+    c.width = W * ts * dpr; c.height = H * ts * dpr; c.style.width = W * ts + 'px'; c.style.height = H * ts + 'px';
+    c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  const npcAt = i => st.npcs.find(n => n.i === i);
+  function walkable(x, y) { const i = y * W + x; return x >= 0 && y >= 0 && x < W && y < H && !st.block[i]; }
+
+  function nearest() {
+    let best = null;
+    for (const s of st.spots) { const d = Math.abs((s.i % W) - st.px) + Math.abs(Math.floor(s.i / W) - st.py); if (!best || d < best.d) best = { s, d }; }
+    return best;
+  }
+  function updateSignal() {
+    const n = nearest(), R = Game.S.up.radar >= 2 ? 5 : 3;
+    const lab = document.getElementById('radarText'), dig = document.getElementById('digBtn');
+    let sig = 0, text = 'はんのうなし…';
+    if (n) {
+      if (n.d === 0) { sig = 4; text = 'ここだ！ 掘ってみよう！'; }
+      else if (n.d <= 1) { sig = 3; text = 'はんのう：つよい！'; }
+      else if (n.d <= 2) { sig = 2; text = 'はんのう：ふつう'; }
+      else if (n.d <= R) { sig = 1; text = 'はんのう：よわい'; }
+    } else text = 'このエリアの化石は 全部掘った！';
+    st.sig = sig;
+    lab.textContent = text;
+    document.getElementById('radarBars').className = 'bars s' + sig;
+    dig.classList.toggle('ready', sig === 4);
+    if (sig > 0) Sfx.play('radar');
+  }
+
+  async function step(dx, dy) {
+    if (!st || st.busy) return;
+    const nx = st.px + dx, ny = st.py + dy, i = ny * W + nx;
+    const npc = npcAt(i);
+    if (npc) { await meet(npc); return; }
+    if (!walkable(nx, ny)) return;
+    st.px = nx; st.py = ny; Sfx.play('step');
+    updateSignal();
+  }
+
+  async function meet(npc) {
+    if (Game.S.team.length === 0) { Game.toast('まだ なかまがいない！化石を掘ってふっかつさせよう'); return; }
+    st.busy = true; st.path = [];
+    const who = { key: npc.key, color: npc.boss ? '#7a2a8a' : '#5a5a7a' };
+    await Game.talk(npc.boss ? [`${npc.rival.name}「ここの化石は ホネドロ団がいただく！」`, 'バトルだ！'] : [`${npc.rival.name}「化石をよこせ！ 勝負だ！」`], who);
+    Battle.start({ enemy: npc.rival, area: st.area.id, boss: npc.boss }, async (win) => {
+      Game.show('explore');
+      if (win) {
+        st.npcs = st.npcs.filter(n => n !== npc);
+        if (npc.boss) {
+          Game.S.cleared[st.area.id] = true; Game.save();
+          const idx = DATA.AREAS.indexOf(st.area), nx = DATA.AREAS[idx + 1];
+          await Game.talk([`${npc.rival.name}「く、くやしい…おぼえてろ！」`, nx ? `新しいエリア「${nx.name}」に 行けるようになった！` : 'ホネドロ団をたおした！ すべてのエリアをクリア！ おめでとう！'], who);
+        }
+      } else if (win === false) { leave(); return; }
+      st.busy = false;
+    });
+  }
+
+  function dig() {
+    if (!st || st.busy) return;
+    const n = nearest();
+    if (!n || n.d !== 0) { Game.toast('ここには なにもないみたい…'); Sfx.play('bad'); return; }
+    st.busy = true;
+    st.spots = st.spots.filter(s => s !== n.s);
+    Sfx.play('found');
+    Game.toast('化石の入った岩を 見つけた！');
+    setTimeout(() => Clean.start(n.s.sp, n.s.part, st.area.id, () => { Game.show('explore'); st.busy = false; updateSignal(); }), 700);
+  }
+
+  function leave() { st = null; Main.museum(); }
+
+  // タップした所まで歩く
+  function tapMap(e) {
+    if (!st || st.busy) return;
+    const b = e.target.getBoundingClientRect();
+    const tx = Math.floor((e.clientX - b.left) / ts), ty = Math.floor((e.clientY - b.top) / ts);
+    const target = ty * W + tx;
+    const prev = new Int32Array(W * H).fill(-1), q = [st.py * W + st.px]; prev[q[0]] = q[0];
+    while (q.length) {
+      const c = q.shift(); if (c === target) break;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const x = c % W + dx, y = Math.floor(c / W) + dy, i = y * W + x;
+        if (x < 0 || y < 0 || x >= W || y >= H || prev[i] >= 0) continue;
+        if (st.block[i] && i !== target) continue;
+        if (npcAt(i) && i !== target) continue;
+        prev[i] = c; q.push(i);
+      }
+    }
+    if (prev[target] < 0) return;
+    const path = []; for (let c = target; c !== st.py * W + st.px; c = prev[c]) path.unshift(c);
+    st.path = path;
+  }
+
+  function loop(now) {
+    if (!st) return;
+    if (!document.getElementById('explore').classList.contains('on')) { if (st) requestAnimationFrame(loop); return; }
+    const dtm = now - st.last;
+    if (st.path.length && dtm > 150 && !st.busy) {
+      st.last = now;
+      const i = st.path.shift();
+      step(i % W - st.px, Math.floor(i / W) - st.py);
+    }
+    st.dx += (st.px - st.dx) * 0.35; st.dy += (st.py - st.dy) * 0.35;
+    draw(now);
+    requestAnimationFrame(loop);
+  }
+
+  const imgCache = {};
+  function charaImg(key, color) { if (!imgCache[key]) { const im = new Image(); im.src = Art.charaURL(key, color); imgCache[key] = im; } return imgCache[key]; }
+
+  function draw(now) {
+    const c = document.getElementById('exploreCanvas'), ctx = c.getContext('2d');
+    const a = st.area;
+    const gImg = Art.img(`tile/${a.id}_ground`), bImg = Art.img(`tile/${a.id}_block`);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, X = x * ts, Y = y * ts;
+      if (gImg) ctx.drawImage(gImg, X, Y, ts, ts);
+      else { ctx.fillStyle = a.ground; ctx.fillRect(X, Y, ts, ts); ctx.fillStyle = 'rgba(0,0,0,0.06)'; if ((x + y) % 2) ctx.fillRect(X, Y, ts, ts); }
+      if (st.block[i]) {
+        if (bImg) ctx.drawImage(bImg, X, Y, ts, ts);
+        else { ctx.fillStyle = a.block; ctx.beginPath(); ctx.roundRect(X + 2, Y + 2, ts - 4, ts - 4, ts * 0.25); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.beginPath(); ctx.arc(X + ts * 0.35, Y + ts * 0.35, ts * 0.15, 0, 7); ctx.fill(); }
+      }
+    }
+    // スタートの出口
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(4 * ts + 4, (H - 1) * ts, ts - 8, ts * 0.3);
+    // 掘った所のヒント（強いはんのうの時、足もとがきらきら）
+    if (st.sig === 4) {
+      const t = now / 200;
+      for (let k = 0; k < 4; k++) { ctx.fillStyle = `rgba(255,240,150,${0.5 + 0.5 * Math.sin(t + k)})`; ctx.beginPath(); ctx.arc(st.dx * ts + ts / 2 + Math.cos(t + k * 1.6) * ts * 0.35, st.dy * ts + ts / 2 + Math.sin(t + k * 1.6) * ts * 0.35, 3, 0, 7); ctx.fill(); }
+    }
+    for (const n of st.npcs) {
+      const im = charaImg(n.key, n.boss ? '#7a2a8a' : '#5a5a7a');
+      const X = (n.i % W) * ts, Y = Math.floor(n.i / W) * ts, s = n.boss ? ts * 1.3 : ts;
+      ctx.drawImage(im, X + (ts - s) / 2, Y + ts - s, s, s);
+      if (n.boss) { ctx.fillStyle = '#fff'; ctx.font = `bold ${ts * 0.3}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('BOSS', X + ts / 2, Y - s * 0.2 + ts * 0.2); }
+    }
+    // レーダーの波
+    if (st.sig > 0 && st.sig < 4) {
+      const t = (now % 1200) / 1200;
+      ctx.strokeStyle = ['', 'rgba(120,200,255,', 'rgba(255,220,90,', 'rgba(255,110,80,'][st.sig] + (1 - t) + ')';
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(st.dx * ts + ts / 2, st.dy * ts + ts / 2, ts * (0.4 + t * st.sig * 0.8), 0, 7); ctx.stroke();
+    }
+    const pim = charaImg('chara/player', '#e8892a');
+    ctx.drawImage(pim, st.dx * ts, st.dy * ts - ts * 0.15, ts, ts);
+  }
+
+  function init() {
+    const c = document.getElementById('exploreCanvas');
+    c.addEventListener('pointerdown', tapMap);
+    document.getElementById('digBtn').onclick = dig;
+    document.getElementById('exploreBack').onclick = () => { if (st && !st.busy) leave(); };
+    const dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    document.querySelectorAll('#dpad button').forEach(b => {
+      let t = null;
+      const go = () => { if (st) st.path = []; step(...dirs[b.dataset.d]); };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); go(); t = setInterval(go, 170); });
+      const stop = () => clearInterval(t);
+      b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop); b.addEventListener('pointercancel', stop);
+    });
+    window.addEventListener('keydown', e => {
+      if (!document.getElementById('explore').classList.contains('on')) return;
+      const k = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }[e.key];
+      if (k) { e.preventDefault(); step(...dirs[k]); } else if (e.key === ' ' || e.key === 'Enter') dig();
+    });
+    window.addEventListener('resize', () => st && resize());
+  }
+
+  window.Explore = { start, init, _st: () => st };
+})();

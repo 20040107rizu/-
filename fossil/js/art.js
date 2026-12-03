@@ -1,0 +1,150 @@
+// 絵の読みこみ。art/ に PNG があればそれを使い、なければプログラムで仮の絵を描く
+(function () {
+  const imgs = {};
+  const cache = {};
+
+  function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) { let s = seed || 1; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) ^ Math.imul(s ^ (s >>> 13), 3266489909)) >>> 0) / 4294967296; }
+
+  function allKeys() {
+    const keys = ['ui/logo', 'bg/title', 'bg/museum', 'chara/player', 'chara/rival', 'chara/professor',
+      'icon/hammer', 'icon/drill', 'icon/radar', 'icon/gold', 'icon/rock'];
+    for (const s of DATA.SPECIES) { keys.push('creature/' + s.id); for (const p of DATA.PART_ORDER) keys.push(`fossil/${s.id}_${p}`); }
+    for (const a of DATA.AREAS) keys.push(`tile/${a.id}_ground`, `tile/${a.id}_block`, `rock/${a.id}`, `bg/${a.id}`, `chara/boss_${a.id}`);
+    return keys;
+  }
+
+  async function load() {
+    // art/list.json（tools/import-art.js が作る）にある絵だけ読む。読めなければ全部ためす
+    let keys = allKeys();
+    try { const r = await fetch('art/list.json', { cache: 'no-cache' }); if (r.ok) { const have = new Set(await r.json()); keys = keys.filter(k => have.has(k)); } } catch (e) {}
+    return Promise.all(keys.map(k => new Promise(res => {
+      const im = new Image();
+      im.onload = () => { imgs[k] = im; res(); };
+      im.onerror = () => res();
+      im.src = `art/${k}.png`;
+    })));
+  }
+
+  const img = k => imgs[k] || null;
+
+  function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; }
+
+  // ---------- 仮の絵：キャラ ----------
+  function drawCreature(ctx, sp, S) {
+    const col = DATA.ELEMENTS[sp.el].color;
+    const r = rng(hash(sp.id));
+    ctx.save();
+    ctx.lineWidth = S * 0.025; ctx.strokeStyle = '#2a1d12'; ctx.lineJoin = 'round';
+    const fill = (f) => { ctx.fillStyle = f; ctx.fill(); ctx.stroke(); };
+    const shade = (c, k) => { const n = parseInt(c.slice(1), 16); const f = v => Math.max(0, Math.min(255, Math.round(v * k))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+    const eye = (x, y, rr) => {
+      ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); fill('#fff');
+      ctx.beginPath(); ctx.arc(x + rr * 0.25, y, rr * 0.55, 0, 7); ctx.fillStyle = '#1a1a1a'; ctx.fill();
+      ctx.beginPath(); ctx.arc(x + rr * 0.4, y - rr * 0.3, rr * 0.2, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
+    };
+    if (sp.id === 'spiralmonite') {
+      ctx.beginPath(); ctx.arc(S * 0.55, S * 0.5, S * 0.3, 0, 7); fill('#cfeff0');
+      ctx.beginPath(); for (let t = 0; t < 14; t += 0.2) { const rr = S * 0.28 * (1 - t / 15); ctx.lineTo(S * 0.55 + Math.cos(t) * rr, S * 0.5 + Math.sin(t) * rr); } ctx.stroke();
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(S * 0.3, S * (0.5 + i * 0.04)); ctx.quadraticCurveTo(S * 0.15, S * (0.6 + i * 0.05), S * 0.2, S * (0.72 + i * 0.03)); ctx.stroke(); }
+      eye(S * 0.33, S * 0.44, S * 0.06);
+    } else if (sp.id === 'trilobee') {
+      ctx.beginPath(); ctx.ellipse(S * 0.5, S * 0.6, S * 0.34, S * 0.24, 0, 0, 7); fill('#c9a46a');
+      for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(S * (0.5 + i * 0.1), S * 0.38); ctx.lineTo(S * (0.5 + i * 0.1), S * 0.82); ctx.stroke(); }
+      eye(S * 0.38, S * 0.5, S * 0.07); eye(S * 0.62, S * 0.5, S * 0.07);
+    } else if (sp.id === 'aquaptera') {
+      ctx.beginPath(); ctx.moveTo(S * 0.5, S * 0.5); ctx.lineTo(S * 0.05, S * 0.3); ctx.lineTo(S * 0.2, S * 0.62); ctx.closePath(); fill(shade(col, 0.8));
+      ctx.beginPath(); ctx.moveTo(S * 0.5, S * 0.5); ctx.lineTo(S * 0.95, S * 0.3); ctx.lineTo(S * 0.8, S * 0.62); ctx.closePath(); fill(shade(col, 0.8));
+      ctx.beginPath(); ctx.ellipse(S * 0.5, S * 0.56, S * 0.12, S * 0.18, 0, 0, 7); fill(col);
+      ctx.beginPath(); ctx.moveTo(S * 0.42, S * 0.3); ctx.lineTo(S * 0.25, S * 0.18); ctx.lineTo(S * 0.62, S * 0.26); ctx.lineTo(S * 0.75, S * 0.34); ctx.lineTo(S * 0.5, S * 0.4); ctx.closePath(); fill(col);
+      eye(S * 0.53, S * 0.31, S * 0.04);
+    } else {
+      const big = sp.id === 'tallbrachio' ? 1 : 0, quad = /ceratops|ankylo|stego|mammo|brachio|smilo/.test(sp.id);
+      // しっぽ
+      ctx.beginPath(); ctx.moveTo(S * 0.45, S * 0.55); ctx.quadraticCurveTo(S * 0.15, S * 0.55, S * 0.06, S * (0.4 + r() * 0.2)); ctx.quadraticCurveTo(S * 0.2, S * 0.68, S * 0.45, S * 0.68); ctx.closePath(); fill(col);
+      // 足
+      const legs = quad ? [0.32, 0.42, 0.6, 0.7] : [0.42, 0.58];
+      for (const x of legs) { ctx.beginPath(); ctx.roundRect(S * x - S * 0.045, S * 0.62, S * 0.09, S * 0.24, S * 0.03); fill(shade(col, 0.8)); }
+      // 胴
+      ctx.beginPath(); ctx.ellipse(S * 0.5, S * 0.58, S * 0.25, S * 0.17, 0, 0, 7); fill(col);
+      ctx.beginPath(); ctx.ellipse(S * 0.53, S * 0.64, S * 0.15, S * 0.08, 0, 0, 7); ctx.fillStyle = shade(col, 1.35); ctx.fill();
+      if (sp.id === 'emberstego' || sp.id === 'magmaspino') { for (let i = 0; i < 5; i++) { ctx.beginPath(); const x = S * (0.32 + i * 0.08); ctx.moveTo(x - S * 0.04, S * 0.44); ctx.lineTo(x, S * (sp.id === 'magmaspino' ? 0.2 : 0.3)); ctx.lineTo(x + S * 0.04, S * 0.44); ctx.closePath(); fill('#ffb347'); } }
+      if (sp.id === 'tundramammo') { ctx.beginPath(); ctx.ellipse(S * 0.5, S * 0.52, S * 0.28, S * 0.2, 0, 0, 7); fill('#8a5a35'); }
+      // 首と頭
+      const hx = S * (big ? 0.74 : 0.74), hy = S * (big ? 0.16 : quad ? 0.46 : 0.34);
+      ctx.beginPath(); ctx.moveTo(S * 0.6, S * 0.5); ctx.lineTo(hx - S * 0.05, hy + S * 0.04); ctx.lineTo(hx + S * 0.04, hy + S * 0.08); ctx.lineTo(S * 0.7, S * 0.6); ctx.closePath(); fill(sp.id === 'tundramammo' ? '#8a5a35' : col);
+      ctx.beginPath(); ctx.ellipse(hx, hy, S * 0.14, S * 0.1, 0, 0, 7); fill(sp.id === 'tundramammo' ? '#8a5a35' : col);
+      if (sp.id === 'greenceratops') { ctx.beginPath(); ctx.ellipse(hx - S * 0.1, hy - S * 0.04, S * 0.09, S * 0.14, -0.3, 0, 7); fill('#7fbf5a'); ctx.beginPath(); ctx.moveTo(hx + S * 0.05, hy - S * 0.06); ctx.lineTo(hx + S * 0.18, hy - S * 0.18); ctx.lineTo(hx + S * 0.09, hy - S * 0.02); fill('#fff6dc'); }
+      if (sp.id === 'tundramammo' || sp.id === 'kibasmilo') { ctx.beginPath(); ctx.moveTo(hx + S * 0.06, hy + S * 0.05); ctx.quadraticCurveTo(hx + S * 0.2, hy + S * 0.22, hx + S * 0.08, hy + S * 0.25); ctx.lineTo(hx + S * 0.08, hy + S * 0.1); fill('#fff6dc'); }
+      ctx.beginPath(); ctx.moveTo(hx + S * 0.04, hy + S * 0.04); ctx.lineTo(hx + S * 0.13, hy + S * 0.03); ctx.stroke();
+      eye(hx + S * 0.02, hy - S * 0.025, S * 0.04);
+    }
+    ctx.restore();
+  }
+
+  // ---------- 仮の絵：化石（ホネ） ----------
+  function drawFossil(ctx, sp, part, S) {
+    const r = rng(hash(sp.id + part));
+    ctx.save();
+    ctx.translate(S / 2, S / 2); ctx.rotate((r() - 0.5) * 0.6); ctx.translate(-S / 2, -S / 2);
+    ctx.fillStyle = '#efe2c2'; ctx.strokeStyle = '#7a6440'; ctx.lineWidth = S * 0.012; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    const bone = (x1, y1, x2, y2, w) => {
+      ctx.lineWidth = w + S * 0.024; ctx.strokeStyle = '#7a6440'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      for (const [x, y] of [[x1, y1], [x2, y2]]) { ctx.beginPath(); ctx.arc(x, y, w * 0.75, 0, 7); ctx.lineWidth = S * 0.012; ctx.fill(); ctx.stroke(); }
+      ctx.lineWidth = w; ctx.strokeStyle = '#efe2c2'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.lineWidth = S * 0.012; ctx.strokeStyle = '#7a6440';
+    };
+    if (part === 'head') {
+      ctx.beginPath(); ctx.moveTo(S * 0.18, S * 0.5); ctx.quadraticCurveTo(S * 0.25, S * 0.22, S * 0.55, S * 0.25); ctx.quadraticCurveTo(S * 0.85, S * 0.3, S * 0.86, S * 0.48); ctx.lineTo(S * 0.82, S * 0.56); ctx.lineTo(S * 0.3, S * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(S * 0.3, S * 0.64); ctx.lineTo(S * 0.8, S * 0.62); ctx.lineTo(S * 0.7, S * 0.74); ctx.lineTo(S * 0.34, S * 0.74); ctx.closePath(); ctx.fill(); ctx.stroke();
+      for (let i = 0; i < 6; i++) { const x = S * (0.42 + i * 0.065); ctx.beginPath(); ctx.moveTo(x, S * 0.58); ctx.lineTo(x + S * 0.02, S * 0.65); ctx.lineTo(x + S * 0.04, S * 0.58); ctx.fill(); ctx.stroke(); }
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath(); ctx.ellipse(S * 0.42, S * 0.4, S * 0.07, S * 0.06, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(S * 0.66, S * 0.4, S * 0.05, S * 0.035, 0, 0, 7); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath(); ctx.ellipse(S * 0.42, S * 0.4, S * 0.07, S * 0.06, 0, 0, 7); ctx.stroke();
+    } else if (part === 'body') {
+      bone(S * 0.15, S * 0.4, S * 0.85, S * 0.4, S * 0.05);
+      for (let i = 0; i < 6; i++) { const x = S * (0.25 + i * 0.1); ctx.lineWidth = S * 0.035 + S * 0.02; ctx.strokeStyle = '#7a6440'; ctx.beginPath(); ctx.moveTo(x, S * 0.42); ctx.quadraticCurveTo(x - S * 0.08, S * 0.6, x - S * 0.02, S * (0.72 - Math.abs(i - 2.5) * 0.02)); ctx.stroke(); ctx.lineWidth = S * 0.035; ctx.strokeStyle = '#efe2c2'; ctx.stroke(); }
+      ctx.lineWidth = S * 0.012; ctx.strokeStyle = '#7a6440';
+    } else if (part === 'tail') {
+      for (let i = 0; i < 9; i++) { const t = i / 8; const x = S * (0.15 + t * 0.7), y = S * (0.6 - Math.sin(t * 3) * 0.15); const w = S * (0.07 - t * 0.04); ctx.beginPath(); ctx.ellipse(x, y, w, w * 0.8, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y - w * 0.8); ctx.lineTo(x - w * 0.2, y - w * 1.8); ctx.lineWidth = S * 0.02; ctx.stroke(); ctx.lineWidth = S * 0.012; }
+    } else {
+      bone(S * 0.3, S * 0.18, S * 0.45, S * 0.5, S * 0.07);
+      bone(S * 0.45, S * 0.5, S * 0.4, S * 0.76, S * 0.055);
+      for (let i = -1; i <= 1; i++) bone(S * 0.4, S * 0.78, S * (0.52 + i * 0.12), S * (0.84 + Math.abs(i) * -0.02), S * 0.03);
+    }
+    ctx.restore();
+  }
+
+  function creatureCanvas(id, S = 256) {
+    const k = 'c:' + id + S; if (cache[k]) return cache[k];
+    const c = canvas(S); const g = c.getContext('2d');
+    const im = img('creature/' + id);
+    if (im) g.drawImage(im, 0, 0, S, S); else drawCreature(g, DATA.species(id), S);
+    return (cache[k] = c);
+  }
+  function creatureURL(id) { const k = 'u:' + id; if (cache[k]) return cache[k]; const im = img('creature/' + id); return (cache[k] = im ? im.src : creatureCanvas(id, 256).toDataURL()); }
+
+  function fossilCanvas(id, part, S) {
+    const c = canvas(S); const g = c.getContext('2d');
+    const im = img(`fossil/${id}_${part}`);
+    if (im) { const k = Math.min(S * 0.86 / im.width, S * 0.86 / im.height); g.drawImage(im, (S - im.width * k) / 2, (S - im.height * k) / 2, im.width * k, im.height * k); }
+    else drawFossil(g, DATA.species(id), part, S);
+    return c;
+  }
+
+  function charaURL(key, fallbackColor) {
+    const k = 'u:' + key; if (cache[k]) return cache[k];
+    const im = img(key); if (im) return (cache[k] = im.src);
+    const c = canvas(128); const g = c.getContext('2d');
+    g.lineWidth = 4; g.strokeStyle = '#2a1d12';
+    g.fillStyle = fallbackColor; g.beginPath(); g.roundRect(38, 58, 52, 56, 14); g.fill(); g.stroke();
+    g.fillStyle = '#ffd9b0'; g.beginPath(); g.arc(64, 42, 24, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#c98b3a'; g.beginPath(); g.ellipse(64, 24, 30, 10, 0, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#222'; g.beginPath(); g.arc(56, 44, 3, 0, 7); g.arc(72, 44, 3, 0, 7); g.fill();
+    return (cache[k] = c.toDataURL());
+  }
+
+  window.Art = { load, img, creatureCanvas, creatureURL, fossilCanvas, charaURL, allKeys, rng, hash };
+})();

@@ -1,0 +1,115 @@
+// セーブデータ・キャラの強さの計算・画面の切りかえ・効果音
+(function () {
+  const KEY = 'fossil-save-v1';
+  const fresh = () => ({ gold: 200, up: { drill: 1, hammer: 1, time: 0, radar: 1 }, cleared: {}, dex: {}, team: [], intro: false, digs: 0 });
+  let S;
+  try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = fresh(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  // ---------- キャラの強さ ----------
+  const expNext = lv => 30 + lv * lv * 12;
+  function ownedParts(id) { const d = S.dex[id]; return d ? DATA.PART_ORDER.filter(p => d.parts[p] != null) : []; }
+  function isRevived(id) { const d = S.dex[id]; return !!(d && d.parts.head != null); }
+  // quality: クリーニングの点数の平均で 0.8〜1.2 倍。部位が1つ増えるごとに +6%
+  function stats(id, lv, scores) {
+    const sp = DATA.species(id);
+    const list = scores || Object.values((S.dex[id] || { parts: {} }).parts).filter(v => v != null);
+    const avg = list.length ? list.reduce((a, b) => a + b, 0) / list.length : 70;
+    const q = (0.8 + 0.4 * avg / 100) * (1 + 0.06 * (Math.max(1, list.length) - 1));
+    const L = 1 + 0.09 * (lv - 1);
+    const [hp, atk, def, spd] = sp.base;
+    return { hp: Math.round(hp * L * q), atk: Math.round(atk * L * q), def: Math.round(def * L * q), spd: Math.round(spd * (1 + 0.03 * (lv - 1))) };
+  }
+  // 技: 頭で2つ、ほかの部位が1つふえるごとに +1（最大4つ）。敵はレベルで増える
+  function movesOf(id, nParts) { return DATA.species(id).moves.slice(0, Math.min(4, Math.max(1, nParts) + 1)); }
+
+  // 化石を1つ手に入れた（点数つき）。結果のメッセージを返す
+  function addPart(id, part, score) {
+    const d = S.dex[id] || (S.dex[id] = { parts: {}, lv: 1, exp: 0 });
+    const old = d.parts[part];
+    const msgs = [];
+    const sp = DATA.species(id);
+    if (old == null) {
+      d.parts[part] = score;
+      if (part === 'head') {
+        msgs.push(`${sp.name} が ふっかつした！`);
+        if (S.team.length < 3 && !S.team.includes(id)) { S.team.push(id); msgs.push('なかまのチームに 入った。'); }
+      } else if (d.parts.head == null) msgs.push(`${sp.name} の${DATA.PARTS[part].name}の化石を 手に入れた。頭の化石を見つけると ふっかつする！`);
+      else {
+        const before = movesOf(id, ownedParts(id).length - 1), after = movesOf(id, ownedParts(id).length);
+        msgs.push(`${sp.name} の${DATA.PARTS[part].name}がそろった！ 少し強くなった。` + (after.length > before.length ? `新しい技「${DATA.MOVES[after[after.length - 1]].name}」を おぼえた！` : ''));
+      }
+    } else if (score > old) {
+      d.parts[part] = score;
+      msgs.push(`前より きれいに取り出せた！（${old}点 → ${score}点）${sp.name} が少し強くなった。`);
+    } else {
+      const g = 20 + Math.round(score * sp.rare * 0.6);
+      S.gold += g;
+      msgs.push(`同じ化石をもう持っていたので、博物館に売って ${g}G もらった。`);
+    }
+    S.digs++;
+    save();
+    return msgs;
+  }
+
+  function giveExp(id, n) {
+    const d = S.dex[id]; if (!d) return null;
+    d.exp += n; let up = false;
+    while (d.exp >= expNext(d.lv) && d.lv < 50) { d.exp -= expNext(d.lv); d.lv++; up = true; }
+    save();
+    return up ? d.lv : null;
+  }
+
+  // ---------- 画面 ----------
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    window.scrollTo(0, 0);
+  }
+  function toast(text, ms = 1800) {
+    const t = document.getElementById('toast');
+    t.textContent = text; t.classList.add('on');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms);
+  }
+  // 会話ウィンドウ（タップで次へ）
+  function talk(lines, who) {
+    return new Promise(res => {
+      const box = document.getElementById('talk');
+      const face = document.getElementById('talkFace');
+      face.src = who ? Art.charaURL(who.key, who.color || '#4a7') : '';
+      face.style.display = who ? '' : 'none';
+      let i = 0;
+      const next = () => {
+        if (i >= lines.length) { box.classList.remove('on'); box.onclick = null; res(); return; }
+        document.getElementById('talkText').textContent = lines[i++];
+        Sfx.play('tap');
+      };
+      box.classList.add('on'); box.onclick = next; next();
+    });
+  }
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+  // ---------- 効果音（WebAudio で作る。音ファイルなし） ----------
+  let ac = null;
+  const Sfx = {
+    play(kind) {
+      try {
+        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+        const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+        o.connect(g); g.connect(ac.destination);
+        const P = {
+          tap: ['square', 660, 660, 0.04, 0.05], hammer: ['triangle', 160, 60, 0.12, 0.25], drill: ['sawtooth', 220, 200, 0.03, 0.03],
+          crack: ['square', 120, 80, 0.08, 0.12], hit: ['square', 200, 90, 0.12, 0.15], heal: ['sine', 500, 900, 0.2, 0.12],
+          radar: ['sine', 1200, 1200, 0.06, 0.06], found: ['triangle', 600, 1200, 0.25, 0.15], win: ['triangle', 520, 1040, 0.5, 0.15],
+          step: ['sine', 300, 260, 0.03, 0.03], bad: ['sawtooth', 200, 100, 0.25, 0.1],
+        }[kind] || ['sine', 440, 440, 0.05, 0.05];
+        o.type = P[0]; o.frequency.setValueAtTime(P[1], t); o.frequency.exponentialRampToValueAtTime(P[2], t + P[3]);
+        g.gain.setValueAtTime(P[4], t); g.gain.exponentialRampToValueAtTime(0.001, t + P[3]);
+        o.start(t); o.stop(t + P[3] + 0.02);
+      } catch (e) {}
+    },
+  };
+
+  window.Game = { get S() { return S; }, save, reset() { S = fresh(); save(); }, stats, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, show, toast, talk, el, sleep };
+  window.Sfx = Sfx;
+})();

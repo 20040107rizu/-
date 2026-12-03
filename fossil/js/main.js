@@ -1,0 +1,153 @@
+// タイトル・博物館（拠点）・エリア選び・なかま・図鑑・ショップ
+(function () {
+  const $ = id => document.getElementById(id);
+  const PROF = { key: 'chara/professor', color: '#6a8fb0' };
+  const STARTERS = ['emberstego', 'leafraptor', 'aquaptera'];
+
+  function title() {
+    const logo = Art.img('ui/logo'), bg = Art.img('bg/title');
+    if (logo) { $('logo').innerHTML = ''; const im = Game.el('img'); im.src = logo.src; $('logo').append(im); }
+    if (bg) $('title').style.backgroundImage = `url(${bg.src})`;
+    Game.show('title');
+  }
+
+  async function begin() {
+    Sfx.play('tap');
+    if (!Game.S.intro) return intro();
+    museum();
+  }
+
+  async function intro() {
+    Game.show('museum'); renderMuseum();
+    await Game.talk([
+      'ようこそ、ホネホネ博物館へ！ わしは館長のドクター・ルーペじゃ。',
+      'この島の地面には、大昔の生き物の化石が たくさんねむっておる。',
+      '化石を掘り出して、岩をきれいにけずると…わしの機械で ふっかつさせられるのじゃ！',
+      'ところが さいきん「ホネドロ団」という悪いやつらが、化石をぬすんでおってな…',
+      'まずは きみの最初のなかまを えらぼう。この3つの岩のどれかを クリーニングしてみなさい。',
+    ], PROF);
+    const box = $('starter'); box.innerHTML = '';
+    box.append(Game.el('h3', '', 'どの岩をクリーニングする？'));
+    for (const id of STARTERS) {
+      const sp = DATA.species(id);
+      const b = Game.el('button', 'starterRock el-' + sp.el, `<span class="rockIcon"></span><b>${DATA.ELEMENTS[sp.el].name}の気配がする岩</b>`);
+      b.onclick = async () => {
+        box.classList.remove('on');
+        await Game.talk(['ハンマーは 一気に広くわれるが、化石に当たると傷がつく。', 'ドリルは 指でなぞった所を少しずつけずる。化石のまわりは ドリルでていねいに！', '時間内に できるだけ化石を出して「できた！」をおすのじゃ。'], PROF);
+        Clean.start(id, 'head', 'forest', async () => {
+          Game.S.intro = true; Game.save();
+          museum();
+          await Game.talk([`みごとじゃ！ ${sp.name} が きみのなかまになったぞ。`, 'さあ「発掘に行く」から ささやきの森へ行ってみよう。レーダーの反応が強い所を掘るのじゃ！', 'ホネドロ団に会ったら バトルで追いはらってくれ。'], PROF);
+        });
+      };
+      box.append(b);
+    }
+    box.classList.add('on');
+  }
+
+  function museum() { renderMuseum(); Game.show('museum'); }
+  function renderMuseum() {
+    const S = Game.S;
+    $('gold').textContent = S.gold;
+    const bg = Art.img('bg/museum'); if (bg) $('museum').style.backgroundImage = `url(${bg.src})`;
+    $('profImg').src = Art.charaURL('chara/professor', '#6a8fb0');
+    const team = $('teamMini'); team.innerHTML = '';
+    for (const id of S.team) { const im = Game.el('img'); im.src = Art.creatureURL(id); team.append(im); }
+    const revived = DATA.SPECIES.filter(s => Game.isRevived(s.id)).length;
+    $('progress').textContent = `ふっかつ ${revived}/${DATA.SPECIES.length}　クリアしたエリア ${Object.keys(S.cleared).length}/${DATA.AREAS.length}`;
+    const tips = ['同じキャラの 胴・しっぽ・足の化石を見つけると、新しい技をおぼえるぞ。', '火は草に、草は水に、水は火に強いのじゃ。', 'まん中のなかまは 強いが、たくさんこうげきされる。左右は守られておる。', 'スタミナ(ST)はチームでいっしょ。大技は ためてから使うのじゃ。', 'クリーニングの点数が高いほど、ふっかつしたなかまは強くなる。', '同じ化石をもっと高い点数で取り出すと、なかまが強くなるぞ。'];
+    $('profTip').textContent = tips[Math.floor(Math.random() * tips.length)];
+  }
+
+  function areas() {
+    const box = $('areaList'); box.innerHTML = '';
+    DATA.AREAS.forEach((a, i) => {
+      const open = i === 0 || Game.S.cleared[DATA.AREAS[i - 1].id];
+      const b = Game.el('button', 'area' + (open ? '' : ' locked'), `<b>${a.name}</b><small>${open ? (Game.S.cleared[a.id] ? '✔ クリア' : 'ボス: ' + a.boss.name) : '🔒 前のエリアのボスをたおそう'}</small>`);
+      b.style.background = `linear-gradient(135deg, ${a.color}, ${a.ground})`;
+      const ic = Art.img('bg/' + a.id); if (ic) b.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${ic.src})`;
+      b.onclick = () => { if (!open) { Game.toast('まだ行けない！'); return; } if (!Game.S.team.length) { Game.toast('なかまがいないよ'); return; } Sfx.play('tap'); Explore.start(a.id); };
+      box.append(b);
+    });
+    Game.show('areas');
+  }
+
+  // なかま: 3体までチームにえらぶ
+  function team() {
+    const S = Game.S, box = $('teamList'); box.innerHTML = '';
+    const ids = DATA.SPECIES.filter(s => Game.isRevived(s.id)).map(s => s.id);
+    if (!ids.length) box.append(Game.el('p', 'hint', 'まだ なかまがいない'));
+    for (const id of ids) {
+      const sp = DATA.species(id), d = S.dex[id], s = Game.stats(id, d.lv);
+      const inTeam = S.team.indexOf(id);
+      const c = Game.el('div', 'tcard' + (inTeam >= 0 ? ' in' : ''));
+      const im = Game.el('img'); im.src = Art.creatureURL(id);
+      const parts = DATA.PART_ORDER.map(p => `<span class="${d.parts[p] != null ? 'got' : ''}">${DATA.PARTS[p].name}${d.parts[p] != null ? d.parts[p] : ''}</span>`).join('');
+      c.append(im, Game.el('div', 'tinfo', `<b><i class="el el-${sp.el}">${DATA.ELEMENTS[sp.el].name}</i>${sp.name}</b> Lv${d.lv} <small>${sp.role}</small>
+        <div class="stats">HP${s.hp} こうげき${s.atk} ぼうぎょ${s.def} すばやさ${s.spd}</div>
+        <div class="parts">${parts}</div>
+        <div class="moves">${Game.movesOf(id, Game.ownedParts(id).length).map(m => DATA.MOVES[m].name).join('・')}</div>
+        <div class="expbar"><i style="width:${d.exp / Game.expNext(d.lv) * 100}%"></i></div>`),
+      Game.el('div', 'badge', inTeam === 0 ? 'まん中' : inTeam > 0 ? 'チーム' : ''));
+      c.onclick = () => {
+        Sfx.play('tap');
+        const i = S.team.indexOf(id);
+        if (i >= 0) { if (S.team.length > 1) S.team.splice(i, 1); else Game.toast('1体は チームに入れておこう'); }
+        else if (S.team.length < 3) S.team.push(id); else Game.toast('チームは3体まで。先にだれかを外そう');
+        Game.save(); team();
+      };
+      box.append(c);
+    }
+    $('teamOrder').innerHTML = 'チーム：' + (S.team.map((id, i) => `${i === 0 ? '<b>' : ''}${DATA.species(id).name}${i === 0 ? '（まん中）</b>' : ''}`).join(' / ') || 'なし') + '<br><small>タップでチームに入れる・外す。最初に入れたなかまが まん中でスタート</small>';
+    Game.show('team');
+  }
+
+  function dex() {
+    const box = $('dexList'); box.innerHTML = '';
+    for (const sp of DATA.SPECIES) {
+      const d = Game.S.dex[sp.id], rev = Game.isRevived(sp.id), seen = !!d;
+      const c = Game.el('div', 'dcard' + (rev ? '' : ' unk'));
+      const im = Game.el('img'); im.src = Art.creatureURL(sp.id);
+      c.append(im, Game.el('div', '', rev ? `<b>${sp.name}</b><small>${'★'.repeat(sp.rare)}</small><p>${sp.text}</p>` : `<b>${seen ? sp.name : '？？？'}</b><p>${seen ? '頭の化石がまだない' : 'まだ 見つけていない'}</p>`));
+      box.append(c);
+    }
+    Game.show('dex');
+  }
+
+  function shop() {
+    const S = Game.S, box = $('shopList'); box.innerHTML = '';
+    $('shopGold').textContent = S.gold;
+    const owned = { drill2: S.up.drill >= 2, hammer2: S.up.hammer >= 2, time: S.up.time >= 2, radar2: S.up.radar >= 2 };
+    for (const it of DATA.SHOP) {
+      const b = Game.el('button', 'shopItem', `<b>${it.name}</b><small>${it.text}</small><span>${owned[it.id] ? '買った' : it.price + 'G'}</span>`);
+      b.disabled = !!owned[it.id];
+      b.onclick = () => {
+        if (S.gold < it.price) { Game.toast('お金が たりない'); Sfx.play('bad'); return; }
+        S.gold -= it.price;
+        if (it.id === 'drill2') S.up.drill = 2; else if (it.id === 'hammer2') S.up.hammer = 2; else if (it.id === 'time') S.up.time++; else if (it.id === 'radar2') S.up.radar = 2;
+        else Game.toast('なかまが 元気になった！（バトルが終わると いつも全回復するよ）');
+        Game.save(); Sfx.play('found'); shop();
+      };
+      box.append(b);
+    }
+    Game.show('shop');
+  }
+
+  async function boot() {
+    await Art.load();
+    Clean.init(); Explore.init(); Battle.init();
+    $('startBtn').onclick = begin;
+    $('goDig').onclick = areas;
+    $('goTeam').onclick = team;
+    $('goDex').onclick = dex;
+    $('goShop').onclick = shop;
+    document.querySelectorAll('.back').forEach(b => b.onclick = () => { Sfx.play('tap'); museum(); });
+    $('resetBtn').onclick = () => { if (confirm('セーブデータを消して 最初からにする？')) { Game.reset(); location.reload(); } };
+    const ic = Art.img('icon/hammer'); if (ic) document.querySelector('[data-tool=hammer] .ti').style.backgroundImage = `url(${ic.src})`;
+    const id = Art.img('icon/drill'); if (id) document.querySelector('[data-tool=drill] .ti').style.backgroundImage = `url(${id.src})`;
+    title();
+  }
+
+  window.Main = { museum };
+  boot();
+})();
