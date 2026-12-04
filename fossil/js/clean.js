@@ -364,15 +364,34 @@
   }
 
   // ルーペ：指でかくれて見えないので、削っている所を大きくして台のすみに出す
-  const LOUPE_R = 54, LOUPE_ZOOM = 1.6;
+  const LOUPE_R = 50, LOUPE_ZOOM = 1.3;
+  // ルーペの絵の「レンズの穴」（外から届かない透明なところ）の中心と半径を調べる（絵が変わっても合うように）
+  let lensInfo;
+  function lensOf(fr) {
+    if (lensInfo !== undefined) return lensInfo;
+    lensInfo = null;
+    try {
+      const N = 128, [c, g] = cv(N, N); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fr, 0, 0, N, N);
+      const d = g.getImageData(0, 0, N, N).data, out = new Uint8Array(N * N), stack = [];
+      const clear = i => d[i * 4 + 3] < 60;
+      for (let i = 0; i < N; i++) for (const j of [i, (N - 1) * N + i, i * N, i * N + N - 1]) if (clear(j) && !out[j]) { out[j] = 1; stack.push(j); }
+      while (stack.length) { const j = stack.pop(), x = j % N, y = (j - x) / N; for (const [X, Y] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { if (X < 0 || Y < 0 || X >= N || Y >= N) continue; const q = Y * N + X; if (!out[q] && clear(q)) { out[q] = 1; stack.push(q); } } }
+      let n = 0, sx = 0, sy = 0;
+      for (let j = 0; j < N * N; j++) if (!out[j] && clear(j)) { n++; sx += j % N; sy += Math.floor(j / N); }
+      if (n > N * N * 0.03) lensInfo = { x: (sx / n + 0.5) / N, y: (sy / n + 0.5) / N, r: Math.sqrt(n / Math.PI) / N };
+    } catch (e) {}
+    return lensInfo;
+  }
   function drawLoupe(ctx, x, y) {
+    const fr = artImg('ui/loupe'), L = fr && lensOf(fr);
+    // 絵があるときは、レンズの穴がちょうど LOUPE_R になる大きさにして、台の右上におさめる
+    const S = L ? LOUPE_R / L.r : 0;
+    const lx = L ? TW - 6 - (1 - L.x) * S : TW - LOUPE_R - 8, ly = L ? Math.max(LOUPE_R + 6, 6 + L.y * S) : LOUPE_R + 8;
     const sr = LOUPE_R / LOUPE_ZOOM;
-    // 台の右上に固定（どこを削っても動かない）
-    const lx = TW - LOUPE_R - 8, ly = LOUPE_R + 8;
     ctx.save();
-    ctx.beginPath(); ctx.arc(lx, ly + 3, LOUPE_R + 4, 0, 7); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill(); // かげ
-    ctx.beginPath(); ctx.arc(lx, ly, LOUPE_R, 0, 7); ctx.clip();
-    ctx.fillStyle = '#4d6282'; ctx.fillRect(lx - LOUPE_R, ly - LOUPE_R, LOUPE_R * 2, LOUPE_R * 2);
+    if (!L) { ctx.beginPath(); ctx.arc(lx, ly + 3, LOUPE_R + 4, 0, 7); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill(); } // かげ
+    ctx.beginPath(); ctx.arc(lx, ly, LOUPE_R + (L ? 1.5 : 0), 0, 7); ctx.clip(); // レンズの中だけに出す
+    ctx.fillStyle = '#4d6282'; ctx.fillRect(lx - LOUPE_R - 2, ly - LOUPE_R - 2, LOUPE_R * 2 + 4, LOUPE_R * 2 + 4);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(ctx.canvas, (x - sr) * SC, (y - sr) * SC, sr * 2 * SC, sr * 2 * SC, lx - LOUPE_R, ly - LOUPE_R, LOUPE_R * 2, LOUPE_R * 2);
     // ガラスの光
@@ -380,7 +399,7 @@
     gl.addColorStop(0, 'rgba(255,255,255,0.22)'); gl.addColorStop(0.4, 'rgba(255,255,255,0)');
     ctx.fillStyle = gl; ctx.fillRect(lx - LOUPE_R, ly - LOUPE_R, LOUPE_R * 2, LOUPE_R * 2);
     ctx.restore();
-    const fr = artImg('ui/loupe');
+    if (L) { ctx.drawImage(fr, lx - L.x * S, ly - L.y * S, S, S); return; }
     if (fr) { const s = LOUPE_R * 2.5; ctx.drawImage(fr, lx - s / 2, ly - s / 2, s, s); return; }
     // ふち
     ctx.beginPath(); ctx.arc(lx, ly, LOUPE_R, 0, 7);
@@ -425,77 +444,49 @@
     if (R.t > 1.6) { ctx.font = '700 15px "M PLUS Rounded 1c", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(R.t * 5); ctx.fillText('タップで つぎへ', TW / 2, TH - 12); ctx.globalAlpha = 1; }
   }
 
-  // 上の画面：時間の輪・残り秒数・水がたまる岩のシルエット・化石の状態
+  // 上の画面：3つの行に名前をつけて出す（のこり時間・出てきた量・化石の元気）
   function drawInfo(ctx, m) {
     ctx.setTransform(SC, 0, 0, SC, 0, 0);
     ctx.clearRect(0, 0, IW, IH);
     const board = artImg('ui/clean_info');
     if (board) drawFit(ctx, board, 0, 0, IW, IH, true);
-    else { const gr = ctx.createLinearGradient(0, 0, 0, IH); gr.addColorStop(0, '#e9edf2'); gr.addColorStop(1, '#c9d2dc');
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(0, 0, IW, IH, 18); ctx.fill(); }
-    // 時間の輪（上のまん中から時計回りに暗くなる）
-    const N = 90, m0 = 10, m1 = 34, W = IW - m0 * 2, H = IH - m0 * 2, per = 2 * (W + H);
-    const frac = st.left / st.time;
-    for (let i = 0; i < N; i++) {
-      let s = ((i + 0.5) / N * per + W / 2) % per; // 0=左上から、上のまん中スタート
-      let x, y, nx, ny;
-      if (s < W) { x = m0 + s; y = m0; nx = 0; ny = 1; }
-      else if ((s -= W) < H) { x = m0 + W; y = m0 + s; nx = -1; ny = 0; }
-      else if ((s -= H) < W) { x = m0 + W - s; y = m0 + H; nx = 0; ny = -1; }
-      else { s -= W; x = m0; y = m0 + H - s; nx = 1; ny = 0; }
-      const lit = i / N < frac;
-      const hue = 10 + (x / IW) * 80;
-      ctx.strokeStyle = lit ? `hsl(${hue},85%,55%)` : '#6b6b6b';
-      ctx.lineWidth = W / N * 1.3;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + nx * (m1 - m0 - 4), y + ny * (m1 - m0 - 4)); ctx.stroke();
-    }
-    // 中の窓
-    if (!board) { ctx.fillStyle = '#f4f6f9'; ctx.beginPath(); ctx.roundRect(m1, m1, IW - m1 * 2, IH - m1 * 2, 14); ctx.fill();
-    ctx.strokeStyle = '#9aa6b4'; ctx.lineWidth = 2; ctx.stroke(); }
-    // 岩のシルエットと水
-    const bx = m1 + 26, by = m1 + 14, bw = IW - (m1 + 26) * 2, bh = IH - (m1 + 14) * 2;
-    const lvl = by + bh * (1 - m.progress);
-    if (st.lump) { // 岩の絵のシルエットに水がたまる
-      if (!st.silC) { const [c2, g2] = cv(TW, TH); g2.drawImage(st.lump, 0, 0, TW, TH); g2.globalCompositeOperation = 'source-in'; g2.fillStyle = '#56616f'; g2.fillRect(0, 0, TW, TH); st.silC = c2; st.silW = cv(TW, TH); }
-      const [wc, wg2] = st.silW; wg2.setTransform(SC, 0, 0, SC, 0, 0); wg2.globalCompositeOperation = 'source-over'; wg2.clearRect(0, 0, TW, TH); wg2.drawImage(st.silC, 0, 0, TW, TH);
-      wg2.globalCompositeOperation = 'source-atop'; const L = TH * (1 - m.progress);
-      const wgr = wg2.createLinearGradient(0, L, 0, TH); wgr.addColorStop(0, '#5ab4ff'); wgr.addColorStop(1, '#1a5fd0'); wg2.fillStyle = wgr; wg2.fillRect(0, L, TW, TH - L);
-      ctx.drawImage(wc, bx, by, bw, bh);
-    } else {
-    const sil = new Path2D();
-    st.blobPts.forEach(([x, y], i) => { const X = bx + x / TW * bw, Y = by + y / TH * bh; i ? sil.lineTo(X, Y) : sil.moveTo(X, Y); }); sil.closePath();
-    ctx.fillStyle = '#56616f'; ctx.fill(sil);
-    ctx.save(); ctx.clip(sil);
-    const wg = ctx.createLinearGradient(0, lvl, 0, by + bh); wg.addColorStop(0, '#5ab4ff'); wg.addColorStop(1, '#1a5fd0');
-    ctx.fillStyle = wg; ctx.fillRect(bx, lvl, bw, by + bh - lvl);
-    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(bx, lvl, bw, 2);
-    ctx.restore();
-    }
-    // まん中の線と矢印
-    const ly = by + bh * 0.5;
-    ctx.strokeStyle = '#f2c230'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx - 6, ly); ctx.lineTo(bx + bw + 6, ly); ctx.stroke();
-    const arrow = (x, dir) => { ctx.fillStyle = '#ff7a2a'; ctx.strokeStyle = '#7a2a08'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, ly); ctx.lineTo(x - dir * 14, ly - 8); ctx.lineTo(x - dir * 10, ly); ctx.lineTo(x - dir * 14, ly + 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - dir * 16, ly - 6); ctx.lineTo(x - dir * 22, ly); ctx.lineTo(x - dir * 16, ly + 6); ctx.stroke(); };
-    arrow(bx - 2, 1); arrow(bx + bw + 2, -1);
-    // 化石の状態（ホネのギザギザ。傷つくと欠ける）
-    const segs = 8, hx = bx + bw * 0.55, hy = ly + bh * 0.2;
+    else { const gr = ctx.createLinearGradient(0, 0, 0, IH); gr.addColorStop(0, '#f4ead6'); gr.addColorStop(1, '#e6d6b8');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(0, 0, IW, IH, 18); ctx.fill(); }
+    const X0 = 40, X1 = IW - 40, LBW = 128, ink = '#4a2a10';
+    const F = (w, px) => `${w} ${px}px "M PLUS Rounded 1c", sans-serif`;
+    const label = (t, y) => { ctx.font = F(800, 21); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = ink; ctx.fillText(t, X0, y); };
+    const value = (t, y, col) => { ctx.font = F(900, 27); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.lineWidth = 5; ctx.strokeStyle = '#fff8ea'; ctx.strokeText(t, X1, y); ctx.fillStyle = col || ink; ctx.fillText(t, X1, y); };
+    const bar = (x, y, w, h, f, col) => {
+      ctx.fillStyle = 'rgba(74,42,16,0.18)'; ctx.beginPath(); ctx.roundRect(x, y - h / 2, w, h, h / 2); ctx.fill();
+      if (f > 0) { ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(x, y - h / 2, Math.max(h, w * Math.min(1, f)), h, h / 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.roundRect(x + 4, y - h / 2 + 3, Math.max(0, w * Math.min(1, f) - 8), h * 0.28, h * 0.14); ctx.fill(); }
+      ctx.lineWidth = 2.5; ctx.strokeStyle = ink; ctx.beginPath(); ctx.roundRect(x, y - h / 2, w, h, h / 2); ctx.stroke();
+    };
+    const BX = X0 + LBW, BW = X1 - 86 - BX;
+    // 1) のこり時間
+    const left = st.phase === 'count' ? st.time : Math.max(0, st.left), frac = left / st.time;
+    const tcol = frac > 0.5 ? '#4cbf3a' : frac > 0.2 ? '#f2b02a' : '#e8402a';
+    const y1 = 60;
+    label('のこり時間', y1);
+    const blink = st.left < 10 && st.phase === 'play' && Math.floor(performance.now() / 250) % 2;
+    bar(BX, y1, BW, 24, frac, blink ? '#ffb0a0' : tcol);
+    value(Math.ceil(left) + '秒', y1, frac > 0.2 ? ink : '#d0281a');
+    // 2) 出てきた（化石が見えた量）
+    const y2 = 116;
+    label('出てきた', y2);
+    bar(BX, y2, BW, 24, m.exposed, '#3a9ae8');
+    value(Math.round(m.exposed * 100) + '%', y2);
+    // 3) 化石の元気（傷つくとホネが欠ける）
+    const y3 = 172, segs = 8, gap = BW / segs;
+    label('化石の元気', y3);
     const bOn = artImg('icon/bone_on'), bOff = artImg('icon/bone_off');
-    if (bOn && bOff) for (let i = 0; i < segs; i++) ctx.drawImage(m.health > i / segs + 0.001 ? bOn : bOff, hx - 14 + i * 16, hy - 9, 18, 18);
-    else for (let i = 0; i < segs; i++) {
-      const on = m.health > i / segs + 0.001;
-      ctx.fillStyle = on ? '#ffffff' : 'rgba(255,255,255,0.18)'; ctx.strokeStyle = on ? '#8a94a3' : 'rgba(0,0,0,0)'; ctx.lineWidth = 1;
-      const x = hx + i * 14;
-      ctx.beginPath(); ctx.moveTo(x, hy); ctx.lineTo(x + 7, hy - 7); ctx.lineTo(x + 14, hy); ctx.lineTo(x + 7, hy + 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < segs; i++) {
+      const on = m.health > i / segs + 0.001, cx = BX + gap * (i + 0.5);
+      if (bOn && bOff) { const z = Math.min(30, gap + 4); ctx.drawImage(on ? bOn : bOff, cx - z / 2, y3 - z / 2, z, z); }
+      else { ctx.fillStyle = on ? '#fff8ea' : 'rgba(74,42,16,0.15)'; ctx.strokeStyle = on ? ink : 'rgba(74,42,16,0.3)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(cx - gap * 0.4, y3 - 6, gap * 0.8, 12, 6); ctx.fill(); ctx.stroke(); }
     }
-    if (!(bOn && bOff)) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(hx - 8, hy, 9, 6, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a94a3'; ctx.stroke(); }
-    // 残り秒数
-    const sec = String(Math.max(0, Math.ceil(st.phase === 'count' ? st.time : st.left))).padStart(2, '0');
-    const tp = artImg('ui/timer_plate');
-    if (tp) drawFit(ctx, tp, IW / 2 - 56, -6, 112, 56);
-    else { ctx.fillStyle = '#dfe5ec'; ctx.beginPath(); ctx.roundRect(IW / 2 - 40, 2, 80, 40, 8); ctx.fill(); }
-    ctx.font = '900 36px "M PLUS Rounded 1c", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 6; ctx.strokeStyle = '#7a3a08'; ctx.strokeText(sec, IW / 2, 23);
-    const ng = ctx.createLinearGradient(0, 5, 0, 40); ng.addColorStop(0, '#ffe066'); ng.addColorStop(1, st.left < 15 ? '#ff3a2a' : '#ff8a1a');
-    ctx.fillStyle = ng; ctx.fillText(sec, IW / 2, 23);
+    value(Math.round(m.health * 100) + '%', y3, m.health > 0.6 ? ink : '#d0281a');
   }
 
   // ---------- 毎フレーム ----------

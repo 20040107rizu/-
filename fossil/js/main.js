@@ -147,6 +147,9 @@
     $('resetBtn').onclick = () => { if (confirm('セーブデータを消して 最初からにする？')) { Game.reset(); location.reload(); } };
     Art.applyUI();
     title();
+    // 文字（フォント）がそろうまで少し待ってから画面を出す
+    await Promise.race([document.fonts ? document.fonts.ready : null, new Promise(r => setTimeout(r, 1500))]);
+    requestAnimationFrame(() => document.documentElement.classList.remove('booting'));
   }
 
   window.Main = { museum };

@@ -27,7 +27,7 @@
   function fetchKeys(keys) {
     return Promise.all(keys.map(k => imgs[k] ? null : new Promise(res => {
       const im = new Image();
-      im.onload = () => { imgs[k] = im; res(); };
+      im.onload = () => { imgs[k] = im; (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(res); }; // 先に絵をひらいておく（出すときにちらつかない）
       im.onerror = () => res();
       im.src = `art/${k}.png`;
     })));
