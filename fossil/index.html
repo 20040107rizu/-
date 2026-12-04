@@ -140,6 +140,11 @@
 <script src="js/main.js"></script>
 <script>
 // ホーム画面に追加したアプリで、電波がなくても開けるようにする（claude.ai のプレビューでは使わない）
+// iPhone のダブルタップ・ピンチでのズームと、長おしの文字選択を止める（名前の入力らんは別）
+document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, { passive: false });
+document.addEventListener('selectstart', function (e) { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
+document.addEventListener('contextmenu', function (e) { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 </body>

@@ -290,3 +290,13 @@ canvas.card { width: min(78vw, 300px); aspect-ratio: 2 / 3; border-radius: 16px;
 .look.gem.locked.buy img { filter: brightness(.75); }
 .look.gem.buy small { color: #ffe26a; font-weight: bold; }
 #titleGet .tgLook { margin: 4px 0 0; padding: 8px 14px; background: #fff8ea; color: #3a2a1a; border: 3px solid #5a3f28; border-radius: 12px; font-weight: bold; line-height: 1.5; } #titleGet .tgLook small { font-weight: normal; }
+
+/* スマホ: 連打でズームしない・長おしで文字選択やルーペが出ない */
+* { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+html, body { -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
+canvas { touch-action: none; }
+input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-callout: default; }
+.rockIcon.art { width: 64px; height: 52px; border: none; border-radius: 0; background: center / contain no-repeat; }
+/* お知らせは 出ていない時は 画面の外に かくす（上のほうに 少し見えていた） */
+#toast { transform: translate(-50%, calc(-100% - 40px)); opacity: 0; transition: transform .25s, opacity .25s; top: calc(env(safe-area-inset-top) + 12px); }
+#toast.on { opacity: 1; }

@@ -41,11 +41,13 @@
     box.append(Game.el('h3', '', 'どの岩をクリーニングする？'));
     for (const id of STARTERS) {
       const sp = DATA.species(id);
-      const b = Game.el('button', 'starterRock el-' + sp.el, `<span class="rockIcon"></span><b>${DATA.ELEMENTS[sp.el].name}の気配がする岩</b>`);
+      const area = { fire: 'volcano', leaf: 'forest', water: 'coast' }[sp.el] || 'forest'; // 気配に合う場所の岩
+      const rk = Art.img(`rock/${area}_1`);
+      const b = Game.el('button', 'starterRock el-' + sp.el, `<span class="rockIcon${rk ? ' art' : ''}"${rk ? ` style="background-image:url(${rk.src})"` : ''}></span><b>${DATA.ELEMENTS[sp.el].name}の気配がする岩</b>`);
       b.onclick = async () => {
         box.classList.remove('on');
         await Game.talk(['岩の中の化石を、道具で ていねいに 取り出すのじゃ。', 'やり方は 相棒のホネッピが 教えてくれる。ゆっくりで いいぞ！'], PROF);
-        Clean.start(id, 'head', 'forest', async () => {
+        Clean.start(id, 'head', area, async () => {
           if (!Game.isRevived(id)) { // こわしてしまったら、もう一度
             await Game.talk(['おっと、こわれてしまったか…。だいじょうぶ、岩は まだあるぞ。もう一度 やってみよう！'], PROF);
             return intro();
