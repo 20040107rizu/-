@@ -98,7 +98,7 @@
   // 見た目。need: 使えるようになる称号（null は最初から）
   const AVATARS = [
     { id: 'player', key: 'chara/player', name: '探検家', need: null },
-    { id: 'av_girl', key: 'chara/av_girl', name: '探検家（ガール）', need: null },
+    { id: 'av_girl', key: 'chara/av_girl', name: '探検家（ガール）', need: 'rev1' },
     { id: 'av_ranger', key: 'chara/av_ranger', name: '森のレンジャー', need: 'area_forest' },
     { id: 'av_diver', key: 'chara/av_diver', name: '海のダイバー', need: 'area_coast' },
     { id: 'av_fire', key: 'chara/av_fire', name: '火山の防火服', need: 'area_volcano' },

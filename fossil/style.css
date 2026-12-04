@@ -289,3 +289,4 @@ canvas.card { width: min(78vw, 300px); aspect-ratio: 2 / 3; border-radius: 16px;
 .look.gem { background: linear-gradient(160deg, #6a3fa088, #1a2a6a88); }
 .look.gem.locked.buy img { filter: brightness(.75); }
 .look.gem.buy small { color: #ffe26a; font-weight: bold; }
+#titleGet .tgLook { margin: 4px 0 0; padding: 8px 14px; background: #fff8ea; color: #3a2a1a; border: 3px solid #5a3f28; border-radius: 12px; font-weight: bold; line-height: 1.5; } #titleGet .tgLook small { font-weight: normal; }

@@ -32,28 +32,19 @@
     });
   }
 
-  // ---------- 名前と見た目 ----------
+  // ---------- 名前（見た目は あとで エリアクリア・称号・お店で 増えていく） ----------
   function nameEntry() {
     return new Promise(res => {
       const m = Meta.ensure();
       const box = $('nameBox'); box.innerHTML = '';
-      box.append(Game.el('h3', '', '隊員の 名前と見た目を 決めよう'));
+      box.append(Game.el('h3', '', '隊員の 名前を 決めよう'));
       const inp = Game.el('input'); inp.maxLength = 8; inp.placeholder = 'なまえ（8文字まで）'; inp.value = m.name || '';
       box.append(inp, Game.el('p', 'hint', 'ランキングで 友だちに見える名前だよ。本名は 入れないでね'));
-      const grid = Game.el('div', 'lookGrid two');
-      let pick = m.avatar || 'player';
-      for (const a of META.AVATARS.filter(a => !a.need)) {
-        const im = Art.img(a.key) || Art.img('chara/player');
-        const b = Game.el('button', 'look' + (pick === a.id ? ' on' : ''), `${im ? `<img src="${im.src}" alt="">` : ''}<small>${a.name}</small>`);
-        b.onclick = () => { pick = a.id; Sfx.play('tap'); grid.querySelectorAll('.look').forEach(x => x.classList.toggle('on', x === b)); };
-        grid.append(b);
-      }
-      box.append(grid);
       const ok = Game.el('button', 'big', 'これで決定！');
       ok.onclick = () => {
         const n = inp.value.trim().slice(0, 8);
         if (!n) { Game.toast('名前を 入れてね'); inp.focus(); return; }
-        m.name = n; m.avatar = pick; Game.save(); Sfx.play('found');
+        m.name = n; Game.save(); Sfx.play('found');
         box.classList.remove('on'); res();
       };
       box.append(ok);

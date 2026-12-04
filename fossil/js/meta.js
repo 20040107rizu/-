@@ -57,15 +57,18 @@
     if (showing || !queue.length) return;
     // 会話やチュートリアルの最中はあとで
     const scr = document.querySelector('.screen.on');
-    if (document.getElementById('talk').classList.contains('on') || (window.Tut && Tut.active) || !scr || /^(clean|battle|explore|opening)$/.test(scr.id) || document.getElementById('revive').classList.contains('on')) { setTimeout(popNext, 800); return; }
+    if (document.getElementById('talk').classList.contains('on') || (window.Tut && Tut.active) || !scr || /^(title|clean|battle|explore|opening)$/.test(scr.id) || document.getElementById('revive').classList.contains('on')) { setTimeout(popNext, 800); return; }
     showing = true;
     const t = queue.shift(), box = $('titleGet');
     const head = Art.img('ui/title_get');
     box.innerHTML = `<div class="tgHead">${head ? `<img src="${head.src}" alt="称号ゲット！">` : '称号ゲット！'}</div>`;
     box.append(plateEl(t, true), Game.el('p', 'tgDesc', t.desc));
+    // この称号で 使えるようになった見た目
+    const looks = [...META.AVATARS.map(x => ['アバター', x]), ...META.CARD_BGS.map(x => ['カードの背景', x]), ...META.FRAMES.map(x => ['カードの枠', x])].filter(([, x]) => x.need === t.id);
+    if (looks.length) box.append(Game.el('p', 'tgLook', '✨ 着せかえ が ふえた！<br>' + looks.map(([k, x]) => `${k}「${x.name}」`).join('<br>') + '<br><small>プロフィールの「着せかえ」で 変えられるよ</small>'));
     box.className = 'on'; Sfx.play('win');
     const close = () => { box.className = ''; box.onclick = null; showing = false; setTimeout(popNext, 250); };
-    box.onclick = close; setTimeout(() => { if (showing && box.className === 'on') close(); }, 2600);
+    box.onclick = close; setTimeout(() => { if (showing && box.className === 'on') close(); }, looks.length ? 5000 : 2600);
   }
   // 称号の札（DOM）
   function plateEl(t, big) {
