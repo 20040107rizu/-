@@ -118,5 +118,40 @@ module.exports = (add, STYLE, STRETCH) => {
   add('chara/tower_keeper.png', `${STYLE.person} The tower keeper of the gang of fossil thieves: a big strong person in purple armor decorated with fossil bones, a dinosaur-skull-shaped helmet, holding a giant key and a club, dramatic pose (cool, kid-friendly, not scary).`);
   add('ui/login_bonus.png', `${STYLE.text} The Japanese words 「ログインボーナス」 with a small gift box and sparkles. Wide image 1536x1024.`);
   add('ui/ev_winter2026.png', `Event banner for a kids' fossil-digging adventure RPG: the Japanese words 「冬の氷河まつり」 in big chunky rounded icy-blue letters with a thick dark-navy outline and snow on top, next to a fluffy white feathered T-rex wearing a red scarf, snowflakes, ice crystals and festival lanterns. Bright cel-shaded style. Wide image 1536x512 (3:1). Background fully transparent outside the banner shape. The letters must be EXACTLY as written.`);
+  // ---------- 季節イベント（限定の衣装・特別衣装・カードの背景・バナー） ----------
+  const EVC = {
+    ev_winter2: 'A kid in a dazzling aurora costume: a flowing cape that shimmers green-pink-blue like the northern lights, a white fur-trimmed outfit with ice-crystal ornaments, a small crown of ice crystals, holding a staff with a glowing snowflake.',
+    ev_valentine: 'A kid chocolatier: a cute brown-and-pink pastry chef outfit with a heart-pattern apron, a puffy chef hat with a small heart, holding a whisk and a heart-shaped chocolate box.',
+    ev_valentine2: 'A kid in a royal heart costume: a pink-and-red outfit with golden heart ornaments, a short cape with heart patterns, a small heart tiara-crown, holding a heart-topped scepter (can suit a prince or a princess).',
+    ev_spring: 'A kid on a cherry-blossom picnic: a light pink spring jacket with petal patterns, a straw hat with a cherry blossom, a picnic basket, petals floating around.',
+    ev_spring2: 'A kid cherry-blossom spirit: a flowing pink-and-white outfit made of petals, cherry-blossom hair ornaments, light floating petals and soft sparkles around, gentle magical pose.',
+    ev_rainy: 'A kid in a frog-style raincoat: a bright green raincoat with a cute frog-face hood, yellow rain boots, holding a blue umbrella with raindrops.',
+    ev_rainy2: 'A kid rainbow wizard: a purple-blue robe decorated with hydrangea flowers and raindrop gems, a pointy hat with a small rainbow arching over it, holding a staff that sprinkles rainbow light.',
+    ev_summer: 'A kid on a summer beach: a colorful tropical shirt over swim shorts, sunglasses on the head, a striped float ring around the waist, holding a shovel and a starfish.',
+    ev_summer2: 'A kid in a festival yukata (a light summer kimono) with a firework pattern in navy blue and orange, a fan in one hand and a small paper lantern in the other, a few fireworks sparkles behind.',
+    ev_moon: 'A kid moon-viewing explorer: a navy outfit with silver star patterns, a rabbit-ear hood, holding a small telescope and a plate of round white rice dumplings.',
+    ev_moon2: 'A kid moon royal: a flowing silver-white robe with crescent-moon ornaments, a small crescent moon crown, glowing pale gold light, elegant pose (can suit a prince or a princess).',
+    ev_halloween: 'A kid in a Halloween witch costume: a purple-and-orange outfit, a big pointy hat with a pumpkin badge, a small broom, a jack-o-lantern candy bucket. Cute, not scary.',
+    ev_halloween2: 'A kid wearing a full-body cute ghost-dinosaur onesie costume: pale purple, softly see-through looking fabric, a spiky sail on the back, the kid\'s face visible in the hood. Funny and cute, not scary.',
+  };
+  for (const [id, v] of Object.entries(EVC)) add(`chara/${id}.png`, `${STYLE.person} ${v} Same body proportions and art style as the hero (chara/player).`);
+  const EVBG = {
+    ev_valentine: 'A sweet chocolate shop: shelves of heart-shaped chocolates, pink ribbons, floating hearts and soft warm light.',
+    ev_spring: 'A road lined with cherry trees in full bloom, pink petals falling, blue spring sky.',
+    ev_rainy: 'A rainy garden full of blue and purple hydrangeas, raindrops, a rainbow appearing in the sky.',
+    ev_summer: 'A summer night beach with big colorful fireworks in the sky reflecting on the sea.',
+    ev_moon: 'A huge golden full moon over quiet grass fields at night, with pampas grass and stars.',
+    ev_halloween: 'A cute Halloween night: glowing jack-o-lanterns, purple sky, friendly ghosts and a big moon. Kid-friendly, not scary.',
+  };
+  for (const [id, v] of Object.entries(EVBG)) add(`card/bg_${id}.png`, `${CARD} Theme: ${v}`);
+  const EVBN = {
+    valentine: ['チョコっと化石フェア', 'chocolate-brown letters with a pink outline and small hearts', 'a velociraptor with chocolate-brown feathers and a pink heart crest, heart-shaped chocolates and ribbons'],
+    spring: ['春の花ふぶき祭', 'pink letters with a white outline and cherry petals on them', 'a parasaurolophus with a cherry-blossom crest, falling petals'],
+    rainy: ['あじさい雨まつり', 'blue-purple letters with a navy outline and raindrops', 'a stegosaurus with hydrangea-flower plates, raindrops and a rainbow'],
+    summer: ['夏の海と花火まつり', 'bright orange-yellow letters with a navy outline', 'a plesiosaur with a striped float ring, fireworks and sea splashes'],
+    moon: ['お月見まつり', 'pale gold letters with a dark-navy outline', 'a pteranodon with a crescent-moon crest flying in front of a big full moon, pampas grass'],
+    halloween: ['ハロウィン化石ナイト', 'orange letters with a purple outline', 'an ankylosaurus with a jack-o-lantern tail club, cute friendly ghosts and bats'],
+  };
+  for (const [id, [txt, col, pic]] of Object.entries(EVBN)) add(`ui/ev_${id}.png`, `Event banner for a kids' fossil-digging adventure RPG: the Japanese words 「${txt}」 in big chunky rounded ${col}, next to ${pic}. Bright cel-shaded style. Wide image 1536x512 (3:1). Background fully transparent outside the banner shape. The letters must be EXACTLY as written.`);
   add('ui/levelup_star.png', `${STYLE.fx} A burst of golden light with a big shining five-pointed star in the center and small stars flying outward (power-up effect).`);
 };

@@ -139,9 +139,10 @@
     const box = $('dexList'); box.innerHTML = '';
     for (const sp of DATA.SPECIES) {
       const d = Game.S.dex[sp.id], rev = Game.isRevived(sp.id), seen = !!d;
+      const evName = sp.home === 'event' ? ((DATA.EVENT_THEMES.find(t => t.theme === sp.ev) || {}).name || 'イベント') : '';
       const c = Game.el('div', 'dcard' + (rev ? '' : ' unk'));
       const im = Game.el('img'); im.src = rev ? Art.myURL(sp.id) : Art.creatureURL(sp.id);
-      c.append(im, Game.el('div', '', rev ? `<b>${sp.name}${d.shiny ? ' ✨' : ''}</b><small>${'★'.repeat(sp.rare)}${sp.home === 'event' ? ' 🎉イベント限定' : ''}</small><p>${sp.text}</p>` : `<b>${seen ? sp.name : '？？？'}</b><p>${seen ? '頭の化石がまだない' : 'まだ 見つけていない'}</p>`));
+      c.append(im, Game.el('div', '', rev ? `<b>${sp.name}${d.shiny ? ' ✨' : ''}</b><small>${'★'.repeat(sp.rare)}${evName ? ' 🎉イベント限定' : ''}</small><p>${sp.text}</p>` : `<b>${seen ? sp.name : '？？？'}</b><p>${seen ? '頭の化石がまだない' : evName ? `🎉「${evName}」で 出てくる` : 'まだ 見つけていない'}</p>`));
       box.append(c);
     }
     Game.show('dex');

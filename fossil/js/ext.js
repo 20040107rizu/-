@@ -12,25 +12,35 @@
   const sp = id => DATA.species(id);
 
   // ---------- イベント（events.json。なければ この中の一覧） ----------
-  let EVENTS = [
-    { id: 'winter2026', name: '冬の氷河まつり', start: '2026-12-01', end: '2027-01-12', area: 'glacier',
-      text: 'イベント限定の「ユキレックス」が どのエリアにも 出てくる！ 色ちがいが 出やすい・バトルのお金が 1.5ばい。ポイントを あつめて 限定の衣装・カードの背景・称号を もらおう。',
-      species: ['snowrex'], bonus: { shiny: 2, gold: 1.5 },
-      rewards: [{ pts: 100, gold: 500 }, { pts: 300, ufrag: 5 }, { pts: 600, title: 'ev_winter2026' }, { pts: 1000, look: 'ev_winter' }, { pts: 1500, look: 'bg_ev_winter' }, { pts: 2500, charm: 1 }, { pts: 4000, ufrag: 20 }] },
-  ];
+  // 毎年の イベント（data.js の EVENT_THEMES）。events.json で 日にちを かえたり（同じ id）、とめたり（off: true）、たしたりできる
+  const rewardsOf = t => [{ pts: 100, gold: 500 }, { pts: 300, ufrag: 5 }, { pts: 600, title: t.title[0] }, { pts: 1000, look: t.look[0] }, { pts: 1500, look: 'bg_' + t.bg[0] }, { pts: 2500, charm: 1 }, { pts: 3000, look: t.look2[0] }, { pts: 4000, ufrag: 20 }];
+  function fill(e) {
+    const t = DATA.EVENT_THEMES.find(x => x.theme === e.theme);
+    if (!t) return e;
+    return Object.assign({ name: t.name, area: t.area, text: t.text, species: t.species, bonus: t.bonus, banner: t.banner || 'ui/ev_' + t.theme, rewards: rewardsOf(t) }, e);
+  }
+  let EVENTS = DATA.eventsOf(2026, 2030).map(fill);
   function active() {
     const now = Date.now();
-    return EVENTS.find(e => now >= new Date(e.start + 'T00:00:00').getTime() && now < new Date(e.end + 'T00:00:00').getTime() + 864e5) || null;
+    return EVENTS.find(e => !e.off && now >= new Date(e.start + 'T00:00:00').getTime() && now < new Date(e.end + 'T00:00:00').getTime() + 864e5) || null;
+  }
+  // つぎの イベント（開催中で なければ 見せる）
+  function next() {
+    const now = Date.now();
+    return EVENTS.filter(e => !e.off && new Date(e.start + 'T00:00:00').getTime() > now).sort((a, b) => a.start < b.start ? -1 : 1)[0] || null;
   }
   async function loadEvents() {
-    try { const r = await fetch('events.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (Array.isArray(j) && j.length) EVENTS = j; } } catch (e) {}
+    try {
+      const r = await fetch('events.json', { cache: 'no-cache' });
+      if (r.ok) { const j = await r.json(); if (Array.isArray(j)) for (const e0 of j) { const e = fill(e0), i = EVENTS.findIndex(x => x.id === e.id); if (i >= 0) EVENTS[i] = fill(Object.assign({}, EVENTS[i], e0)); else EVENTS.unshift(e); } }
+    } catch (e) {}
   }
   function evState(ev) { const x = X(); return (x.ev[ev.id] = x.ev[ev.id] || { pts: 0, got: {} }); }
   function addPts(n) { const ev = active(); if (!ev) return; evState(ev).pts += n; }
   // 掘れるキャラ: イベント中は 限定キャラも出る
   function table(area) {
     const ev = active(), t = area.table.slice();
-    if (ev && ev.species) for (const id of ev.species) if (sp(id)) t.push([id, ev.area && ev.area !== area.id ? 2 : 4]);
+    if (ev && ev.species) for (const id of ev.species) if (sp(id)) t.push([id, sp(id).rare >= 4 ? 1 : ev.area && ev.area !== area.id ? 2 : 4]);
     return t;
   }
   const goldMul = () => { const ev = active(); return (ev && ev.bonus && ev.bonus.gold) || 1; };
@@ -228,6 +238,7 @@
     for (const [e, n] of [['fire', '火'], ['leaf', '草'], ['water', '水'], ['none', '無']]) G.push({ id: 'el_' + e, name: `${n}の なかま ぜんぶ`, list: all.filter(s => s.el === e), r: { gold: 2000, ufrag: 8, charm: 1 } });
     G.push({ id: 'legend', name: '★4（伝説）ぜんぶ', list: all.filter(s => s.rare >= 4), r: { gold: 3000, ufrag: 10, charm: 1 } });
     G.push({ id: 'full', name: '図鑑 ぜんぶ', list: all, r: { gold: 10000, ufrag: 30, charm: 2 } });
+    for (const t of DATA.EVENT_THEMES) G.push({ id: 'ev_' + t.theme, name: `🎉${t.name}の なかま`, list: t.species.map(sp).filter(Boolean), r: { gold: 2000, ufrag: 8, charm: 1 } });
     G.push({ id: 'shiny10', name: '色ちがい 10体', list: all, shiny: 10, r: { gold: 3000, charm: 1 } });
     return G;
   }
@@ -252,10 +263,21 @@
   function eventPanel() {
     const ev = active(); if (!ev) return;
     const s = evState(ev), box = $('extBox'); box.innerHTML = '';
-    const head = Art.img('ui/ev_' + ev.id);
+    const head = Art.img(ev.banner || 'ui/ev_' + ev.id);
     box.append(head ? Object.assign(Game.el('img', 'extHead'), { src: head.src }) : Game.el('h3', '', '🎉 ' + ev.name));
     const left = Math.max(0, Math.ceil((new Date(ev.end + 'T23:59:59') - Date.now()) / 864e5));
     box.append(Game.el('p', 'hint', `${ev.start.replace(/-/g, '/')} 〜 ${ev.end.replace(/-/g, '/')}（のこり ${left}日）<br>${ev.text}`));
+    // 限定の恐竜
+    const row0 = Game.el('div', 'evSp');
+    for (const id of ev.species || []) {
+      const c = sp(id); if (!c) continue;
+      const rev = Game.isRevived(id), d = Game.S.dex[id];
+      const it = Game.el('div', 'evSpOne' + (rev ? '' : ' unk'));
+      const im = Game.el('img'); im.src = rev ? Art.myURL(id) : Art.creatureURL(id);
+      it.append(im, Game.el('small', '', `${'★'.repeat(c.rare)}<br><b>${rev || d ? c.name : '？？？'}</b><br>${rev ? 'ふっかつ ずみ' : c.rare >= 4 ? 'めったに 出ない！' : 'どのエリアにも 出る'}`));
+      row0.append(it);
+    }
+    box.append(row0);
     box.append(Game.el('p', 'evPts', `いまの ポイント <b>${s.pts}</b>pt <small>（クリーニング10・大成功+10・限定キャラ+30・バトル5・アジト10・ミッション20）</small>`));
     for (const r of ev.rewards) {
       const done = s.pts >= r.pts, got = !!s.got[r.pts];
@@ -294,9 +316,16 @@
   function museum() {
     const ev = active(), b = $('evBanner');
     if (b) {
-      b.style.display = ev ? '' : 'none';
+      const nx = ev ? null : next();
+      b.style.display = ev || nx ? '' : 'none';
+      b.classList.toggle('soon', !ev);
+      if (nx) {
+        const [, m, d] = nx.start.split('-').map(Number);
+        b.innerHTML = `<b>🗓 つぎのイベント「${nx.name}」</b><small>${m}/${d} から・限定の恐竜と 衣装が 手に入る</small>`;
+        b.onclick = () => { Sfx.play('tap'); Game.toast(`「${nx.name}」は ${m}/${d} から！`); };
+      }
       if (ev) {
-        const art = Art.img('ui/ev_' + ev.id);
+        const art = Art.img(ev.banner || 'ui/ev_' + ev.id);
         b.innerHTML = art ? `<img src="${art.src}" alt="${ev.name}"><span>${evState(ev).pts}pt</span>` : `<b>🎉 ${ev.name} 開催中！</b><small>${evState(ev).pts}pt・タップで ごほうびを見る</small>`;
         b.onclick = () => { Sfx.play('tap'); eventPanel(); };
       }
@@ -313,5 +342,5 @@
     $('compBtn').onclick = () => { Sfx.play('tap'); comp(); };
   }
 
-  window.Ext = { init, active, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
+  window.Ext = { init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
 })();

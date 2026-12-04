@@ -281,6 +281,19 @@
     ['pelagornis', 'ライメイペラゴル', 'none', 4, 'アタッカー', 'bird', 'sky', 'a pelagornis, a giant seabird with bony tooth-like spikes on its beak, storm-gray feathers crackling with small lightning sparks', 'かみなり雲を つれてくる 伝説の巨鳥。'],
     // ---- イベント限定（events.json の期間だけ 出てくる） ----
     ['snowrex', 'ユキレックス', 'water', 3, 'アタッカー', 'dino', 'event', 'a fluffy white feathered tyrannosaurus with ice-blue crystal spikes on its back, frosty breath and a cozy red winter scarf', '冬の氷河まつりにだけ あらわれる ふしぎな雪の恐竜。'],
+    ['auroraquetz', 'オーロラケツァル', 'water', 4, 'スピード', 'flyer', 'event', 'a majestic quetzalcoatlus, a giant pterosaur whose huge wings shimmer with flowing green-pink-blue aurora light, ice crystals on its crest', '冬の夜空に オーロラを えがく 伝説の翼竜。'],
+    ['chocoraptor', 'チョコラプトル', 'fire', 3, 'スピード', 'dino', 'event', 'a velociraptor with glossy chocolate-brown feathers, a pink heart-shaped crest and a little ribbon on its tail', 'あまい かおりの 羽毛で 走りまわる。'],
+    ['heartcera', 'ハートケラトプス', 'leaf', 4, 'ヒーラー', 'dino', 'event', 'a triceratops with a big pink heart-shaped frill decorated with small flowers, gentle eyes and soft rosy-green skin', 'ハートの えりかざりで みんなを なかよくする 伝説の恐竜。'],
+    ['sakurasaur', 'サクラロフス', 'leaf', 3, 'サポート', 'dino', 'event', 'a parasaurolophus whose long head crest blooms with pink cherry blossoms, petals drifting around it, light green and pink skin', 'トサカを ならすと 桜ふぶきが まいあがる。'],
+    ['hanamibrachio', 'ハナミブラキオ', 'leaf', 4, 'タンク', 'dino', 'event', 'a gentle giant brachiosaurus with a whole blooming cherry tree growing on its back, pink petals falling, soft green skin', 'せなかに 満開の桜を のせて歩く 伝説の巨大恐竜。'],
+    ['ajisaistego', 'アジサイステゴ', 'water', 3, 'タンク', 'dino', 'event', 'a stegosaurus whose back plates are round clusters of blue and purple hydrangea flowers, raindrops shining on them', '雨がふると せなかの 花が きれいに さく。'],
+    ['amagumosa', 'アマグモモササ', 'water', 4, 'アタッカー', 'marine', 'event', 'a mighty mosasaurus with a small dark raincloud above its head, fins glowing with a rainbow edge, splashing raindrops', '雨雲を つれて 泳ぐ 伝説の海の王者。'],
+    ['natsuplesio', 'ナツプレシオ', 'water', 3, 'スピード', 'marine', 'event', 'a cheerful plesiosaur with a striped summer float ring around its long neck, sunny turquoise skin and sparkling splashes', '夏の海で いちばん はしゃぐ 首長竜。'],
+    ['hanabirex', 'ハナビレックス', 'fire', 4, 'アタッカー', 'dino', 'event', 'a powerful tyrannosaurus with colorful fireworks bursting from the spikes on its back, glowing orange-gold scales', 'ほえると 夜空に 大きな花火が あがる 伝説の恐竜。'],
+    ['tsukimiptera', 'ツキミプテラ', 'none', 3, 'スピード', 'flyer', 'event', 'a pteranodon with a silver crescent-moon-shaped crest, pale lavender wings with tiny star patterns', '満月の夜に 月へ むかって とぶ。'],
+    ['moonmammo', 'ツキミマンモス', 'none', 4, 'タンク', 'mammal', 'event', 'a big fluffy white mammoth with softly glowing moonlight tusks, a crescent moon mark on its forehead and silver fur', '月の光を あびて かがやく 伝説のマンモス。'],
+    ['pumpkylo', 'カボチャンキロ', 'fire', 3, 'タンク', 'dino', 'event', 'an ankylosaurus with a cute carved jack-o-lantern pumpkin as its tail club, orange glow, dark green armor', 'しっぽの カボチャが 夜に ぼんやり 光る。'],
+    ['ghostspino', 'ゴーストスピノ', 'none', 4, 'アタッカー', 'dino', 'event', 'a spinosaurus that is softly see-through and glowing pale purple like a friendly ghost, wisps of light floating from its sail', 'ハロウィンの夜だけ すがたを あらわす 伝説のゆうれい恐竜。'],
   ];
   // 最初の13体の体のつくりと、すむエリア
   const FIRST = { flarex: ['dino', 'volcano'], emberstego: ['dino', 'volcano'], magmaspino: ['dino', 'volcano'], leafraptor: ['dino', 'forest'], greenceratops: ['dino', 'forest'], clubankylo: ['dino', 'forest'], tallbrachio: ['dino', 'forest'], aquaptera: ['flyer', 'coast'], spiralmonite: ['shell', 'coast'], wavemosa: ['marine', 'coast'], tundramammo: ['mammal', 'glacier'], kibasmilo: ['mammal', 'glacier'], trilobee: ['bug', 'all'] };
@@ -389,7 +402,36 @@
     ['fx/heal', 'fx', '回復'], ['fx/guard', 'fx', 'ぼうぎょ'],
   ];
 
-  const DATA = { ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, UI_ART };
+  // イベント（毎年 同じ時期に くりかえす）。species: 限定の恐竜（★3 と ★4）
+  // title / look（衣装）/ look2（特別衣装）/ bg（カードの背景）: ポイントの ごほうび
+  const EVENT_THEMES = [
+    { theme: 'winter', name: '冬の氷河まつり', from: '12-01', to: '01-12', area: 'glacier', species: ['snowrex', 'auroraquetz'], bonus: { shiny: 2, gold: 1.5 },
+      text: '雪の恐竜と オーロラの翼竜が あらわれる！ 色ちがいが 出やすい・バトルのお金が 1.5ばい。',
+      title: ['ev_winter2026', '雪まつりの勇者'], look: ['ev_winter', '雪まつりの隊員'], look2: ['ev_winter2', 'オーロラの 使者'], bg: ['ev_winter', '雪まつり', ['#e8f6ff', '#7ab0e0']], banner: 'ui/ev_winter2026' },
+    { theme: 'valentine', name: 'チョコっと化石フェア', from: '02-01', to: '02-14', area: 'forest', species: ['chocoraptor', 'heartcera'], bonus: { shiny: 1.5, gold: 1.5 },
+      text: 'チョコの羽毛の ラプトルと ハートの伝説の恐竜が あらわれる！ バトルのお金が 1.5ばい。',
+      title: ['ev_valentine', 'ハートの発掘家'], look: ['ev_valentine', 'チョコの パティシエ'], look2: ['ev_valentine2', 'ハートの 王子・姫'], bg: ['ev_valentine', 'チョコフェア', ['#ffd0e0', '#7a3a2a']] },
+    { theme: 'spring', name: '春の花ふぶき祭', from: '03-20', to: '04-15', area: 'forest', species: ['sakurasaur', 'hanamibrachio'], bonus: { shiny: 2 },
+      text: '桜を まとった 恐竜たちが あらわれる！ 色ちがいが 2ばい 出やすい。',
+      title: ['ev_spring', '花ふぶきの探検家'], look: ['ev_spring', 'お花見の 隊員'], look2: ['ev_spring2', '桜の 精'], bg: ['ev_spring', '桜並木', ['#ffe0ee', '#d07aa0']] },
+    { theme: 'rainy', name: 'あじさい雨まつり', from: '06-01', to: '06-21', area: 'coast', species: ['ajisaistego', 'amagumosa'], bonus: { gold: 2 },
+      text: 'あじさいの ステゴと 雨雲の 海の王者が あらわれる！ バトルのお金が 2ばい。',
+      title: ['ev_rainy', '雨の日の発掘家'], look: ['ev_rainy', 'カッパの 隊員'], look2: ['ev_rainy2', '虹の 魔法使い'], bg: ['ev_rainy', 'あじさい', ['#c8d8ff', '#6a5ab0']] },
+    { theme: 'summer', name: '夏の海と花火まつり', from: '07-20', to: '08-31', area: 'coast', species: ['natsuplesio', 'hanabirex'], bonus: { shiny: 2, gold: 1.5 },
+      text: 'うき輪の 首長竜と 花火の 伝説の恐竜が あらわれる！ 色ちがいが 出やすい・バトルのお金が 1.5ばい。',
+      title: ['ev_summer', '夏まつりの主役'], look: ['ev_summer', '夏の 海の隊員'], look2: ['ev_summer2', '花火の ゆかた'], bg: ['ev_summer', '花火の夜', ['#2a3a8a', '#0a0a30']] },
+    { theme: 'moon', name: 'お月見まつり', from: '09-10', to: '09-30', area: 'desert', species: ['tsukimiptera', 'moonmammo'], bonus: { shiny: 3 },
+      text: '月の 翼竜と 月の光の 伝説のマンモスが あらわれる！ 色ちがいが 3ばい 出やすい。',
+      title: ['ev_moon', '月夜の探検家'], look: ['ev_moon', 'お月見の 隊員'], look2: ['ev_moon2', '月の 王子・姫'], bg: ['ev_moon', '満月', ['#2a2a5a', '#d8c070']] },
+    { theme: 'halloween', name: 'ハロウィン化石ナイト', from: '10-15', to: '11-05', area: 'cave', species: ['pumpkylo', 'ghostspino'], bonus: { shiny: 2, gold: 1.5 },
+      text: 'カボチャの 恐竜と ゆうれいの 伝説の恐竜が あらわれる！ 色ちがいが 出やすい・バトルのお金が 1.5ばい。',
+      title: ['ev_halloween', 'ハロウィンの主役'], look: ['ev_halloween', 'カボチャの 魔女・魔法使い'], look2: ['ev_halloween2', 'ゆうれい恐竜の 着ぐるみ'], bg: ['ev_halloween', 'ハロウィン', ['#ff9a3a', '#3a1a5a']] },
+  ];
+  for (const t of EVENT_THEMES) for (const id of t.species) { const s = SPECIES.find(x => x.id === id); if (s) s.ev = t.theme; }
+  // その年の イベント（id: テーマ＋始まる年）
+  const eventsOf = (y0, y1) => { const out = []; for (let y = y0; y <= y1; y++) for (const t of EVENT_THEMES) out.push({ id: t.theme + y, theme: t.theme, start: `${y}-${t.from}`, end: `${t.to < t.from ? y + 1 : y}-${t.to}` }); return out; };
+
+  const DATA = { ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, UI_ART, EVENT_THEMES, eventsOf };
   DATA.species = id => SPECIES.find(s => s.id === id);
   if (typeof module !== 'undefined') module.exports = DATA; else root.DATA = DATA;
 })(this);

@@ -344,7 +344,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 #evBanner { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: linear-gradient(90deg, #5ab0ff, #c8ecff); color: #10305a; text-align: center; cursor: pointer; border: 3px solid #fff8; position: relative; }
 #evBanner b { display: block; } #evBanner small { font-size: .78em; }
 #evBanner img { width: 100%; display: block; } #evBanner span { position: absolute; right: 10px; bottom: 6px; background: #000a; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: .8em; }
-#extBox { justify-content: flex-start; }
+#extBox { justify-content: flex-start; background: rgba(14, 10, 24, .97); }
 #extBox h3 { margin: 6px 0 0; }
 #extBox .extHead { width: min(86vw, 380px); }
 #extBox > p { margin: 0; max-width: 420px; }
@@ -381,3 +381,9 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 #battle[data-area=tower] { background: linear-gradient(#2a1a3a, #4a2a5a 55%, #1a1020); }
 #rankTabs { display: grid; grid-template-columns: repeat(3, 1fr); }
 #dex header #compBtn { margin-left: auto; white-space: nowrap; }
+#evBanner.soon { background: linear-gradient(90deg, #6a5a8a, #a89ac8); color: #fff; opacity: .9; }
+.evSp { display: flex; gap: 8px; justify-content: center; margin: 6px 0; }
+.evSpOne { flex: 1; max-width: 160px; background: #ffffff1a; border: 2px solid #fff3; border-radius: 12px; padding: 6px; text-align: center; color: #fff; }
+.evSpOne img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.evSpOne.unk img { filter: brightness(0) opacity(.55); }
+.evSpOne small { font-size: .78em; line-height: 1.35; }

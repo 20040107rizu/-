@@ -244,9 +244,13 @@ const order0 = [
 ];
 const NEW_AREAS = ['desert', 'cave', 'sky'], NEW_SP = new Set(DATA.SPECIES.filter(x => NEW_AREAS.includes(x.home) || x.home === 'event').map(x => x.id));
 const isNew = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9]+)\.png$/); if (m) return NEW_SP.has(m[2]); return NEW_AREAS.some(a => f.includes(`/${a}_`) || f === `bg/${a}.png` || f === `chara/boss_${a}.png`); };
-const order = [...order0.map(([t, f]) => [t, x => !META_SET.has(x) && !isNew(x) && !x.startsWith('creature_shiny/') && f(x)]), ['10. 新しい機能（ホーム画面アイコン・オープニング・着せかえ・称号・ランキング・ミッション・アジト・イベント）', f => META_SET.has(f)],
-  ['11. 新しいエリア（さばくの遺跡・やみの大洞くつ・天空の島）とイベント限定キャラ', f => isNew(f)],
-  ['12. 色ちがい（元の絵を いっしょに見せて たのむ。少しずつでOK。ない分は ゲームが 仮の色で出す）', f => f.startsWith('creature_shiny/')]];
+// 13. 季節イベント（冬の氷河まつりの はじめの分は 10・11 に入っている）
+const EV_SP = new Set(DATA.SPECIES.filter(x => x.home === 'event' && x.id !== 'snowrex').map(x => x.id));
+const isEv = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9]+)\.png$/); if (m) return EV_SP.has(m[2]); return /^(chara\/ev_|card\/bg_ev_|ui\/ev_)/.test(f) && !['chara/ev_winter.png', 'card/bg_ev_winter.png', 'ui/ev_winter2026.png'].includes(f); };
+const order = [...order0.map(([t, f]) => [t, x => !META_SET.has(x) && !isNew(x) && !x.startsWith('creature_shiny/') && f(x)]), ['10. 新しい機能（ホーム画面アイコン・オープニング・着せかえ・称号・ランキング・ミッション・アジト・イベント）', f => META_SET.has(f) && !isEv(f)],
+  ['11. 新しいエリア（さばくの遺跡・やみの大洞くつ・天空の島）とイベント限定キャラ', f => isNew(f) && !isEv(f)],
+  ['12. 色ちがい（元の絵を いっしょに見せて たのむ。少しずつでOK。ない分は ゲームが 仮の色で出す）', f => f.startsWith('creature_shiny/')],
+  ['13. 季節イベント（限定の恐竜・化石・衣装・特別衣装・カードの背景・バナー）。イベントが 近いものから たのめばOK', f => isEv(f)]];
 const used = new Set();
 let md = `# 化石発掘隊 — 絵の指示文（ChatGPT用）
 

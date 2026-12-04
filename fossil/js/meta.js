@@ -30,7 +30,8 @@
     m.goldMax = Math.max(m.goldMax || 0, S.gold);
     return {
       st: m.st, flags: m.flags, cleared: S.cleared, revived: rev.length,
-      revLegend: rev.filter(s => s.rare >= 4).length, allLegend: sp.filter(s => s.rare >= 4).length, revEl, allEl,
+      revLegend: rev.filter(s => s.rare >= 4 && s.home !== 'event').length, allLegend: sp.filter(s => s.rare >= 4 && s.home !== 'event').length,
+      evTitles: DATA.EVENT_THEMES.filter(e => m.flags[e.title[0]]).length, evRev: rev.filter(s => s.home === 'event').length, revEl, allEl,
       full: Object.values(S.dex).filter(d => DATA.PART_ORDER.every(p => d.parts[p] != null)).length,
       maxLv: Math.max(1, ...Object.values(S.dex).map(d => d.lv || 1)),
       teamEl, teamLegend: team.length === 3 && team.every(t => t.rare >= 4),

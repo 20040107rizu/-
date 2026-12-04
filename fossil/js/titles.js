@@ -1,6 +1,7 @@
 // 称号・見た目（アバター・カードの背景・カードの枠）・新しく増えた絵の一覧
 // 称号の条件は M（その人の記録。meta.js が作る）を見て決める
 (function () {
+  const D = typeof DATA !== 'undefined' ? DATA : require('./data.js');
   // tier: 0=銅 1=銀 2=金 3=虹（称号の札の色）。cat: 称号のマーク（icon/tt_<cat>）
   const T = [];
   const add = (id, name, tier, cat, desc, cond) => T.push({ id, name, tier, cat, desc, cond });
@@ -113,7 +114,11 @@
   [[1, 'ライバル登場', 0], [10, '友だちキラー', 1], [50, '最強のライバル', 2]]
     .forEach(([n, name, t]) => add('friend' + n, name, t, 'friend', `友だちのチームに ${n}回 勝った`, cnt('friendWins', n)));
   // イベント（events.json の イベントで 手に入る）
-  add('ev_winter2026', '雪まつりの勇者', 2, 'event', '冬の氷河まつり 2026 で 称号ポイントを あつめた', M => !!M.flags.ev_winter2026);
+  for (const e of D.EVENT_THEMES) add(e.title[0], e.title[1], 2, 'event', `イベント「${e.name}」で ポイントを 600 あつめた`, M => !!M.flags[e.title[0]]);
+  add('ev3', 'イベントの常連', 2, 'event', 'イベントの称号を 3つ あつめた', M => M.evTitles >= 3);
+  add('evall', '四季の達人', 3, 'event', `イベントの称号を ${D.EVENT_THEMES.length}つ ぜんぶ あつめた`, M => M.evTitles >= D.EVENT_THEMES.length);
+  add('evrev1', 'まつりの出会い', 1, 'event', 'イベント限定の恐竜を 1体 ふっかつさせた', M => M.evRev >= 1);
+  add('evrev10', '限定恐竜ハンター', 3, 'event', 'イベント限定の恐竜を 10体 ふっかつさせた', M => M.evRev >= 10);
 
   // キラキラ衣装（宝石の衣装）
   add('gem1', 'はじめてのキラキラ', 0, 'gem', 'キラキラ衣装を 1着 手に入れた', M => M.gems >= 1);
@@ -136,7 +141,7 @@
     { id: 'av_sky', key: 'chara/av_sky', name: '天空のパイロット', need: 'area_sky' },
     { id: 'av_tower', key: 'chara/av_tower', name: 'アジト破りの隊員', need: 'tower30' },
     // イベントでもらえる（own: もらった印）
-    { id: 'ev_winter', key: 'chara/ev_winter', name: '雪まつりの隊員', own: 'ev_winter', event: 'winter2026' },
+    ...D.EVENT_THEMES.flatMap(e => [e.look, e.look2].map(([id, name]) => ({ id, key: 'chara/' + id, name, own: id, event: e.theme }))),
     { id: 'av_doctor', key: 'chara/av_doctor', name: 'ミニ博士', need: 'rev30' },
     { id: 'av_ninja', key: 'chara/av_ninja', name: '発掘忍者', need: 'great30' },
     { id: 'av_knight', key: 'chara/av_knight', name: 'ホネの騎士', need: 'win50' },
@@ -164,7 +169,7 @@
     { id: 'desert', name: '遺跡', need: 'area_desert', color: ['#f0c070', '#8a5a20'] },
     { id: 'cave', name: '洞くつ', need: 'area_cave', color: ['#6a5aa0', '#1a1430'] },
     { id: 'sky', name: '天空', need: 'area_sky', color: ['#bfe6ff', '#5a9ad8'] },
-    { id: 'ev_winter', name: '雪まつり', own: 'bg_ev_winter', event: 'winter2026', color: ['#e8f6ff', '#7ab0e0'] },
+    ...D.EVENT_THEMES.map(e => ({ id: e.bg[0], name: e.bg[1], own: 'bg_' + e.bg[0], event: e.theme, color: e.bg[2] })),
     { id: 'gold', name: '黄金', need: 'great50', color: ['#ffe066', '#b07a10'] },
     { id: 'rainbow', name: '虹', need: 'titles60', color: ['#ff9ad5', '#7ad0ff'] },
   ];
@@ -198,7 +203,8 @@
     'icon/menu_profile', 'icon/menu_rank', 'icon/menu_settings', 'icon/share', 'card/sparkle',
     // やり込み（ミッション・アジト・かけら・お守り・色ちがい・イベント）
     'icon/menu_mission', 'icon/menu_tower', 'icon/frag', 'icon/charm', 'icon/shiny', 'icon/star_on', 'icon/star_off', 'icon/menu_comp', 'icon/friend_battle',
-    'bg/tower', 'chara/tower_guard', 'chara/tower_keeper', 'bg/mission', 'ui/login_bonus', 'ui/ev_winter2026', 'ui/levelup_star',
+    'bg/tower', 'chara/tower_guard', 'chara/tower_keeper', 'bg/mission', 'ui/login_bonus', 'ui/levelup_star',
+    ...D.EVENT_THEMES.map(e => e.banner || 'ui/ev_' + e.theme),
   ];
 
   const META = { TITLES: T, TITLE_CATS, TIERS, AVATARS, CARD_BGS, FRAMES, OPENING, META_ART, title: id => T.find(t => t.id === id) };
