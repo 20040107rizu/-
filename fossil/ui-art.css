@@ -38,8 +38,8 @@ html[class*="a-ui-btn"] button.back, html[class*="a-ui-btn"] #exploreBack { whit
 .a-ui-unit_frame .unit.sel { box-shadow: none; filter: drop-shadow(0 0 8px #ffe066); }
 .a-ui-title_plate header h2, .a-ui-title_plate #clean h2 {
   flex: none; border: 22px solid transparent; border-image: var(--a-ui-title_plate) 120 fill / 22px stretch; padding: 0 8px; margin: 0 auto;
-  /* 絵のまん中が少しすけているので、うしろを紙の色でうめる */
-  background: #f3e0b6 padding-box; color: #4a2a10; text-shadow: none; white-space: nowrap;
+  /* 絵のまん中は透明（ふちだけの絵）なので、うしろを紙の色でうめる */
+  background: linear-gradient(#f3e0b6, #f3e0b6) center / calc(100% - 8px) calc(100% - 8px) no-repeat border-box; color: #4a2a10; text-shadow: none; white-space: nowrap;
 }
 /* 枠つきのキャンバス（中は透明）。枠の分だけ外に広がるので content-box にする */
 .a-ui-tray #cleanCanvas { box-sizing: content-box; width: calc(100% - 44px); border: 22px solid transparent; border-image: var(--a-ui-tray) 100 / 22px stretch; border-radius: 0; box-shadow: none; }
