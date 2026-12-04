@@ -6,6 +6,10 @@
   const IW = 480, IH = 230;                 // 情報（上の画面）
   const HR = 8, HW = Math.sqrt(3) * HR, HH = 1.5 * HR; // 六角形の大きさ
   const TIME = 90;
+  // レア度（★の数）ごとの むずかしさ: 成功に必要な点数・化石のもろさ（傷のつきやすさ）・岩の層の多さ
+  const PASS = { 1: 40, 2: 50, 3: 65, 4: 75 };
+  const FRAGILE = { 1: 1, 2: 1.2, 3: 1.45, 4: 1.8 };
+  const THICK = { 1: 0, 2: 0, 3: 0.5, 4: 1 };
   const SC = Math.min(2, window.devicePixelRatio || 1);
   let st = null;
 
@@ -101,6 +105,7 @@
     const up = Game.S.up;
     const r = Art.rng(Art.hash(spId + part + Date.now()));
     const pal = PALETTE[area] || PALETTE.forest;
+    const rare = DATA.species(spId).rare || 1;
     // 化石を台のまん中に
     const FS = Math.round(TH * 0.92);
     const fossil = Art.fossilCanvas(spId, part, FS * SC);
@@ -131,7 +136,7 @@
       let cov = 0; for (let k = 0; k < 7; k++) { const a = k / 6 * 6.28; const d = k === 6 ? 0 : HR * 0.65; if (alphaAt(x + Math.cos(a) * d, y + Math.sin(a) * d) > 60) cov++; }
       cov /= 7;
       if (!inBlob(x, y) && !cov) continue;
-      const depth = Math.max(2, Math.min(5, Math.round(3 + nz(x, y) * 1.4 + (cov ? 0.6 : 0))));
+      const depth = Math.max(2, Math.min(5, Math.round(3 + nz(x, y) * 1.4 + (cov ? 0.6 : 0) + THICK[rare])));
       cells.push({ x, y, init: depth, depth, cov, hp: 1, acc: 0, flash: 0 });
     }
     const maxK = 5;
@@ -142,7 +147,7 @@
     const [dc, dg] = cv(TW, TH); // 傷のついた化石
     const time = TIME + up.time * 10;
     st = {
-      spId, part, area, onDone, cells, blob, blobPts, fossil: fc, dmgC: dc, dmgG: dg, rockC: rc, rockG: rg, surfPat: pat(surf), inner,
+      spId, part, area, onDone, rare, pass: PASS[rare], fragile: FRAGILE[rare], cells, blob, blobPts, fossil: fc, dmgC: dc, dmgG: dg, rockC: rc, rockG: rg, surfPat: pat(surf), inner,
       bump: bumpSprite(), bg: trayBg(), tool: 'hammer', time, left: time, phase: 'count', count: 3.2, fade: 0,
       down: null, rings: [], dust: [], xray: 0, xrayCool: 0, dirty: true, dmgDirty: true, last: performance.now(),
       talkT: 0, talkMin: 0, seen: false, doneT: 0, hits: { hammer: 0, drill: 0 }, lastDamage: -9,
@@ -201,7 +206,7 @@
   const drillR = () => HR * (Game.S.up.drill >= 2 ? 2.5 : 2);
 
   function damage(c, n) {
-    c.hp = Math.max(0, c.hp - n); c.flash = 0.35; st.dmgDirty = true;
+    c.hp = Math.max(0, c.hp - n * st.fragile); c.flash = 0.35; st.dmgDirty = true;
     if (performance.now() / 1000 - st.lastDamage > 1.5) { st.lastDamage = performance.now() / 1000; say(pick('damage'), true); Sfx.play('crack'); }
   }
 
@@ -212,7 +217,7 @@
     for (const c of st.cells) {
       const d = Math.hypot(c.x - x, c.y - y); if (d > R) continue;
       if (c.depth > 0) { c.depth--; c.acc = 0; broke++; }
-      else if (c.cov > 0) damage(c, (0.12 + 0.3 * (1 - d / R)) * soft);
+      else if (c.cov > 0) damage(c, (0.2 + 0.45 * (1 - d / R)) * soft); // 出ている化石をハンマーで叩くと 大きく傷つく
     }
     st.rings.push({ x, y, t: 0 });
     for (let i = 0; i < 6 + broke / 3; i++) { const a = Math.random() * 6.28, s = 40 + Math.random() * 120; st.dust.push({ x: x + Math.cos(a) * R * 0.5, y: y + Math.sin(a) * R * 0.5, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: 0.5 + Math.random() * 0.3, max: 0.8, big: true }); }
@@ -249,7 +254,7 @@
     let ex = 0, hp = 0, layers = 0;
     for (const c of st.cells) if (c.cov) { if (c.depth === 0) ex += c.cov; hp += c.cov * c.hp; layers += c.init - c.depth; }
     const exposed = ex / st.fossilW, health = hp / st.fossilW, progress = layers / st.fossilLayers;
-    const score = Math.max(0, Math.min(100, Math.round(100 * Math.pow(exposed, 1.1) * Math.pow(health, 1.3))));
+    const score = Math.max(0, Math.min(100, Math.round(100 * Math.pow(exposed, 1.1) * Math.pow(health, 1.6))));
     return { exposed, health, progress, score };
   }
 
@@ -499,7 +504,7 @@
       st.count -= dt; st.fade = Math.min(1, st.fade + dt / 2.5);
       const after = Math.ceil(st.count - 0.2);
       if (after !== before && after >= 1) Sfx.play('tap');
-      if (st.count <= 0) { st.phase = 'play'; st.fade = 1; Sfx.play('found'); say(pick('early'), true); }
+      if (st.count <= 0) { st.phase = 'play'; st.fade = 1; Sfx.play('found'); say(`${'★'.repeat(st.rare)}の化石ッピ。${st.rare >= 3 ? 'もろくて むずかしいッピ！ ' : ''}${st.pass}点いじょうで 成功ッピ！`, true); }
     } else if (st.phase === 'play') {
       st.left -= dt;
       if (st.down && st.tool === 'drill') { drill(st.down[0], st.down[1], dt); if (Math.random() < 0.35) Sfx.play('drill'); }
@@ -527,12 +532,17 @@
     if (!st || st.phase !== 'play') return;
     st.down = null; st.xray = 0;
     const m = measure();
-    const [label, ruby, key] = m.score >= 90 ? ['大成功!!', 'だいせいこう', 'great'] : m.score >= 70 ? ['成功!', 'せいこう', 'good'] : m.score >= 40 ? ['まあまあ', '', 'ok'] : ['しっぱい…', '', 'bad'];
+    // 成功ラインに届かなければ失敗：化石はこわれて、何も手に入らない（ふっかつもしない）
+    const fail = m.score < st.pass;
+    const [label, ruby, key] = fail ? ['しっぱい…', '', 'bad'] : m.score >= 90 ? ['大成功!!', 'だいせいこう', 'great'] : m.score >= 70 ? ['成功!', 'せいこう', 'good'] : ['まあまあ', '', 'ok'];
     st.phase = 'result';
-    st.result = { t: 0, score: m.score, shown: 0, label, ruby, key, m };
-    st.msgs = Game.addPart(st.spId, st.part, m.score);
-    Sfx.play(m.score >= 70 ? 'win' : m.score >= 40 ? 'found' : 'bad');
-    say(m.score >= 90 ? 'すごいッピ！ 大成功ッピ〜♪' : m.score >= 70 ? 'やったッピ！' : 'つぎは もっと うまくいくッピ…', true);
+    st.result = { t: 0, score: m.score, shown: 0, label, ruby, key, m, fail };
+    if (fail) {
+      Game.S.digs++; Game.save();
+      st.msgs = [`化石が こわれてしまった… 何も手に入らなかった。（この化石は ${st.pass}点いじょうで 成功）`];
+    } else st.msgs = Game.addPart(st.spId, st.part, m.score);
+    Sfx.play(fail ? 'bad' : m.score >= 70 ? 'win' : 'found');
+    say(fail ? 'こわれちゃったッピ… つぎは もっと ていねいに いくッピ…' : m.score >= 90 ? 'すごいッピ！ 大成功ッピ〜♪' : m.score >= 70 ? 'やったッピ！' : 'ギリギリ 成功ッピ！', true);
   }
 
   async function afterResult() {
@@ -563,10 +573,10 @@
     const box = document.getElementById('cleanResult');
     box.innerHTML = '';
     const sp = DATA.species(s.spId), m = s.result.m;
-    const c = Art.fossilCanvas(s.spId, s.part, 200); c.className = 'resFossil';
+    const c = Art.fossilCanvas(s.spId, s.part, 200); c.className = 'resFossil' + (s.result.fail ? ' broken' : '');
     box.append(c, Game.el('div', 'resName', `${sp.name}の${DATA.PARTS[s.part].name}`),
       Game.el('div', 'resScore', `${s.result.label} ${m.score}pt`),
-      Game.el('div', 'resSub', `出てきた: ${Math.round(m.exposed * 100)}%　化石の状態: ${Math.round(m.health * 100)}%`));
+      Game.el('div', 'resSub', `出てきた: ${Math.round(m.exposed * 100)}%　化石の状態: ${Math.round(m.health * 100)}%`), Game.el('div', 'resSub', `成功ライン: ${s.pass}点（${'★'.repeat(s.rare)}）`));
     for (const t of s.msgs) box.append(Game.el('p', 'resMsg', t));
     const ok = Game.el('button', 'big', 'OK'); box.append(ok);
     box.classList.add('on');

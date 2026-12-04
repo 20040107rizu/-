@@ -272,7 +272,7 @@
   ];
 
   // 掘れるキャラはエリアごとに自動で決める（レア度が高いほど出にくい）
-  const WEIGHT = { 1: 6, 2: 4, 3: 2, 4: 1 };
+  const WEIGHT = { 1: 10, 2: 5, 3: 2, 4: 0.6 }; // 出やすさ（★が多いほど めったに出ない）
   for (const a of AREAS) a.table = SPECIES.filter(s => s.home === a.id || s.home === 'all').map(s => [s.id, WEIGHT[s.rare]]);
 
   const SHOP = [

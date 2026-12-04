@@ -189,3 +189,4 @@ header h2 { margin: 0; font-size: 1.2em; flex: 1; }
 /* 起動中：絵がそろうまで画面を出さない（仮の見た目が一瞬見えないように） */
 html.booting #app { visibility: hidden; }
 html.booting body::after { content: "よみこみ中…"; position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff8ea; font-size: 1.1em; }
+.resFossil.broken { filter: grayscale(1) brightness(.4) sepia(.4); transform: rotate(-6deg); opacity: .85; }
