@@ -109,7 +109,7 @@ header h2 { margin: 0; font-size: 1.2em; flex: 1; }
 .rS { background: linear-gradient(#ffe066, #ff9f1a); } .rA { background: #ff6a3d; } .rB { background: #3d9bff; } .rC { background: #888; }
 .resMsg { background: #fff8ea; color: #3a2a1a; border-radius: 12px; padding: 8px 12px; margin: 0; max-width: 360px; }
 .reviveImg { width: 200px; height: 200px; animation: revive 1.2s ease-out; filter: drop-shadow(0 0 20px #ffe9a0); }
-@keyframes revive { from { transform: scale(.2) rotate(-20deg); opacity: 0; filter: brightness(5); } }
+@keyframes revive { from { transform: translate(-50%, -50%) scale(.2) rotate(-20deg); opacity: 0; filter: brightness(5); } }
 
 /* バトル */
 #battle { background: linear-gradient(#6aa0c8, #c8b47a 55%, #8a6a3a); display: none; flex-direction: column; gap: 6px; }
@@ -322,3 +322,16 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
   html #battle .bBtns button { padding-top: 4px; padding-bottom: 4px; }
   html #battle #stGauge i { width: 14px; height: 14px; }
 }
+
+/* ふっかつ: シルエットは最初から まん中に。光ると同時に 色つきで登場し、「ふっかつ！」は上に のこる */
+.rvSil { transition: opacity .4s; }
+#revive.s2 .rvSil { opacity: .95; animation: rvCharge .5s ease-in-out infinite alternate; }
+@keyframes rvCharge { from { filter: brightness(0) invert(1) drop-shadow(0 0 10px #9ff); transform: translate(-50%, -50%) scale(.97); } to { filter: brightness(0) invert(1) drop-shadow(0 0 28px #fff); transform: translate(-50%, -50%) scale(1.03); } }
+.rvSil, .rvBody { top: 50%; }
+.rvBanner { top: 9%; transform: scale(0); text-align: center; }
+#revive.s3 .rvBanner { animation: rvBannerPop .5s cubic-bezier(.3, 1.6, .5, 1) .15s forwards; }
+@keyframes rvBannerPop { from { transform: scale(0) rotate(-8deg); } to { transform: scale(1) rotate(-4deg); } }
+.rvBanner img { width: min(86vw, 420px); }
+.rvName { bottom: 12%; }
+#revive.s4 .rvBody { animation: revive .7s ease-out; }
+#revive.s3 .rvFlash { animation: rvFlash .6s ease-out; }

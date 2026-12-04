@@ -554,7 +554,7 @@
     showMessages(s);
   }
 
-  // ふっかつの演出：暗い画面→集中線→白いシルエット→光る→「ふっかつ！」→色つきで登場
+  // ふっかつの演出：暗い画面に 集中線と 光るシルエット → ピカッ → 色つきで登場＋「ふっかつ！」
   function revive(id) {
     return new Promise(res => {
       const box = document.getElementById('revive');
@@ -563,10 +563,11 @@
       box.innerHTML = `<div class="rvLines"></div><img class="rvSil" src="${src}" alt=""><div class="rvFlash"></div><div class="rvBanner">${ban ? `<img src="${ban.src}" alt="ふっかつ！">` : 'ふっかつ！'}</div><img class="rvBody" src="${src}" alt=""><div class="rvName">${DATA.species(id).name}</div>`;
       box.className = 'on';
       Sfx.play('radar');
-      setTimeout(() => { box.classList.add('s2'); Sfx.play('heal'); }, 900);
-      setTimeout(() => { box.classList.add('s3'); Sfx.play('win'); }, 2200);
-      setTimeout(() => { box.classList.add('s4'); }, 3400);
-      setTimeout(() => { box.onclick = () => { box.className = ''; box.innerHTML = ''; box.onclick = null; res(); }; }, 3800);
+      // まん中に 光るシルエットが すぐ出て、力をためる → ピカッと光って 色つきで登場 と同時に「ふっかつ！」
+      requestAnimationFrame(() => box.classList.add('s2'));
+      setTimeout(() => Sfx.play('heal'), 500);
+      setTimeout(() => { box.classList.add('s3', 's4'); Sfx.play('win'); }, 1700);
+      setTimeout(() => { box.onclick = () => { box.className = ''; box.innerHTML = ''; box.onclick = null; res(); }; }, 2600);
     });
   }
 
@@ -612,7 +613,7 @@
   window.Clean = {
     start, init,
     // テスト用
-    _st: () => st, _measure: () => measure(), _finish: () => finish(), _skipCount: () => { if (st) { st.count = 0.01; } },
+    _st: () => st, _revive: id => revive(id), _measure: () => measure(), _finish: () => finish(), _skipCount: () => { if (st) { st.count = 0.01; } },
     _hit: (x, y, kind, dt) => kind === 'hammer' ? hammer(x, y) : drill(x, y, dt || 1 / 60),
   };
 })();
