@@ -74,6 +74,9 @@ const BOSS_LOOK = {
   coast: 'a cool young woman, leader of a gang of fossil thieves, sailor-style coat in navy with bone-shaped buttons, goggles on her head, holding a harpoon-shaped digging tool, smug smile',
   volcano: 'a big muscular man, leader of a gang of fossil thieves, heat-proof red armor, a giant pickaxe, a bone-shaped mask pushed up on his forehead, loud laughing face',
   glacier: 'the boss of a gang of fossil thieves, a tall mysterious man in a long purple coat with a fur collar, a cane topped with a fake crystal skull, a monocle, theatrical villain pose (not scary, kid-friendly)',
+  desert: 'an executive of a gang of fossil thieves, a sly young woman in a sand-colored desert explorer outfit with a purple scarf and bone-shaped earrings, holding a golden digging staff, playful villain smile',
+  cave: 'an executive of a gang of fossil thieves, a quiet tall young man in a dark hooded cloak with a glowing purple crystal lantern and a bone-shaped mask pushed up, cool pose (kid-friendly)',
+  sky: 'the supreme leader of a gang of fossil thieves, a dramatic older man with a long white beard, a flying-captain coat in purple and gold, aviator goggles, a cape blowing in the wind, a staff topped with a fake golden dinosaur skull, theatrical villain laugh (not scary, kid-friendly)',
 };
 
 const out = [];
@@ -100,6 +103,9 @@ const AREA_LOOK = {
   coast: { ground: 'light beach sand with small shells and pebbles', block: 'a big blue-gray coastal boulder with a little seaweed, filling the tile', rock: 'layered gray-beige coastal sedimentary rock', bg: 'a sunny sea cliff coast with striped rock layers, waves, seagulls far away, a dig site on the sand in the foreground' },
   volcano: { ground: 'dark volcanic ash ground with small glowing cracks', block: 'a black jagged lava rock with faint orange glowing veins, filling the tile', rock: 'dark reddish volcanic rock with tiny glowing specks', bg: 'a volcano area with a smoking volcano in the distance, red sky, cooled lava fields and a dig site with heat-proof equipment in the foreground (bright and adventurous, not scary)' },
   glacier: { ground: 'packed snow with light blue shadows and small ice sparkles', block: 'a big chunk of clear blue ice, filling the tile', rock: 'frozen gray permafrost rock with ice crystals', bg: 'a sparkling glacier valley with blue ice walls, snow, northern lights in the sky and a dig site in the foreground' },
+  desert: { ground: 'warm golden desert sand with small ripples and pebbles', block: 'a big sandstone block from ancient ruins with carved patterns, filling the tile', rock: 'orange-tan desert sandstone with thin layers', bg: 'a sunny desert with dunes and ancient stone ruins half buried in sand, a small oasis with palm trees, a dig site with ropes and stakes' },
+  cave: { ground: 'dark purple-gray cave floor with small glowing blue mushrooms and pebbles', block: 'a cluster of big glowing purple and blue crystals on dark rock, filling the tile', rock: 'dark slate-purple cave rock with tiny glowing crystal specks', bg: 'a huge mysterious cave with glowing crystals, an underground lake shining blue, stalactites, lanterns at a dig site' },
+  sky: { ground: 'soft bright green grass on a floating island with tiny white flowers', block: 'a fluffy white cloud bank sitting on the grass, filling the tile', rock: 'pale cream-white sky-island stone with light green moss streaks', bg: 'floating islands in a bright blue sky with clouds below, waterfalls falling off the edges, an ancient wind-temple, a dig site with flags' },
 };
 for (const a of DATA.AREAS) {
   const L = AREA_LOOK[a.id];
@@ -217,6 +223,9 @@ for (const [k, kind] of DATA.UI_ART) {
   else throw new Error('指示文がない: ' + k);
 }
 
+// 色ちがい（creature_shiny/<id>）。元の絵を いっしょに 見せて 色だけ かえてもらう
+const SHINY_PAL = { fire: 'cool icy blue and silver instead of the red/orange colors, with glowing cyan highlights', leaf: 'shining gold and warm autumn orange instead of the green colors', water: 'soft coral pink and pearl white instead of the blue colors', none: 'glossy obsidian black with bright gold accents instead of the brown/gray colors' };
+for (const s of DATA.SPECIES) add(`creature_shiny/${s.id}.png`, `${STYLE.creature} This is the rare "shiny" color version of the creature in the attached image creature/${s.id}.png (attach it). Keep EXACTLY the same creature, pose, shape, size and design; change only the colors to ${s.rare >= 4 ? 'a shimmering rainbow-iridescent pearl palette' : SHINY_PAL[s.el]}. Add 3 or 4 tiny sparkles near the body.`);
 // 新しい機能の絵
 const META = require('../js/titles.js');
 require('./meta-prompts.js')(add, STYLE, STRETCH);
@@ -233,7 +242,11 @@ const order0 = [
   ['8. エフェクト', f => /^fx\//.test(f)],
   ['9. アイコン', f => /^(ui|icon)\//.test(f)],
 ];
-const order = [...order0.map(([t, f]) => [t, x => !META_SET.has(x) && f(x)]), ['10. 新しい機能（ホーム画面アイコン・オープニング・着せかえ・称号・ランキング）', f => META_SET.has(f)]];
+const NEW_AREAS = ['desert', 'cave', 'sky'], NEW_SP = new Set(DATA.SPECIES.filter(x => NEW_AREAS.includes(x.home) || x.home === 'event').map(x => x.id));
+const isNew = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9]+)\.png$/); if (m) return NEW_SP.has(m[2]); return NEW_AREAS.some(a => f.includes(`/${a}_`) || f === `bg/${a}.png` || f === `chara/boss_${a}.png`); };
+const order = [...order0.map(([t, f]) => [t, x => !META_SET.has(x) && !isNew(x) && !x.startsWith('creature_shiny/') && f(x)]), ['10. 新しい機能（ホーム画面アイコン・オープニング・着せかえ・称号・ランキング・ミッション・アジト・イベント）', f => META_SET.has(f)],
+  ['11. 新しいエリア（さばくの遺跡・やみの大洞くつ・天空の島）とイベント限定キャラ', f => isNew(f)],
+  ['12. 色ちがい（元の絵を いっしょに見せて たのむ。少しずつでOK。ない分は ゲームが 仮の色で出す）', f => f.startsWith('creature_shiny/')]];
 const used = new Set();
 let md = `# 化石発掘隊 — 絵の指示文（ChatGPT用）
 

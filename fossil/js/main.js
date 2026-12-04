@@ -65,14 +65,14 @@
     box.classList.add('on');
   }
 
-  function museum() { renderMuseum(); Game.show('museum'); if (window.Meta) { Meta.check(); Meta.sync(); } }
+  function museum() { renderMuseum(); Game.show('museum'); if (window.Meta) { Meta.check(); Meta.sync(); } if (window.Ext) Ext.museum(); }
   function renderMuseum() {
     const S = Game.S;
     $('gold').textContent = S.gold;
     const bg = Art.img('bg/museum'); if (bg) $('museum').style.backgroundImage = `url(${bg.src})`;
     $('profImg').src = Art.charaURL('chara/professor', '#6a8fb0');
     const team = $('teamMini'); team.innerHTML = '';
-    for (const id of S.team) { const im = Game.el('img'); im.src = Art.creatureURL(id); team.append(im); }
+    for (const id of S.team) { const im = Game.el('img'); im.src = Art.myURL(id); team.append(im); }
     const revived = DATA.SPECIES.filter(s => Game.isRevived(s.id)).length;
     $('progress').textContent = `ふっかつ ${revived}/${DATA.SPECIES.length}　クリアしたエリア ${Object.keys(S.cleared).length}/${DATA.AREAS.length}`;
     const tips = ['同じキャラの 胴・しっぽ・足の化石を見つけると、新しい技をおぼえるぞ。', '火は草に、草は水に、水は火に強いのじゃ。', 'まん中のなかまは 強いが、たくさんこうげきされる。左右は守られておる。', 'スタミナ(ST)はチームでいっしょ。大技は ためてから使うのじゃ。', 'クリーニングの点数が高いほど、ふっかつしたなかまは強くなる。', '同じ化石をもっと高い点数で取り出すと、なかまが強くなるぞ。'];
@@ -89,6 +89,12 @@
       b.onclick = () => { if (!open) { Game.toast('まだ行けない！'); return; } if (!Game.S.team.length) { Game.toast('なかまがいないよ'); return; } Sfx.play('tap'); Explore.start(a.id); if (!Game.S.meta.flags.tutExplore) Tut.explore(); };
       box.append(b);
     });
+    // ホネドロ団のアジト（塔）
+    const tw = Game.el('button', 'area tower' + (Ext.towerOpen() ? '' : ' locked'), `<b>🏯 ホネドロ団のアジト</b><small>${Ext.towerOpen() ? `1階ずつ 強くなる塔。さいこう ${Ext.X().tower.best}階` : '🔒 ささやきの森の ボスを たおそう'}</small>`);
+    tw.style.background = 'linear-gradient(135deg, #4a2a5a, #1a1020)';
+    const twb = Art.img('bg/tower'); if (twb) tw.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${twb.src})`;
+    tw.onclick = () => { if (!Ext.towerOpen()) { Game.toast('まだ行けない！'); return; } Sfx.play('tap'); Ext.tower(); };
+    box.append(tw);
     Game.show('areas');
   }
 
@@ -101,14 +107,21 @@
       const sp = DATA.species(id), d = S.dex[id], s = Game.stats(id, d.lv);
       const inTeam = S.team.indexOf(id);
       const c = Game.el('div', 'tcard' + (inTeam >= 0 ? ' in' : ''));
-      const im = Game.el('img'); im.src = Art.creatureURL(id);
+      const im = Game.el('img'); im.src = Art.myURL(id);
+      const lb = Ext.lbInfo(id);
       const parts = DATA.PART_ORDER.map(p => `<span class="${d.parts[p] != null ? 'got' : ''}">${DATA.PARTS[p].name}${d.parts[p] != null ? d.parts[p] : ''}</span>`).join('');
       c.append(im, Game.el('div', 'tinfo', `<b><i class="el el-${sp.el}">${Art.icon('el_' + sp.el, DATA.ELEMENTS[sp.el].name)}</i>${sp.name}</b> Lv${d.lv} <small>${sp.role}</small>
         <div class="stats">HP${s.hp} こうげき${s.atk} ぼうぎょ${s.def} すばやさ${s.spd}</div>
         <div class="parts">${parts}</div>
         <div class="moves">${Game.movesOf(id, Game.ownedParts(id).length).map(m => DATA.MOVES[m].name).join('・')}</div>
-        <div class="expbar"><i style="width:${d.exp / Game.expNext(d.lv) * 100}%"></i></div>`),
+        <div class="expbar"><i style="width:${d.exp / Game.expNext(d.lv) * 100}%"></i></div>
+        <div class="lbRow"><span class="stars">${'★'.repeat(lb.star)}<i>${'★'.repeat(5 - lb.star)}</i></span><small>🧩${lb.frag}${lb.max ? '' : '/' + lb.cost}</small></div>`),
       Game.el('div', 'badge', inTeam === 0 ? 'まん中' : inTeam > 0 ? 'チーム' : ''));
+      // 限界突破・色ちがいの きりかえ
+      const acts = Game.el('div', 'tActs');
+      if (!lb.max) { const b = Game.el('button', 'small' + (lb.frag + lb.uf >= lb.cost ? ' ready' : ''), `限界突破 ★${lb.star + 1}`); b.onclick = e => { e.stopPropagation(); if (Ext.limitBreak(id)) team(); }; acts.append(b); }
+      if (d.shiny) { const b = Game.el('button', 'small shinyT', d.useShiny !== false ? '✨色ちがい' : 'ふつうの色'); b.onclick = e => { e.stopPropagation(); d.useShiny = d.useShiny === false; Game.save(); Meta.sync(); team(); }; acts.append(b); }
+      c.querySelector('.tinfo').append(acts);
       c.onclick = () => {
         Sfx.play('tap');
         const i = S.team.indexOf(id);
@@ -127,8 +140,8 @@
     for (const sp of DATA.SPECIES) {
       const d = Game.S.dex[sp.id], rev = Game.isRevived(sp.id), seen = !!d;
       const c = Game.el('div', 'dcard' + (rev ? '' : ' unk'));
-      const im = Game.el('img'); im.src = Art.creatureURL(sp.id);
-      c.append(im, Game.el('div', '', rev ? `<b>${sp.name}</b><small>${'★'.repeat(sp.rare)}</small><p>${sp.text}</p>` : `<b>${seen ? sp.name : '？？？'}</b><p>${seen ? '頭の化石がまだない' : 'まだ 見つけていない'}</p>`));
+      const im = Game.el('img'); im.src = rev ? Art.myURL(sp.id) : Art.creatureURL(sp.id);
+      c.append(im, Game.el('div', '', rev ? `<b>${sp.name}${d.shiny ? ' ✨' : ''}</b><small>${'★'.repeat(sp.rare)}${sp.home === 'event' ? ' 🎉イベント限定' : ''}</small><p>${sp.text}</p>` : `<b>${seen ? sp.name : '？？？'}</b><p>${seen ? '頭の化石がまだない' : 'まだ 見つけていない'}</p>`));
       box.append(c);
     }
     Game.show('dex');
@@ -159,6 +172,7 @@
   async function boot() {
     await Art.load();
     Meta.init();
+    await Ext.init();
     Clean.init(); Explore.init(); Battle.init();
     $('startBtn').onclick = begin;
     $('goDig').onclick = areas;

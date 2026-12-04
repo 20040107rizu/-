@@ -1,0 +1,317 @@
+// やり込み: 毎日ミッション・ログインボーナス・色ちがい・ホネドロ団のアジト（塔）・限界突破・図鑑コンプ報酬・イベント・友だちバトル
+(function () {
+  const $ = id => document.getElementById(id);
+  const PROF = { key: 'chara/professor', color: '#6a8fb0' };
+  const X = () => {
+    const s = Game.S;
+    s.ext = Object.assign({ daily: null, login: { last: '', n: 0 }, ufrag: 0, charm: 0, tower: { best: 0 }, dexClaim: {}, ev: {}, friend: { date: '', n: 0 } }, s.ext || {});
+    return s.ext;
+  };
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const bump = (k, n = 1) => { const st = Game.S.meta.st; st[k] = (st[k] || 0) + n; };
+  const sp = id => DATA.species(id);
+
+  // ---------- イベント（events.json。なければ この中の一覧） ----------
+  let EVENTS = [
+    { id: 'winter2026', name: '冬の氷河まつり', start: '2026-12-01', end: '2027-01-12', area: 'glacier',
+      text: 'イベント限定の「ユキレックス」が どのエリアにも 出てくる！ 色ちがいが 出やすい・バトルのお金が 1.5ばい。ポイントを あつめて 限定の衣装・カードの背景・称号を もらおう。',
+      species: ['snowrex'], bonus: { shiny: 2, gold: 1.5 },
+      rewards: [{ pts: 100, gold: 500 }, { pts: 300, ufrag: 5 }, { pts: 600, title: 'ev_winter2026' }, { pts: 1000, look: 'ev_winter' }, { pts: 1500, look: 'bg_ev_winter' }, { pts: 2500, charm: 1 }, { pts: 4000, ufrag: 20 }] },
+  ];
+  function active() {
+    const now = Date.now();
+    return EVENTS.find(e => now >= new Date(e.start + 'T00:00:00').getTime() && now < new Date(e.end + 'T00:00:00').getTime() + 864e5) || null;
+  }
+  async function loadEvents() {
+    try { const r = await fetch('events.json', { cache: 'no-cache' }); if (r.ok) { const j = await r.json(); if (Array.isArray(j) && j.length) EVENTS = j; } } catch (e) {}
+  }
+  function evState(ev) { const x = X(); return (x.ev[ev.id] = x.ev[ev.id] || { pts: 0, got: {} }); }
+  function addPts(n) { const ev = active(); if (!ev) return; evState(ev).pts += n; }
+  // 掘れるキャラ: イベント中は 限定キャラも出る
+  function table(area) {
+    const ev = active(), t = area.table.slice();
+    if (ev && ev.species) for (const id of ev.species) if (sp(id)) t.push([id, ev.area && ev.area !== area.id ? 2 : 4]);
+    return t;
+  }
+  const goldMul = () => { const ev = active(); return (ev && ev.bonus && ev.bonus.gold) || 1; };
+
+  // ---------- 色ちがい ----------
+  function rollShiny(id, score, msgs) {
+    const d = Game.S.dex[id]; if (!d || d.parts.head == null || d.shiny || score < 70) return;
+    const ev = active();
+    const rate = (score >= 90 ? 0.02 : 0.005) * (1 + 0.25 * Math.min(5, X().charm)) * ((ev && ev.bonus && ev.bonus.shiny) || 1);
+    if (Math.random() >= rate) return;
+    d.shiny = Date.now(); d.useShiny = true;
+    msgs.push(`✨ なんと！ 色ちがいの ${sp(id).name} が 生まれた！ めったに 見られない すがただ！（なかま画面で ふつうの色にも もどせるよ）`);
+    if (Game.S.meta) bump('shinyGot');
+    Game.save();
+  }
+
+  // ---------- 毎日ミッション ----------
+  const POOL = [
+    { k: 'clean', n: 3, t: '化石を 3回 クリーニングする', g: 150 },
+    { k: 'clean', n: 6, t: '化石を 6回 クリーニングする', g: 300 },
+    { k: 'great', n: 1, t: '大成功を 1回 出す', g: 200 },
+    { k: 'great', n: 3, t: '大成功を 3回 出す', g: 400 },
+    { k: 'win', n: 2, t: 'バトルに 2回 勝つ', g: 200 },
+    { k: 'win', n: 4, t: 'バトルに 4回 勝つ', g: 350 },
+    { k: 'revive', n: 1, t: '新しい なかまを 1体 ふっかつさせる', g: 300 },
+    { k: 'part', n: 2, t: '新しい 部位の化石を 2つ 手に入れる', g: 250 },
+    { k: 'rare3', n: 1, t: '★3いじょうの 化石で 成功する', g: 350 },
+    { k: 'noxray', n: 1, t: 'X線を 使わずに 成功する', g: 250 },
+    { k: 'el_fire', n: 2, t: '火の 化石で 2回 成功する', g: 200 },
+    { k: 'el_leaf', n: 2, t: '草の 化石で 2回 成功する', g: 200 },
+    { k: 'el_water', n: 2, t: '水の 化石で 2回 成功する', g: 200 },
+    { k: 'el_none', n: 2, t: '無の 化石で 2回 成功する', g: 200 },
+    { k: 'tower', n: 1, t: 'ホネドロ団のアジトで 1階 すすむ', g: 300, ok: () => towerOpen() },
+    { k: 'friend', n: 1, t: '友だちの チームと バトルする', g: 250, ok: () => !!(window.CONFIG && CONFIG.RANKING_URL) },
+    { k: 'boss', n: 1, t: 'ボスか アジトの番人に 勝つ', g: 400, ok: () => Object.keys(Game.S.cleared).length > 0 },
+  ];
+  function daily() {
+    const x = X(), key = dayKey();
+    if (!x.daily || x.daily.date !== key) {
+      const r = Art.rng(Art.hash(key + (Game.S.meta.id || '')));
+      const pool = POOL.map((p, i) => ({ ...p, i })).filter(p => !p.ok || p.ok());
+      const pick = [], kinds = new Set();
+      while (pick.length < 3 && pool.length) { const j = Math.floor(r() * pool.length), p = pool.splice(j, 1)[0]; if (kinds.has(p.k)) continue; kinds.add(p.k); pick.push({ i: p.i, have: 0, claimed: false }); }
+      x.daily = { date: key, list: pick, bonus: false };
+      Game.save();
+    }
+    return x.daily;
+  }
+  function progress(k, n = 1) {
+    const d = daily(); let changed = false;
+    for (const m of d.list) { const p = POOL[m.i]; if (p.k === k && m.have < p.n) { m.have = Math.min(p.n, m.have + n); changed = true; if (m.have >= p.n) Game.toast(`📋 ミッション「${p.t}」 クリア！`); } }
+    if (changed) { Game.save(); badge(); }
+  }
+  const claimable = () => { const d = daily(); return d.list.some(m => !m.claimed && m.have >= POOL[m.i].n) || (!d.bonus && d.list.every(m => m.claimed)) || loginReady(); };
+  function badge() { const b = $('goMission'); if (b) b.classList.toggle('dot', claimable()); }
+
+  // ログインボーナス（7日で ひとまわり）
+  const LOGIN = [{ gold: 100 }, { ufrag: 1 }, { gold: 200 }, { ufrag: 2 }, { gold: 300 }, { ufrag: 3 }, { gold: 1000, ufrag: 5 }];
+  const loginReady = () => X().login.last !== dayKey();
+  function give(r) {
+    const x = X(), out = [];
+    if (r.gold) { const g = r.gold; Game.S.gold += g; out.push(`${g}G`); }
+    if (r.ufrag) { x.ufrag += r.ufrag; out.push(`万能かけら ${r.ufrag}こ`); }
+    if (r.charm) { x.charm = Math.min(5, x.charm + r.charm); out.push('キラキラのお守り（色ちがいが 出やすくなる）'); }
+    if (r.title) { Game.S.meta.flags[r.title] = Date.now(); out.push(`称号「${(META.title(r.title) || {}).name}」`); }
+    if (r.look) { Game.S.meta.owned[r.look] = Date.now(); const L = [...META.AVATARS, ...META.CARD_BGS.map(b => ({ ...b, own: b.own }))].find(a => a.own === r.look); out.push(`着せかえ「${L ? L.name : r.look}」`); }
+    Game.save();
+    const ge = $('gold'); if (ge) ge.textContent = Game.S.gold;
+    return out.join('・');
+  }
+  async function loginBonus() {
+    if (!loginReady() || !Game.S.intro || !Game.S.meta.flags.tutorial || (window.Tut && Tut.active) || $('talk').classList.contains('on') || !$('museum').classList.contains('on')) return;
+    const x = X(), y = new Date(Date.now() - 864e5);
+    x.login.n = x.login.last === dayKey(y) ? x.login.n + 1 : 1;
+    x.login.last = dayKey();
+    Game.S.meta.st.bestLogin = Math.max(Game.S.meta.st.bestLogin || 0, x.login.n);
+    const day = (x.login.n - 1) % 7, got = give(LOGIN[day]);
+    const box = $('extBox'); box.innerHTML = '';
+    const head = Art.img('ui/login_bonus');
+    box.append(head ? Object.assign(Game.el('img', 'extHead'), { src: head.src }) : Game.el('h3', '', '🎁 ログインボーナス'));
+    box.append(Game.el('p', '', `${x.login.n}日 つづけて 遊んでいるね！`));
+    const row = Game.el('div', 'loginRow');
+    LOGIN.forEach((r, i) => row.append(Game.el('div', 'lday' + (i < day ? ' got' : i === day ? ' now' : ''), `<small>${i + 1}日目</small><b>${r.gold ? r.gold + 'G' : ''}${r.gold && r.ufrag ? '<br>' : ''}${r.ufrag ? '🧩' + r.ufrag : ''}</b>`)));
+    box.append(row, Game.el('p', 'big', `${got} を もらった！`));
+    const ok = Game.el('button', 'big', 'やったね！'); box.append(ok);
+    box.classList.add('on'); Sfx.play('found');
+    await new Promise(r => ok.onclick = () => { box.classList.remove('on'); r(); });
+    badge();
+  }
+
+  function missions() {
+    const d = daily(), x = X(), box = $('extBox'); box.innerHTML = '';
+    box.append(Game.el('h3', '', '📋 きょうの ミッション'));
+    box.append(Game.el('p', 'hint', `毎日 0時に かわるよ。🧩万能かけら ${x.ufrag}こ（どのなかまの 限界突破にも 使える）`));
+    for (const m of d.list) {
+      const p = POOL[m.i], done = m.have >= p.n;
+      const row = Game.el('div', 'mRow' + (m.claimed ? ' claimed' : done ? ' done' : ''), `<div><b>${p.t}</b><small>${m.have}/${p.n}　ごほうび ${p.g}G・🧩1</small><i class="mbar"><i style="width:${m.have / p.n * 100}%"></i></i></div>`);
+      const b = Game.el('button', done && !m.claimed ? 'big' : 'small', m.claimed ? '受けとった' : done ? '受けとる' : 'ちょうせん中');
+      b.disabled = !done || m.claimed;
+      b.onclick = () => { m.claimed = true; give({ gold: p.g, ufrag: 1 }); bump('missions'); addPts(20); Sfx.play('found'); Game.toast(`${p.g}G と 万能かけら1こ を もらった`); Meta.check(); missions(); badge(); };
+      row.append(b); box.append(row);
+    }
+    const all = d.list.every(m => m.claimed);
+    const bb = Game.el('button', all && !d.bonus ? 'big' : 'small', d.bonus ? 'ぜんぶクリアの ごほうび 受けとった' : '3つ ぜんぶクリアで 300G・🧩2');
+    bb.disabled = !all || d.bonus;
+    bb.onclick = () => { d.bonus = true; give({ gold: 300, ufrag: 2 }); bump('dailyAll'); Sfx.play('win'); Meta.check(); missions(); badge(); };
+    box.append(bb);
+    const ev = active();
+    if (ev) { const e = Game.el('button', 'evBtn', `🎉 ${ev.name}（${evState(ev).pts}pt）`); e.onclick = () => { box.classList.remove('on'); eventPanel(); }; box.append(e); }
+    const close = Game.el('button', '', 'とじる'); close.onclick = () => box.classList.remove('on'); box.append(close);
+    box.classList.add('on');
+  }
+
+  // ---------- 遊んだ記録から ミッション・イベントを すすめる ----------
+  function onClean(r) {
+    if (r.fail) return;
+    progress('clean');
+    if (r.score >= 90) progress('great');
+    if (r.rare >= 3) progress('rare3');
+    if (!r.xray) progress('noxray');
+    if (r.el) progress('el_' + r.el);
+    if (r.newRevive) progress('revive');
+    if (r.newPart) progress('part');
+    addPts(10 + (r.score >= 90 ? 10 : 0) + (r.eventSp ? 30 : 0));
+  }
+  function onBattle(r) {
+    if (r.win !== true) return;
+    progress('win');
+    if (r.boss) progress('boss');
+    addPts(5 + (r.boss ? 15 : 0));
+  }
+
+  // ---------- ホネドロ団のアジト（塔） ----------
+  const towerOpen = () => !!Game.S.cleared.forest;
+  function floorTeam(f) {
+    const r = Art.rng(Art.hash('tower' + f));
+    const maxR = Math.min(4, 1 + Math.floor(f / 12)), pool = DATA.SPECIES.filter(s => s.home !== 'event' && s.rare <= maxR);
+    const keeper = f % 10 === 0, lv = Math.min(60, Math.round(3 + f * 0.75)) + (keeper ? 3 : 0);
+    const team = [];
+    while (team.length < 3) {
+      const s = pool[Math.floor(r() * pool.length)];
+      if (team.some(t => t[0] === s.id)) continue;
+      team.push([s.id, Math.max(1, lv - (team.length ? Math.floor(r() * 3) : 0)), Math.min(5, Math.floor(f / 15))]);
+    }
+    if (keeper) { const big = DATA.SPECIES.filter(s => s.home !== 'event' && s.rare === Math.min(4, maxR + 1)); if (big.length) team[0][0] = big[Math.floor(r() * big.length)].id; }
+    return { name: keeper ? `アジトの番人（${f}階）` : `ホネドロ団の見はり（${f}階）`, team, keeper };
+  }
+  const floorReward = f => ({ gold: 40 + f * 15, ufrag: f % 5 === 0 ? 2 : 0, charm: f % 25 === 0 ? 1 : 0 });
+  function tower() {
+    const x = X(), f = x.tower.best + 1, T = floorTeam(f), rw = floorReward(f);
+    const bg = Art.img('bg/tower'); if (bg) $('tower').style.backgroundImage = `url(${bg.src})`;
+    const box = $('towerBody'); box.innerHTML = '';
+    box.append(Game.el('div', 'tFloor', `<small>いま ちょうせんする階</small><b>${f}<span>階</span></b><small>さいこう記録 ${x.tower.best}階</small>`));
+    const guard = Art.img(T.keeper ? 'chara/tower_keeper' : 'chara/tower_guard') || Art.img('chara/rival');
+    const foes = Game.el('div', 'tFoes');
+    if (guard) foes.append(Object.assign(Game.el('img', 'tGuard'), { src: guard.src }));
+    for (const [id, lv, star] of T.team) foes.append(Game.el('div', 'tFoe', `<img src="${Art.creatureURL(id)}" alt=""><small>${sp(id).name}<br>Lv${lv}${star ? ' ' + '★'.repeat(star) : ''}</small>`));
+    box.append(Game.el('p', 'tName', T.name), foes);
+    box.append(Game.el('p', 'hint', `クリアの ごほうび: ${rw.gold}G${rw.ufrag ? '・🧩万能かけら' + rw.ufrag : ''}${rw.charm ? '・キラキラのお守り' : ''}　/ 10階ごとに 強い番人が まっているぞ`));
+    const go = Game.el('button', 'big', `${f}階に ちょうせん！`);
+    go.onclick = () => {
+      if (!Game.S.team.length) { Game.toast('なかまが いないよ'); return; }
+      Sfx.play('tap');
+      Battle.start({ enemy: { name: T.name, team: T.team }, area: 'tower', boss: T.keeper, tower: true }, async win => {
+        if (win) {
+          x.tower.best = f; const got = give(rw); progress('tower'); addPts(10);
+          Game.save(); Meta.check(); Meta.sync();
+          Game.show('tower'); tower();
+          await Game.talk([`${f}階を クリアした！ ${got} を 手に入れた。`, f % 10 === 0 ? 'アジトの番人を たおした！ さらに上へ すすもう！' : 'つぎの階へ すすもう！'], PROF);
+        } else { Game.show('tower'); tower(); }
+      });
+    };
+    box.append(go);
+    Game.show('tower');
+  }
+
+  // ---------- 限界突破 ----------
+  const LB_COST = [3, 5, 8, 12, 20];
+  function lbInfo(id) { const d = Game.S.dex[id], star = d.star || 0; return { star, cost: LB_COST[star], frag: d.frag || 0, uf: X().ufrag, max: star >= 5 }; }
+  function limitBreak(id) {
+    const d = Game.S.dex[id], i = lbInfo(id);
+    if (i.max) { Game.toast('もう さいこうの ★5だ！'); return false; }
+    if (i.frag + i.uf < i.cost) { Game.toast(`かけらが たりない（${sp(id).name}のかけら ${i.frag}＋万能 ${i.uf} / ${i.cost}こ）`); Sfx.play('bad'); return false; }
+    const useOwn = Math.min(i.frag, i.cost), useU = i.cost - useOwn;
+    if (!confirm(`${sp(id).name} を 限界突破する？\n${sp(id).name}のかけら ${useOwn}こ${useU ? `＋ 万能かけら ${useU}こ` : ''} を使って ★${i.star + 1} に なる（ぜんぶの 強さ +7%）`)) return false;
+    d.frag -= useOwn; X().ufrag -= useU; d.star = i.star + 1;
+    Game.save(); Sfx.play('win'); Game.toast(`${sp(id).name} が ★${d.star} に なった！`); Meta.check(); Meta.sync();
+    return true;
+  }
+
+  // ---------- 図鑑コンプ報酬 ----------
+  function groups() {
+    const all = DATA.SPECIES.filter(s => s.home !== 'event');
+    const G = DATA.AREAS.map(a => ({ id: 'area_' + a.id, name: `${a.name}の なかま`, list: all.filter(s => s.home === a.id), r: { gold: 1000, ufrag: 5 } }));
+    for (const [e, n] of [['fire', '火'], ['leaf', '草'], ['water', '水'], ['none', '無']]) G.push({ id: 'el_' + e, name: `${n}の なかま ぜんぶ`, list: all.filter(s => s.el === e), r: { gold: 2000, ufrag: 8, charm: 1 } });
+    G.push({ id: 'legend', name: '★4（伝説）ぜんぶ', list: all.filter(s => s.rare >= 4), r: { gold: 3000, ufrag: 10, charm: 1 } });
+    G.push({ id: 'full', name: '図鑑 ぜんぶ', list: all, r: { gold: 10000, ufrag: 30, charm: 2 } });
+    G.push({ id: 'shiny10', name: '色ちがい 10体', list: all, shiny: 10, r: { gold: 3000, charm: 1 } });
+    return G;
+  }
+  function comp() {
+    const x = X(), box = $('extBox'); box.innerHTML = '';
+    box.append(Game.el('h3', '', '🏆 図鑑コンプ報酬'), Game.el('p', 'hint', `なかまを そろえると ごほうび！ キラキラのお守り ${x.charm}/5（色ちがいが 出やすくなる）`));
+    for (const g of groups()) {
+      const have = g.shiny ? Object.values(Game.S.dex).filter(d => d.shiny).length : g.list.filter(s => Game.isRevived(s.id)).length, need = g.shiny || g.list.length;
+      const done = have >= need, claimed = !!x.dexClaim[g.id];
+      const rt = [g.r.gold && g.r.gold + 'G', g.r.ufrag && '🧩' + g.r.ufrag, g.r.charm && 'お守り' + g.r.charm].filter(Boolean).join('・');
+      const row = Game.el('div', 'mRow' + (claimed ? ' claimed' : done ? ' done' : ''), `<div><b>${g.name}</b><small>${Math.min(have, need)}/${need}　${rt}</small><i class="mbar"><i style="width:${Math.min(1, have / need) * 100}%"></i></i></div>`);
+      const b = Game.el('button', done && !claimed ? 'big' : 'small', claimed ? '受けとった' : done ? '受けとる' : 'あと' + (need - have));
+      b.disabled = !done || claimed;
+      b.onclick = () => { x.dexClaim[g.id] = Date.now(); const got = give(g.r); Sfx.play('win'); Game.toast(got + ' を もらった！'); Meta.check(); comp(); };
+      row.append(b); box.append(row);
+    }
+    const close = Game.el('button', '', 'とじる'); close.onclick = () => box.classList.remove('on'); box.append(close);
+    box.classList.add('on');
+  }
+
+  // ---------- イベント画面 ----------
+  function eventPanel() {
+    const ev = active(); if (!ev) return;
+    const s = evState(ev), box = $('extBox'); box.innerHTML = '';
+    const head = Art.img('ui/ev_' + ev.id);
+    box.append(head ? Object.assign(Game.el('img', 'extHead'), { src: head.src }) : Game.el('h3', '', '🎉 ' + ev.name));
+    const left = Math.max(0, Math.ceil((new Date(ev.end + 'T23:59:59') - Date.now()) / 864e5));
+    box.append(Game.el('p', 'hint', `${ev.start.replace(/-/g, '/')} 〜 ${ev.end.replace(/-/g, '/')}（のこり ${left}日）<br>${ev.text}`));
+    box.append(Game.el('p', 'evPts', `いまの ポイント <b>${s.pts}</b>pt <small>（クリーニング10・大成功+10・限定キャラ+30・バトル5・アジト10・ミッション20）</small>`));
+    for (const r of ev.rewards) {
+      const done = s.pts >= r.pts, got = !!s.got[r.pts];
+      const name = r.gold ? r.gold + 'G' : r.ufrag ? '🧩万能かけら ' + r.ufrag : r.charm ? 'キラキラのお守り' : r.title ? '称号「' + ((META.title(r.title) || {}).name || '') + '」' : r.look ? '限定 着せかえ「' + (([...META.AVATARS, ...META.CARD_BGS].find(a => a.own === r.look) || {}).name || '') + '」' : '';
+      const row = Game.el('div', 'mRow' + (got ? ' claimed' : done ? ' done' : ''), `<div><b>${r.pts}pt</b><small>${name}</small></div>`);
+      const b = Game.el('button', done && !got ? 'big' : 'small', got ? '受けとった' : done ? '受けとる' : 'あと' + (r.pts - s.pts));
+      b.disabled = !done || got;
+      b.onclick = () => { s.got[r.pts] = Date.now(); const t = give(r); Sfx.play('win'); Game.toast(t + ' を もらった！'); Meta.check(); eventPanel(); };
+      row.append(b); box.append(row);
+    }
+    const close = Game.el('button', '', 'とじる'); close.onclick = () => box.classList.remove('on'); box.append(close);
+    box.classList.add('on');
+  }
+
+  // ---------- 友だちバトル ----------
+  function friendBattle(r, team) {
+    const t = team.filter(x => Array.isArray(x) && sp(x[0])).slice(0, 3).map(([id, lv, star, sh]) => [id, Math.max(1, Math.min(60, Number(lv) || 1)), Math.max(0, Math.min(5, Number(star) || 0)), sh ? 1 : 0]);
+    if (!t.length) { Game.toast('チームが 見つからない'); return; }
+    if (!Game.S.team.length) { Game.toast('なかまが いないよ'); return; }
+    const name = String(r.name || 'ともだち').slice(0, 8);
+    Battle.start({ enemy: { name: `${name} の チーム`, team: t }, area: 'coast', friend: true }, async win => {
+      progress('friend');
+      if (win) {
+        const x = X(), key = dayKey(); if (x.friend.date !== key) x.friend = { date: key, n: 0 };
+        bump('friendWins');
+        let extra = '';
+        if (x.friend.n < 3) { x.friend.n++; Game.S.gold += 200; extra = '（友だちボーナス +200G。1日3回まで）'; }
+        Game.save(); Meta.check();
+        await Game.talk([`${name} の チームに 勝った！ ${extra}`], PROF);
+      }
+      Meta.ranking();
+    });
+  }
+
+  // ---------- 博物館に出すもの ----------
+  function museum() {
+    const ev = active(), b = $('evBanner');
+    if (b) {
+      b.style.display = ev ? '' : 'none';
+      if (ev) {
+        const art = Art.img('ui/ev_' + ev.id);
+        b.innerHTML = art ? `<img src="${art.src}" alt="${ev.name}"><span>${evState(ev).pts}pt</span>` : `<b>🎉 ${ev.name} 開催中！</b><small>${evState(ev).pts}pt・タップで ごほうびを見る</small>`;
+        b.onclick = () => { Sfx.play('tap'); eventPanel(); };
+      }
+    }
+    const tb = $('goTower'); if (tb) tb.classList.toggle('locked', !towerOpen());
+    badge();
+    setTimeout(loginBonus, 400);
+  }
+
+  async function init() {
+    X(); await loadEvents();
+    $('goMission').onclick = () => { Sfx.play('tap'); missions(); };
+    $('goTower').onclick = () => { if (!towerOpen()) { Game.toast('ささやきの森の ボスを たおすと 行けるようになる'); return; } Sfx.play('tap'); tower(); };
+    $('compBtn').onclick = () => { Sfx.play('tap'); comp(); };
+  }
+
+  window.Ext = { init, active, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
+})();

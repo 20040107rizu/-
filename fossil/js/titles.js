@@ -1,4 +1,4 @@
-// 称号（103こ）・見た目（アバター・カードの背景・カードの枠）・新しく増えた絵の一覧
+// 称号・見た目（アバター・カードの背景・カードの枠）・新しく増えた絵の一覧
 // 称号の条件は M（その人の記録。meta.js が作る）を見て決める
 (function () {
   // tier: 0=銅 1=銀 2=金 3=虹（称号の札の色）。cat: 称号のマーク（icon/tt_<cat>）
@@ -48,7 +48,11 @@
   add('area_coast', '海辺の守り手', 1, 'area', 'あおなみ海岸のボスを たおした', M => !!M.cleared.coast);
   add('area_volcano', '火山の守り手', 1, 'area', 'ほむら火山のボスを たおした', M => !!M.cleared.volcano);
   add('area_glacier', '氷河の守り手', 2, 'area', 'しろがね氷河のボスを たおした', M => !!M.cleared.glacier);
-  add('area_all', '島の英雄', 3, 'area', 'すべてのエリアを クリアした', M => ['forest', 'coast', 'volcano', 'glacier'].every(a => M.cleared[a]));
+  add('area_all', '島の英雄', 3, 'area', '森・海岸・火山・氷河を クリアした', M => ['forest', 'coast', 'volcano', 'glacier'].every(a => M.cleared[a]));
+  add('area_desert', '遺跡の守り手', 2, 'area', 'さばくの遺跡のボスを たおした', M => !!M.cleared.desert);
+  add('area_cave', '洞くつの守り手', 2, 'area', 'やみの大洞くつのボスを たおした', M => !!M.cleared.cave);
+  add('area_sky', '天空の守り手', 3, 'area', '天空の島のボスを たおした', M => !!M.cleared.sky);
+  add('area_all7', '伝説の探検隊', 3, 'area', '7つのエリアを ぜんぶ クリアした', M => ['forest', 'coast', 'volcano', 'glacier', 'desert', 'cave', 'sky'].every(a => M.cleared[a]));
   // バトル
   [[1, 'はじめての勝利', 0], [10, 'バトルなれ', 0], [30, 'バトル好き', 1], [50, '歴戦の隊員', 1], [100, 'バトルマスター', 2], [200, '無敵の隊長', 3]]
     .forEach(([n, name, t]) => add('win' + n, name, t, 'battle', `バトルに${n}回 勝った`, cnt('wins', n)));
@@ -87,12 +91,36 @@
   add('titles30', '称号マニア', 2, 'star', '称号を30こ あつめた', M => M.titleCount >= 30);
   add('titles60', '称号マスター', 3, 'star', '称号を60こ あつめた', M => M.titleCount >= 60);
   add('titles99', '化石発掘隊 隊長', 3, 'star', 'ほかの称号を ぜんぶ あつめた', M => M.titleCount >= T.length - 1);
+  // 色ちがい
+  [[1, 'キラキラ発見', 1], [5, '色ちがいハンター', 2], [20, '色ちがいマスター', 3]]
+    .forEach(([n, name, t]) => add('shiny' + n, name, t, 'shiny', `色ちがいの なかまを${n}体 手に入れた`, M => M.shiny >= n));
+  // アジト（塔）
+  [[5, 'アジト潜入', 0], [10, 'アジト突破', 1], [30, '塔のぼり名人', 2], [50, 'アジトの天敵', 3], [100, '百階の覇者', 3]]
+    .forEach(([n, name, t]) => add('tower' + n, name, t, 'tower', `ホネドロ団のアジトで ${n}階を クリアした`, M => M.towerBest >= n));
+  // ミッション
+  add('mission1', 'ミッション開始', 0, 'mission', '毎日のミッションを 1つ クリアした', cnt('missions', 1));
+  add('mission50', 'ミッションの達人', 1, 'mission', '毎日のミッションを 50こ クリアした', cnt('missions', 50));
+  add('daily10', 'まいにち発掘隊', 1, 'mission', '毎日のミッションを ぜんぶクリアした日が 10日', cnt('dailyAll', 10));
+  add('daily50', '皆勤賞', 2, 'mission', '毎日のミッションを ぜんぶクリアした日が 50日', cnt('dailyAll', 50));
+  add('login7', '1週間 連続ログイン', 1, 'mission', '7日 つづけて 遊んだ', M => (M.st.bestLogin || 0) >= 7);
+  // 限界突破
+  add('lb1', '限界をこえて', 0, 'level', 'なかまを 限界突破した', M => M.maxStar >= 1);
+  add('lb5', '限界のその先へ', 3, 'level', 'なかまを ★5まで 限界突破した', M => M.maxStar >= 5);
+  // 図鑑コンプ
+  add('comp1', 'コンプリーター', 1, 'parts', '図鑑のコンプ報酬を 1つ 受けとった', M => M.comps >= 1);
+  add('comp5', 'コンプの鬼', 2, 'parts', '図鑑のコンプ報酬を 5つ 受けとった', M => M.comps >= 5);
+  // 友だちバトル
+  [[1, 'ライバル登場', 0], [10, '友だちキラー', 1], [50, '最強のライバル', 2]]
+    .forEach(([n, name, t]) => add('friend' + n, name, t, 'friend', `友だちのチームに ${n}回 勝った`, cnt('friendWins', n)));
+  // イベント（events.json の イベントで 手に入る）
+  add('ev_winter2026', '雪まつりの勇者', 2, 'event', '冬の氷河まつり 2026 で 称号ポイントを あつめた', M => !!M.flags.ev_winter2026);
+
   // キラキラ衣装（宝石の衣装）
   add('gem1', 'はじめてのキラキラ', 0, 'gem', 'キラキラ衣装を 1着 手に入れた', M => M.gems >= 1);
   add('gem6', '宝石コレクター', 1, 'gem', 'キラキラ衣装を 6着 手に入れた', M => M.gems >= 6);
   add('gemall', '宝石王', 2, 'gem', 'お店のキラキラ衣装を ぜんぶ 手に入れた', M => M.gemShopAll);
 
-  const TITLE_CATS = { dig: '発掘', revive: 'ふっかつ', great: '大成功', perfect: '100点', streak: '連続', fail: 'しっぱい', special: 'わざあり', rare: 'レア', el_fire: '炎', el_leaf: '森', el_water: '海', el_none: '大地', parts: '完全体', area: 'エリア', battle: 'バトル', level: '育成', team: 'チーム', gold: 'お金', login: '日数', time: '時間', star: 'とくべつ', gem: 'キラキラ' };
+  const TITLE_CATS = { dig: '発掘', revive: 'ふっかつ', great: '大成功', perfect: '100点', streak: '連続', fail: 'しっぱい', special: 'わざあり', rare: 'レア', el_fire: '炎', el_leaf: '森', el_water: '海', el_none: '大地', parts: '完全体', area: 'エリア', battle: 'バトル', level: '育成', team: 'チーム', gold: 'お金', login: '日数', time: '時間', star: 'とくべつ', gem: 'キラキラ', shiny: '色ちがい', tower: 'アジト', mission: 'ミッション', friend: '友だちバトル', event: 'イベント' };
   const TIERS = ['銅', '銀', '金', '虹'];
 
   // 見た目。need: 使えるようになる称号（null は最初から）
@@ -103,6 +131,12 @@
     { id: 'av_diver', key: 'chara/av_diver', name: '海のダイバー', need: 'area_coast' },
     { id: 'av_fire', key: 'chara/av_fire', name: '火山の防火服', need: 'area_volcano' },
     { id: 'av_snow', key: 'chara/av_snow', name: '氷河の防寒服', need: 'area_glacier' },
+    { id: 'av_desert', key: 'chara/av_desert', name: '遺跡の探検服', need: 'area_desert' },
+    { id: 'av_cave', key: 'chara/av_cave', name: '洞くつのライト隊', need: 'area_cave' },
+    { id: 'av_sky', key: 'chara/av_sky', name: '天空のパイロット', need: 'area_sky' },
+    { id: 'av_tower', key: 'chara/av_tower', name: 'アジト破りの隊員', need: 'tower30' },
+    // イベントでもらえる（own: もらった印）
+    { id: 'ev_winter', key: 'chara/ev_winter', name: '雪まつりの隊員', own: 'ev_winter', event: 'winter2026' },
     { id: 'av_doctor', key: 'chara/av_doctor', name: 'ミニ博士', need: 'rev30' },
     { id: 'av_ninja', key: 'chara/av_ninja', name: '発掘忍者', need: 'great30' },
     { id: 'av_knight', key: 'chara/av_knight', name: 'ホネの騎士', need: 'win50' },
@@ -127,6 +161,10 @@
     { id: 'volcano', name: '火山', need: 'area_volcano', color: ['#f07a3a', '#6a1a10'] },
     { id: 'glacier', name: '氷河', need: 'area_glacier', color: ['#cfeeff', '#4a7aa8'] },
     { id: 'night', name: '星空', need: 'night', color: ['#3a3a8a', '#0a0a2a'] },
+    { id: 'desert', name: '遺跡', need: 'area_desert', color: ['#f0c070', '#8a5a20'] },
+    { id: 'cave', name: '洞くつ', need: 'area_cave', color: ['#6a5aa0', '#1a1430'] },
+    { id: 'sky', name: '天空', need: 'area_sky', color: ['#bfe6ff', '#5a9ad8'] },
+    { id: 'ev_winter', name: '雪まつり', own: 'bg_ev_winter', event: 'winter2026', color: ['#e8f6ff', '#7ab0e0'] },
     { id: 'gold', name: '黄金', need: 'great50', color: ['#ffe066', '#b07a10'] },
     { id: 'rainbow', name: '虹', need: 'titles60', color: ['#ff9ad5', '#7ad0ff'] },
   ];
@@ -158,6 +196,9 @@
     'ui/title_get', 'ui/rank_1', 'ui/rank_2', 'ui/rank_3', 'ui/tut_hand', 'ui/lock',
     'bg/profile', 'bg/ranking',
     'icon/menu_profile', 'icon/menu_rank', 'icon/menu_settings', 'icon/share', 'card/sparkle',
+    // やり込み（ミッション・アジト・かけら・お守り・色ちがい・イベント）
+    'icon/menu_mission', 'icon/menu_tower', 'icon/frag', 'icon/charm', 'icon/shiny', 'icon/star_on', 'icon/star_off', 'icon/menu_comp', 'icon/friend_battle',
+    'bg/tower', 'chara/tower_guard', 'chara/tower_keeper', 'bg/mission', 'ui/login_bonus', 'ui/ev_winter2026', 'ui/levelup_star',
   ];
 
   const META = { TITLES: T, TITLE_CATS, TIERS, AVATARS, CARD_BGS, FRAMES, OPENING, META_ART, title: id => T.find(t => t.id === id) };

@@ -5,16 +5,16 @@
   const POS_ATK = [1, 0.6, 0.6], POS_DEF = [1, 0.7, 0.7];
   const ST_GAIN = 3, ST_MAX = 12;
 
-  function makeUnit(id, lv, side, nParts, scores) {
-    const s = Game.stats(id, lv, scores);
+  function makeUnit(id, lv, side, nParts, scores, star, shiny) {
+    const s = Game.stats(id, lv, scores, star);
     const sp = DATA.species(id);
-    return { id, sp, lv, side, max: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd, el: sp.el, moves: Game.movesOf(id, nParts), guard: false, burn: 0, stun: false, acted: false };
+    return { id, sp, lv, star: star || 0, shiny: !!shiny, side, max: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd, el: sp.el, moves: Game.movesOf(id, nParts), guard: false, burn: 0, stun: false, acted: false };
   }
 
   function start(opts, onEnd) {
     const S = Game.S;
-    const mine = S.team.slice(0, 3).map(id => makeUnit(id, S.dex[id].lv, 'me', Game.ownedParts(id).length));
-    const foe = opts.enemy.team.map(([id, lv]) => makeUnit(id, lv, 'foe', Math.min(4, 1 + Math.floor(lv / 5)), [55 + Math.min(40, lv * 3)]));
+    const mine = S.team.slice(0, 3).map(id => makeUnit(id, S.dex[id].lv, 'me', Game.ownedParts(id).length, undefined, S.dex[id].star || 0, S.dex[id].shiny && S.dex[id].useShiny !== false));
+    const foe = opts.enemy.team.map(([id, lv, star, shiny]) => makeUnit(id, lv, 'foe', Math.min(4, 1 + Math.floor(lv / 5)), [opts.friend ? 85 : 55 + Math.min(40, lv * 3)], star || 0, shiny));
     // まん中(0)・左(1)・右(2)
     B = { me: mine, foe, st: { me: 3, foe: 3 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
     const bg = Art.img('bg/' + opts.area);
@@ -35,9 +35,9 @@
 
   function card(u, idx) {
     const c = Game.el('div', `unit p${idx} ${u.side}${alive(u) ? '' : ' ko'}${B.sel === u ? ' sel' : ''}${u.acted && u.side === 'me' ? ' acted' : ''}`);
-    const im = Game.el('img'); im.src = Art.creatureURL(u.id); im.draggable = false;
+    const im = Game.el('img'); im.src = u.shiny ? Art.shinyURL(u.id) : Art.creatureURL(u.id); im.draggable = false;
     const hpPct = Math.max(0, u.hp / u.max * 100);
-    c.append(im, Game.el('div', 'uname', `<b class="el el-${u.el}">${Art.icon('el_' + u.el, DATA.ELEMENTS[u.el].name)}</b>${u.sp.name} <small>Lv${u.lv}</small>`),
+    c.append(im, Game.el('div', 'uname', `<b class="el el-${u.el}">${Art.icon('el_' + u.el, DATA.ELEMENTS[u.el].name)}</b>${u.sp.name} <small>Lv${u.lv}${u.star ? '★' + u.star : ''}${u.shiny ? '✨' : ''}</small>`),
       Game.el('div', 'hpbar', `<i style="width:${hpPct}%" class="${hpPct < 30 ? 'low' : ''}"></i>`),
       Game.el('div', 'hptext', `${Math.max(0, u.hp)}/${u.max}${u.guard ? ' 🛡' : ''}${u.burn ? ' 🔥' : ''}${u.stun ? ' 💫' : ''}`));
     c.dataset.side = u.side; c.dataset.idx = idx;
@@ -256,7 +256,7 @@
     const end = B.onEnd;
     if (win) {
       Sfx.play('win');
-      const gold = B.foe.reduce((a, u) => a + u.lv * 15, 0) * (B.opts.boss ? 3 : 1);
+      const gold = Math.round(B.foe.reduce((a, u) => a + u.lv * 15, 0) * (B.opts.boss ? 3 : 1) * (window.Ext ? Ext.goldMul() : 1));
       const exp = B.foe.reduce((a, u) => a + 10 + u.lv * 8, 0) * (B.opts.boss ? 2 : 1);
       Game.S.gold += gold; Game.save();
       if (window.Meta) Meta.onBattle({ win: true, boss: !!B.opts.boss, gold, ko: B.foe.length, lost: B.me.some(u => !alive(u)), alive: B.me.filter(alive).length, turns: B.turn });
@@ -285,5 +285,5 @@
     };
   }
 
-  window.Battle = { start, init };
+  window.Battle = { start, init, _win: () => { if (B) { B.foe.forEach(u => u.hp = 0); checkEnd(); } } };
 })();

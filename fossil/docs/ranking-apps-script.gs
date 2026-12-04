@@ -4,19 +4,20 @@
 // 出てきた URL（https://script.google.com/macros/s/…/exec）を js/config.js の RANKING_URL に入れる。
 
 var SHEET = 'ranking';
-var HEAD = ['playerId', 'name', 'title', 'avatar', 'cardBg', 'frame', 'partner', 'revived', 'great', 'wins', 'titles', 'best', 'digs', 'version', 'updated'];
-var NUM = { revived: 1, great: 1, wins: 1, titles: 1, best: 1, digs: 1 };
+var HEAD = ['playerId', 'name', 'title', 'avatar', 'cardBg', 'frame', 'partner', 'revived', 'great', 'wins', 'titles', 'best', 'digs', 'tower', 'shiny', 'partnerShiny', 'team', 'version', 'updated'];
+var NUM = { revived: 1, great: 1, wins: 1, titles: 1, best: 1, digs: 1, tower: 1, shiny: 1 };
 
 function sheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(SHEET);
   if (!sh) { sh = ss.insertSheet(SHEET); sh.appendRow(HEAD); sh.setFrozenRows(1); }
+  else sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
   return sh;
 }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function clean_(k, v) {
   if (NUM[k]) { var n = Number(v); return isFinite(n) ? Math.max(0, Math.min(999999, Math.floor(n))) : 0; }
-  return String(v == null ? '' : v).slice(0, k === 'name' ? 8 : 40);
+  return String(v == null ? '' : v).slice(0, k === 'name' ? 8 : k === 'team' ? 300 : 40);
 }
 
 // 記録を送る（1人1行。同じ playerId なら上書き）

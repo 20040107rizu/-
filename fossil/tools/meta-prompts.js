@@ -22,6 +22,11 @@ module.exports = (add, STYLE, STRETCH) => {
     av_knight: 'A kid "bone knight": shining armor decorated with fossil bone shapes, a small cape, a shield shaped like a dinosaur skull, proud pose.',
     av_king: 'A kid "fossil king": a royal red cape with white fur trim, a golden crown decorated with amber and small bones, holding a scepter topped with an ammonite.',
     av_legend: 'A legendary kid expedition captain: a long dark explorer coat with gold trim, a captain hat with a golden fossil emblem, a glowing amber pendant, confident heroic pose, majestic.',
+    av_desert: 'A kid desert ruins explorer: a sand-colored explorer outfit with a scarf over the mouth pulled down, a wide-brim hat, goggles, holding a brush and a small golden relic.',
+    av_cave: 'A kid cave explorer: a dark blue caving suit with a bright headlamp helmet, a coil of rope, holding a glowing crystal lantern.',
+    av_sky: 'A kid sky pilot: a brown leather flight jacket with a fur collar, aviator cap with goggles, a long white scarf blowing in the wind, a small propeller backpack.',
+    av_tower: 'A kid tower raider: a purple-and-gold adventurer outfit with a captured thieves banner as a cape, a big key on the belt, confident pose.',
+    ev_winter: 'A kid in a cozy winter festival outfit: a fluffy white-and-red coat with snowflake patterns, a pom-pom hat, mittens, holding a small ice lantern, rosy cheeks.',
   };
   for (const [id, v] of Object.entries(AV)) add(`chara/${id}.png`, `${STYLE.person} ${v} Same body proportions and art style as the hero (chara/player).`);
 
@@ -60,6 +65,10 @@ module.exports = (add, STYLE, STRETCH) => {
     night: 'A beautiful starry night sky over the island with a big moon and shooting stars.',
     gold: 'A gleaming treasure-gold background: golden light rays, gold coins and golden fossils sparkling.',
     rainbow: 'A magical rainbow background: soft pastel rainbow light, sparkles and floating glowing amber.',
+    desert: 'Golden desert dunes with ancient stone ruins and a bright sun.',
+    cave: 'A mysterious cave full of glowing purple and blue crystals.',
+    sky: 'Floating islands in a bright blue sky with clouds and waterfalls.',
+    ev_winter: 'A snowy winter festival night: snowflakes, ice lanterns, a big decorated ice tree with lights, soft aurora.',
   };
   for (const [id, v] of Object.entries(BG)) add(`card/bg_${id}.png`, `${CARD} Theme: ${v}`);
 
@@ -78,6 +87,7 @@ module.exports = (add, STYLE, STRETCH) => {
     dig: 'a pickaxe stuck in a pile of dirt', revive: 'a fossil bone glowing with golden revival sparks', great: 'a big golden star with a check mark', perfect: 'a golden medal with a laurel wreath, perfectly round and shining', streak: 'three small flames in a row',
     fail: 'a cracked broken bone with a little sweat drop (funny, not sad)', special: 'a hand brush and a small drill crossed, with a sparkle', rare: 'a shining purple crystal gem', el_fire: 'a red-orange flame', el_leaf: 'a green fern leaf', el_water: 'a blue water drop with a little wave', el_none: 'a beige stone with an ammonite',
     parts: 'a complete little dinosaur skeleton', area: 'a folded treasure map with a red X', battle: 'two crossed bone swords', level: 'a green up arrow with a small star', team: 'three small dinosaur heads side by side', gold: 'a stack of gold coins', login: 'a calendar page with a dinosaur footprint', time: 'an hourglass with sand', star: 'a rainbow star with sparkles', gem: 'a big shining faceted gemstone with star glints',
+    shiny: 'a rainbow sparkle star', tower: 'a small stone tower with a purple flag', mission: 'a clipboard with a check mark', friend: 'two small dinosaur heads facing each other', event: 'a festival lantern with confetti',
   };
   for (const [id, v] of Object.entries(TT)) add(`icon/tt_${id}.png`, `${STYLE.icon} A small round emblem badge for a title category: ${v}.`);
 
@@ -92,4 +102,21 @@ module.exports = (add, STYLE, STRETCH) => {
   add('icon/menu_rank.png', `${STYLE.icon} A golden trophy cup with a small bone decoration.`);
   add('icon/menu_settings.png', `${STYLE.icon} A brass gear (settings) with a small wrench.`);
   add('icon/share.png', `${STYLE.icon} A card with an arrow flying out of it (share / send).`);
+  // ---------- やり込み（ミッション・アジト・かけら・色ちがい・イベント） ----------
+  add('icon/menu_mission.png', `${STYLE.icon} A clipboard with a checklist and a small red check mark (daily missions).`);
+  add('icon/menu_tower.png', `${STYLE.icon} A spooky-but-cute tall stone tower with a purple flag showing a bone mark (the thieves' hideout tower).`);
+  add('icon/menu_comp.png', `${STYLE.icon} A golden trophy standing on an open encyclopedia book.`);
+  add('icon/frag.png', `${STYLE.icon} A glowing amber-orange puzzle piece made of fossil bone (a fossil fragment used to power up).`);
+  add('icon/charm.png', `${STYLE.icon} A cute lucky charm: a small pink-and-gold pouch amulet with a sparkling star gem and a little bell.`);
+  add('icon/shiny.png', `${STYLE.icon} A rainbow sparkle mark: one big four-pointed star with two small stars, shining.`);
+  add('icon/star_on.png', `${STYLE.icon} A bright shining gold five-pointed star (a power-up level star).`);
+  add('icon/star_off.png', `${STYLE.icon} The same five-pointed star but empty: dull dark gray, no shine.`);
+  add('icon/friend_battle.png', `${STYLE.icon} Two small dinosaur heads facing each other with a lightning spark between them (friendly battle).`);
+  add('bg/tower.png', `${STYLE.bg} Scene: inside the hideout tower of a comical gang of fossil thieves: a stone hall with purple banners showing a bone mark, torches, stolen fossils on shelves, a big spiral staircase going up. Mysterious but kid-friendly, not scary.`);
+  add('bg/mission.png', `${STYLE.bg} Scene: an explorers' mission board room in the museum: a cork board with maps, photos and checklist notes, a desk with a compass and binoculars, warm light.`);
+  add('chara/tower_guard.png', `${STYLE.person} A guard of the comical gang of fossil thieves: dark purple jumpsuit, a cloth mask with a white bone pattern, a helmet with a bone crest, holding a big wooden shield shaped like a bone, funny proud pose (kid-friendly).`);
+  add('chara/tower_keeper.png', `${STYLE.person} The tower keeper of the gang of fossil thieves: a big strong person in purple armor decorated with fossil bones, a dinosaur-skull-shaped helmet, holding a giant key and a club, dramatic pose (cool, kid-friendly, not scary).`);
+  add('ui/login_bonus.png', `${STYLE.text} The Japanese words 「ログインボーナス」 with a small gift box and sparkles. Wide image 1536x1024.`);
+  add('ui/ev_winter2026.png', `Event banner for a kids' fossil-digging adventure RPG: the Japanese words 「冬の氷河まつり」 in big chunky rounded icy-blue letters with a thick dark-navy outline and snow on top, next to a fluffy white feathered T-rex wearing a red scarf, snowflakes, ice crystals and festival lanterns. Bright cel-shaded style. Wide image 1536x512 (3:1). Background fully transparent outside the banner shape. The letters must be EXACTLY as written.`);
+  add('ui/levelup_star.png', `${STYLE.fx} A burst of golden light with a big shining five-pointed star in the center and small stars flying outward (power-up effect).`);
 };

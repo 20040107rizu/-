@@ -33,7 +33,7 @@
     const used = new Set([(H - 2) * W + 4, (H - 3) * W + 4, 1 * W + 4]);
     const take = () => { for (let k = 0; k < 200; k++) { const i = free[Math.floor(r() * free.length)]; if (!used.has(i)) { used.add(i); return i; } } return null; };
     const spots = [];
-    for (let k = 0; k < 6; k++) { const i = take(); if (i != null) spots.push({ i, sp: pickWeighted(area.table, r), part: pickWeighted([['head', 4], ['body', 2], ['tail', 2], ['legs', 2]], r) }); }
+    for (let k = 0; k < 6; k++) { const i = take(); if (i != null) spots.push({ i, sp: pickWeighted(window.Ext ? Ext.table(area) : area.table, r), part: pickWeighted([['head', 4], ['body', 2], ['tail', 2], ['legs', 2]], r) }); }
     const npcs = area.rivals.map((rv, k) => ({ i: take(), rival: rv, key: k % 2 && Art.img('chara/rival2') ? 'chara/rival2' : 'chara/rival', k }));
     if (!Game.S.cleared[area.id]) npcs.push({ i: 1 * W + 4, rival: area.boss, key: 'chara/boss_' + area.id, boss: true });
     return { block, spots, npcs: npcs.filter(n => n.i != null) };

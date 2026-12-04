@@ -24,7 +24,7 @@
     const S = Game.S, m = P();
     const sp = DATA.SPECIES, rev = sp.filter(s => Game.isRevived(s.id));
     const revEl = { fire: 0, leaf: 0, water: 0, none: 0 }, allEl = { fire: 0, leaf: 0, water: 0, none: 0 };
-    for (const s of sp) { allEl[s.el]++; if (Game.isRevived(s.id)) revEl[s.el]++; }
+    for (const s of sp) { if (s.home === 'event') continue; allEl[s.el]++; if (Game.isRevived(s.id)) revEl[s.el]++; }
     const team = S.team.map(id => DATA.species(id));
     const teamEl = team.length === 3 && team.every(t => t.el === team[0].el) ? team[0].el : null;
     m.goldMax = Math.max(m.goldMax || 0, S.gold);
@@ -36,7 +36,10 @@
       teamEl, teamLegend: team.length === 3 && team.every(t => t.rare >= 4),
       goldMax: m.goldMax, shopAll: S.up.drill >= 2 && S.up.hammer >= 2 && S.up.radar >= 2 && S.up.time >= 2,
       days: m.days.count, titleCount: Object.keys(m.titles).length,
-      gems: Object.keys(m.owned).length, gemShopAll: META.AVATARS.filter(a => a.price).every(a => m.owned[a.id]),
+      gems: Object.keys(m.owned).filter(k => k.startsWith('gem_')).length,
+      shiny: Object.values(S.dex).filter(d => d.shiny).length, maxStar: Math.max(0, ...Object.values(S.dex).map(d => d.star || 0)),
+      towerBest: (S.ext && S.ext.tower && S.ext.tower.best) || 0, comps: S.ext ? Object.keys(S.ext.dexClaim || {}).length : 0,
+      gemShopAll: META.AVATARS.filter(a => a.price).every(a => m.owned[a.id]),
     };
   }
 
@@ -100,6 +103,7 @@
       if (r.rare >= 4 && r.score >= 90) bump('rare4great');
       P().st.best = Math.max(P().st.best || 0, r.score);
     }
+    if (window.Ext) Ext.onClean(r);
     Game.save(); check();
   }
   function onBattle(r) {
@@ -107,6 +111,7 @@
       bump('wins'); bump('ko', r.ko || 0); if (r.gold) bump('earned', r.gold);
       if (!r.lost) bump('flawless'); if (r.alive === 1) bump('comeback'); if (r.turns <= 2) bump('quick');
     } else if (r.win === false) bump('loses'); else bump('runs');
+    if (window.Ext) Ext.onBattle(r);
     Game.save(); check();
   }
 
@@ -115,15 +120,17 @@
   function cardData(m) {
     m = m || P();
     const M = model();
-    return { name: m.name || 'たいいん', title: m.title, avatar: m.avatar, cardBg: m.cardBg, frame: m.frame, partner: m.partner || Game.S.team[0] || null,
-      revived: M.revived, great: m.st.great || 0, wins: m.st.wins || 0, titles: Object.keys(m.titles).length, best: m.st.best || 0, id: m.id };
+    const partner = m.partner || Game.S.team[0] || null, pd = partner && Game.S.dex[partner];
+    return { name: m.name || 'たいいん', title: m.title, avatar: m.avatar, cardBg: m.cardBg, frame: m.frame, partner, partnerShiny: !!(pd && pd.shiny && pd.useShiny !== false),
+      revived: M.revived, great: m.st.great || 0, wins: m.st.wins || 0, titles: Object.keys(m.titles).length, best: m.st.best || 0, id: m.id,
+      tower: M.towerBest, shiny: M.shiny };
   }
   function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
   async function drawCard(canvas, d) {
     const SC = 2; canvas.width = CW * SC; canvas.height = CH * SC;
     const g = canvas.getContext('2d'); g.setTransform(SC, 0, 0, SC, 0, 0);
     const need = [`card/bg_${d.cardBg}`, `card/frame_${d.frame}`, (META.AVATARS.find(a => a.id === d.avatar) || META.AVATARS[0]).key];
-    if (d.partner) need.push('creature/' + d.partner);
+    if (d.partner) need.push('creature/' + d.partner, 'creature_shiny/' + d.partner);
     const gem = (META.AVATARS.find(a => a.id === d.avatar) || {}).gem; if (gem) need.push('card/sparkle');
     const t = d.title && META.title(d.title); if (t) need.push('ui/tplate_' + t.tier, 'icon/tt_' + t.cat);
     await Art.need(need);
@@ -135,7 +142,7 @@
     else { const gr = g.createLinearGradient(0, 0, 0, CH); gr.addColorStop(0, bgD.color[0]); gr.addColorStop(1, bgD.color[1]); g.fillStyle = gr; g.fillRect(0, 0, CW, CH); }
     // キャラ（アバター）と パートナー
     const av = Art.img((META.AVATARS.find(a => a.id === d.avatar) || META.AVATARS[0]).key) || Art.img('chara/player');
-    const pc = d.partner && Art.img('creature/' + d.partner);
+    const pc = d.partner && (d.partnerShiny ? Art.shinyCanvas(d.partner) : Art.img('creature/' + d.partner));
     g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(CW / 2, 560, 250, 34, 0, 0, 7); g.fill();
     if (pc) g.drawImage(pc, 250, 220, 360, 360);
     if (av) g.drawImage(av, 10, 200, 380, 380);
@@ -198,11 +205,11 @@
         box.append(Game.el('h3', '', name));
         const grid = Game.el('div', 'lookGrid');
         for (const it of list) {
-          const ok = owned(it.need);
+          const ok = it.own ? !!m.owned[it.own] : owned(it.need);
           const b = Game.el('button', 'look' + (cur === it.id ? ' on' : '') + (ok ? '' : ' locked'));
           const src = img(it);
-          b.innerHTML = `${src ? `<img src="${src}" alt="">` : `<i class="sw" style="background:${it.swatch}"></i>`}<small>${ok ? it.name : '🔒 ' + (META.title(it.need) || {}).name}</small>`;
-          b.onclick = () => { if (!ok) { Game.toast(`称号「${(META.title(it.need) || {}).name}」で 使えるようになる`); return; } set(it.id); m.flags.dressup = m.flags.dressup || Date.now(); Game.save(); Sfx.play('tap'); check(); sync(); profile(); };
+          b.innerHTML = `${src ? `<img src="${src}" alt="">` : `<i class="sw" style="background:${it.swatch}"></i>`}<small>${ok ? it.name : it.own ? '🎉 イベント' : '🔒 ' + (META.title(it.need) || {}).name}</small>`;
+          b.onclick = () => { if (!ok) { Game.toast(it.own ? 'イベントの ごほうびで 手に入る' : `称号「${(META.title(it.need) || {}).name}」で 使えるようになる`); return; } set(it.id); m.flags.dressup = m.flags.dressup || Date.now(); Game.save(); Sfx.play('tap'); check(); sync(); profile(); };
           grid.append(b);
         }
         box.append(grid);
@@ -219,7 +226,7 @@
   function gemSect(box, m) {
     const list = META.AVATARS.filter(a => a.gem && Art.img(a.key));
     if (!list.length) return;
-    box.append(Game.el('h3', 'gemHead', `💎 キラキラ衣装 <small>（${Object.keys(m.owned).length}/${META.AVATARS.filter(a => a.price).length}着・もちきん ${Game.S.gold}G）</small>`));
+    box.append(Game.el('h3', 'gemHead', `💎 キラキラ衣装 <small>（${Object.keys(m.owned).filter(k => k.startsWith('gem_')).length}/${META.AVATARS.filter(a => a.price).length}着・もちきん ${Game.S.gold}G）</small>`));
     const grid = Game.el('div', 'lookGrid gems');
     for (const it of list) {
       const ok = it.price ? !!m.owned[it.id] : owned(it.need);
@@ -265,13 +272,15 @@
     const go = () => {
       lastSync = Date.now();
       const d = cardData();
-      const body = JSON.stringify({ playerId: d.id, name: d.name, title: d.title || '', avatar: d.avatar, cardBg: d.cardBg, frame: d.frame, partner: d.partner || '', revived: d.revived, great: d.great, wins: d.wins, titles: d.titles, best: d.best, digs: P().st.cleans || 0, version: VERSION });
+      // 友だちバトル用に チーム（id・Lv・限界突破・色ちがい）も送る
+      const team = JSON.stringify(Game.S.team.slice(0, 3).map(id => { const x = Game.S.dex[id]; return [id, x.lv, x.star || 0, x.shiny && x.useShiny !== false ? 1 : 0]; }));
+      const body = JSON.stringify({ playerId: d.id, name: d.name, title: d.title || '', avatar: d.avatar, cardBg: d.cardBg, frame: d.frame, partner: d.partner || '', partnerShiny: d.partnerShiny ? 1 : 0, revived: d.revived, great: d.great, wins: d.wins, titles: d.titles, best: d.best, digs: P().st.cleans || 0, tower: d.tower, shiny: d.shiny, team, version: VERSION });
       // text/plain で送ると、ブラウザの事前確認（CORS）が要らない
       fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {});
     };
     if (now || Date.now() - lastSync > 20000) go(); else syncT = setTimeout(go, 20000 - (Date.now() - lastSync));
   }
-  const BOARDS = [['revived', 'ふっかつ', '体'], ['great', '大成功', '回'], ['wins', 'バトル勝利', '回'], ['titles', '称号', 'こ']];
+  const BOARDS = [['revived', 'ふっかつ', '体'], ['great', '大成功', '回'], ['wins', 'バトル', '勝'], ['tower', 'アジト', '階'], ['shiny', '色ちがい', '体'], ['titles', '称号', 'こ']];
   let board = 'revived', rows = null;
   async function ranking() {
     Game.show('ranking');
@@ -317,7 +326,14 @@
     const box = $('cardView'); box.innerHTML = ''; const c = Game.el('canvas', 'bigCard'); box.append(c, Game.el('p', 'hint', 'タップでとじる'));
     box.classList.add('on'); box.onclick = () => box.classList.remove('on');
     const n = k => Number(r[k]) || 0;
-    await drawCard(c, { name: String(r.name || '').slice(0, 8), title: r.title, avatar: r.avatar, cardBg: r.cardBg, frame: r.frame, partner: DATA.species(r.partner) ? r.partner : null, revived: n('revived'), great: n('great'), wins: n('wins'), titles: n('titles'), id: r.playerId });
+    // 友だちのチームと バトル（自分いがい）
+    let team = null; try { team = JSON.parse(r.team || 'null'); } catch (e) {}
+    if (Array.isArray(team) && team.length && r.playerId !== P().id && window.Ext) {
+      const fb = Game.el('button', 'big', `⚔ ${esc(String(r.name || '').slice(0, 8))} の チームと たたかう`);
+      fb.onclick = e => { e.stopPropagation(); box.classList.remove('on'); Ext.friendBattle(r, team); };
+      box.insertBefore(fb, box.lastChild);
+    }
+    await drawCard(c, { name: String(r.name || '').slice(0, 8), title: r.title, avatar: r.avatar, cardBg: r.cardBg, frame: r.frame, partner: DATA.species(r.partner) ? r.partner : null, partnerShiny: Number(r.partnerShiny) === 1, revived: n('revived'), great: n('great'), wins: n('wins'), titles: n('titles'), id: r.playerId });
   }
 
   // ---------- 設定・引き継ぎ ----------

@@ -18,6 +18,9 @@
     coast: ['#f0dfb8', '#c9a46a', '#7c5e36'],
     volcano: ['#e9a77c', '#b05a36', '#5c2416'],
     glacier: ['#e7eff5', '#a9bccb', '#5d7183'],
+    desert: ['#f4dca6', '#d4a15a', '#8a5a26'],
+    cave: ['#b8b0d0', '#7a6e9a', '#3a3256'],
+    sky: ['#f4f0e6', '#c9c0aa', '#7a7058'],
   };
 
   // ---------- 小さな道具 ----------
@@ -540,8 +543,10 @@
     if (fail) {
       Game.S.digs++; Game.save();
       st.msgs = [`化石が こわれてしまった… 何も手に入らなかった。（この化石は ${st.pass}点いじょうで 成功）`];
-    } else st.msgs = Game.addPart(st.spId, st.part, m.score);
-    if (window.Meta) Meta.onClean({ score: m.score, fail, rare: st.rare, left: st.left, hammer: st.hits.hammer, drill: st.hits.drill, xray: st.xrayUsed || 0, health: m.health });
+    }
+    const had = Game.S.dex[st.spId] && Game.S.dex[st.spId].parts[st.part] != null, spc = DATA.species(st.spId);
+    if (!fail) st.msgs = Game.addPart(st.spId, st.part, m.score);
+    if (window.Meta) Meta.onClean({ score: m.score, fail, rare: st.rare, el: spc.el, area: st.area, newPart: !fail && !had, newRevive: !fail && !had && st.part === 'head', eventSp: spc.home === 'event', left: st.left, hammer: st.hits.hammer, drill: st.hits.drill, xray: st.xrayUsed || 0, health: m.health });
     Sfx.play(fail ? 'bad' : m.score >= 70 ? 'win' : 'found');
     say(fail ? 'こわれちゃったッピ… つぎは もっと ていねいに いくッピ…' : m.score >= 90 ? 'すごいッピ！ 大成功ッピ〜♪' : m.score >= 70 ? 'やったッピ！' : 'ギリギリ 成功ッピ！', true);
   }
@@ -558,7 +563,7 @@
   function revive(id) {
     return new Promise(res => {
       const box = document.getElementById('revive');
-      const src = Art.creatureURL(id);
+      const src = Art.myURL(id);
       const ban = Art.img('ui/revive_banner');
       box.innerHTML = `<div class="rvLines"></div><img class="rvSil" src="${src}" alt=""><div class="rvFlash"></div><div class="rvBanner">${ban ? `<img src="${ban.src}" alt="ふっかつ！">` : 'ふっかつ！'}</div><img class="rvBody" src="${src}" alt=""><div class="rvName">${DATA.species(id).name}</div>`;
       box.className = 'on';

@@ -335,3 +335,49 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .rvName { bottom: 12%; }
 #revive.s4 .rvBody { animation: revive .7s ease-out; }
 #revive.s3 .rvFlash { animation: rvFlash .6s ease-out; }
+
+/* ===== やり込み ===== */
+.menu #goMission, .menu #goTower { grid-column: span 3; }
+.menu button { position: relative; }
+.menu button.dot::after { content: ""; position: absolute; top: 6px; right: 8px; width: 14px; height: 14px; border-radius: 50%; background: #ff3a3a; border: 2px solid #fff; animation: blink .6s infinite alternate; }
+.menu button.locked { filter: grayscale(.8) brightness(.7); }
+#evBanner { margin: 8px 0 0; padding: 8px 12px; border-radius: 12px; background: linear-gradient(90deg, #5ab0ff, #c8ecff); color: #10305a; text-align: center; cursor: pointer; border: 3px solid #fff8; position: relative; }
+#evBanner b { display: block; } #evBanner small { font-size: .78em; }
+#evBanner img { width: 100%; display: block; } #evBanner span { position: absolute; right: 10px; bottom: 6px; background: #000a; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: .8em; }
+#extBox { justify-content: flex-start; }
+#extBox h3 { margin: 6px 0 0; }
+#extBox .extHead { width: min(86vw, 380px); }
+#extBox > p { margin: 0; max-width: 420px; }
+.mRow { display: flex; align-items: center; gap: 8px; width: min(94vw, 440px); background: #fff8ea; color: #3a2a1a; border-radius: 12px; padding: 8px 10px; text-align: left; border: 3px solid #5a3f28; }
+.mRow > div { flex: 1; min-width: 0; } .mRow b { display: block; font-size: .92em; } .mRow small { font-size: .75em; opacity: .85; }
+.mRow.done { background: #fff3b0; } .mRow.claimed { opacity: .55; }
+.mRow button { flex: none; font-size: .8em; padding: 6px 10px; }
+.mbar { display: block; height: 8px; background: #0002; border-radius: 4px; margin-top: 3px; overflow: hidden; } .mbar i { display: block; height: 100%; background: #e88a2a; }
+.loginRow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: min(94vw, 440px); }
+.lday { background: #fff8ea; color: #3a2a1a; border-radius: 8px; padding: 4px 2px; font-size: .7em; text-align: center; border: 2px solid #5a3f28; }
+.lday b { display: block; font-size: 1.05em; } .lday.got { opacity: .5; } .lday.now { background: #ffd23a; transform: scale(1.1); }
+.evBtn { background: linear-gradient(90deg, #5ab0ff, #9ad8ff); color: #10305a; }
+.evPts b { font-size: 1.6em; color: #ffe26a; } .evPts small { display: block; font-size: .7em; opacity: .8; }
+/* なかま: 限界突破・色ちがい */
+.lbRow { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.stars { color: #ffd23a; letter-spacing: -1px; text-shadow: 0 1px 0 #000; } .stars i { color: #0005; font-style: normal; text-shadow: none; }
+.tActs { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+.tActs button { font-size: .72em; padding: 4px 8px; }
+.tActs button.ready { background: #e88a2a; animation: blink .8s infinite alternate; }
+.tActs .shinyT { background: linear-gradient(90deg, #b86aff, #5ab0ff); }
+/* アジト（塔） */
+#tower { text-align: center; background-color: #1a1020; }
+.tFloor { display: inline-flex; flex-direction: column; align-items: center; background: #000a; border-radius: 16px; padding: 8px 30px; margin: 6px 0; }
+.tFloor b { font-size: 3.2em; line-height: 1; color: #ffe26a; text-shadow: 0 3px 0 #7a3a00; } .tFloor b span { font-size: .4em; } .tFloor small { font-size: .75em; opacity: .85; }
+.tName { font-weight: bold; margin: 6px 0; }
+.tFoes { display: flex; justify-content: center; align-items: flex-end; gap: 4px; background: #0007; border-radius: 14px; padding: 8px; }
+.tFoe { width: 27%; } .tFoe img { width: 100%; aspect-ratio: 1; object-fit: contain; transform: scaleX(-1); } .tFoe small { font-size: .7em; }
+.tGuard { width: 22%; }
+#tower .big { margin-top: 10px; width: min(90vw, 360px); }
+.area.tower { border-color: #b86aff; }
+#battle[data-area=desert] { background: linear-gradient(#f0c070, #d8a050 55%, #8a5a20); }
+#battle[data-area=cave] { background: linear-gradient(#1a1430, #3a3460 55%, #2a2440); }
+#battle[data-area=sky] { background: linear-gradient(#bfe6ff, #7ab8e8 55%, #cfeaa8); }
+#battle[data-area=tower] { background: linear-gradient(#2a1a3a, #4a2a5a 55%, #1a1020); }
+#rankTabs { display: grid; grid-template-columns: repeat(3, 1fr); }
+#dex header #compBtn { margin-left: auto; white-space: nowrap; }

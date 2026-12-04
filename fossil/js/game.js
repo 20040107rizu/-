@@ -11,14 +11,17 @@
   function ownedParts(id) { const d = S.dex[id]; return d ? DATA.PART_ORDER.filter(p => d.parts[p] != null) : []; }
   function isRevived(id) { const d = S.dex[id]; return !!(d && d.parts.head != null); }
   // quality: クリーニングの点数の平均で 0.8〜1.2 倍。部位が1つ増えるごとに +6%
-  function stats(id, lv, scores) {
+  // star: 限界突破の段階（0〜5）。1段で +7%。じぶんのなかまは セーブから、相手は 引数で
+  function stats(id, lv, scores, star) {
     const sp = DATA.species(id);
+    if (star == null) star = scores ? 0 : ((S.dex[id] || {}).star || 0);
+    const B = 1 + 0.07 * star;
     const list = scores || Object.values((S.dex[id] || { parts: {} }).parts).filter(v => v != null);
     const avg = list.length ? list.reduce((a, b) => a + b, 0) / list.length : 70;
     const q = (0.8 + 0.4 * avg / 100) * (1 + 0.06 * (Math.max(1, list.length) - 1));
     const L = 1 + 0.09 * (lv - 1);
     const [hp, atk, def, spd] = sp.base;
-    return { hp: Math.round(hp * L * q), atk: Math.round(atk * L * q), def: Math.round(def * L * q), spd: Math.round(spd * (1 + 0.03 * (lv - 1))) };
+    return { hp: Math.round(hp * L * q * B), atk: Math.round(atk * L * q * B), def: Math.round(def * L * q * B), spd: Math.round(spd * (1 + 0.03 * (lv - 1)) * (1 + 0.02 * star)) };
   }
   // 技: 頭で2つ、ほかの部位が1つふえるごとに +1（最大4つ）。敵はレベルで増える
   function movesOf(id, nParts) { return DATA.species(id).moves.slice(0, Math.min(4, Math.max(1, nParts) + 1)); }
@@ -43,11 +46,13 @@
       d.parts[part] = score;
       msgs.push(`前より きれいに取り出せた！（${old}点 → ${score}点）${sp.name} が少し強くなった。`);
     } else {
-      const g = 20 + Math.round(score * sp.rare * 0.6);
-      S.gold += g;
+      // 同じ化石は「かけら」になる（限界突破に使う）。少しだけ お金にもなる
+      const g = 10 + Math.round(score * sp.rare * 0.3), fr = score >= 90 ? 2 : 1;
+      S.gold += g; d.frag = (d.frag || 0) + fr;
       if (S.meta) { S.meta.st.sold = (S.meta.st.sold || 0) + 1; S.meta.st.earned = (S.meta.st.earned || 0) + g; }
-      msgs.push(`同じ化石をもう持っていたので、博物館に売って ${g}G もらった。`);
+      msgs.push(`同じ化石をもう持っていたので、${sp.name} の かけらを ${fr}こ 手に入れた（いま ${d.frag}こ）。博物館から ${g}G もらった。なかま画面の「限界突破」で 使えるよ。`);
     }
+    if (window.Ext) Ext.rollShiny(id, score, msgs); // 色ちがいが 生まれるかも
     S.digs++;
     save();
     return msgs;
