@@ -191,9 +191,9 @@
     }
     for (const n of st.npcs) {
       const im = charaImg(n.key, n.boss ? '#7a2a8a' : '#5a5a7a');
-      const X = (n.i % W) * ts, Y = Math.floor(n.i / W) * ts, s = n.boss ? ts * 1.3 : ts;
-      ctx.drawImage(im, X + (ts - s) / 2, Y + ts - s, s, s);
-      if (n.boss) { ctx.fillStyle = '#fff'; ctx.font = `bold ${ts * 0.3}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('BOSS', X + ts / 2, Y - s * 0.2 + ts * 0.2); }
+      const X = (n.i % W) * ts, Y = Math.floor(n.i / W) * ts, s = n.boss ? ts * 1.7 : ts * 1.4;
+      ctx.drawImage(im, X + (ts - s) / 2, Y + ts * 0.95 - s * 0.92, s, s); // 絵の足もと(下から8%)をマスの下にそろえる
+      if (n.boss) { ctx.fillStyle = '#fff'; ctx.font = `bold ${ts * 0.3}px sans-serif`; ctx.textAlign = 'center'; ctx.fillText('BOSS', X + ts / 2, Y + ts * 0.95 - s * 0.92); }
     }
     // レーダーの波
     if (st.sig > 0 && st.sig < 4) {
@@ -202,7 +202,8 @@
       ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(st.dx * ts + ts / 2, st.dy * ts + ts / 2, ts * (0.4 + t * st.sig * 0.8), 0, 7); ctx.stroke();
     }
     const pim = charaImg('chara/player', '#e8892a');
-    ctx.drawImage(pim, st.dx * ts, st.dy * ts - ts * 0.15, ts, ts);
+    const ps = ts * 1.4;
+    ctx.drawImage(pim, st.dx * ts + (ts - ps) / 2, st.dy * ts + ts * 0.95 - ps * 0.92, ps, ps);
   }
 
   function init() {
