@@ -5,7 +5,7 @@
 
 /* ---------- ボタン ---------- */
 .a-ui-btn_sub button { border: 18px solid transparent; border-image: var(--a-ui-btn_sub) 56 fill / 18px stretch; background: none; box-shadow: none; padding: 2px 4px; }
-.a-ui-btn_main button.big { border: 18px solid transparent; border-image: var(--a-ui-btn_main) 56 fill / 18px stretch; background: none; box-shadow: none; padding: 4px 6px; }
+.a-ui-btn_main button.big { border: 26px solid transparent; border-image: var(--a-ui-btn_main) 56 fill / 26px stretch; background: none; box-shadow: none; padding: 0 14px; min-width: 230px; text-shadow: 0 2px 2px #8a3a00; }
 .a-ui-btn_ok #xrayBtn { border: 12px solid transparent; border-image: var(--a-ui-btn_ok) 56 fill / 12px stretch; white-space: nowrap; background: none; box-shadow: none; padding: 2px 4px; }
 .a-ui-btn_move #moveBox .move { border: 18px solid transparent; border-image: var(--a-ui-btn_move) 56 fill / 18px stretch; background: none; box-shadow: none; padding: 0 4px; color: #3a2a1a; }
 .a-ui-btn_move #moveBox .move.on { filter: brightness(1.25) drop-shadow(0 0 6px #ffe066); color: inherit; }

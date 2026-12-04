@@ -4,5 +4,6 @@
  "fossil/flarex_body",
  "fossil/flarex_head",
  "fossil/flarex_legs",
- "fossil/flarex_tail"
+ "fossil/flarex_tail",
+ "ui/btn_main"
 ]
