@@ -21,7 +21,7 @@ header h2 { margin: 0; font-size: 1.2em; flex: 1; }
 #logo { text-align: center; }
 #logo img { width: 90%; max-width: 400px; }
 #logo h1 { font-size: 3em; line-height: 1.05; margin: 0; color: #ffe7a8; text-shadow: 0 4px 0 #6a3a10, 0 0 18px #ffb44a88; letter-spacing: .05em; }
-#logo p { margin: 8px 0 0; }
+#logo p { margin: 8px 0 0; font-weight: 800; text-shadow: 0 2px 0 #3a2008, 0 0 6px #3a2008, 0 0 2px #3a2008; }
 
 /* 博物館 */
 #museum { background: linear-gradient(#5d4630, #2c2016); }

@@ -427,7 +427,7 @@
     }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const ri = artImg('ui/result_' + R.key);
-    if (ri) drawFit(ctx, ri, -170, -110, 340, 190);
+    if (ri) drawFit(ctx, ri, -195, -215, 390, 390); // 文字の絵は正方形（まん中に横長の文字）
     else {
     ctx.font = '800 16px "M PLUS Rounded 1c", sans-serif'; ctx.fillStyle = '#7a4a10'; ctx.fillText(R.ruby, 0, -52);
     ctx.font = '900 62px "M PLUS Rounded 1c", sans-serif'; ctx.lineWidth = 10; ctx.strokeStyle = '#fff'; ctx.strokeText(R.label, 0, -8);

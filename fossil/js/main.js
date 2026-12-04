@@ -6,7 +6,7 @@
 
   function title() {
     const logo = Art.img('ui/logo'), bg = Art.img('bg/title');
-    if (logo) { $('logo').innerHTML = ''; const im = Game.el('img'); im.src = logo.src; $('logo').append(im); }
+    if (logo) { const h = $('logo').querySelector('h1'); if (h) { const im = Game.el('img'); im.src = logo.src; im.alt = '化石発掘隊'; h.replaceWith(im); } } // 下の「掘って・けずって…」は残す
     if (bg) $('title').style.backgroundImage = `url(${bg.src})`;
     Game.show('title');
   }
