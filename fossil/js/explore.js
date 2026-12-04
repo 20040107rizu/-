@@ -56,7 +56,11 @@
   function resize() {
     const c = document.getElementById('exploreCanvas');
     const fr = Art.img('ui/map_frame') ? 44 : 0; // 枠の絵があれば、その分小さく
-    const wmax = Math.min(window.innerWidth - 16, 460) - fr, hmax = window.innerHeight - 250 - fr;
+    // 地図いがい（上の見出し・レーダー・ボタン）の高さを はかって、のこりに 地図を おさめる
+    const scr = document.getElementById('explore'), cs = getComputedStyle(scr);
+    let other = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 12;
+    for (const e of scr.children) if (e !== c) { const m = getComputedStyle(e); other += e.getBoundingClientRect().height + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }
+    const wmax = Math.min(window.innerWidth - 16, 460) - fr, hmax = window.innerHeight - other - fr;
     ts = Math.floor(Math.min(wmax / W, hmax / H));
     const dpr = window.devicePixelRatio || 1;
     c.width = W * ts * dpr; c.height = H * ts * dpr; c.style.width = W * ts + 'px'; c.style.height = H * ts + 'px';

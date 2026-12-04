@@ -300,3 +300,25 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 /* お知らせは 出ていない時は 画面の外に かくす（上のほうに 少し見えていた） */
 #toast { transform: translate(-50%, calc(-100% - 40px)); opacity: 0; transition: transform .25s, opacity .25s; top: calc(env(safe-area-inset-top) + 12px); }
 #toast.on { opacity: 1; }
+
+/* バトルと発掘マップは スクロールなしで 1画面に おさめる（iPhone の Safari のバーの分も考える） */
+.screen { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
+#battle.on, #explore.on { height: 100vh; height: 100dvh; overflow: hidden; box-sizing: border-box; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+#battle.on > * { flex: none; }
+#battle #foeRow, #battle #meRow { flex: 1 1 0; min-height: 0; align-items: stretch; }
+#battle .unit { display: flex; flex-direction: column; justify-content: flex-end; max-height: 100%; box-sizing: border-box; }
+#battle .unit img { flex: 1 1 0; min-height: 0; width: 100%; aspect-ratio: auto; object-fit: contain; }
+#battle #moveBox { min-height: 0; }
+#explore.on { justify-content: space-between; }
+#explore.on > * { flex: none; }
+/* 背の低い画面（Safari のバーが出ているとき など）は、ログや技ボタンを うすくして なかまの絵を大きく見せる */
+@media (max-height: 760px) {
+  #battle.on { gap: 4px; }
+  html #battle .foeHead { border-width: 14px; border-image-width: 14px; font-size: .85em; }
+  html #battle #battleLog { border-width: 18px; border-image-width: 18px; font-size: .8em; min-height: 0; line-height: 1.35; }
+  html #battle .unit { border-width: 16px; border-image-width: 16px; }
+  html #battle #moveBox .move { border-width: 12px; border-image-width: 12px; font-size: .85em; line-height: 1.2; }
+  html #battle #moveBox .hint { border-width: 14px; border-image-width: 14px; padding: 2px; }
+  html #battle .bBtns button { padding-top: 4px; padding-bottom: 4px; }
+  html #battle #stGauge i { width: 14px; height: 14px; }
+}
