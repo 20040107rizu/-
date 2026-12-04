@@ -1,6 +1,6 @@
 # ホネホネ発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 134 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 269 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -14,6 +14,7 @@
 - 背景透明の絵（キャラ・化石・人・アイコン）は **必ず透明** に。白い背景だと化石の形がわからなくなります。
 - 生き物は全部 **右向き**（敵はゲームの中で左右反転します）。
 - 化石は「岩から取り出した骨だけ」。岩や地面はゲームが描くので入れない。
+- 化石は **1体につき1枚**。左上=頭・右上=胴・左下=しっぽ・右下=足 の4つを、2×2 にならべた絵にしてもらう（ゲームが4つに切り分ける）。4つがくっついたり、まん中の線をまたいだりしていたら作り直してもらう。区切りの線や文字は入れない。
 - ボタンと枠は、ゲームが横や縦に **のばして** 使う。飾りは四すみとふちだけにして、まん中は無地にしてもらう。文字は入れない（文字はゲームが上に書く）。
 - 枠（`ui/tray`・`ui/map_frame`）はまん中が透明。まん中が埋まっていたら作り直してもらう。
 - 既存のゲームやアニメのキャラに似せない。作品名は書かない。
@@ -30,9 +31,9 @@ Game character illustration for a kids' fossil-digging adventure RPG, same art s
 Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a tyrannosaurus-like theropod with crimson scales, glowing orange cracks like magma along its body, small flames at the tips of its teeth. Element feel: fire (warm reds and oranges).
 ```
 
-### `fossil/flarex_head.png`
+### `fossil/flarex.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL with the lower jaw and teeth (eye socket holes visible), from a tyrannosaurus-like theropod. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a tyrannosaurus-like theropod. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
 ### `ui/btn_main.png`
@@ -102,6 +103,441 @@ Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-c
 Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a small round trilobite with a segmented shell in sandy brown, many tiny legs, big round eyes. Element feel: earthy natural colors.
 ```
 
+### `creature/cinderaptor.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a small quick raptor dinosaur with ember-red feathers whose tips glow like sparks. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/blazeceratops.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a triceratops-like dinosaur with a frill shaped like a ring of flames and dark red scales. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/ashpachy.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a pachycephalosaurus with a smoldering dome-shaped head covered in gray ash and orange cracks. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/lavallo.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an allosaurus-like predator with black scales and bright lava-orange stripes. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/coalankylo.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an ankylosaurus with armor plates like glowing lumps of coal and a tail club that smolders. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/sunptera.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a pterosaur with wide orange wings that glow like a sunset and a short pointed crest. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/flarecarno.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a carnotaurus with two short horns that burn like torches and tiny arms, crimson skin. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/smokedimetro.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a dimetrodon with a tall sail on its back that lets out soft gray smoke, rusty brown skin. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/heatgorgo.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a gorgonopsid (ancient saber-toothed reptile-like predator) with red-hot fangs and reddish hide. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/emberelephant.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a mammoth with fiery orange-red fur like flickering flames and tusks glowing at the tips. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/hotbaryonyx.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a baryonyx with a long crocodile-like snout and huge hooked thumb claws that glow red-hot. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/infernoquetz.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a gigantic quetzalcoatlus-like pterosaur with vast wings trailing flames like a phoenix. Element feel: fire (warm reds and oranges). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/sparkcompy.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a tiny compsognathus with yellow-orange scales that crackle with little sparks. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/flamenura.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a giant prehistoric dragonfly (meganeura) with four flame-patterned wings and a red body. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/volcanosaur.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a huge long-necked sauropod whose back has small rocky cones that puff steam like tiny volcanoes. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/torchtrilo.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a trilobite with a shell that glows orange like a lantern from inside. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/magmanite.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an ammonite with a dark spiral shell lined with glowing magma-orange ridges. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/flarebird.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an archaeopteryx-like early bird with flame-red feathers, toothy beak and clawed wings. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/hellpig.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an entelodont (huge prehistoric pig-like mammal) with a big bony jaw, coarse black-red bristles that smolder. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/blazeterror.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a terror bird (giant flightless predatory bird) with a huge hooked beak and fiery orange plumage. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/solrex.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a majestic tyrannosaurus with golden scales and a radiant sun-like halo of flame around its neck. Element feel: fire (warm reds and oranges). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/emberiguano.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an iguanodon with thumb spikes that glow like hot iron and warm brown skin with orange speckles. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/bubbleplesio.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a plesiosaur with a long neck, four flippers and a pale blue body dotted with shiny bubble patterns. Element feel: water (blues).
+```
+
+### `creature/tideichthyo.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a dolphin-shaped ichthyosaur with huge round eyes, a crescent tail and teal skin. Element feel: water (blues).
+```
+
+### `creature/deepmegalo.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a megalodon, a gigantic shark with rows of big triangular teeth and dark navy skin. Element feel: water (blues).
+```
+
+### `creature/armorfish.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a dunkleosteus, an armored prehistoric fish with a heavy bony head plate and blade-like jaw plates. Element feel: water (blues).
+```
+
+### `creature/rainanomalo.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an anomalocaris with flowing side flaps, two spiky grabbing arms and big stalked eyes, blue-purple body. Element feel: water (blues).
+```
+
+### `creature/pearlnauti.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an orthocone nautiloid with a long straight cone-shaped pearly shell and soft tentacles. Element feel: water (blues).
+```
+
+### `creature/frostlio.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a liopleurodon with a big crocodile-like head, four strong flippers and icy-blue skin with frost patterns. Element feel: water (blues).
+```
+
+### `creature/mistelasmo.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an elasmosaurus with an extremely long neck and a misty white-blue body. Element feel: water (blues).
+```
+
+### `creature/seaturtle.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an archelon, a giant prehistoric sea turtle with a leathery ridged shell and big front flippers. Element feel: water (blues).
+```
+
+### `creature/coralcrino.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a crinoid (sea lily) with a long segmented stalk and feathery arms like a flower, coral pink and white. Element feel: water (blues).
+```
+
+### `creature/inkbelem.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a belemnite, a squid-like creature with a bullet-shaped inner shell, ten arms and dark blue ink spots. Element feel: water (blues).
+```
+
+### `creature/longneckty.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a tanystropheus with an absurdly long stiff neck, a small head and a lizard body, sea-green skin. Element feel: water (blues).
+```
+
+### `creature/glacierbasilo.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a basilosaurus, a long serpent-like ancient whale with small flippers and sharp teeth, ice-blue and white. Element feel: water (blues).
+```
+
+### `creature/dropdiplo.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a diplocaulus, an amphibian with a wide boomerang-shaped head and a flat body, aqua blue. Element feel: water (blues).
+```
+
+### `creature/sawhelico.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a helicoprion, a shark-like fish with a spiral whorl of teeth in its lower jaw, steel blue. Element feel: water (blues).
+```
+
+### `creature/kronoking.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a gigantic kronosaurus with an enormous head, four powerful flippers and deep blue scales with glowing wave patterns. Element feel: water (blues). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/seascorpion.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a eurypterid (sea scorpion) with paddle legs, big pincers and a segmented teal body. Element feel: water (blues).
+```
+
+### `creature/shellcrusher.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a placodus, a stocky marine reptile with flat crushing teeth, a bumpy back and short flippers. Element feel: water (blues).
+```
+
+### `creature/devilfrog.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a beelzebufo, a huge round prehistoric frog with a wide mouth and green-blue skin with warty spots. Element feel: water (blues).
+```
+
+### `creature/finwalker.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a tiktaalik, a fish with sturdy leg-like front fins, a flat head and scaly olive-blue body. Element feel: water (blues).
+```
+
+### `creature/sievptera.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a pterodaustro, a pink-tinted pterosaur with a long upward-curved jaw full of fine bristle teeth. Element feel: water (blues).
+```
+
+### `creature/leviathan.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a livyatan, a giant prehistoric sperm whale with enormous teeth on both jaws, dark blue-gray with white scars. Element feel: water (blues). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/mossiguano.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an iguanodon covered in soft moss with tiny ferns growing on its back, thumb spikes. Element feel: nature (greens).
+```
+
+### `creature/fernpara.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a parasaurolophus with a long backward head crest shaped like a fern leaf, green and cream stripes. Element feel: nature (greens).
+```
+
+### `creature/vineamarga.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an amargasaurus with two rows of tall neck spines wrapped in green vines and small leaves. Element feel: nature (greens).
+```
+
+### `creature/thornstyraco.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a styracosaurus with a frill of long spikes like rose thorns and a big nose horn, dark green. Element feel: nature (greens).
+```
+
+### `creature/bloommaia.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a maiasaura with a gentle face and flowers blooming along its back, soft green skin. Element feel: nature (greens).
+```
+
+### `creature/scythetheri.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a therizinosaurus with enormous scythe-like claws, a pot belly and leafy green feathers. Element feel: nature (greens).
+```
+
+### `creature/sproutpsitta.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a psittacosaurus with a parrot-like beak, quill bristles on its tail like new sprouts. Element feel: nature (greens).
+```
+
+### `creature/treediplo.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a diplodocus with a small tree growing on its back and a very long whip tail, bark-brown and green. Element feel: nature (greens).
+```
+
+### `creature/galegalli.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a gallimimus, an ostrich-like dinosaur with long legs and leaf-green feathers. Element feel: nature (greens).
+```
+
+### `creature/eggovi.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an oviraptor with a rounded head crest, a toothless beak and green-yellow feathers, holding a leaf. Element feel: nature (greens).
+```
+
+### `creature/forestdeino.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a deinonychus with a big sickle claw on each foot and moss-green feathers with dark stripes. Element feel: nature (greens).
+```
+
+### `creature/leaftailrham.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a rhamphorhynchus with a long tail ending in a leaf-shaped vane and green wings. Element feel: nature (greens).
+```
+
+### `creature/mossmega.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a megatherium, a giant ground sloth standing tall with long claws and shaggy fur with moss growing in it. Element feel: nature (greens).
+```
+
+### `creature/seedglypto.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a glyptodon, an armadillo-like mammal with a big dome shell where small plants and seeds sprout. Element feel: nature (greens).
+```
+
+### `creature/bellcrest.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a lambeosaurus with a hatchet-shaped head crest decorated with bell-like white flowers. Element feel: nature (greens).
+```
+
+### `creature/ferndmonto.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an edmontosaurus with a wide duck-like bill and fern-patterned green skin. Element feel: nature (greens).
+```
+
+### `creature/rosekentro.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a kentrosaurus with back plates turning into long spikes like rose stems, with a few red rose buds. Element feel: nature (greens).
+```
+
+### `creature/twinhornarsi.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an arsinoitherium, a rhino-like mammal with two huge horns side by side on its nose, olive-green skin. Element feel: nature (greens).
+```
+
+### `creature/clawchalico.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a chalicothere, a horse-like mammal with long front legs, knuckle-walking claws and leafy mane. Element feel: nature (greens).
+```
+
+### `creature/jungletitan.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a gigantic titanosaur whose back is a whole little forest with tall trees, vines hanging from its neck. Element feel: nature (greens). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/verdantgiga.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a majestic giganotosaurus with emerald scales, leaf-shaped crystal spikes along its spine and golden eyes. Element feel: nature (greens). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/stonepachy.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a pachycephalosaurus with a thick stone-gray dome skull ringed with little knobs. Element feel: earthy natural colors.
+```
+
+### `creature/woollyrhino.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a woolly rhinoceros with long shaggy brown fur and a huge flat front horn. Element feel: earthy natural colors.
+```
+
+### `creature/direwolfy.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a dire wolf, a big sturdy prehistoric wolf with gray fur and strong jaws. Element feel: earthy natural colors.
+```
+
+### `creature/bigantler.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a megaloceros (giant deer) with enormous wide palm-shaped antlers and reddish-brown coat. Element feel: earthy natural colors.
+```
+
+### `creature/cavebear.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a cave bear with a huge domed head, thick dark brown fur and big claws. Element feel: earthy natural colors.
+```
+
+### `creature/bigbird.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a gastornis, a huge flightless bird with a massive parrot-like beak and gray-brown feathers. Element feel: earthy natural colors.
+```
+
+### `creature/bigjaw.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an andrewsarchus, a big hoofed predator mammal with a very long massive skull and dark fur. Element feel: earthy natural colors.
+```
+
+### `creature/giantrhino.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a paraceratherium, a gigantic hornless rhino with a long neck and long legs, gray skin. Element feel: earthy natural colors.
+```
+
+### `creature/clubglypto.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a doedicurus, a glyptodont with a dome shell and a spiked club tail, sandy brown. Element feel: earthy natural colors.
+```
+
+### `creature/scimitarcat.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a homotherium (scimitar-toothed cat) with flat curved fangs, long front legs and pale tawny fur. Element feel: earthy natural colors.
+```
+
+### `creature/downtusk.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a deinotherium, an elephant-like giant with tusks curving downward from its lower jaw. Element feel: earthy natural colors.
+```
+
+### `creature/stubbornmoscho.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a moschops, a stocky barrel-chested synapsid with a thick skull and short legs, tan colored. Element feel: earthy natural colors.
+```
+
+### `creature/bigheaddimor.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a dimorphodon, a small pterosaur with a huge puffin-like head and colorful beak. Element feel: earthy natural colors.
+```
+
+### `creature/fourwing.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a microraptor, a crow-sized feathered dinosaur with four wings (feathers on arms and legs), iridescent black. Element feel: earthy natural colors.
+```
+
+### `creature/megapede.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: an arthropleura, a giant millipede with many segmented plates and lots of legs, brown and cream. Element feel: earthy natural colors.
+```
+
+### `creature/giantmonitor.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a megalania, a giant monitor lizard with a long forked tongue, spotted gray-brown scales. Element feel: earthy natural colors.
+```
+
+### `creature/titanoboa.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a titanoboa, a gigantic prehistoric snake with thick coils and olive-brown diamond patterns. Element feel: earthy natural colors.
+```
+
+### `creature/supercroc.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a sarcosuchus, a giant crocodile with a long snout ending in a bulb and armored back scutes. Element feel: earthy natural colors.
+```
+
+### `creature/hornnose.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a ceratosaurus with a blade-like nose horn, small brow horns and a row of bony bumps on its back. Element feel: earthy natural colors.
+```
+
+### `creature/stegodon.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a stegodon, an elephant-like animal with very long straight tusks close together and a domed head. Element feel: earthy natural colors.
+```
+
+### `creature/terratitan.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a colossal titanosaur with a body like a rocky mountain, stone plates on its back and a calm wise face. Element feel: earthy natural colors. This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/mysterysaur.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a mysterious dinosaur whose skin shows a glowing white skeleton pattern, with question-mark-shaped crest and starry eyes. Element feel: earthy natural colors. This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
 ## 3. 人
 
 ### `chara/professor.png`
@@ -139,261 +575,501 @@ Game character illustration for a kids' fossil-digging adventure RPG, same art s
 Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. the boss of a gang of fossil thieves, a tall mysterious man in a long purple coat with a fur collar, a cane topped with a fake crystal skull, a monocle, theatrical villain pose (not scary, kid-friendly).
 ```
 
-## 4. 化石（クリーニングで出てくる絵）
+## 4. 化石（1体につき1枚。4つの部位を2×2にならべた絵）
 
-### `fossil/flarex_body.png`
+### `fossil/emberstego.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil RIB CAGE section attached to a piece of the backbone, from a tyrannosaurus-like theropod. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/flarex_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil TAIL: a curved chain of tail vertebrae getting smaller toward the tip, from a tyrannosaurus-like theropod. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a stegosaurus-like dinosaur. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a backbone section with two big diamond-shaped back plates. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/flarex_legs.png`
+### `fossil/magmaspino.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil LEG: thigh bone, shin bone and foot bones with claws, connected, from a tyrannosaurus-like theropod. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/emberstego_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL with the lower jaw and teeth (eye socket holes visible), from a stegosaurus-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a spinosaurus-like dinosaur. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a backbone section with very tall sail spines. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/emberstego_body.png`
+### `fossil/leafraptor.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil backbone section with two big diamond-shaped back plates, from a stegosaurus-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/emberstego_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil TAIL: a curved chain of tail vertebrae getting smaller toward the tip, from a stegosaurus-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a small raptor dinosaur. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/emberstego_legs.png`
+### `fossil/greenceratops.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil LEG: thigh bone, shin bone and foot bones with claws, connected, from a stegosaurus-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/magmaspino_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL with the lower jaw and teeth (eye socket holes visible), from a spinosaurus-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a triceratops-like dinosaur. Top-left: the SKULL with three horns and the big bony frill. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/magmaspino_body.png`
+### `fossil/clubankylo.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil backbone section with very tall sail spines, from a spinosaurus-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/magmaspino_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil TAIL: a curved chain of tail vertebrae getting smaller toward the tip, from a spinosaurus-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an ankylosaurus-like armored dinosaur. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL ending in a big round bony club. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/magmaspino_legs.png`
+### `fossil/tallbrachio.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil LEG: thigh bone, shin bone and foot bones with claws, connected, from a spinosaurus-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/leafraptor_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL with the lower jaw and teeth (eye socket holes visible), from a small raptor dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a brachiosaurus-like long-necked dinosaur. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/leafraptor_body.png`
+### `fossil/aquaptera.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil RIB CAGE section attached to a piece of the backbone, from a small raptor dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/leafraptor_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil TAIL: a curved chain of tail vertebrae getting smaller toward the tip, from a small raptor dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a pteranodon-like flying reptile. Top-left: the SKULL with its long beak-like jaws and head crest. Top-right: the light RIB CAGE with shoulder bones. Bottom-left: the HIP bones with a short tail. Bottom-right: a WING: the long arm and extra-long finger bones of a pterosaur wing, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/leafraptor_legs.png`
+### `fossil/spiralmonite.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil LEG: thigh bone, shin bone and foot bones with claws, connected, from a small raptor dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/greenceratops_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL with three horns and the big bony frill, from a triceratops-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an ammonite. Top-left: the fossilized OPENING (front) part of the shell, with ridges. Top-right: the fossilized MIDDLE part of the shell, pearly with ridges. Bottom-left: the small fossilized TIP / CENTER of the shell. Bottom-right: a slab piece showing small TENTACLE imprints, cut out along its outline. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/greenceratops_body.png`
+### `fossil/wavemosa.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil RIB CAGE section attached to a piece of the backbone, from a triceratops-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/greenceratops_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil TAIL: a curved chain of tail vertebrae getting smaller toward the tip, from a triceratops-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a mosasaur-like marine reptile. Top-left: the SKULL with sharp teeth. Top-right: a RIB CAGE section with backbone. Bottom-left: a TAIL: chain of vertebrae. Bottom-right: a FLIPPER: the paddle-shaped bones of a flipper. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/greenceratops_legs.png`
+### `fossil/tundramammo.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil LEG: thigh bone, shin bone and foot bones with claws, connected, from a triceratops-like dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/clubankylo_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL with the lower jaw and teeth (eye socket holes visible), from an ankylosaurus-like armored dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a woolly mammoth. Top-left: the SKULL with two long curved TUSKS. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/clubankylo_body.png`
+### `fossil/kibasmilo.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil RIB CAGE section attached to a piece of the backbone, from an ankylosaurus-like armored dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/clubankylo_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil TAIL ending in a big round bony club, from an ankylosaurus-like armored dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a saber-toothed cat. Top-left: the SKULL of a saber-toothed cat with two very long fangs. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/clubankylo_legs.png`
+### `fossil/trilobee.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil LEG: thigh bone, shin bone and foot bones with claws, connected, from an ankylosaurus-like armored dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/tallbrachio_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL with the lower jaw and teeth (eye socket holes visible), from a brachiosaurus-like long-necked dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a small round trilobite. Top-left: the fossilized HEAD SHIELD with eye bumps. Top-right: the fossilized BODY: a row of segmented shell plates. Bottom-left: the fossilized TAIL segment. Bottom-right: a set of fossilized jointed LEGS (and claws if it has them) lined up. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/tallbrachio_body.png`
+### `fossil/cinderaptor.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil RIB CAGE section attached to a piece of the backbone, from a brachiosaurus-like long-necked dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/tallbrachio_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil TAIL: a curved chain of tail vertebrae getting smaller toward the tip, from a brachiosaurus-like long-necked dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a small quick raptor dinosaur. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/tallbrachio_legs.png`
+### `fossil/blazeceratops.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil LEG: thigh bone, shin bone and foot bones with claws, connected, from a brachiosaurus-like long-necked dinosaur. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/aquaptera_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL with the lower jaw and teeth (eye socket holes visible), from a pteranodon-like flying reptile. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a triceratops-like dinosaur. Top-left: the SKULL with three horns and the big bony frill. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/aquaptera_body.png`
+### `fossil/ashpachy.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil RIB CAGE section attached to a piece of the backbone, from a pteranodon-like flying reptile. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/aquaptera_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil TAIL: a curved chain of tail vertebrae getting smaller toward the tip, from a pteranodon-like flying reptile. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a pachycephalosaurus. Top-left: the thick DOME-shaped skull. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/aquaptera_legs.png`
+### `fossil/lavallo.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil WING bone: the long arm and finger bones of a pterosaur wing, connected, from a pteranodon-like flying reptile. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/spiralmonite_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossilized OPENING (front) part of a spiral ammonite shell, with ridges, from an ammonite. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an allosaurus-like predator. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/spiralmonite_body.png`
+### `fossil/coalankylo.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossilized MIDDLE spiral of an ammonite shell, pearly with ridges, from an ammonite. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/spiralmonite_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the small fossilized CENTER COIL of an ammonite shell, from an ammonite. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an ankylosaurus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL ending in a big round bony club. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/spiralmonite_legs.png`
+### `fossil/sunptera.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil slab piece showing small TENTACLE imprints, cut out along its outline, from an ammonite. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/wavemosa_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL with the lower jaw and teeth (eye socket holes visible), from a mosasaur-like marine reptile. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a pterosaur. Top-left: the SKULL with its long beak-like jaws and head crest. Top-right: the light RIB CAGE with shoulder bones. Bottom-left: the HIP bones with a short tail. Bottom-right: a WING: the long arm and extra-long finger bones of a pterosaur wing, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/wavemosa_body.png`
+### `fossil/flarecarno.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil RIB CAGE section attached to a piece of the backbone, from a mosasaur-like marine reptile. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/wavemosa_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil TAIL: a curved chain of tail vertebrae getting smaller toward the tip, from a mosasaur-like marine reptile. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a carnotaurus. Top-left: the short SKULL with two horns. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/wavemosa_legs.png`
+### `fossil/smokedimetro.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil FLIPPER: the paddle-shaped bones of a marine reptile flipper, from a mosasaur-like marine reptile. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/tundramammo_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL with two long curved TUSKS, from a woolly mammoth. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a dimetrodon. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a backbone section with very tall sail spines. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/tundramammo_body.png`
+### `fossil/heatgorgo.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil RIB CAGE section attached to a piece of the backbone of a big mammal, from a woolly mammoth. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/tundramammo_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil TAIL: a curved chain of tail vertebrae getting smaller toward the tip, from a woolly mammoth. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a gorgonopsid (ancient saber-toothed reptile-like predator). Top-left: the SKULL with teeth. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/tundramammo_legs.png`
+### `fossil/emberelephant.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil LEG: thigh bone, shin bone and foot bones with claws, connected, from a woolly mammoth. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/kibasmilo_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossil SKULL of a saber-toothed cat with its two very long fangs, from a saber-toothed cat. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a mammoth. Top-left: the SKULL with two long curved TUSKS. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/kibasmilo_body.png`
+### `fossil/hotbaryonyx.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil RIB CAGE section attached to a piece of the backbone, from a saber-toothed cat. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/kibasmilo_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil TAIL: a curved chain of tail vertebrae getting smaller toward the tip, from a saber-toothed cat. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a baryonyx. Top-left: the long-snouted SKULL with many teeth. Top-right: a backbone section with ribs and a few bony back scutes. Bottom-left: a long TAIL: chain of vertebrae. Bottom-right: a short sturdy LEG with clawed toes. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/kibasmilo_legs.png`
+### `fossil/infernoquetz.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a fossil LEG: thigh bone, shin bone and foot bones with claws, connected, from a saber-toothed cat. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/trilobee_head.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossilized HEAD SHIELD of a trilobite with two eye bumps, from a small round trilobite. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a gigantic quetzalcoatlus-like pterosaur. Top-left: the SKULL with its long beak-like jaws and head crest. Top-right: the light RIB CAGE with shoulder bones. Bottom-left: the HIP bones with a short tail. Bottom-right: a WING: the long arm and extra-long finger bones of a pterosaur wing, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/trilobee_body.png`
+### `fossil/sparkcompy.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossilized THORAX of a trilobite: a row of segmented shell plates, from a small round trilobite. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
-```
-
-### `fossil/trilobee_tail.png`
-```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: the fossilized round TAIL SHIELD of a trilobite, from a small round trilobite. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a tiny compsognathus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
-### `fossil/trilobee_legs.png`
+### `fossil/flamenura.png`
 ```
-Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text. The fossil: a set of tiny fossilized trilobite LEGS lined up, from a small round trilobite. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a giant prehistoric dragonfly (meganeura). Top-left: the fossilized HEAD SHIELD with eye bumps. Top-right: the fossilized BODY: a row of segmented shell plates. Bottom-left: the fossilized TAIL segment. Bottom-right: a set of fossilized jointed LEGS (and claws if it has them) lined up. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/volcanosaur.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a huge long-necked sauropod whose back has small rocky cones that puff steam like tiny volcanoes. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/torchtrilo.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a trilobite. Top-left: the fossilized HEAD SHIELD with eye bumps. Top-right: the fossilized BODY: a row of segmented shell plates. Bottom-left: the fossilized TAIL segment. Bottom-right: a set of fossilized jointed LEGS (and claws if it has them) lined up. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/magmanite.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an ammonite. Top-left: the fossilized OPENING (front) part of the shell, with ridges. Top-right: the fossilized MIDDLE part of the shell, pearly with ridges. Bottom-left: the small fossilized TIP / CENTER of the shell. Bottom-right: a slab piece showing small TENTACLE imprints, cut out along its outline. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/flarebird.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an archaeopteryx-like early bird. Top-left: the SKULL with its beak. Top-right: the RIB CAGE with a wishbone. Bottom-left: the HIP bones with a short bony tail. Bottom-right: a LEG with long shin bone and taloned toes. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/hellpig.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an entelodont (huge prehistoric pig-like mammal). Top-left: the SKULL with teeth. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/blazeterror.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a terror bird (giant flightless predatory bird). Top-left: the SKULL with its beak. Top-right: the RIB CAGE with a wishbone. Bottom-left: the HIP bones with a short bony tail. Bottom-right: a LEG with long shin bone and taloned toes. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/solrex.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a majestic tyrannosaurus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/emberiguano.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an iguanodon. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/bubbleplesio.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a plesiosaur. Top-left: the SKULL with sharp teeth. Top-right: a RIB CAGE section with backbone. Bottom-left: a TAIL: chain of vertebrae. Bottom-right: a FLIPPER: the paddle-shaped bones of a flipper. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/tideichthyo.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a dolphin-shaped ichthyosaur. Top-left: the SKULL with sharp teeth. Top-right: a RIB CAGE section with backbone. Bottom-left: a TAIL: chain of vertebrae. Bottom-right: a FLIPPER: the paddle-shaped bones of a flipper. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/deepmegalo.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a megalodon. Top-left: a set of big triangular shark TEETH with part of the jaw. Top-right: a section of SPINE with rib-like rays. Bottom-left: the TAIL FIN bones. Bottom-right: a FIN with its fin rays. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/armorfish.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a dunkleosteus. Top-left: the armored HEAD plates with blade-like jaw plates. Top-right: a section of SPINE with rib-like rays. Bottom-left: the TAIL FIN bones. Bottom-right: a FIN with its fin rays. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/rainanomalo.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an anomalocaris. Top-left: the fossilized HEAD SHIELD with eye bumps. Top-right: the fossilized BODY: a row of segmented shell plates. Bottom-left: the fossilized TAIL segment. Bottom-right: a set of fossilized jointed LEGS (and claws if it has them) lined up. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/pearlnauti.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an orthocone nautiloid. Top-left: the fossilized OPENING (front) part of the shell, with ridges. Top-right: the fossilized MIDDLE part of the shell, pearly with ridges. Bottom-left: the small fossilized TIP / CENTER of the shell. Bottom-right: a slab piece showing small TENTACLE imprints, cut out along its outline. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/frostlio.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a liopleurodon. Top-left: the SKULL with sharp teeth. Top-right: a RIB CAGE section with backbone. Bottom-left: a TAIL: chain of vertebrae. Bottom-right: a FLIPPER: the paddle-shaped bones of a flipper. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/mistelasmo.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an elasmosaurus. Top-left: the SKULL with sharp teeth. Top-right: a RIB CAGE section with backbone. Bottom-left: a TAIL: chain of vertebrae. Bottom-right: a FLIPPER: the paddle-shaped bones of a flipper. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/seaturtle.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an archelon. Top-left: the SKULL with sharp teeth. Top-right: a RIB CAGE section with backbone. Bottom-left: a TAIL: chain of vertebrae. Bottom-right: a FLIPPER: the paddle-shaped bones of a flipper. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/coralcrino.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a crinoid (sea lily). Top-left: the fossilized CROWN with feathery arms. Top-right: a segment of the fossilized STALK made of disc-shaped pieces. Bottom-left: the fossilized ROOT holdfast. Bottom-right: a few fossilized ARM pieces. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/inkbelem.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a belemnite. Top-left: the fossilized OPENING (front) part of the shell, with ridges. Top-right: the fossilized MIDDLE part of the shell, pearly with ridges. Bottom-left: the small fossilized TIP / CENTER of the shell. Bottom-right: a slab piece showing small TENTACLE imprints, cut out along its outline. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/longneckty.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a tanystropheus. Top-left: the SKULL with sharp teeth. Top-right: a RIB CAGE section with backbone. Bottom-left: a TAIL: chain of vertebrae. Bottom-right: a FLIPPER: the paddle-shaped bones of a flipper. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/glacierbasilo.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a basilosaurus. Top-left: the SKULL with sharp teeth. Top-right: a RIB CAGE section with backbone. Bottom-left: a TAIL: chain of vertebrae. Bottom-right: a FLIPPER: the paddle-shaped bones of a flipper. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/dropdiplo.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a diplocaulus. Top-left: the wide boomerang-shaped SKULL. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/sawhelico.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a helicoprion. Top-left: the lower JAW with a spiral whorl of teeth. Top-right: a section of SPINE with rib-like rays. Bottom-left: the TAIL FIN bones. Bottom-right: a FIN with its fin rays. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/kronoking.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a gigantic kronosaurus. Top-left: the SKULL with sharp teeth. Top-right: a RIB CAGE section with backbone. Bottom-left: a TAIL: chain of vertebrae. Bottom-right: a FLIPPER: the paddle-shaped bones of a flipper. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/seascorpion.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a eurypterid (sea scorpion). Top-left: the fossilized HEAD SHIELD with eye bumps. Top-right: the fossilized BODY: a row of segmented shell plates. Bottom-left: the fossilized TAIL segment. Bottom-right: a set of fossilized jointed LEGS (and claws if it has them) lined up. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/shellcrusher.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a placodus. Top-left: the SKULL with sharp teeth. Top-right: a RIB CAGE section with backbone. Bottom-left: a TAIL: chain of vertebrae. Bottom-right: a FLIPPER: the paddle-shaped bones of a flipper. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/devilfrog.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a beelzebufo. Top-left: the SKULL with teeth. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/finwalker.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a tiktaalik. Top-left: the bony HEAD / JAW with teeth. Top-right: a section of SPINE with rib-like rays. Bottom-left: the TAIL FIN bones. Bottom-right: a FIN with its fin rays. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/sievptera.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a pterodaustro. Top-left: the SKULL with its long beak-like jaws and head crest. Top-right: the light RIB CAGE with shoulder bones. Bottom-left: the HIP bones with a short tail. Bottom-right: a WING: the long arm and extra-long finger bones of a pterosaur wing, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/leviathan.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a livyatan. Top-left: the SKULL with sharp teeth. Top-right: a RIB CAGE section with backbone. Bottom-left: a TAIL: chain of vertebrae. Bottom-right: a FLIPPER: the paddle-shaped bones of a flipper. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/mossiguano.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an iguanodon covered in soft moss. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/fernpara.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a parasaurolophus. Top-left: the SKULL with a long tube-like crest. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/vineamarga.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an amargasaurus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a NECK section with two rows of tall spines. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/thornstyraco.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a styracosaurus. Top-left: the SKULL with a nose horn and a frill of long spikes. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/bloommaia.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a maiasaura. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/scythetheri.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a therizinosaurus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: an ARM with three enormous scythe-like claws. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/sproutpsitta.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a psittacosaurus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/treediplo.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a diplodocus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/galegalli.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a gallimimus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/eggovi.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an oviraptor. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/forestdeino.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a deinonychus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/leaftailrham.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a rhamphorhynchus. Top-left: the SKULL with its long beak-like jaws and head crest. Top-right: the light RIB CAGE with shoulder bones. Bottom-left: the HIP bones with a short tail. Bottom-right: a WING: the long arm and extra-long finger bones of a pterosaur wing, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/mossmega.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a megatherium. Top-left: the SKULL with teeth. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/seedglypto.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a glyptodon. Top-left: the SKULL with teeth. Top-right: the DOME SHELL made of many small bony plates. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/bellcrest.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a lambeosaurus. Top-left: the SKULL with a hatchet-shaped crest. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/ferndmonto.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an edmontosaurus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/rosekentro.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a kentrosaurus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a backbone section with plates and long spikes. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/twinhornarsi.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an arsinoitherium. Top-left: the SKULL with two huge horns side by side. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/clawchalico.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a chalicothere. Top-left: the SKULL with teeth. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/jungletitan.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a gigantic titanosaur whose back is a whole little forest. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/verdantgiga.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a majestic giganotosaurus. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/stonepachy.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a pachycephalosaurus. Top-left: the thick DOME-shaped skull ringed with knobs. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/woollyrhino.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a woolly rhinoceros. Top-left: the long SKULL with a big horn base. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/direwolfy.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a dire wolf. Top-left: the SKULL with teeth. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/bigantler.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a megaloceros (giant deer). Top-left: the SKULL with enormous palm-shaped antlers. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/cavebear.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a cave bear. Top-left: the SKULL with teeth. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/bigbird.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a gastornis. Top-left: the SKULL with its beak. Top-right: the RIB CAGE with a wishbone. Bottom-left: the HIP bones with a short bony tail. Bottom-right: a LEG with long shin bone and taloned toes. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/bigjaw.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an andrewsarchus. Top-left: the very long massive SKULL. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/giantrhino.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a paraceratherium. Top-left: the SKULL with teeth. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/clubglypto.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a doedicurus. Top-left: the SKULL with teeth. Top-right: the DOME SHELL made of many small bony plates. Bottom-left: the TAIL with a spiked bony club. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/scimitarcat.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a homotherium (scimitar-toothed cat). Top-left: the SKULL of a cat with flat curved fangs. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/downtusk.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a deinotherium. Top-left: the SKULL with lower jaw tusks curving DOWNWARD. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/stubbornmoscho.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a moschops. Top-left: the SKULL with teeth. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/bigheaddimor.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a dimorphodon. Top-left: the SKULL with its long beak-like jaws and head crest. Top-right: the light RIB CAGE with shoulder bones. Bottom-left: the HIP bones with a short tail. Bottom-right: a WING: the long arm and extra-long finger bones of a pterosaur wing, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/fourwing.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a microraptor. Top-left: the SKULL with its beak. Top-right: the RIB CAGE with a wishbone. Bottom-left: the HIP bones with a short bony tail. Bottom-right: a LEG with long shin bone and taloned toes. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/megapede.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: an arthropleura. Top-left: the fossilized HEAD SHIELD with eye bumps. Top-right: the fossilized BODY: a row of segmented shell plates. Bottom-left: the fossilized TAIL segment. Bottom-right: a set of fossilized jointed LEGS (and claws if it has them) lined up. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/giantmonitor.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a megalania. Top-left: the long-snouted SKULL with many teeth. Top-right: a backbone section with ribs and a few bony back scutes. Bottom-left: a long TAIL: chain of vertebrae. Bottom-right: a short sturdy LEG with clawed toes. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/titanoboa.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a titanoboa. Top-left: the SKULL with curved fangs. Top-right: a long curved section of SPINE with many thin ribs. Bottom-left: the thin TAIL TIP vertebrae. Bottom-right: another coiled section of SPINE with ribs. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/supercroc.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a sarcosuchus. Top-left: the long-snouted SKULL with many teeth. Top-right: a backbone section with ribs and a few bony back scutes. Bottom-left: a long TAIL: chain of vertebrae. Bottom-right: a short sturdy LEG with clawed toes. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/hornnose.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a ceratosaurus. Top-left: the SKULL with a blade-like nose horn. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/stegodon.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a stegodon. Top-left: the SKULL with two very long straight TUSKS. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: the HIP bone with a few tail bones. Bottom-right: a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/terratitan.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a colossal titanosaur. Top-left: the SKULL with the lower jaw and teeth (eye socket holes visible). Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
+```
+
+### `fossil/mysterysaur.png`
+```
+Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow. The creature: a mysterious dinosaur whose skin shows a glowing white skeleton pattern. Top-left: the SKULL with a crest shaped like a question mark. Top-right: a RIB CAGE section attached to a piece of the backbone. Bottom-left: a TAIL: a curved chain of tail vertebrae getting smaller toward the tip. Bottom-right: a LEG: thigh bone, shin bone and foot bones with claws, connected. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.
 ```
 
 ## 5. 地面・岩・背景

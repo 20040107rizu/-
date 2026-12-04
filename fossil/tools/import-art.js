@@ -62,6 +62,20 @@ async function place(buf, size, mode, rel) {
     if (!rule) { console.log('? しらないフォルダ', rel); continue; }
     const [size, mode] = rule;
     const src = fs.readFileSync(path.join(SRC, rel));
+    // 化石の 2×2 シート（fossil/<id>.png）は 4つに切り分ける: 左上=頭・右上=胴・左下=しっぽ・右下=足
+    const sheet = rel.match(/^fossil\/([a-z0-9]+)\.(png|webp|jpe?g)$/i);
+    if (sheet && DATA.species(sheet[1])) {
+      const meta = await sharp(src).metadata(), hw = Math.floor(meta.width / 2), hh = Math.floor(meta.height / 2);
+      const quads = { head: [0, 0], body: [hw, 0], tail: [0, hh], legs: [hw, hh] };
+      for (const [part, [left, top]] of Object.entries(quads)) {
+        const piece = await sharp(src).extract({ left, top, width: hw, height: hh }).png().toBuffer();
+        const dest = path.join(ART, 'fossil', `${sheet[1]}_${part}.png`);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.writeFileSync(dest, await place(piece, 384, 'center', rel + ' ' + part));
+      }
+      n++;
+      continue;
+    }
     let out;
     if (mode === 'stretch') { // のびる部品: 透明なふちを切って、決まった大きさにぴったり合わせる
       const t = await trim(src);

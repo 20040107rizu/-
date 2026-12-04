@@ -107,6 +107,150 @@
       look: 'a small round trilobite with a segmented shell in sandy brown, many tiny legs, big round eyes' },
   ];
 
+  // ---------- 追加の技 ----------
+  Object.assign(MOVES, {
+    emberShot: { name: 'ひのこ', pow: 30, st: 1, kind: 'atk', el: 'fire' },
+    blazeRush: { name: 'かえんタックル', pow: 54, st: 3, kind: 'atk', el: 'fire' },
+    heatWave: { name: 'ねっぷう', pow: 26, st: 3, kind: 'atk', el: 'fire', all: true },
+    warmLight: { name: 'ぬくもりの光', pow: 30, st: 3, kind: 'heal', all: true },
+    sunBurst: { name: 'たいようフレア', pow: 92, st: 7, kind: 'atk', el: 'fire' },
+    waterGun: { name: 'みずでっぽう', pow: 30, st: 1, kind: 'atk', el: 'water' },
+    hydroTail: { name: 'アクアテール', pow: 54, st: 3, kind: 'atk', el: 'water' },
+    bubbleHeal: { name: 'あわのいやし', pow: 30, st: 3, kind: 'heal', all: true },
+    abyssWave: { name: 'しんかいのうず', pow: 92, st: 7, kind: 'atk', el: 'water' },
+    seedShot: { name: 'タネマシンガン', pow: 30, st: 1, kind: 'atk', el: 'leaf' },
+    thornSpear: { name: 'いばらのやり', pow: 54, st: 3, kind: 'atk', el: 'leaf' },
+    pollenMist: { name: 'かふんの霧', pow: 0, st: 2, kind: 'stun' },
+    leafGuard: { name: 'はっぱのたて', pow: 0, st: 1, kind: 'guard' },
+    gaiaForce: { name: 'だいちのいかり', pow: 92, st: 7, kind: 'atk', el: 'leaf' },
+    rockThrow: { name: 'いわおとし', pow: 30, st: 1, kind: 'atk' },
+    headbutt: { name: 'ずつき', pow: 50, st: 3, kind: 'atk', stun: 0.2 },
+    sandCloud: { name: 'すなけむり', pow: 0, st: 2, kind: 'stun' },
+    thickFur: { name: 'あついけがわ', pow: 0, st: 1, kind: 'guard' },
+    boneCrush: { name: 'ホネくだき', pow: 92, st: 7, kind: 'atk' },
+  });
+
+  // 属性ごとの技の種類
+  const EL_MOVES = {
+    fire: { shot: 'emberShot', mid: 'flameFang', strong: 'blazeRush', all: 'heatWave', heal: 'warmLight', status: 'emberPlates', guard: 'heatGuard', big: 'infernoRex', ult: 'sunBurst' },
+    water: { shot: 'waterGun', mid: 'aquaJet', strong: 'hydroTail', all: 'tidalWave', heal: 'bubbleHeal', status: 'inkCloud', guard: 'shellGuard', big: 'deepBite', ult: 'abyssWave' },
+    leaf: { shot: 'seedShot', mid: 'vineWhip', strong: 'thornSpear', all: 'leafStorm', heal: 'forestHeal', status: 'pollenMist', guard: 'leafGuard', big: 'hornRush', ult: 'gaiaForce' },
+    none: { shot: 'rockThrow', mid: 'pounce', strong: 'headbutt', all: 'stomp', heal: 'tinyCheer', status: 'sandCloud', guard: 'thickFur', big: 'saberFang', ult: 'boneCrush' },
+  };
+  // 役わりごとの強さ（レア度1のとき）と、技のならび（頭→胴→しっぽ→足）
+  const ROLE = {
+    'アタッカー': { base: [105, 32, 18, 15], moves: ['bite', 'shot', 'strong', 'big'] },
+    'スピード': { base: [85, 27, 15, 23], moves: ['bite', 'shot', 'mid', 'all'] },
+    'タンク': { base: [140, 22, 32, 7], moves: ['tackle', 'guard', 'strong', 'all'] },
+    'サポート': { base: [115, 22, 26, 11], moves: ['tackle', 'status', 'shot', 'all'] },
+    'ヒーラー': { base: [105, 18, 24, 11], moves: ['tackle', 'heal', 'status', 'all'] },
+  };
+
+  // 追加のキャラ: [id, 名前, 属性, レア度, 役わり, 体のつくり, すむエリア, 見た目(英語), 図鑑の文]
+  // 体のつくり(kind): dino / flyer / marine / fish / shell / bug / mammal / bird / snake / croc / lily
+  const MORE = [
+    // ---- 火 ----
+    ['cinderaptor', 'ヒノコラプトル', 'fire', 1, 'スピード', 'dino', 'volcano', 'a small quick raptor dinosaur with ember-red feathers whose tips glow like sparks', 'しっぽをふると 火の粉がまう。むれで火山をかけまわる。'],
+    ['blazeceratops', 'ホムラケラトプス', 'fire', 2, 'タンク', 'dino', 'volcano', 'a triceratops-like dinosaur with a frill shaped like a ring of flames and dark red scales', 'えりかざりが 赤くもえている。おこると 火の輪が大きくなる。'],
+    ['ashpachy', 'ハイアタマパキ', 'fire', 2, 'タンク', 'dino', 'volcano', 'a pachycephalosaurus with a smoldering dome-shaped head covered in gray ash and orange cracks', '石頭から けむりが出ている。ずつきは 火山の岩もわる。'],
+    ['lavallo', 'ヨウガンアロ', 'fire', 2, 'アタッカー', 'dino', 'volcano', 'an allosaurus-like predator with black scales and bright lava-orange stripes', 'しま模様の中を ようがんが流れている。足あとが こげている。'],
+    ['coalankylo', 'スミヨロイアンキロ', 'fire', 2, 'タンク', 'dino', 'volcano', 'an ankylosaurus with armor plates like glowing lumps of coal and a tail club that smolders', 'よろいは すみのように黒く、中は まっ赤にもえている。'],
+    ['sunptera', 'サンプテラ', 'fire', 2, 'スピード', 'flyer', 'volcano', 'a pterosaur with wide orange wings that glow like a sunset and a short pointed crest', 'つばさで 太陽の熱をあつめて 空高くまう。'],
+    ['flarecarno', 'カエンカルノ', 'fire', 3, 'アタッカー', 'dino', 'volcano', 'a carnotaurus with two short horns that burn like torches and tiny arms, crimson skin', '頭の2本のツノに 火がともる。とても足が速い。'],
+    ['smokedimetro', 'ケムリディメト', 'fire', 1, 'サポート', 'dino', 'volcano', 'a dimetrodon with a tall sail on its back that lets out soft gray smoke, rusty brown skin', '背中の帆から けむりを出して 身をかくす。'],
+    ['heatgorgo', 'ネッパゴルゴ', 'fire', 2, 'アタッカー', 'mammal', 'volcano', 'a gorgonopsid (ancient saber-toothed reptile-like predator) with red-hot fangs and reddish hide', '大きなキバが 熱をもっている。大昔の 草原のハンター。'],
+    ['emberelephant', 'ヒダルマンモ', 'fire', 3, 'タンク', 'mammal', 'volcano', 'a mammoth with fiery orange-red fur like flickering flames and tusks glowing at the tips', 'もえるような毛で 冷えた溶岩の上でも ぽかぽか。'],
+    ['hotbaryonyx', 'ネツヅメバリオ', 'fire', 2, 'アタッカー', 'croc', 'volcano', 'a baryonyx with a long crocodile-like snout and huge hooked thumb claws that glow red-hot', '赤く熱いツメで 温泉の魚をとる。'],
+    ['infernoquetz', 'グレンケツァル', 'fire', 4, 'アタッカー', 'flyer', 'volcano', 'a gigantic quetzalcoatlus-like pterosaur with vast wings trailing flames like a phoenix', '伝説の巨大な翼竜。羽ばたくと 空が赤くそまる。'],
+    ['sparkcompy', 'パチパチコンプ', 'fire', 1, 'スピード', 'dino', 'volcano', 'a tiny compsognathus with yellow-orange scales that crackle with little sparks', '小さいけれど すばしっこい。走ると パチパチ音がする。'],
+    ['flamenura', 'ホムラメガネウラ', 'fire', 1, 'スピード', 'bug', 'volcano', 'a giant prehistoric dragonfly (meganeura) with four flame-patterned wings and a red body', '大昔の巨大トンボ。はねが ほのおのように光る。'],
+    ['volcanosaur', 'カザンサウルス', 'fire', 3, 'タンク', 'dino', 'volcano', 'a huge long-necked sauropod whose back has small rocky cones that puff steam like tiny volcanoes', '背中に小さな火山を のせている。のんびり屋。'],
+    ['torchtrilo', 'タイマツサンヨウ', 'fire', 1, 'サポート', 'bug', 'volcano', 'a trilobite with a shell that glows orange like a lantern from inside', 'からが ランタンのように光る。暗い洞くつの道しるべ。'],
+    ['magmanite', 'マグマモナイト', 'fire', 2, 'ヒーラー', 'shell', 'volcano', 'an ammonite with a dark spiral shell lined with glowing magma-orange ridges', 'からの中の あたたかいお湯で なかまを元気にする。'],
+    ['flarebird', 'ヒノトリス', 'fire', 2, 'スピード', 'bird', 'volcano', 'an archaeopteryx-like early bird with flame-red feathers, toothy beak and clawed wings', 'ほのおの色の羽をもつ 大昔の鳥。'],
+    ['hellpig', 'ヒゴロドン', 'fire', 2, 'アタッカー', 'mammal', 'volcano', 'an entelodont (huge prehistoric pig-like mammal) with a big bony jaw, coarse black-red bristles that smolder', '大きなアゴで なんでも かみくだく。毛が少しこげている。'],
+    ['blazeterror', 'カエンテロル', 'fire', 2, 'アタッカー', 'bird', 'volcano', 'a terror bird (giant flightless predatory bird) with a huge hooked beak and fiery orange plumage', '飛べないけれど 足が速い。くちばしが 熱い。'],
+    ['solrex', 'ソルレックス', 'fire', 4, 'アタッカー', 'dino', 'volcano', 'a majestic tyrannosaurus with golden scales and a radiant sun-like halo of flame around its neck', '太陽の王とよばれる 伝説の恐竜。'],
+    ['emberiguano', 'ヒバナイグアノ', 'fire', 1, 'サポート', 'dino', 'volcano', 'an iguanodon with thumb spikes that glow like hot iron and warm brown skin with orange speckles', '親指のトゲを こすって 火花を出す。'],
+    // ---- 水 ----
+    ['bubbleplesio', 'アワプレシオ', 'water', 2, 'ヒーラー', 'marine', 'coast', 'a plesiosaur with a long neck, four flippers and a pale blue body dotted with shiny bubble patterns', '口から きれいな あわを出して なかまをいやす。'],
+    ['tideichthyo', 'シオイクチオ', 'water', 1, 'スピード', 'marine', 'coast', 'a dolphin-shaped ichthyosaur with huge round eyes, a crescent tail and teal skin', '大きな目で 暗い海でもよく見える。泳ぎの名人。'],
+    ['deepmegalo', 'シンカイメガロ', 'water', 3, 'アタッカー', 'fish', 'coast', 'a megalodon, a gigantic shark with rows of big triangular teeth and dark navy skin', '大昔の海の 巨大ザメ。歯の化石は手のひらより大きい。'],
+    ['armorfish', 'ヨロイダンクル', 'water', 3, 'タンク', 'fish', 'coast', 'a dunkleosteus, an armored prehistoric fish with a heavy bony head plate and blade-like jaw plates', '頭が かたいよろいでおおわれた 大昔の魚。'],
+    ['rainanomalo', 'アメアノマロ', 'water', 1, 'スピード', 'bug', 'coast', 'an anomalocaris with flowing side flaps, two spiky grabbing arms and big stalked eyes, blue-purple body', 'ひらひらのヒレで 水の中を すべるように泳ぐ。'],
+    ['pearlnauti', 'シンジュノーチ', 'water', 1, 'ヒーラー', 'shell', 'coast', 'an orthocone nautiloid with a long straight cone-shaped pearly shell and soft tentacles', 'まっすぐな からを もつ。真珠のように光る。'],
+    ['frostlio', 'コオリリオプレ', 'water', 3, 'アタッカー', 'marine', 'coast', 'a liopleurodon with a big crocodile-like head, four strong flippers and icy-blue skin with frost patterns', '海の大きなハンター。つめたい海の底にすむ。'],
+    ['mistelasmo', 'キリエラスモ', 'water', 2, 'サポート', 'marine', 'coast', 'an elasmosaurus with an extremely long neck and a misty white-blue body', 'とても長い首で 海面のきりの上を 見わたす。'],
+    ['seaturtle', 'オオウミガメロン', 'water', 2, 'タンク', 'marine', 'coast', 'an archelon, a giant prehistoric sea turtle with a leathery ridged shell and big front flippers', 'とても大きな 大昔のウミガメ。こうらは 船のよう。'],
+    ['coralcrino', 'サンゴウミユリ', 'water', 1, 'ヒーラー', 'lily', 'coast', 'a crinoid (sea lily) with a long segmented stalk and feathery arms like a flower, coral pink and white', '花のように見えるけれど 動物。うでで なかまをなでる。'],
+    ['inkbelem', 'スミベレム', 'water', 1, 'サポート', 'shell', 'coast', 'a belemnite, a squid-like creature with a bullet-shaped inner shell, ten arms and dark blue ink spots', 'すみをはいて てきの目をくらます。'],
+    ['longneckty', 'ナガクビタニス', 'water', 2, 'アタッカー', 'marine', 'coast', 'a tanystropheus with an absurdly long stiff neck, a small head and a lizard body, sea-green skin', '体より長い首で 岩のすきまの魚をとる。'],
+    ['glacierbasilo', 'ヒョウガバシロ', 'water', 3, 'アタッカー', 'marine', 'glacier', 'a basilosaurus, a long serpent-like ancient whale with small flippers and sharp teeth, ice-blue and white', 'へびのように長い 大昔のクジラ。'],
+    ['dropdiplo', 'シズクディプロ', 'water', 2, 'タンク', 'mammal', 'coast', 'a diplocaulus, an amphibian with a wide boomerang-shaped head and a flat body, aqua blue', 'ブーメランのような頭で 流れの中でも ふんばる。'],
+    ['sawhelico', 'ウズシオヘリコ', 'water', 2, 'アタッカー', 'fish', 'coast', 'a helicoprion, a shark-like fish with a spiral whorl of teeth in its lower jaw, steel blue', 'あごに うずまきの歯がならぶ ふしぎな魚。'],
+    ['kronoking', 'カイリュウクロノ', 'water', 4, 'アタッカー', 'marine', 'coast', 'a gigantic kronosaurus with an enormous head, four powerful flippers and deep blue scales with glowing wave patterns', '海の王とよばれる 伝説の海竜。'],
+    ['seascorpion', 'ウミサソリン', 'water', 1, 'スピード', 'bug', 'coast', 'a eurypterid (sea scorpion) with paddle legs, big pincers and a segmented teal body', '大昔の海の サソリのなかま。パドルの足で泳ぐ。'],
+    ['shellcrusher', 'カイガラプラコ', 'water', 1, 'タンク', 'marine', 'coast', 'a placodus, a stocky marine reptile with flat crushing teeth, a bumpy back and short flippers', '平たい歯で 貝をバリバリ食べる。'],
+    ['devilfrog', 'オオガエルベル', 'water', 2, 'サポート', 'mammal', 'coast', 'a beelzebufo, a huge round prehistoric frog with a wide mouth and green-blue skin with warty spots', 'とても大きなカエル。大きな声で なかまをはげます。'],
+    ['finwalker', 'アシヒレティク', 'water', 1, 'スピード', 'fish', 'coast', 'a tiktaalik, a fish with sturdy leg-like front fins, a flat head and scaly olive-blue body', '陸に上がりかけた 大昔の魚。ヒレで歩く。'],
+    ['sievptera', 'アミクチプテラ', 'water', 2, 'アタッカー', 'flyer', 'coast', 'a pterodaustro, a pink-tinted pterosaur with a long upward-curved jaw full of fine bristle teeth', '細い歯で 水をこして エサをとる 翼竜。'],
+    ['leviathan', 'リヴァイアクジラ', 'water', 4, 'アタッカー', 'marine', 'glacier', 'a livyatan, a giant prehistoric sperm whale with enormous teeth on both jaws, dark blue-gray with white scars', '海の怪物とよばれた 伝説の大クジラ。'],
+    // ---- 草 ----
+    ['mossiguano', 'コケイグアノ', 'leaf', 1, 'タンク', 'dino', 'forest', 'an iguanodon covered in soft moss with tiny ferns growing on its back, thumb spikes', '背中のコケに 小鳥が巣をつくる。'],
+    ['fernpara', 'シダパラサウ', 'leaf', 2, 'ヒーラー', 'dino', 'forest', 'a parasaurolophus with a long backward head crest shaped like a fern leaf, green and cream stripes', 'トサカで やさしい音をならして なかまをいやす。'],
+    ['vineamarga', 'ツタアマルガ', 'leaf', 2, 'サポート', 'dino', 'forest', 'an amargasaurus with two rows of tall neck spines wrapped in green vines and small leaves', '首のトゲに ツタがからまっている。'],
+    ['thornstyraco', 'トゲスティラコ', 'leaf', 2, 'アタッカー', 'dino', 'forest', 'a styracosaurus with a frill of long spikes like rose thorns and a big nose horn, dark green', 'えりのトゲは バラのトゲのように するどい。'],
+    ['bloommaia', 'ハナマイア', 'leaf', 1, 'ヒーラー', 'dino', 'forest', 'a maiasaura with a gentle face and flowers blooming along its back, soft green skin', 'やさしい子育て上手。背中に花がさく。'],
+    ['scythetheri', 'カマテリジノ', 'leaf', 3, 'アタッカー', 'dino', 'forest', 'a therizinosaurus with enormous scythe-like claws, a pot belly and leafy green feathers', '長いツメで 高い木の葉をかりとる。'],
+    ['sproutpsitta', 'メブキプシッタ', 'leaf', 1, 'スピード', 'dino', 'forest', 'a psittacosaurus with a parrot-like beak, quill bristles on its tail like new sprouts', 'しっぽに 新芽のような毛がはえている。'],
+    ['treediplo', 'ジュモクディプロ', 'leaf', 3, 'タンク', 'dino', 'forest', 'a diplodocus with a small tree growing on its back and a very long whip tail, bark-brown and green', '背中に 本物の木がはえている。'],
+    ['galegalli', 'ハヤテガリミ', 'leaf', 2, 'スピード', 'dino', 'forest', 'a gallimimus, an ostrich-like dinosaur with long legs and leaf-green feathers', '森の中を 風のように走る。'],
+    ['eggovi', 'タマゴオヴィ', 'leaf', 1, 'サポート', 'dino', 'forest', 'an oviraptor with a rounded head crest, a toothless beak and green-yellow feathers, holding a leaf', '木の実をあつめるのが大好き。'],
+    ['forestdeino', 'モリデイノニクス', 'leaf', 2, 'アタッカー', 'dino', 'forest', 'a deinonychus with a big sickle claw on each foot and moss-green feathers with dark stripes', '大きなカギヅメで 森をまもる。'],
+    ['leaftailrham', 'コノハランフォ', 'leaf', 1, 'スピード', 'flyer', 'forest', 'a rhamphorhynchus with a long tail ending in a leaf-shaped vane and green wings', 'しっぽの先が 葉っぱの形をしている翼竜。'],
+    ['mossmega', 'クサメガテリ', 'leaf', 2, 'タンク', 'mammal', 'forest', 'a megatherium, a giant ground sloth standing tall with long claws and shaggy fur with moss growing in it', '大きな体の ナマケモノ。毛の中にコケがはえる。'],
+    ['seedglypto', 'タネグリプト', 'leaf', 2, 'タンク', 'mammal', 'forest', 'a glyptodon, an armadillo-like mammal with a big dome shell where small plants and seeds sprout', 'まるいこうらに 草花がめばえている。'],
+    ['bellcrest', 'スズランベオ', 'leaf', 2, 'ヒーラー', 'dino', 'forest', 'a lambeosaurus with a hatchet-shaped head crest decorated with bell-like white flowers', 'トサカの花が 鈴のような音をならす。'],
+    ['ferndmonto', 'シダエドモン', 'leaf', 1, 'サポート', 'dino', 'forest', 'an edmontosaurus with a wide duck-like bill and fern-patterned green skin', 'たくさんの歯で 草をもぐもぐ食べる。'],
+    ['rosekentro', 'バラケントロ', 'leaf', 2, 'アタッカー', 'dino', 'forest', 'a kentrosaurus with back plates turning into long spikes like rose stems, with a few red rose buds', 'バラのつぼみが トゲの先につく。'],
+    ['twinhornarsi', 'フタツノアルシノ', 'leaf', 2, 'アタッカー', 'mammal', 'forest', 'an arsinoitherium, a rhino-like mammal with two huge horns side by side on its nose, olive-green skin', '鼻の上の大きな2本ヅノで おしだす。'],
+    ['clawchalico', 'カギヅメカリコ', 'leaf', 2, 'サポート', 'mammal', 'forest', 'a chalicothere, a horse-like mammal with long front legs, knuckle-walking claws and leafy mane', 'ツメで枝を引きよせて 葉っぱを食べる。'],
+    ['jungletitan', 'ジュカイタイタン', 'leaf', 4, 'タンク', 'dino', 'forest', 'a gigantic titanosaur whose back is a whole little forest with tall trees, vines hanging from its neck', '背中に森をのせて歩く 伝説の巨大恐竜。'],
+    ['verdantgiga', 'ヨウリョクギガノ', 'leaf', 4, 'アタッカー', 'dino', 'forest', 'a majestic giganotosaurus with emerald scales, leaf-shaped crystal spikes along its spine and golden eyes', '森の王とよばれる 伝説の肉食恐竜。'],
+    // ---- 無 ----
+    ['stonepachy', 'イシアタマパキ', 'none', 1, 'タンク', 'dino', 'glacier', 'a pachycephalosaurus with a thick stone-gray dome skull ringed with little knobs', 'かたい石頭で なんでもはね返す。'],
+    ['woollyrhino', 'ケサイノ', 'none', 2, 'タンク', 'mammal', 'glacier', 'a woolly rhinoceros with long shaggy brown fur and a huge flat front horn', 'ふさふさの毛で 雪の中でも へっちゃら。'],
+    ['direwolfy', 'オオカミルフ', 'none', 2, 'スピード', 'mammal', 'glacier', 'a dire wolf, a big sturdy prehistoric wolf with gray fur and strong jaws', 'なかまと 息をあわせて かりをする。'],
+    ['bigantler', 'オオツノシカロス', 'none', 2, 'サポート', 'mammal', 'glacier', 'a megaloceros (giant deer) with enormous wide palm-shaped antlers and reddish-brown coat', 'とても大きなツノを もつ大昔のシカ。'],
+    ['cavebear', 'ホラアナベア', 'none', 2, 'アタッカー', 'mammal', 'glacier', 'a cave bear with a huge domed head, thick dark brown fur and big claws', '洞くつで ねむる大きなクマ。'],
+    ['bigbird', 'ドッシリガストル', 'none', 1, 'タンク', 'bird', 'glacier', 'a gastornis, a huge flightless bird with a massive parrot-like beak and gray-brown feathers', '飛べないけれど 体がとても大きい鳥。'],
+    ['bigjaw', 'アゴデカアンドリュ', 'none', 3, 'アタッカー', 'mammal', 'glacier', 'an andrewsarchus, a big hoofed predator mammal with a very long massive skull and dark fur', 'とても長いアゴをもつ 大昔のけもの。'],
+    ['giantrhino', 'キョジンパラケラ', 'none', 3, 'タンク', 'mammal', 'glacier', 'a paraceratherium, a gigantic hornless rhino with a long neck and long legs, gray skin', 'キリンより せが高い 大昔のサイ。'],
+    ['clubglypto', 'ハンマーグリプト', 'none', 2, 'タンク', 'mammal', 'glacier', 'a doedicurus, a glyptodont with a dome shell and a spiked club tail, sandy brown', 'しっぽの先の トゲこんぼうで みをまもる。'],
+    ['scimitarcat', 'カタナネコ', 'none', 2, 'スピード', 'mammal', 'glacier', 'a homotherium (scimitar-toothed cat) with flat curved fangs, long front legs and pale tawny fur', '刀のような 平たいキバの ネコ。'],
+    ['downtusk', 'シタキバデイノ', 'none', 2, 'タンク', 'mammal', 'glacier', 'a deinotherium, an elephant-like giant with tusks curving downward from its lower jaw', 'したアゴから 下向きのキバが生えている。'],
+    ['stubbornmoscho', 'ガンコモスコ', 'none', 1, 'タンク', 'mammal', 'glacier', 'a moschops, a stocky barrel-chested synapsid with a thick skull and short legs, tan colored', 'とても がんこ。頭どうしで おしくらまんじゅう。'],
+    ['bigheaddimor', 'オオアタマディモル', 'none', 1, 'スピード', 'flyer', 'glacier', 'a dimorphodon, a small pterosaur with a huge puffin-like head and colorful beak', '頭が大きい 小さな翼竜。'],
+    ['fourwing', 'ヨツバネミクロ', 'none', 1, 'スピード', 'bird', 'glacier', 'a microraptor, a crow-sized feathered dinosaur with four wings (feathers on arms and legs), iridescent black', '4枚のつばさで 木から木へ すべるように飛ぶ。'],
+    ['megapede', 'ムカデプレウラ', 'none', 2, 'サポート', 'bug', 'glacier', 'an arthropleura, a giant millipede with many segmented plates and lots of legs, brown and cream', '大昔の巨大ヤスデ。人より長い。'],
+    ['giantmonitor', 'オオトカゲラニア', 'none', 2, 'アタッカー', 'croc', 'glacier', 'a megalania, a giant monitor lizard with a long forked tongue, spotted gray-brown scales', '大昔の 巨大なオオトカゲ。'],
+    ['titanoboa', 'タイタンボア', 'none', 3, 'アタッカー', 'snake', 'glacier', 'a titanoboa, a gigantic prehistoric snake with thick coils and olive-brown diamond patterns', '大昔の 巨大なヘビ。とても長い。'],
+    ['supercroc', 'スーパーワニクス', 'none', 3, 'アタッカー', 'croc', 'glacier', 'a sarcosuchus, a giant crocodile with a long snout ending in a bulb and armored back scutes', 'とても大きな 大昔のワニ。'],
+    ['hornnose', 'ツノハナケラト', 'none', 2, 'アタッカー', 'dino', 'glacier', 'a ceratosaurus with a blade-like nose horn, small brow horns and a row of bony bumps on its back', '鼻のツノを ふりかざして たたかう。'],
+    ['stegodon', 'ナガキバステゴドン', 'none', 2, 'タンク', 'mammal', 'glacier', 'a stegodon, an elephant-like animal with very long straight tusks close together and a domed head', 'とても長いキバの 大昔のゾウ。'],
+    ['terratitan', 'テラタイタン', 'none', 4, 'タンク', 'dino', 'glacier', 'a colossal titanosaur with a body like a rocky mountain, stone plates on its back and a calm wise face', '大地そのもののような 伝説の巨大恐竜。'],
+    ['mysterysaur', 'ハテナサウルス', 'none', 4, 'サポート', 'dino', 'glacier', 'a mysterious dinosaur whose skin shows a glowing white skeleton pattern, with question-mark-shaped crest and starry eyes', 'まだ だれも正体を知らない 伝説の恐竜。'],
+  ];
+  // 最初の13体の体のつくりと、すむエリア
+  const FIRST = { flarex: ['dino', 'volcano'], emberstego: ['dino', 'volcano'], magmaspino: ['dino', 'volcano'], leafraptor: ['dino', 'forest'], greenceratops: ['dino', 'forest'], clubankylo: ['dino', 'forest'], tallbrachio: ['dino', 'forest'], aquaptera: ['flyer', 'coast'], spiralmonite: ['shell', 'coast'], wavemosa: ['marine', 'coast'], tundramammo: ['mammal', 'glacier'], kibasmilo: ['mammal', 'glacier'], trilobee: ['bug', 'all'] };
+  for (const s of SPECIES) [s.kind, s.home] = FIRST[s.id];
+  for (const [id, name, el, rare, role, kind, home, look, text] of MORE) {
+    const R = ROLE[role], k = 1 + 0.08 * (rare - 1);
+    const moves = R.moves.map(m => m === 'bite' || m === 'tackle' ? (kind === 'flyer' || kind === 'bird' ? 'peck' : m) : EL_MOVES[el][m]);
+    if (rare >= 4) moves[3] = EL_MOVES[el].ult;
+    SPECIES.push({ id, name, el, rare, role, kind, home, look, text, base: R.base.map((v, i) => Math.round(v * (i === 3 ? 1 : k))), moves });
+  }
+
   // エリア: table=[キャラid, 出やすさ], rivals=見回りの敵, boss=エリアのボス
   const AREAS = [
     { id: 'forest', name: 'ささやきの森', color: '#3f7a3a', ground: '#6b9a4a', block: '#2e5a2a', rock: '#8a7552',
@@ -126,6 +270,10 @@
       rivals: [{ name: 'ホネドロ団の幹部', team: [['tundramammo', 15], ['kibasmilo', 15]] }, { name: 'ホネドロ団の幹部', team: [['wavemosa', 15], ['tallbrachio', 15]] }],
       boss: { name: 'ホネドロ団 ボス・ドクロード', team: [['kibasmilo', 18], ['magmaspino', 18], ['wavemosa', 19]] } },
   ];
+
+  // 掘れるキャラはエリアごとに自動で決める（レア度が高いほど出にくい）
+  const WEIGHT = { 1: 6, 2: 4, 3: 2, 4: 1 };
+  for (const a of AREAS) a.table = SPECIES.filter(s => s.home === a.id || s.home === 'all').map(s => [s.id, WEIGHT[s.rare]]);
 
   const SHOP = [
     { id: 'drill2', name: 'ドリル Lv2', price: 300, text: 'ドリルの太さが大きくなる' },

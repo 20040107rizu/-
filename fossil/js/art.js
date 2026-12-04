@@ -57,23 +57,23 @@
       ctx.beginPath(); ctx.arc(x + rr * 0.25, y, rr * 0.55, 0, 7); ctx.fillStyle = '#1a1a1a'; ctx.fill();
       ctx.beginPath(); ctx.arc(x + rr * 0.4, y - rr * 0.3, rr * 0.2, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
     };
-    if (sp.id === 'spiralmonite') {
+    if (sp.kind === 'shell' || sp.kind === 'lily') {
       ctx.beginPath(); ctx.arc(S * 0.55, S * 0.5, S * 0.3, 0, 7); fill('#cfeff0');
       ctx.beginPath(); for (let t = 0; t < 14; t += 0.2) { const rr = S * 0.28 * (1 - t / 15); ctx.lineTo(S * 0.55 + Math.cos(t) * rr, S * 0.5 + Math.sin(t) * rr); } ctx.stroke();
       for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(S * 0.3, S * (0.5 + i * 0.04)); ctx.quadraticCurveTo(S * 0.15, S * (0.6 + i * 0.05), S * 0.2, S * (0.72 + i * 0.03)); ctx.stroke(); }
       eye(S * 0.33, S * 0.44, S * 0.06);
-    } else if (sp.id === 'trilobee') {
+    } else if (sp.kind === 'bug') {
       ctx.beginPath(); ctx.ellipse(S * 0.5, S * 0.6, S * 0.34, S * 0.24, 0, 0, 7); fill('#c9a46a');
       for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(S * (0.5 + i * 0.1), S * 0.38); ctx.lineTo(S * (0.5 + i * 0.1), S * 0.82); ctx.stroke(); }
       eye(S * 0.38, S * 0.5, S * 0.07); eye(S * 0.62, S * 0.5, S * 0.07);
-    } else if (sp.id === 'aquaptera') {
+    } else if (sp.kind === 'flyer') {
       ctx.beginPath(); ctx.moveTo(S * 0.5, S * 0.5); ctx.lineTo(S * 0.05, S * 0.3); ctx.lineTo(S * 0.2, S * 0.62); ctx.closePath(); fill(shade(col, 0.8));
       ctx.beginPath(); ctx.moveTo(S * 0.5, S * 0.5); ctx.lineTo(S * 0.95, S * 0.3); ctx.lineTo(S * 0.8, S * 0.62); ctx.closePath(); fill(shade(col, 0.8));
       ctx.beginPath(); ctx.ellipse(S * 0.5, S * 0.56, S * 0.12, S * 0.18, 0, 0, 7); fill(col);
       ctx.beginPath(); ctx.moveTo(S * 0.42, S * 0.3); ctx.lineTo(S * 0.25, S * 0.18); ctx.lineTo(S * 0.62, S * 0.26); ctx.lineTo(S * 0.75, S * 0.34); ctx.lineTo(S * 0.5, S * 0.4); ctx.closePath(); fill(col);
       eye(S * 0.53, S * 0.31, S * 0.04);
     } else {
-      const big = sp.id === 'tallbrachio' ? 1 : 0, quad = /ceratops|ankylo|stego|mammo|brachio|smilo/.test(sp.id);
+      const big = sp.id === 'tallbrachio' ? 1 : 0, quad = sp.kind === 'mammal' || sp.kind === 'croc' || /ceratops|ankylo|stego|mammo|brachio|smilo|diplo|titan/.test(sp.id);
       // しっぽ
       ctx.beginPath(); ctx.moveTo(S * 0.45, S * 0.55); ctx.quadraticCurveTo(S * 0.15, S * 0.55, S * 0.06, S * (0.4 + r() * 0.2)); ctx.quadraticCurveTo(S * 0.2, S * 0.68, S * 0.45, S * 0.68); ctx.closePath(); fill(col);
       // 足

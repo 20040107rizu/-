@@ -7,7 +7,7 @@ const DATA = require('../js/data.js');
 
 const STYLE = {
   creature: 'Game character illustration for a kids\' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame.',
-  fossil: 'Game item illustration: one fossil piece, as it would look after being dug out and cleaned. Ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading, laid flat and seen from above, centered, filling about 80% of the image. Square 1024x1024, fully transparent background (no rock, no dirt, no ground, no shadow), no text.',
+  fossil: 'Game item sprite sheet: FOUR separate fossil pieces of the same prehistoric creature, arranged in a 2x2 grid. Each piece sits fully inside its own quarter of the image with clear empty space around it: pieces must not touch each other and must not cross the vertical or horizontal center lines. Every piece fills most of its quarter, laid flat and seen from above, ivory/cream bone color with light brown aging, small cracks and pores, bold clean dark-brown outline, soft cel shading. Square 1024x1024, fully transparent background, no grid lines, no labels, no text, no rock, no dirt, no shadow.',
   person: 'Game character illustration for a kids\' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text.',
   tile: 'Top-down game map tile, seen straight from above, seamless and tileable on all four edges, bright cel-shaded painterly style with clean shapes, no characters, no text, no perspective. Square 1024x1024, fills the whole image (no transparency).',
   bg: 'Background illustration for a kids\' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top.',
@@ -15,35 +15,57 @@ const STYLE = {
   icon: 'Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text.',
 };
 
-// 骨のない生き物は部位の説明を変える
-const PART_LOOK = {
-  default: {
-    head: 'the fossil SKULL with the lower jaw and teeth (eye socket holes visible)',
-    body: 'a fossil RIB CAGE section attached to a piece of the backbone',
-    tail: 'a fossil TAIL: a curved chain of tail vertebrae getting smaller toward the tip',
-    legs: 'a fossil LEG: thigh bone, shin bone and foot bones with claws, connected',
-  },
-  aquaptera: { legs: 'a fossil WING bone: the long arm and finger bones of a pterosaur wing, connected' },
-  wavemosa: { legs: 'a fossil FLIPPER: the paddle-shaped bones of a marine reptile flipper' },
-  tundramammo: { head: 'the fossil SKULL with two long curved TUSKS', body: 'a fossil RIB CAGE section attached to a piece of the backbone of a big mammal' },
-  kibasmilo: { head: 'the fossil SKULL of a saber-toothed cat with its two very long fangs' },
-  greenceratops: { head: 'the fossil SKULL with three horns and the big bony frill' },
-  clubankylo: { tail: 'a fossil TAIL ending in a big round bony club' },
-  emberstego: { body: 'a fossil backbone section with two big diamond-shaped back plates' },
-  magmaspino: { body: 'a fossil backbone section with very tall sail spines' },
-  spiralmonite: {
-    head: 'the fossilized OPENING (front) part of a spiral ammonite shell, with ridges',
-    body: 'the fossilized MIDDLE spiral of an ammonite shell, pearly with ridges',
-    tail: 'the small fossilized CENTER COIL of an ammonite shell',
-    legs: 'a fossil slab piece showing small TENTACLE imprints, cut out along its outline',
-  },
-  trilobee: {
-    head: 'the fossilized HEAD SHIELD of a trilobite with two eye bumps',
-    body: 'the fossilized THORAX of a trilobite: a row of segmented shell plates',
-    tail: 'the fossilized round TAIL SHIELD of a trilobite',
-    legs: 'a set of tiny fossilized trilobite LEGS lined up',
-  },
+// 化石の4つの部位の説明。体のつくり(kind)で変えて、キャラごとに上書きもできる
+const KIND_PARTS = {
+  dino: { head: 'the SKULL with the lower jaw and teeth (eye socket holes visible)', body: 'a RIB CAGE section attached to a piece of the backbone', tail: 'a TAIL: a curved chain of tail vertebrae getting smaller toward the tip', legs: 'a LEG: thigh bone, shin bone and foot bones with claws, connected' },
+  croc: { head: 'the long-snouted SKULL with many teeth', body: 'a backbone section with ribs and a few bony back scutes', tail: 'a long TAIL: chain of vertebrae', legs: 'a short sturdy LEG with clawed toes' },
+  flyer: { head: 'the SKULL with its long beak-like jaws and head crest', body: 'the light RIB CAGE with shoulder bones', tail: 'the HIP bones with a short tail', legs: 'a WING: the long arm and extra-long finger bones of a pterosaur wing, connected' },
+  bird: { head: 'the SKULL with its beak', body: 'the RIB CAGE with a wishbone', tail: 'the HIP bones with a short bony tail', legs: 'a LEG with long shin bone and taloned toes' },
+  marine: { head: 'the SKULL with sharp teeth', body: 'a RIB CAGE section with backbone', tail: 'a TAIL: chain of vertebrae', legs: 'a FLIPPER: the paddle-shaped bones of a flipper' },
+  fish: { head: 'the bony HEAD / JAW with teeth', body: 'a section of SPINE with rib-like rays', tail: 'the TAIL FIN bones', legs: 'a FIN with its fin rays' },
+  mammal: { head: 'the SKULL with teeth', body: 'a RIB CAGE section attached to a piece of the backbone', tail: 'the HIP bone with a few tail bones', legs: 'a LEG: upper leg, lower leg and foot (paw or hoof) bones, connected' },
+  snake: { head: 'the SKULL with curved fangs', body: 'a long curved section of SPINE with many thin ribs', tail: 'the thin TAIL TIP vertebrae', legs: 'another coiled section of SPINE with ribs' },
+  shell: { head: 'the fossilized OPENING (front) part of the shell, with ridges', body: 'the fossilized MIDDLE part of the shell, pearly with ridges', tail: 'the small fossilized TIP / CENTER of the shell', legs: 'a slab piece showing small TENTACLE imprints, cut out along its outline' },
+  bug: { head: 'the fossilized HEAD SHIELD with eye bumps', body: 'the fossilized BODY: a row of segmented shell plates', tail: 'the fossilized TAIL segment', legs: 'a set of fossilized jointed LEGS (and claws if it has them) lined up' },
+  lily: { head: 'the fossilized CROWN with feathery arms', body: 'a segment of the fossilized STALK made of disc-shaped pieces', tail: 'the fossilized ROOT holdfast', legs: 'a few fossilized ARM pieces' },
 };
+const SPECIAL_PARTS = {
+  tundramammo: { head: 'the SKULL with two long curved TUSKS' },
+  emberelephant: { head: 'the SKULL with two long curved TUSKS' },
+  stegodon: { head: 'the SKULL with two very long straight TUSKS' },
+  downtusk: { head: 'the SKULL with lower jaw tusks curving DOWNWARD' },
+  kibasmilo: { head: 'the SKULL of a saber-toothed cat with two very long fangs' },
+  scimitarcat: { head: 'the SKULL of a cat with flat curved fangs' },
+  greenceratops: { head: 'the SKULL with three horns and the big bony frill' },
+  blazeceratops: { head: 'the SKULL with three horns and the big bony frill' },
+  thornstyraco: { head: 'the SKULL with a nose horn and a frill of long spikes' },
+  clubankylo: { tail: 'a TAIL ending in a big round bony club' },
+  coalankylo: { tail: 'a TAIL ending in a big round bony club' },
+  clubglypto: { body: 'the DOME SHELL made of many small bony plates', tail: 'the TAIL with a spiked bony club' },
+  seedglypto: { body: 'the DOME SHELL made of many small bony plates' },
+  emberstego: { body: 'a backbone section with two big diamond-shaped back plates' },
+  rosekentro: { body: 'a backbone section with plates and long spikes' },
+  magmaspino: { body: 'a backbone section with very tall sail spines' },
+  smokedimetro: { body: 'a backbone section with very tall sail spines' },
+  vineamarga: { body: 'a NECK section with two rows of tall spines' },
+  ashpachy: { head: 'the thick DOME-shaped skull' },
+  stonepachy: { head: 'the thick DOME-shaped skull ringed with knobs' },
+  fernpara: { head: 'the SKULL with a long tube-like crest' },
+  bellcrest: { head: 'the SKULL with a hatchet-shaped crest' },
+  scythetheri: { legs: 'an ARM with three enormous scythe-like claws' },
+  helicoprion: {}, sawhelico: { head: 'the lower JAW with a spiral whorl of teeth' },
+  armorfish: { head: 'the armored HEAD plates with blade-like jaw plates' },
+  deepmegalo: { head: 'a set of big triangular shark TEETH with part of the jaw' },
+  dropdiplo: { head: 'the wide boomerang-shaped SKULL' },
+  twinhornarsi: { head: 'the SKULL with two huge horns side by side' },
+  woollyrhino: { head: 'the long SKULL with a big horn base' },
+  bigantler: { head: 'the SKULL with enormous palm-shaped antlers' },
+  bigjaw: { head: 'the very long massive SKULL' },
+  hornnose: { head: 'the SKULL with a blade-like nose horn' },
+  flarecarno: { head: 'the short SKULL with two horns' },
+  mysterysaur: { head: 'the SKULL with a crest shaped like a question mark' },
+};
+const partLook = (s, p) => (SPECIAL_PARTS[s.id] || {})[p] || KIND_PARTS[s.kind || 'dino'][p];
 
 const BOSS_LOOK = {
   forest: 'a tall young man, leader of a gang of fossil thieves, green bandana, vest with bone-shaped buttons, holding a big shovel over his shoulder, confident grin',
@@ -64,9 +86,9 @@ for (const a of DATA.AREAS) add(`chara/boss_${a.id}.png`, `${STYLE.person} ${BOS
 for (const s of DATA.SPECIES) {
   add(`creature/${s.id}.png`, `${STYLE.creature} The creature: ${s.look}. Element feel: ${{ fire: 'fire (warm reds and oranges)', leaf: 'nature (greens)', water: 'water (blues)', none: 'earthy natural colors' }[s.el]}. ${s.rare >= 4 ? 'This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.' : ''}`.trim());
 }
-for (const s of DATA.SPECIES) for (const p of DATA.PART_ORDER) {
-  const look = (PART_LOOK[s.id] || {})[p] || PART_LOOK.default[p];
-  add(`fossil/${s.id}_${p}.png`, `${STYLE.fossil} The fossil: ${look}, from ${s.look.replace(/ with .*/, '')}. Make the silhouette clear and fairly compact (not too thin), so it reads well when partly covered by rock.`);
+for (const s of DATA.SPECIES) {
+  const animal = s.look.replace(/ with .*/, '').replace(/,.*$/, '');
+  add(`fossil/${s.id}.png`, `${STYLE.fossil} The creature: ${animal}. Top-left: ${partLook(s, 'head')}. Top-right: ${partLook(s, 'body')}. Bottom-left: ${partLook(s, 'tail')}. Bottom-right: ${partLook(s, 'legs')}. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.`);
 }
 
 const AREA_LOOK = {
@@ -144,10 +166,10 @@ for (const [k, kind] of DATA.UI_ART) {
 }
 
 const order = [
-  ['1. まず最初に（絵の感じを決める4枚）', f => ['creature/flarex.png', 'fossil/flarex_head.png', 'chara/player.png', 'ui/btn_main.png'].includes(f)],
+  ['1. まず最初に（絵の感じを決める4枚）', f => ['creature/flarex.png', 'fossil/flarex.png', 'chara/player.png', 'ui/btn_main.png'].includes(f)],
   ['2. キャラ（ふっかつした生き物）', f => f.startsWith('creature/')],
   ['3. 人', f => f.startsWith('chara/')],
-  ['4. 化石（クリーニングで出てくる絵）', f => f.startsWith('fossil/')],
+  ['4. 化石（1体につき1枚。4つの部位を2×2にならべた絵）', f => f.startsWith('fossil/')],
   ['5. 地面・岩・背景', f => /^(tile|rock|bg)\//.test(f)],
   ['6. ボタン・枠（画面のデザイン）', f => /^ui\/(btn|dpad|panel|card|unit|title_plate|tray|map|result|badge)/.test(f)],
   ['7. タイトル・アイコン', f => /^(ui|icon)\//.test(f)],
@@ -169,6 +191,7 @@ let md = `# ホネホネ発掘隊 — 絵の指示文（ChatGPT用）
 - 背景透明の絵（キャラ・化石・人・アイコン）は **必ず透明** に。白い背景だと化石の形がわからなくなります。
 - 生き物は全部 **右向き**（敵はゲームの中で左右反転します）。
 - 化石は「岩から取り出した骨だけ」。岩や地面はゲームが描くので入れない。
+- 化石は **1体につき1枚**。左上=頭・右上=胴・左下=しっぽ・右下=足 の4つを、2×2 にならべた絵にしてもらう（ゲームが4つに切り分ける）。4つがくっついたり、まん中の線をまたいだりしていたら作り直してもらう。区切りの線や文字は入れない。
 - ボタンと枠は、ゲームが横や縦に **のばして** 使う。飾りは四すみとふちだけにして、まん中は無地にしてもらう。文字は入れない（文字はゲームが上に書く）。
 - 枠（\`ui/tray\`・\`ui/map_frame\`）はまん中が透明。まん中が埋まっていたら作り直してもらう。
 - 既存のゲームやアニメのキャラに似せない。作品名は書かない。
@@ -180,3 +203,56 @@ for (const [title, test] of order) {
 }
 fs.writeFileSync(path.join(__dirname, '..', 'ART_PROMPTS.md'), md);
 console.log(`ART_PROMPTS.md: ${out.length}枚`);
+
+// コピーしやすいページ（PROMPTS.html）。ボタンで指示文をコピー、作った絵にチェック
+const groups = [];
+const used2 = new Set();
+for (const [title, test] of order) groups.push([title, out.filter(o => !used2.has(o.file) && test(o.file) && used2.add(o.file))]);
+const intro = 'これから子ども向けの化石発掘RPGの絵をたくさん作ってもらいます。全部同じ絵柄でそろえてください。1回に1枚ずつ、指示文どおりに作ってください。背景透明と書いてあるものは必ず透明なPNGにしてください。';
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+let html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ホネホネ発掘隊 絵の指示文</title><style>
+:root{--bg:#f6f1e7;--card:#fff;--ink:#3a2c1c;--sub:#7a6a55;--acc:#c0702a;--ok:#3f8f4a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+header{position:sticky;top:0;background:var(--ink);color:#fff;padding:10px 14px;z-index:2}
+header h1{font-size:17px;margin:0}header .bar{height:6px;background:#ffffff33;border-radius:3px;margin-top:6px}header .bar i{display:block;height:100%;background:#f3b24a;border-radius:3px;width:0}
+main{max-width:860px;margin:0 auto;padding:14px}
+.how{background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:14px}.how ol{margin:6px 0;padding-left:20px}
+h2{font-size:16px;margin:22px 0 8px;border-left:5px solid var(--acc);padding-left:8px}
+.p{background:var(--card);border-radius:10px;padding:10px 12px;margin:8px 0;border:2px solid transparent}
+.p.done{border-color:var(--ok);opacity:.6}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.row code{font-weight:700;font-size:14px;flex:1;word-break:break-all}
+.p pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;background:#f3ede2;border-radius:6px;padding:8px;margin:8px 0 0;max-height:7.5em;overflow:auto}
+button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:6px 12px;background:var(--acc);color:#fff;cursor:pointer}
+button.c2{background:#6b5a45}button.ok{background:var(--ok)}
+label{display:flex;align-items:center;gap:4px;color:var(--sub);font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}nav a{font-size:13px;color:var(--acc)}
+</style></head><body><header><h1>絵の指示文（全${out.length}枚） <span id="cnt"></span></h1><div class="bar"><i id="bar"></i></div></header><main>
+<div class="how"><b>たのみ方</b><ol>
+<li>ChatGPT の新しいチャットに、最初にこれを送る <button class="c2" data-copy="${esc(intro)}">コピー</button></li>
+<li>「1. まず最初に」の4枚で絵の感じを決める</li>
+<li>あとは1つずつ「コピー」→ ChatGPT に貼って送る。できたら「作った」にチェック</li>
+<li>できた絵は <b>見出しのファイル名のとおり</b> に保存して、GitHub の <code>art-upload</code> ブランチの <code>incoming-fossil/</code> に入れる（例: <code>incoming-fossil/fossil/flarex.png</code>）</li>
+<li>化石は1体1枚。左上=頭・右上=胴・左下=しっぽ・右下=足。4つがくっついていたら作り直してもらう</li></ol></div>
+<nav>${groups.map((g, i) => `<a href="#g${i}">${esc(g[0].replace(/（.*/, ''))}</a>`).join('')}</nav>
+`;
+groups.forEach(([title, list], i) => {
+  html += `<h2 id="g${i}">${esc(title)}（${list.length}枚）</h2>\n`;
+  for (const o of list) html += `<div class="p" data-f="${o.file}"><div class="row"><code>${o.file}</code><label><input type="checkbox">作った</label><button data-copy="${esc(o.prompt)}">コピー</button></div><pre>${esc(o.prompt)}</pre></div>\n`;
+});
+html += `</main><script>
+const KEY='honehone-prompts-done';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const all=[...document.querySelectorAll('.p')];
+function upd(){let n=0;for(const p of all){const d=!!done[p.dataset.f];p.classList.toggle('done',d);p.querySelector('input').checked=d;if(d)n++}
+document.getElementById('cnt').textContent='— 作った '+n+' / '+all.length;document.getElementById('bar').style.width=(n/all.length*100)+'%'}
+for(const p of all)p.querySelector('input').addEventListener('change',e=>{if(e.target.checked)done[p.dataset.f]=1;else delete done[p.dataset.f];try{localStorage.setItem(KEY,JSON.stringify(done))}catch(_){}upd()});
+function fallback(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-copy]');if(!b)return;const t=b.dataset.copy;
+const fin=ok=>{const o=b.textContent;b.textContent=ok?'コピーした！':'コピーできない…';b.classList.add('ok');setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1200)};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>fin(true),()=>fin(fallback(t)));else fin(fallback(t))});
+upd();
+</script></body></html>
+`;
+fs.writeFileSync(path.join(__dirname, '..', 'PROMPTS.html'), html);
+console.log('PROMPTS.html も作った');
