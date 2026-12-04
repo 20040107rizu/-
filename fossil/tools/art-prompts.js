@@ -268,7 +268,9 @@ main{max-width:860px;margin:0 auto;padding:14px}
 .how{background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:14px}.how ol{margin:6px 0;padding-left:20px}
 h2{font-size:16px;margin:22px 0 8px;border-left:5px solid var(--acc);padding-left:8px}
 .p{background:var(--card);border-radius:10px;padding:10px 12px;margin:8px 0;border:2px solid transparent}
-.p.done{border-color:var(--ok);opacity:.6}
+.p.done{border-color:var(--ok);opacity:.6}.p.sent{border-color:#e0a020}.p .st{font-size:12px;font-weight:700;color:#b07800}
+.batch{position:sticky;top:58px;z-index:1;background:#fff8e8;border:2px solid var(--acc);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:14px}
+.batch select{font:inherit;padding:2px 6px}.gb{margin:0 0 8px}.gb button{margin-right:6px}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .row code{font-weight:700;font-size:14px;flex:1;word-break:break-all}
 .p pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;background:#f3ede2;border-radius:6px;padding:8px;margin:8px 0 0;max-height:7.5em;overflow:auto}
@@ -280,21 +282,50 @@ nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}nav a{font-size:13px;c
 <div class="how"><b>たのみ方</b><ol>
 <li>ChatGPT の新しいチャットに、最初にこれを送る <button class="c2" data-copy="${esc(intro)}">コピー</button></li>
 <li>「1. まず最初に」の4枚で絵の感じを決める</li>
-<li>あとは1つずつ「コピー」→ ChatGPT に貼って送る。できたら「作った」にチェック</li>
+<li>あとは「まとめてコピー」→ ChatGPT に貼って送る（1つずつの「コピー」でもよい）。まとめてコピーした絵には「送った」がつき、次のまとめてコピーでは飛ばす</li>
+<li>絵ができたら「作った」にチェック（ゲームに入った絵は最初からチェック済み）</li>
 <li>できた絵は <b>見出しのファイル名のとおり</b> に保存して、GitHub の <code>art-upload</code> ブランチの <code>incoming-fossil/</code> に入れる（例: <code>incoming-fossil/fossil/flarex.png</code>）</li>
 <li>化石は1体1枚。左上=頭・右上=胴・左下=しっぽ・右下=足。4つがくっついていたら作り直してもらう</li></ol></div>
+<div class="batch">まとめる枚数 <select id="bn"><option>3</option><option selected>5</option><option>10</option><option value="999">グループ全部</option></select>
+　<button class="c2" id="unsent">「送った」を全部はずす</button></div>
 <nav>${groups.map((g, i) => `<a href="#g${i}">${esc(g[0].replace(/（.*/, ''))}</a>`).join('')}</nav>
 `;
 groups.forEach(([title, list], i) => {
-  html += `<h2 id="g${i}">${esc(title)}（${list.length}枚）</h2>\n`;
-  for (const o of list) html += `<div class="p" data-f="${o.file}"><div class="row"><code>${o.file}</code><label><input type="checkbox">作った</label><button data-copy="${esc(o.prompt)}">コピー</button></div><pre>${esc(o.prompt)}</pre></div>\n`;
+  html += `<h2 id="g${i}">${esc(title)}（${list.length}枚）</h2>\n<div class="gb"><button data-batch="${i}">まだの絵を まとめてコピー</button></div>\n`;
+  for (const o of list) html += `<div class="p" data-f="${o.file}" data-g="${i}"><div class="row"><code>${o.file}</code><span class="st"></span><label><input type="checkbox">作った</label><button data-copy="${esc(o.prompt)}">コピー</button></div><pre>${esc(o.prompt)}</pre></div>\n`;
 });
+let imported = [];
+try { imported = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'art', 'list.json'), 'utf8')).map(k => k.replace(/^fossil\/([a-z0-9]+)_(head|body|tail|legs)$/, 'fossil/$1') + '.png'); } catch (e) {}
+imported = [...new Set(imported)];
 html += `</main><script>
-const KEY='honehone-prompts-done';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const IMPORTED=${JSON.stringify(imported)};
+const KEY='honehone-prompts-done',SKEY='honehone-prompts-sent';let done={},sent={};try{done=JSON.parse(localStorage.getItem(KEY))||{};sent=JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){}
+for(const f of IMPORTED)done[f]=1;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done));localStorage.setItem(SKEY,JSON.stringify(sent))}catch(_){}};
 const all=[...document.querySelectorAll('.p')];
-function upd(){let n=0;for(const p of all){const d=!!done[p.dataset.f];p.classList.toggle('done',d);p.querySelector('input').checked=d;if(d)n++}
+function upd(){let n=0;for(const p of all){const d=!!done[p.dataset.f],s=!d&&!!sent[p.dataset.f];p.classList.toggle('done',d);p.classList.toggle('sent',s);p.querySelector('.st').textContent=s?'送った':'';p.querySelector('input').checked=d;if(d)n++}
 document.getElementById('cnt').textContent='— 作った '+n+' / '+all.length;document.getElementById('bar').style.width=(n/all.length*100)+'%'}
-for(const p of all)p.querySelector('input').addEventListener('change',e=>{if(e.target.checked)done[p.dataset.f]=1;else delete done[p.dataset.f];try{localStorage.setItem(KEY,JSON.stringify(done))}catch(_){}upd()});
+for(const p of all)p.querySelector('input').addEventListener('change',e=>{if(e.target.checked)done[p.dataset.f]=1;else delete done[p.dataset.f];save();upd()});
+// まとめてコピー：共通の書き出し（絵柄の説明）は1回だけ書く
+function batchText(ps){
+  const txt=ps.map(p=>p.querySelector('pre').textContent);
+  const sents=txt.map(t=>t.split(/(?<=\\.) /));
+  let k=0;while(sents.every(a=>a.length>k+1&&a[k]===sents[0][k]))k++;
+  const common=sents[0].slice(0,k).join(' ');
+  let out='次の'+ps.length+'枚を、1枚ずつ順番に作ってください。1枚ごとに別の画像にして、それぞれの画像の前に【番号】とファイル名を書いてください。1回で全部作れなければ、作れたところまでで止めて「つづき」と言われたら続きを作ってください。\\n\\n';
+  if(common)out+='【全部に共通】'+common+'\\n\\n';
+  ps.forEach((p,i)=>{out+='【'+(i+1)+'】'+p.dataset.f+'\\n'+sents[i].slice(k).join(' ')+'\\n\\n'});
+  return out.trim();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-batch]');if(!b)return;
+  const n=+document.getElementById('bn').value;
+  const ps=all.filter(p=>p.dataset.g===b.dataset.batch&&!done[p.dataset.f]&&!sent[p.dataset.f]).slice(0,n);
+  if(!ps.length){b.textContent='このグループは もうない！';setTimeout(()=>b.textContent='まだの絵を まとめてコピー',1500);return}
+  const t=batchText(ps);
+  const fin=ok=>{if(ok){for(const p of ps)sent[p.dataset.f]=1;save();upd()}b.textContent=ok?ps.length+'枚コピーした！':'コピーできない…';setTimeout(()=>b.textContent='まだの絵を まとめてコピー',1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>fin(true),()=>fin(fallback(t)));else fin(fallback(t));
+});
+document.getElementById('unsent').onclick=()=>{sent={};save();upd()};
 function fallback(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-copy]');if(!b)return;const t=b.dataset.copy;
 const fin=ok=>{const o=b.textContent;b.textContent=ok?'コピーした！':'コピーできない…';b.classList.add('ok');setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1200)};
