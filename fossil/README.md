@@ -31,3 +31,7 @@ npm start            # http://localhost:8080 を開く（python3 の簡単なサ
    node tools/import-art.js <作業用フォルダ>/incoming-fossil
    ```
    大きさをそろえて `art/` に入れ、`art/list.json` を作り直す。ない絵はプログラムの仮の絵で動く。
+
+## 公開（誰でも開けるURL）
+https://kaseki-hakkututai.github.io/ （リポジトリ `kaseki-hakkututai/kaseki-hakkututai.github.io` の GitHub Pages）。
+直したら、このフォルダのうち `tools/`・`package*`・`ART_PROMPTS.md`・`PROMPTS.html`・`README.md` 以外を、そのリポジトリに同じ形でコピーして push する。
