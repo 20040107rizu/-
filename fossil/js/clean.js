@@ -482,12 +482,12 @@
     bar(BX, y2, BW, 24, m.exposed, '#3a9ae8');
     value(Math.round(m.exposed * 100) + '%', y2);
     // 3) 化石の元気（傷つくとホネが欠ける）
-    const y3 = 172, segs = 8, gap = BW / segs;
-    label('化石の元気', y3);
     const bOn = artImg('icon/bone_on'), bOff = artImg('icon/bone_off');
+    const y3 = 172, segs = bOn && bOff ? 5 : 8, gap = BW / segs; // ホネの絵は横長なので、本数を減らして大きく出す
+    label('化石の元気', y3);
     for (let i = 0; i < segs; i++) {
       const on = m.health > i / segs + 0.001, cx = BX + gap * (i + 0.5);
-      if (bOn && bOff) { const z = Math.min(30, gap + 4); ctx.drawImage(on ? bOn : bOff, cx - z / 2, y3 - z / 2, z, z); }
+      if (bOn && bOff) { const z = gap * 1.12; ctx.drawImage(on ? bOn : bOff, cx - z / 2, y3 - z / 2, z, z); }
       else { ctx.fillStyle = on ? '#fff8ea' : 'rgba(74,42,16,0.15)'; ctx.strokeStyle = on ? ink : 'rgba(74,42,16,0.3)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect(cx - gap * 0.4, y3 - 6, gap * 0.8, 12, 6); ctx.fill(); ctx.stroke(); }
     }
