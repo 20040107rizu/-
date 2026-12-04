@@ -1,0 +1,344 @@
+// プロフィール・称号・見た目・ランキング・引き継ぎ（ほかの端末やホーム画面のアプリへ続きを持っていく）
+(function () {
+  const $ = id => document.getElementById(id);
+  const VERSION = 1;
+
+  // ---------- 記録 ----------
+  function rid() { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; let s = ''; const a = new Uint32Array(12); (crypto.getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 1e9)); for (const v of a) s += c[v % c.length]; return s; }
+  function ensure() {
+    const S = Game.S;
+    S.meta = Object.assign({ id: rid(), name: '', avatar: 'player', cardBg: 'basic', frame: 'wood', partner: null, title: null, titles: {}, st: {}, flags: {}, days: { last: '', count: 0 }, goldMax: 0 }, S.meta || {});
+    S.meta.st = S.meta.st || {}; S.meta.flags = S.meta.flags || {}; S.meta.titles = S.meta.titles || {};
+    return S.meta;
+  }
+  const P = () => Game.S.meta;
+  function bump(k, n = 1) { const st = P().st; st[k] = (st[k] || 0) + n; }
+  function flag(k) { if (!P().flags[k]) { P().flags[k] = Date.now(); Game.save(); check(); } }
+
+  // 遊んだ日（その日の最初に1回）
+  function today() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+  function login() { const m = P(); if (m.days.last !== today()) { m.days.last = today(); m.days.count++; Game.save(); } }
+
+  // 称号の条件に使う数字をまとめる
+  function model() {
+    const S = Game.S, m = P();
+    const sp = DATA.SPECIES, rev = sp.filter(s => Game.isRevived(s.id));
+    const revEl = { fire: 0, leaf: 0, water: 0, none: 0 }, allEl = { fire: 0, leaf: 0, water: 0, none: 0 };
+    for (const s of sp) { allEl[s.el]++; if (Game.isRevived(s.id)) revEl[s.el]++; }
+    const team = S.team.map(id => DATA.species(id));
+    const teamEl = team.length === 3 && team.every(t => t.el === team[0].el) ? team[0].el : null;
+    m.goldMax = Math.max(m.goldMax || 0, S.gold);
+    return {
+      st: m.st, flags: m.flags, cleared: S.cleared, revived: rev.length,
+      revLegend: rev.filter(s => s.rare >= 4).length, allLegend: sp.filter(s => s.rare >= 4).length, revEl, allEl,
+      full: Object.values(S.dex).filter(d => DATA.PART_ORDER.every(p => d.parts[p] != null)).length,
+      maxLv: Math.max(1, ...Object.values(S.dex).map(d => d.lv || 1)),
+      teamEl, teamLegend: team.length === 3 && team.every(t => t.rare >= 4),
+      goldMax: m.goldMax, shopAll: S.up.drill >= 2 && S.up.hammer >= 2 && S.up.radar >= 2 && S.up.time >= 2,
+      days: m.days.count, titleCount: Object.keys(m.titles).length,
+    };
+  }
+
+  // 新しくとれた称号を調べて、とれたら「称号ゲット！」を出す
+  const queue = []; let showing = false;
+  function check(silent) {
+    const m = P(); if (!m) return [];
+    const got = [];
+    for (let loop = 0; loop < 3; loop++) { // 「称号を10こ」などは、とった数で増えるので何回か見る
+      const M = model(); let more = false;
+      for (const t of META.TITLES) if (!m.titles[t.id]) { let ok = false; try { ok = t.cond(M); } catch (e) {} if (ok) { m.titles[t.id] = Date.now(); got.push(t); more = true; } }
+      if (!more) break;
+    }
+    if (got.length) { if (!m.title) m.title = got[got.length - 1].id; Game.save(); if (!silent) { queue.push(...got); popNext(); } sync(); }
+    return got;
+  }
+  function popNext() {
+    if (showing || !queue.length) return;
+    // 会話やチュートリアルの最中はあとで
+    const scr = document.querySelector('.screen.on');
+    if (document.getElementById('talk').classList.contains('on') || (window.Tut && Tut.active) || !scr || /^(clean|battle|explore|opening)$/.test(scr.id) || document.getElementById('revive').classList.contains('on')) { setTimeout(popNext, 800); return; }
+    showing = true;
+    const t = queue.shift(), box = $('titleGet');
+    const head = Art.img('ui/title_get');
+    box.innerHTML = `<div class="tgHead">${head ? `<img src="${head.src}" alt="称号ゲット！">` : '称号ゲット！'}</div>`;
+    box.append(plateEl(t, true), Game.el('p', 'tgDesc', t.desc));
+    box.className = 'on'; Sfx.play('win');
+    const close = () => { box.className = ''; box.onclick = null; showing = false; setTimeout(popNext, 250); };
+    box.onclick = close; setTimeout(() => { if (showing && box.className === 'on') close(); }, 2600);
+  }
+  // 称号の札（DOM）
+  function plateEl(t, big) {
+    const tp = Art.img('ui/tplate_' + t.tier), em = Art.img('icon/tt_' + t.cat);
+    const e = Game.el('div', `tplate tier${t.tier}${big ? ' big' : ''}${tp ? ' art' : ''}`, `${em ? `<img class="tem" src="${em.src}" alt="">` : ''}<span>${t.name}</span>`);
+    if (tp) e.style.backgroundImage = `url(${tp.src})`;
+    return e;
+  }
+
+  // ---------- 遊んだ記録（ゲームから呼ぶ） ----------
+  function onClean(r) {
+    const h = new Date().getHours();
+    bump('cleans');
+    if (h < 4) bump('night'); if (h >= 5 && h < 7) bump('morning');
+    if (r.fail) { bump('fails'); P().st.streak = 0; }
+    else {
+      if (r.score >= 90) { bump('great'); P().st.streak = (P().st.streak || 0) + 1; P().st.bestStreak = Math.max(P().st.bestStreak || 0, P().st.streak); }
+      else P().st.streak = 0;
+      if (r.score >= 100) bump('perfect');
+      if (r.score >= 90 && r.left >= 60) bump('speed60');
+      if (r.score >= 90 && r.left >= 70) bump('speed70');
+      if (r.left <= 3) bump('lastsec');
+      if (r.score >= 90 && !r.xray) bump('noxrayGreat');
+      if (!r.drill && r.hammer) bump('hammerOnly');
+      if (!r.hammer && r.drill) bump('drillOnly');
+      if (r.health >= 0.999) bump('noHurt');
+      if (r.rare >= 3) bump('rare3ok');
+      if (r.rare >= 4) bump('rare4ok');
+      if (r.rare >= 4 && r.score >= 90) bump('rare4great');
+      P().st.best = Math.max(P().st.best || 0, r.score);
+    }
+    Game.save(); check();
+  }
+  function onBattle(r) {
+    if (r.win === true) {
+      bump('wins'); bump('ko', r.ko || 0); if (r.gold) bump('earned', r.gold);
+      if (!r.lost) bump('flawless'); if (r.alive === 1) bump('comeback'); if (r.turns <= 2) bump('quick');
+    } else if (r.win === false) bump('loses'); else bump('runs');
+    Game.save(); check();
+  }
+
+  // ---------- プロフィールカード（キャンバスに描く。ランキングの人のカードにも使う） ----------
+  const CW = 600, CH = 900;
+  function cardData(m) {
+    m = m || P();
+    const M = model();
+    return { name: m.name || 'たいいん', title: m.title, avatar: m.avatar, cardBg: m.cardBg, frame: m.frame, partner: m.partner || Game.S.team[0] || null,
+      revived: M.revived, great: m.st.great || 0, wins: m.st.wins || 0, titles: Object.keys(m.titles).length, best: m.st.best || 0, id: m.id };
+  }
+  function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+  async function drawCard(canvas, d) {
+    const SC = 2; canvas.width = CW * SC; canvas.height = CH * SC;
+    const g = canvas.getContext('2d'); g.setTransform(SC, 0, 0, SC, 0, 0);
+    const need = [`card/bg_${d.cardBg}`, `card/frame_${d.frame}`, (META.AVATARS.find(a => a.id === d.avatar) || META.AVATARS[0]).key];
+    if (d.partner) need.push('creature/' + d.partner);
+    const t = d.title && META.title(d.title); if (t) need.push('ui/tplate_' + t.tier, 'icon/tt_' + t.cat);
+    await Art.need(need);
+    const F = (w, px) => `${w} ${px}px "M PLUS Rounded 1c", sans-serif`;
+    // 背景
+    g.save(); roundRect(g, 0, 0, CW, CH, 36); g.clip();
+    const bgA = Art.img('card/bg_' + d.cardBg), bgD = META.CARD_BGS.find(b => b.id === d.cardBg) || META.CARD_BGS[0];
+    if (bgA) { const k = Math.max(CW / bgA.width, CH / bgA.height); g.drawImage(bgA, (CW - bgA.width * k) / 2, (CH - bgA.height * k) / 2, bgA.width * k, bgA.height * k); }
+    else { const gr = g.createLinearGradient(0, 0, 0, CH); gr.addColorStop(0, bgD.color[0]); gr.addColorStop(1, bgD.color[1]); g.fillStyle = gr; g.fillRect(0, 0, CW, CH); }
+    // キャラ（アバター）と パートナー
+    const av = Art.img((META.AVATARS.find(a => a.id === d.avatar) || META.AVATARS[0]).key) || Art.img('chara/player');
+    const pc = d.partner && Art.img('creature/' + d.partner);
+    g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(CW / 2, 560, 250, 34, 0, 0, 7); g.fill();
+    if (pc) g.drawImage(pc, 250, 220, 360, 360);
+    if (av) g.drawImage(av, 10, 200, 380, 380);
+    // 名前
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = F(900, 52); g.lineWidth = 12; g.strokeStyle = '#3a2008'; g.lineJoin = 'round'; g.strokeText(d.name, CW / 2, 92); g.fillStyle = '#fff8ea'; g.fillText(d.name, CW / 2, 92);
+    // 称号の札
+    if (t) {
+      const tp = Art.img('ui/tplate_' + t.tier), em = Art.img('icon/tt_' + t.cat);
+      const PW = 440, PH = 92, px = (CW - PW) / 2, py = 140;
+      if (tp) g.drawImage(tp, px, py, PW, PH);
+      else { const c = ['#c98a4a', '#d8dee6', '#ffd23a', '#ff9ad5'][t.tier]; g.fillStyle = c; roundRect(g, px, py + 10, PW, PH - 20, 30); g.fill(); g.lineWidth = 5; g.strokeStyle = '#3a2008'; g.stroke(); }
+      if (em) g.drawImage(em, px + 18, py + 14, PH - 28, PH - 28);
+      g.font = F(900, t.name.length > 9 ? 28 : 34); g.fillStyle = '#3a2008'; g.fillText(t.name, CW / 2 + (em ? 26 : 0), py + PH / 2 + 2);
+    }
+    // 数字
+    const rows = [['ふっかつ', `${d.revived}/${DATA.SPECIES.length}`], ['大成功', d.great], ['バトル勝利', d.wins], ['称号', `${d.titles}/${META.TITLES.length}`]];
+    g.fillStyle = 'rgba(255,248,234,0.92)'; roundRect(g, 40, 610, CW - 80, 230, 26); g.fill(); g.lineWidth = 4; g.strokeStyle = '#3a2008'; g.stroke();
+    rows.forEach(([k, v], i) => {
+      const x = 70 + (i % 2) * 245, y = 660 + Math.floor(i / 2) * 100;
+      g.textAlign = 'left'; g.font = F(800, 24); g.fillStyle = '#7a5a3a'; g.fillText(k, x, y);
+      g.font = F(900, 44); g.fillStyle = '#3a2008'; g.fillText(String(v), x, y + 46);
+    });
+    g.textAlign = 'center'; g.font = F(800, 18); g.fillStyle = 'rgba(255,248,234,0.85)'; g.fillText('化石発掘隊　ID ' + (d.id || ''), CW / 2, CH - 28);
+    g.restore();
+    // 枠
+    const fr = Art.img('card/frame_' + d.frame), frD = META.FRAMES.find(f => f.id === d.frame) || META.FRAMES[0];
+    if (fr) g.drawImage(fr, 0, 0, CW, CH);
+    else { g.lineWidth = 18; g.strokeStyle = frD.color; roundRect(g, 9, 9, CW - 18, CH - 18, 30); g.stroke(); g.lineWidth = 4; g.strokeStyle = '#3a2008'; roundRect(g, 1, 1, CW - 2, CH - 2, 36); g.stroke(); }
+    return canvas;
+  }
+
+  // ---------- プロフィール画面 ----------
+  let tab = 'titles';
+  const owned = need => !need || !!P().titles[need];
+  async function profile() {
+    check(); Game.show('profile');
+    const bg = Art.img('bg/profile'); if (bg) $('profile').style.backgroundImage = `url(${bg.src})`;
+    await drawCard($('myCard'), cardData());
+    renderTab();
+  }
+  function renderTab() {
+    document.querySelectorAll('#profile .tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    const box = $('profBody'); box.innerHTML = '';
+    const m = P();
+    if (tab === 'titles') {
+      box.append(Game.el('p', 'hint', `あつめた称号 ${Object.keys(m.titles).length}/${META.TITLES.length}。タップでカードにつける`));
+      for (const t of META.TITLES) {
+        const has = !!m.titles[t.id];
+        const row = Game.el('button', 'titleRow' + (has ? '' : ' locked') + (m.title === t.id ? ' on' : ''));
+        if (has) row.append(plateEl(t)); else row.append(Game.el('div', 'tplate tier' + t.tier + ' unk', '<span>？？？</span>'));
+        row.append(Game.el('small', '', (has ? '' : '🔒 ') + t.desc));
+        row.onclick = () => { if (!has) { Game.toast('まだ とれていない称号'); return; } m.title = t.id; Game.save(); Sfx.play('tap'); sync(); profile(); };
+        box.append(row);
+      }
+    } else {
+      const sect = (name, list, cur, set, img) => {
+        box.append(Game.el('h3', '', name));
+        const grid = Game.el('div', 'lookGrid');
+        for (const it of list) {
+          const ok = owned(it.need);
+          const b = Game.el('button', 'look' + (cur === it.id ? ' on' : '') + (ok ? '' : ' locked'));
+          const src = img(it);
+          b.innerHTML = `${src ? `<img src="${src}" alt="">` : `<i class="sw" style="background:${it.swatch}"></i>`}<small>${ok ? it.name : '🔒 ' + (META.title(it.need) || {}).name}</small>`;
+          b.onclick = () => { if (!ok) { Game.toast(`称号「${(META.title(it.need) || {}).name}」で 使えるようになる`); return; } set(it.id); m.flags.dressup = m.flags.dressup || Date.now(); Game.save(); Sfx.play('tap'); check(); sync(); profile(); };
+          grid.append(b);
+        }
+        box.append(grid);
+      };
+      sect('アバター', META.AVATARS, m.avatar, v => m.avatar = v, it => (Art.img(it.key) || Art.img('chara/player') || {}).src);
+      sect('カードの背景', META.CARD_BGS.map(b => ({ ...b, swatch: `linear-gradient(${b.color[0]},${b.color[1]})` })), m.cardBg, v => m.cardBg = v, it => (Art.img('card/bg_' + it.id) || {}).src);
+      sect('カードの枠', META.FRAMES.map(f => ({ ...f, swatch: f.color })), m.frame, v => m.frame = v, it => (Art.img('card/frame_' + it.id) || {}).src);
+      const mates = DATA.SPECIES.filter(s => Game.isRevived(s.id)).map(s => ({ id: s.id, name: s.name, need: null }));
+      if (mates.length) sect('いっしょに写る なかま', mates, m.partner || Game.S.team[0], v => m.partner = v, it => Art.creatureURL(it.id));
+    }
+  }
+  function rename() {
+    const v = prompt('名前（8文字まで）', P().name || '');
+    if (v == null) return;
+    const n = v.trim().slice(0, 8); if (!n) return;
+    P().name = n; Game.save(); sync(); profile();
+  }
+  // カードを画像にして保存・送る
+  async function share() {
+    const c = await drawCard(document.createElement('canvas'), cardData());
+    const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    flag('share');
+    const file = new File([blob], 'kaseki-card.png', { type: 'image/png' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: '化石発掘隊', text: `化石発掘隊で ${cardData().revived}体 ふっかつさせたよ！` }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kaseki-card.png'; a.click();
+    Game.toast('カードの画像を 保存したよ');
+  }
+
+  // ---------- ランキング（Google スプレッドシートに記録。マスターリーグと同じしくみ） ----------
+  const RANK_URL = () => (window.CONFIG && CONFIG.RANKING_URL) || '';
+  let lastSync = 0, syncT = null;
+  function sync(now) {
+    const url = RANK_URL(); if (!url.startsWith('https://') || !P() || !P().name) return;
+    clearTimeout(syncT);
+    const go = () => {
+      lastSync = Date.now();
+      const d = cardData();
+      const body = JSON.stringify({ playerId: d.id, name: d.name, title: d.title || '', avatar: d.avatar, cardBg: d.cardBg, frame: d.frame, partner: d.partner || '', revived: d.revived, great: d.great, wins: d.wins, titles: d.titles, best: d.best, digs: P().st.cleans || 0, version: VERSION });
+      // text/plain で送ると、ブラウザの事前確認（CORS）が要らない
+      fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {});
+    };
+    if (now || Date.now() - lastSync > 20000) go(); else syncT = setTimeout(go, 20000 - (Date.now() - lastSync));
+  }
+  const BOARDS = [['revived', 'ふっかつ', '体'], ['great', '大成功', '回'], ['wins', 'バトル勝利', '回'], ['titles', '称号', 'こ']];
+  let board = 'revived', rows = null;
+  async function ranking() {
+    Game.show('ranking');
+    const bg = Art.img('bg/ranking'); if (bg) $('ranking').style.backgroundImage = `url(${bg.src})`;
+    const box = $('rankList');
+    if (!RANK_URL().startsWith('https://')) { box.innerHTML = '<p class="hint">ランキングは じゅんび中です。もうすぐ 友だちと競争できるよ！</p>'; renderBoards(); return; }
+    flag('rank');
+    if (!P().name) { box.innerHTML = '<p class="hint">プロフィールで 名前をつけると ランキングにのるよ</p>'; }
+    sync(true);
+    box.innerHTML = '<p class="hint">よみこみ中…</p>'; renderBoards();
+    try { const r = await fetch(RANK_URL()); const j = await r.json(); rows = (j.rows || []).filter(x => x && x.playerId); }
+    catch (e) { box.innerHTML = '<p class="hint">ランキングを よみこめなかった。電波のいい所で もう一度ひらいてね</p>'; return; }
+    // 自分の行は いまの記録でうわがき（送ったばかりで まだ反映されていなくても正しく出す）
+    const me = cardData(); rows = rows.filter(x => x.playerId !== me.id); if (P().name) rows.push({ playerId: me.id, ...me, title: me.title || '' });
+    renderRank();
+  }
+  function renderBoards() {
+    const t = $('rankTabs'); t.innerHTML = '';
+    for (const [k, name] of BOARDS) { const b = Game.el('button', k === board ? 'on' : '', name); b.onclick = () => { board = k; Sfx.play('tap'); renderBoards(); if (rows) renderRank(); }; t.append(b); }
+  }
+  function renderRank() {
+    const box = $('rankList'); box.innerHTML = '';
+    const unit = BOARDS.find(b => b[0] === board)[2];
+    const list = rows.slice().sort((a, b) => (Number(b[board]) || 0) - (Number(a[board]) || 0));
+    if (!list.length) { box.innerHTML = '<p class="hint">まだ だれも のっていない</p>'; return; }
+    let rank = 0, prev = null;
+    list.forEach((r, i) => {
+      const v = Number(r[board]) || 0; if (v !== prev) { rank = i + 1; prev = v; }
+      const mine = r.playerId === P().id;
+      const medal = rank <= 3 && Art.img('ui/rank_' + rank);
+      const av = Art.img((META.AVATARS.find(a => a.id === r.avatar) || META.AVATARS[0]).key) || Art.img('chara/player');
+      const t = r.title && META.title(r.title);
+      const row = Game.el('button', 'rankRow' + (mine ? ' me' : '') + (rank <= 3 ? ' top' + rank : ''));
+      row.innerHTML = `<span class="rk">${medal ? `<img src="${medal.src}" alt="${rank}位">` : rank}</span>${av ? `<img class="av" src="${av.src}" alt="">` : ''}<span class="who"><b>${esc(r.name)}</b></span><span class="val">${v}<small>${unit}</small></span>`;
+      if (t) row.querySelector('.who').append(plateEl(t));
+      row.onclick = () => showCard(r);
+      box.append(row);
+    });
+  }
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  async function showCard(r) {
+    Sfx.play('tap');
+    const box = $('cardView'); box.innerHTML = ''; const c = Game.el('canvas', 'bigCard'); box.append(c, Game.el('p', 'hint', 'タップでとじる'));
+    box.classList.add('on'); box.onclick = () => box.classList.remove('on');
+    const n = k => Number(r[k]) || 0;
+    await drawCard(c, { name: String(r.name || '').slice(0, 8), title: r.title, avatar: r.avatar, cardBg: r.cardBg, frame: r.frame, partner: DATA.species(r.partner) ? r.partner : null, revived: n('revived'), great: n('great'), wins: n('wins'), titles: n('titles'), id: r.playerId });
+  }
+
+  // ---------- 設定・引き継ぎ ----------
+  const PFX = 'KASEKI1:';
+  function exportCode() { const s = JSON.stringify(Game.S); return PFX + btoa(unescape(encodeURIComponent(s))); }
+  function importCode(code) {
+    code = String(code || '').trim().replace(/\s+/g, '');
+    if (!code.startsWith(PFX)) throw new Error('code');
+    const s = JSON.parse(decodeURIComponent(escape(atob(code.slice(PFX.length)))));
+    if (!s || typeof s !== 'object' || !s.dex) throw new Error('data');
+    return s;
+  }
+  function settings() {
+    const box = $('settings'); box.innerHTML = '';
+    box.append(Game.el('h3', '', '設定'));
+    const b = (text, cls, fn) => { const e = Game.el('button', cls || '', text); e.onclick = fn; box.append(e); return e; };
+    b('引き継ぎコードを出す', '', async () => {
+      const code = exportCode();
+      try { await navigator.clipboard.writeText(code); Game.toast('引き継ぎコードを コピーしたよ'); }
+      catch (e) { prompt('このコードをコピーして、新しい方で「引き継ぎコードを入れる」に貼ってね', code); }
+    });
+    b('引き継ぎコードを入れる', '', () => transferIn());
+    box.append(Game.el('p', 'hint', 'ホーム画面に追加するときは、Safari の共有ボタン（□に↑）→「ホーム画面に追加」。Safari で遊んでいたデータは、引き継ぎコードで ホーム画面のアプリに持っていけるよ。'));
+    box.append(Game.el('p', 'hint', 'プレイヤーID：' + P().id));
+    b('さいしょから やり直す', 'danger', () => { if (confirm('セーブデータを消して 最初からにする？（引き継ぎコードを出しておくと もどせるよ）')) { Game.reset(); location.reload(); } });
+    b('とじる', 'big', () => box.classList.remove('on'));
+    box.classList.add('on');
+  }
+  function transferIn() {
+    const v = prompt('引き継ぎコードを 貼りつけてね');
+    if (!v) return;
+    try {
+      const s = importCode(v);
+      if (!confirm(`「${(s.meta && s.meta.name) || 'たいいん'}」のデータ（ふっかつ ${Object.values(s.dex).filter(d => d.parts && d.parts.head != null).length}体）を この端末に入れる？\nいまのデータは 上書きされるよ。`)) return;
+      Game.load(s); location.reload();
+    } catch (e) { alert('コードが ちがうみたい。もう一度コピーしてね'); }
+  }
+
+  function init() {
+    ensure(); login();
+    $('goProfile').onclick = () => { Sfx.play('tap'); profile(); };
+    $('goRank').onclick = () => { Sfx.play('tap'); ranking(); };
+    $('goSettings').onclick = () => { Sfx.play('tap'); settings(); };
+    $('renameBtn').onclick = rename;
+    $('shareBtn').onclick = share;
+    document.querySelectorAll('#profile .tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; Sfx.play('tap'); renderTab(); });
+    // 前のセーブで もうとれている称号は、だまってつける（ゲットの演出は出さない）
+    check(!Object.keys(P().titles).length && Game.S.intro);
+    // スマホのブラウザがデータを消さないようにお願いする
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+  }
+
+  window.Meta = { init, ensure, bump, flag, onClean, onBattle, check, sync, profile, ranking, settings, transferIn, plateEl, drawCard, cardData, exportCode, importCode };
+})();

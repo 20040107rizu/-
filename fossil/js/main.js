@@ -8,19 +8,30 @@
     const logo = Art.img('ui/logo'), bg = Art.img('bg/title');
     if (logo) { const h = $('logo').querySelector('h1'); if (h) { const im = Game.el('img'); im.src = logo.src; im.alt = '化石発掘隊'; h.replaceWith(im); } } // 下の「掘って・けずって…」は残す
     if (bg) $('title').style.backgroundImage = `url(${bg.src})`;
+    // データがある人は「つづきから」。はじめての人は「はじめる」（オープニングから）
+    const cont = Game.S.intro;
+    $('startBtn').textContent = cont ? 'つづきから' : 'はじめる';
+    $('resetBtn').textContent = cont ? `${Game.S.meta.name || 'たいいん'} の データで遊ぶ` : '引き継ぎコードで 続きから';
+    $('resetBtn').style.visibility = cont ? 'hidden' : '';
     Game.show('title');
   }
 
   async function begin() {
     Sfx.play('tap');
-    if (!Game.S.intro) return intro();
+    if (!Game.S.intro) {
+      // はじめての時だけ：オープニング → 名前と見た目 → 館長の話 → 最初のなかま
+      if (!Game.S.meta.flags.opening) { await Tut.opening(); Meta.flag('opening'); }
+      if (!Game.S.meta.name) await Tut.nameEntry();
+      return intro();
+    }
+    if (!Game.S.meta.name) await Tut.nameEntry(); // 前から遊んでいる人も、ランキング用に名前をつけてもらう
     museum();
   }
 
   async function intro() {
     Game.show('museum'); renderMuseum();
     await Game.talk([
-      'ようこそ、化石博物館へ！ わしは館長のドクター・ルーペじゃ。',
+      `ようこそ、${Game.S.meta.name}くん！ わしは館長のドクター・ルーペじゃ。`,
       'この島の地面には、大昔の生き物の化石が たくさんねむっておる。',
       '化石を掘り出して、岩をきれいにけずると…わしの機械で ふっかつさせられるのじゃ！',
       'ところが さいきん「ホネドロ団」という悪いやつらが、化石をぬすんでおってな…',
@@ -33,19 +44,26 @@
       const b = Game.el('button', 'starterRock el-' + sp.el, `<span class="rockIcon"></span><b>${DATA.ELEMENTS[sp.el].name}の気配がする岩</b>`);
       b.onclick = async () => {
         box.classList.remove('on');
-        await Game.talk(['岩は 六角形のつぶが 何層にも かさなっておる。', 'ハンマーは タッチした所のまわりを 1層ずつわる。じゃが、出ている化石に当てると 傷がつくぞ。', 'ドリルは おさえている所を 少しずつけずる。化石のまわりは ドリルでていねいに！', 'まん中の X線を使うと、少しのあいだ 中の化石がすけて見える。', '時間は90秒。化石が ぜんぶ出るか、時間が0になったら おしまいじゃ。'], PROF);
+        await Game.talk(['岩の中の化石を、道具で ていねいに 取り出すのじゃ。', 'やり方は 相棒のホネッピが 教えてくれる。ゆっくりで いいぞ！'], PROF);
         Clean.start(id, 'head', 'forest', async () => {
+          if (!Game.isRevived(id)) { // こわしてしまったら、もう一度
+            await Game.talk(['おっと、こわれてしまったか…。だいじょうぶ、岩は まだあるぞ。もう一度 やってみよう！'], PROF);
+            return intro();
+          }
           Game.S.intro = true; Game.save();
           museum();
-          await Game.talk([`みごとじゃ！ ${sp.name} が きみのなかまになったぞ。`, 'さあ「発掘に行く」から ささやきの森へ行ってみよう。レーダーの反応が強い所を掘るのじゃ！', 'ホネドロ団に会ったら バトルで追いはらってくれ。'], PROF);
-        });
+          await Game.talk([`みごとじゃ！ ${sp.name} が きみのなかまになったぞ。`, 'ここが きみの基地になる 博物館じゃ。何ができるか 教えよう。'], PROF);
+          await Tut.museum();
+          await Game.talk(['さあ「発掘に行く」から ささやきの森へ行ってみよう！', 'ホネドロ団に会ったら バトルで追いはらってくれ。'], PROF);
+          Meta.check();
+        }).then(() => Tut.clean());
       };
       box.append(b);
     }
     box.classList.add('on');
   }
 
-  function museum() { renderMuseum(); Game.show('museum'); }
+  function museum() { renderMuseum(); Game.show('museum'); if (window.Meta) { Meta.check(); Meta.sync(); } }
   function renderMuseum() {
     const S = Game.S;
     $('gold').textContent = S.gold;
@@ -66,7 +84,7 @@
       const b = Game.el('button', 'area' + (open ? '' : ' locked'), `<b>${a.name}</b><small>${open ? (Game.S.cleared[a.id] ? '✔ クリア' : 'ボス: ' + a.boss.name) : '🔒 前のエリアのボスをたおそう'}</small>`);
       b.style.background = `linear-gradient(135deg, ${a.color}, ${a.ground})`;
       const ic = Art.img('bg/' + a.id); if (ic) b.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${ic.src})`;
-      b.onclick = () => { if (!open) { Game.toast('まだ行けない！'); return; } if (!Game.S.team.length) { Game.toast('なかまがいないよ'); return; } Sfx.play('tap'); Explore.start(a.id); };
+      b.onclick = () => { if (!open) { Game.toast('まだ行けない！'); return; } if (!Game.S.team.length) { Game.toast('なかまがいないよ'); return; } Sfx.play('tap'); Explore.start(a.id); if (!Game.S.meta.flags.tutExplore) Tut.explore(); };
       box.append(b);
     });
     Game.show('areas');
@@ -137,6 +155,7 @@
 
   async function boot() {
     await Art.load();
+    Meta.init();
     Clean.init(); Explore.init(); Battle.init();
     $('startBtn').onclick = begin;
     $('goDig').onclick = areas;
@@ -144,7 +163,7 @@
     $('goDex').onclick = dex;
     $('goShop').onclick = shop;
     document.querySelectorAll('.back').forEach(b => b.onclick = () => { Sfx.play('tap'); museum(); });
-    $('resetBtn').onclick = () => { if (confirm('セーブデータを消して 最初からにする？')) { Game.reset(); location.reload(); } };
+    $('resetBtn').onclick = () => { Sfx.play('tap'); Meta.transferIn(); };
     Art.applyUI();
     title();
     // 文字（フォント）がそろうまで少し待ってから画面を出す

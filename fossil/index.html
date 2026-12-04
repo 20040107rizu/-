@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>化石発掘隊</title>
+<meta name="theme-color" content="#2a1a0e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="化石発掘隊">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -20,7 +28,7 @@
   </section>
 
   <section id="museum" class="screen">
-    <header><span class="goldBox"><i class="ic" data-ic="gold">💰</i> <b id="gold">0</b>G</span><span id="progress"></span></header>
+    <header><span class="goldBox"><i class="ic" data-ic="gold">💰</i> <b id="gold">0</b>G</span><span id="progress"></span><button id="goSettings" class="gear" aria-label="設定"><i class="ic" data-ic="menu_settings">⚙</i></button></header>
     <div class="prof"><img id="profImg" alt=""><p id="profTip"></p></div>
     <div id="teamMini"></div>
     <nav class="menu">
@@ -28,7 +36,10 @@
       <button id="goTeam"><i class="ic" data-ic="menu_team">🦖</i> なかま</button>
       <button id="goDex"><i class="ic" data-ic="menu_dex">📖</i> 図鑑</button>
       <button id="goShop"><i class="ic" data-ic="menu_shop">🛒</i> ショップ</button>
+      <button id="goProfile"><i class="ic" data-ic="menu_profile">🎖</i> プロフィール</button>
+      <button id="goRank"><i class="ic" data-ic="menu_rank">🏆</i> ランキング</button>
     </nav>
+    <div id="settings" class="panel"></div>
     <div id="starter" class="panel"></div>
   </section>
 
@@ -88,15 +99,48 @@
     <div id="shopList"></div>
   </section>
 
+  <section id="profile" class="screen">
+    <header><button class="back"><i class="ic" data-ic="back">←</i> もどる</button><h2>プロフィール</h2></header>
+    <canvas id="myCard" class="card"></canvas>
+    <div class="profBtns"><button id="renameBtn">名前を変える</button><button id="shareBtn" class="big"><i class="ic" data-ic="share">📤</i> カードを自慢する</button></div>
+    <div class="tabs"><button data-tab="titles">称号</button><button data-tab="looks">着せかえ</button></div>
+    <div id="profBody"></div>
+  </section>
+
+  <section id="ranking" class="screen">
+    <header><button class="back"><i class="ic" data-ic="back">←</i> もどる</button><h2>ランキング</h2></header>
+    <div id="rankTabs" class="tabs"></div>
+    <div id="rankList"></div>
+    <div id="cardView" class="panel"></div>
+  </section>
+
+  <section id="opening" class="screen">
+    <div id="opImg"></div>
+    <p id="opText"></p>
+    <button id="opSkip" class="small">スキップ ▶▶</button>
+    <span class="opTap">タップで つぎへ</span>
+  </section>
+
+  <div id="nameBox" class="panel"></div>
+  <div id="titleGet"></div>
+  <div id="coach"></div>
   <div id="talk"><img id="talkFace" alt=""><p id="talkText"></p><span class="next">▼</span></div>
   <div id="toast"></div>
 </div>
+<script src="js/config.js"></script>
 <script src="js/data.js"></script>
+<script src="js/titles.js"></script>
 <script src="js/art.js"></script>
 <script src="js/game.js"></script>
 <script src="js/clean.js"></script>
 <script src="js/explore.js"></script>
 <script src="js/battle.js"></script>
+<script src="js/meta.js"></script>
+<script src="js/tutorial.js"></script>
 <script src="js/main.js"></script>
+<script>
+// ホーム画面に追加したアプリで、電波がなくても開けるようにする（claude.ai のプレビューでは使わない）
+if ('serviceWorker' in navigator && /github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
 </body>
 </html>

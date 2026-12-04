@@ -245,7 +245,7 @@
 
   function xray() {
     if (!st || st.phase !== 'play' || st.xrayCool > 0) return;
-    st.xray = 1.8; st.xrayCool = 8; Sfx.play('heal');
+    st.xray = 1.8; st.xrayCool = 8; st.xrayUsed = (st.xrayUsed || 0) + 1; Sfx.play('heal');
     document.getElementById('xrayBtn').disabled = true;
     say(pick('xray'), true);
   }
@@ -506,7 +506,7 @@
       if (after !== before && after >= 1) Sfx.play('tap');
       if (st.count <= 0) { st.phase = 'play'; st.fade = 1; Sfx.play('found'); say(`${'★'.repeat(st.rare)}の化石ッピ。${st.rare >= 3 ? 'もろくて むずかしいッピ！ ' : ''}${st.pass}点いじょうで 成功ッピ！`, true); }
     } else if (st.phase === 'play') {
-      st.left -= dt;
+      if (!(window.Tut && Tut.hold)) st.left -= dt; // チュートリアルの説明中は 時間をとめる
       if (st.down && st.tool === 'drill') { drill(st.down[0], st.down[1], dt); if (Math.random() < 0.35) Sfx.play('drill'); }
       st.xray = Math.max(0, st.xray - dt);
       if (st.xrayCool > 0) { st.xrayCool -= dt; if (st.xrayCool <= 0) document.getElementById('xrayBtn').disabled = false; }
@@ -541,6 +541,7 @@
       Game.S.digs++; Game.save();
       st.msgs = [`化石が こわれてしまった… 何も手に入らなかった。（この化石は ${st.pass}点いじょうで 成功）`];
     } else st.msgs = Game.addPart(st.spId, st.part, m.score);
+    if (window.Meta) Meta.onClean({ score: m.score, fail, rare: st.rare, left: st.left, hammer: st.hits.hammer, drill: st.hits.drill, xray: st.xrayUsed || 0, health: m.health });
     Sfx.play(fail ? 'bad' : m.score >= 70 ? 'win' : 'found');
     say(fail ? 'こわれちゃったッピ… つぎは もっと ていねいに いくッピ…' : m.score >= 90 ? 'すごいッピ！ 大成功ッピ〜♪' : m.score >= 70 ? 'やったッピ！' : 'ギリギリ 成功ッピ！', true);
   }

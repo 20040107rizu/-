@@ -23,6 +23,14 @@ const RULES = {
   creature: [512, 'feet'], chara: [256, 'feet'], fossil: [384, 'center'], icon: [128, 'center'],
   tile: [128, 'tile'], rock: [512, 'tile'], bg: [1080, 'keep'], ui: [800, 'keep'],
 };
+// 新しい機能（プロフィール・ランキング・オープニング）の絵
+const META_RULE = key =>
+  key === 'icon/app' ? [1024, 'keep'] :
+  /^ui\/tplate_\d$/.test(key) ? [[768, 192], 'stretch'] :
+  key === 'ui/title_get' ? [768, 'center'] :
+  /^ui\/(rank_\d|tut_hand|lock)$/.test(key) ? [256, 'center'] :
+  /^card\//.test(key) ? [768, 'keep'] :
+  /^scene\//.test(key) ? [1080, 'keep'] : null;
 
 async function trim(buf) {
   const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -59,7 +67,7 @@ async function place(buf, size, mode, rel) {
     const top = rel.split('/')[0], key = rel.replace(/\.(png|webp|jpe?g)$/i, '');
     const kind = UI_KIND[key];
     // 岩のかたまり（rock/<エリア>_1〜3）は形を使うので、まん中に置く。rock/<エリア>_inner1・inner2 は中の層（浅い・深い）の模様
-    const rule = /^rock\/[a-z]+_\d$/.test(key) ? [768, 'center'] : CENTER_SIZE[key] ? [CENTER_SIZE[key], 'center'] : kind ? KIND_RULE[kind === 'center' ? 'icon' : kind] : RULES[top];
+    const rule = META_RULE(key) || (/^rock\/[a-z]+_\d$/.test(key) ? [768, 'center'] : CENTER_SIZE[key] ? [CENTER_SIZE[key], 'center'] : kind ? KIND_RULE[kind === 'center' ? 'icon' : kind] : RULES[top]);
     if (!rule) { console.log('? しらないフォルダ', rel); continue; }
     const [size, mode] = rule;
     const src = fs.readFileSync(path.join(SRC, rel));

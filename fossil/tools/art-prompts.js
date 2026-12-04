@@ -217,7 +217,12 @@ for (const [k, kind] of DATA.UI_ART) {
   else throw new Error('指示文がない: ' + k);
 }
 
-const order = [
+// 新しい機能の絵
+const META = require('../js/titles.js');
+require('./meta-prompts.js')(add, STYLE, STRETCH);
+for (const k of META.META_ART) if (!out.some(o => o.file === k + '.png')) throw new Error('指示文がない: ' + k);
+const META_SET = new Set(META.META_ART.map(k => k + '.png'));
+const order0 = [
   ['1. まず最初に（絵の感じを決める4枚）', f => ['creature/flarex.png', 'fossil/flarex.png', 'chara/player.png', 'ui/btn_main.png'].includes(f)],
   ['2. キャラ（ふっかつした生き物）', f => f.startsWith('creature/')],
   ['3. 人', f => f.startsWith('chara/')],
@@ -228,6 +233,7 @@ const order = [
   ['8. エフェクト', f => /^fx\//.test(f)],
   ['9. アイコン', f => /^(ui|icon)\//.test(f)],
 ];
+const order = [...order0.map(([t, f]) => [t, x => !META_SET.has(x) && f(x)]), ['10. 新しい機能（ホーム画面アイコン・オープニング・着せかえ・称号・ランキング）', f => META_SET.has(f)]];
 const used = new Set();
 let md = `# 化石発掘隊 — 絵の指示文（ChatGPT用）
 

@@ -6,7 +6,8 @@
   "scripts": {
     "start": "python3 -m http.server 8080",
     "prompts": "node tools/art-prompts.js",
-    "import": "node tools/import-art.js"
+    "import": "node tools/import-art.js",
+    "icons": "node tools/make-icons.js"
   },
   "devDependencies": {
     "sharp": "^0.34.5"

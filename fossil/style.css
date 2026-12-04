@@ -31,9 +31,11 @@ header h2 { margin: 0; font-size: 1.2em; flex: 1; }
 .prof p { background: #fff8ea; color: #3a2a1a; border-radius: 14px; padding: 10px; margin: 0; flex: 1; font-size: .9em; position: relative; }
 #teamMini { display: flex; justify-content: center; gap: 4px; min-height: 110px; }
 #teamMini img { width: 110px; height: 110px; filter: drop-shadow(0 4px 2px #0007); }
-.menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+.menu { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
 .menu button { white-space: nowrap; padding: 10px 4px; }
+.menu button { grid-column: span 2; }
 .menu .big { grid-column: 1 / -1; padding: 18px; }
+.menu #goProfile, .menu #goRank { grid-column: span 3; }
 #starter h3 { margin: 0 0 10px; }
 .starterRock { width: 100%; max-width: 320px; display: flex; align-items: center; gap: 12px; }
 .rockIcon { width: 48px; height: 40px; border-radius: 40% 50% 45% 55%; background: #8a7552; border: 3px solid #2a1c10; display: inline-block; }
@@ -190,3 +192,95 @@ header h2 { margin: 0; font-size: 1.2em; flex: 1; }
 html.booting #app { visibility: hidden; }
 html.booting body::after { content: "よみこみ中…"; position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff8ea; font-size: 1.1em; }
 .resFossil.broken { filter: grayscale(1) brightness(.4) sepia(.4); transform: rotate(-6deg); opacity: .85; }
+
+/* ===== 新しい機能（プロフィール・ランキング・オープニング・チュートリアル）===== */
+header .gear { margin-left: auto; padding: 4px 8px; font-size: 1.1em; }
+.tabs { display: flex; gap: 6px; margin: 10px 0; }
+.tabs button { flex: 1; padding: 8px 4px; background: #3a2a1c; font-size: .9em; }
+.tabs button.on { background: #e88a2a; }
+
+/* 称号の札 */
+.tplate { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 150px; min-height: 34px; padding: 4px 16px; border-radius: 10px; font-weight: bold; font-size: .85em; color: #3a2008; background-size: 100% 100%; background-repeat: no-repeat; border: 2px solid #0005; }
+.tplate .tem { width: 24px; height: 24px; object-fit: contain; }
+.tplate.tier0 { background-color: #d79a63; background-image: linear-gradient(#f0c08a, #b8743e); }
+.tplate.tier1 { background-color: #c8d0d8; background-image: linear-gradient(#f4f7fa, #9aa6b2); }
+.tplate.tier2 { background-color: #f2c94c; background-image: linear-gradient(#fff1a6, #d99a1e); }
+.tplate.tier3 { background-image: linear-gradient(90deg, #ff9a9a, #ffd36e, #a6f08a, #7ed0ff, #c69bff); }
+.tplate.art { border: none; background-color: transparent; min-width: 190px; min-height: 48px; padding: 6px 30px; text-shadow: 0 1px 0 #fff8; }
+.tplate.big { font-size: 1.2em; min-width: 260px; min-height: 64px; }
+.tplate.unk { opacity: .55; filter: grayscale(1); }
+
+#titleGet { display: none; position: fixed; inset: 0; z-index: 45; background: #000a; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 20px; }
+#titleGet.on { display: flex; animation: tgIn .35s ease-out; }
+#titleGet .tgHead { font-size: 1.8em; font-weight: bold; color: #ffe26a; text-shadow: 0 3px 0 #7a3a00, 0 0 12px #f80; }
+#titleGet .tgHead img { width: min(80vw, 360px); }
+#titleGet .tgDesc { margin: 0; opacity: .9; }
+@keyframes tgIn { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+
+/* プロフィール */
+#profile, #ranking { text-align: center; }
+canvas.card { width: min(78vw, 300px); aspect-ratio: 2 / 3; border-radius: 16px; box-shadow: 0 6px 18px #0009; }
+.profBtns { display: flex; gap: 8px; justify-content: center; margin: 10px 0 0; flex-wrap: wrap; }
+#profBody { text-align: left; }
+#profBody h3 { margin: 14px 0 6px; }
+.titleRow { display: flex; align-items: center; gap: 10px; width: 100%; margin: 4px 0; padding: 6px 8px; background: #0005; text-align: left; }
+.titleRow small { flex: 1; font-size: .78em; opacity: .9; }
+.titleRow.locked small { opacity: .6; }
+.titleRow.on { outline: 3px solid #ffe26a; }
+.lookGrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.lookGrid.two { grid-template-columns: 1fr 1fr; width: min(90vw, 320px); }
+.look { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; background: #0006; font-size: .7em; }
+.look img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+.look .sw { display: block; width: 100%; aspect-ratio: 1; border-radius: 8px; }
+.look.on { outline: 3px solid #ffe26a; background: #e88a2a88; }
+.look.locked img, .look.locked .sw { filter: grayscale(1) brightness(.5); }
+
+/* ランキング */
+#rankList { display: flex; flex-direction: column; gap: 6px; }
+.rankRow { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #0007; text-align: left; }
+.rankRow .rk { width: 40px; font-size: 1.3em; font-weight: bold; text-align: center; flex: none; }
+.rankRow .rk img { width: 40px; height: 40px; object-fit: contain; }
+.rankRow .av { width: 44px; height: 44px; object-fit: contain; flex: none; }
+.rankRow .who { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.rankRow .who .tplate { min-width: 0; min-height: 0; font-size: .7em; padding: 2px 10px; }
+.rankRow .who .tplate.art { min-height: 30px; padding: 4px 18px; }
+.rankRow .val { font-size: 1.3em; font-weight: bold; }
+.rankRow .val small { font-size: .6em; margin-left: 2px; }
+.rankRow.me { outline: 3px solid #7cc4e8; }
+.rankRow.top1 { background: linear-gradient(90deg, #b8860bcc, #0007); }
+.rankRow.top2 { background: linear-gradient(90deg, #8a96a3cc, #0007); }
+.rankRow.top3 { background: linear-gradient(90deg, #8a5a2acc, #0007); }
+.bigCard { width: min(84vw, 340px); aspect-ratio: 2 / 3; border-radius: 16px; }
+
+/* 設定・名前 */
+#settings button { min-width: 240px; }
+#settings button.danger { background: #8a2a1c; }
+#settings .hint { max-width: 320px; }
+#nameBox input { font: inherit; font-size: 1.2em; padding: 10px; width: min(80vw, 300px); border-radius: 12px; border: 3px solid #2a1c10; text-align: center; }
+
+/* オープニング */
+#opening { position: fixed; inset: 0; z-index: 35; padding: 0; background: #000; }
+#opening.on { display: block; }
+#opImg { position: absolute; inset: 0; background: #1a1208 center / cover no-repeat; opacity: 0; }
+#opImg.in { animation: opIn 1.2s forwards; }
+@keyframes opIn { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+#opText { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); width: min(92%, 460px); margin: 0; padding: 14px 16px; background: #000b; border: 3px solid #fff6; border-radius: 14px; line-height: 1.6; font-size: 1.05em; }
+#opText.in { animation: fadeUp .5s; }
+@keyframes fadeUp { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+#opSkip { position: absolute; top: 14px; right: 14px; z-index: 2; }
+.opTap { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; font-size: .8em; opacity: .7; animation: blink .8s infinite alternate; }
+
+/* チュートリアル（光っている所だけさわれる） */
+#coach { display: none; position: fixed; inset: 0; z-index: 38; pointer-events: none; }
+#coach.on { display: block; }
+#coach .cRing { position: fixed; border-radius: 14px; box-shadow: 0 0 0 4px #ffe26a, 0 0 0 9999px #0009; transition: all .3s; animation: ringPulse 1s infinite alternate; }
+#coach.dim::before { content: ""; position: fixed; inset: 0; background: #0009; }
+@keyframes ringPulse { from { box-shadow: 0 0 0 3px #ffe26a, 0 0 0 9999px #0009; } to { box-shadow: 0 0 0 7px #ffe26a, 0 0 0 9999px #0009; } }
+#coach .cBlk { position: fixed; }
+#coach .cBub { position: fixed; left: 50%; transform: translateX(-50%); width: min(94%, 440px); display: flex; gap: 10px; align-items: flex-start; background: #fff8ea; color: #3a2a1a; border: 4px solid #5a3f28; border-radius: 16px; padding: 10px 12px; pointer-events: auto; z-index: 2; }
+#coach .cBub img { width: 60px; height: 60px; flex: none; }
+#coach .cBub p { margin: 0; line-height: 1.5; font-size: .95em; flex: 1; }
+#coach .cBub .next { position: absolute; right: 10px; bottom: 4px; animation: blink .5s infinite alternate; }
+#coach .cHand { position: fixed; width: 56px; z-index: 3; pointer-events: none; animation: handTap .8s infinite alternate; }
+@keyframes handTap { from { transform: translate(0, 0); } to { transform: translate(-6px, -10px); } }
+#nameBox { z-index: 41; }

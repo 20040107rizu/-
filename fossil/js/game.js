@@ -45,6 +45,7 @@
     } else {
       const g = 20 + Math.round(score * sp.rare * 0.6);
       S.gold += g;
+      if (S.meta) { S.meta.st.sold = (S.meta.st.sold || 0) + 1; S.meta.st.earned = (S.meta.st.earned || 0) + g; }
       msgs.push(`同じ化石をもう持っていたので、博物館に売って ${g}G もらった。`);
     }
     S.digs++;
@@ -110,6 +111,6 @@
     },
   };
 
-  window.Game = { get S() { return S; }, save, reset() { S = fresh(); save(); }, stats, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, show, toast, talk, el, sleep };
+  window.Game = { get S() { return S; }, save, reset() { S = fresh(); save(); }, load(d) { S = Object.assign(fresh(), d); save(); }, hasSave: () => !!localStorage.getItem(KEY), stats, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, show, toast, talk, el, sleep };
   window.Sfx = Sfx;
 })();

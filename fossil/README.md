@@ -35,3 +35,8 @@ npm start            # http://localhost:8080 を開く（python3 の簡単なサ
 ## 公開（誰でも開けるURL）
 https://kaseki-hakkututai.github.io/ （リポジトリ `kaseki-hakkututai/kaseki-hakkututai.github.io` の GitHub Pages）。
 直したら、このフォルダのうち `tools/`・`package*`・`ART_PROMPTS.md`・`PROMPTS.html`・`README.md` 以外を、そのリポジトリに同じ形でコピーして push する。
+
+## ホーム画面・ランキング
+- ホーム画面のアイコン: `node tools/make-icons.js`（`art/icon/app.png` があればそれから、なければ仮のアイコンを作る）
+- ランキング: `docs/ranking-setup.md` のとおりに Google スプレッドシートで作り、URL を `js/config.js` の `RANKING_URL` に入れる
+- 称号（100こ）・アバター・カードの背景と枠・オープニングは `js/titles.js`

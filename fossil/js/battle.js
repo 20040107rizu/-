@@ -25,6 +25,7 @@
     Game.show('battle');
     render();
     log(`${opts.enemy.name} が しょうぶをしかけてきた！`);
+    if (window.Tut && Game.S.meta && !Game.S.meta.flags.tutBattle) Tut.battle(); // はじめてのバトルだけ 説明
   }
 
   const alive = u => u && u.hp > 0;
@@ -111,6 +112,7 @@
     const m = DATA.MOVES[mid];
     const side = user.side, other = side === 'me' ? 'foe' : 'me';
     B.st[side] -= m.st; user.acted = true; user.guard = false;
+    if (side === 'me' && m.st >= 6 && window.Meta) Meta.bump('bigmove');
     log(`${user.sp.name} の ${m.name}！`);
     render();
     const uc = document.querySelector(`#${side}Row .unit[data-idx="${posOf(user)}"]`); if (uc) uc.classList.add('lunge');
@@ -257,6 +259,7 @@
       const gold = B.foe.reduce((a, u) => a + u.lv * 15, 0) * (B.opts.boss ? 3 : 1);
       const exp = B.foe.reduce((a, u) => a + 10 + u.lv * 8, 0) * (B.opts.boss ? 2 : 1);
       Game.S.gold += gold; Game.save();
+      if (window.Meta) Meta.onBattle({ win: true, boss: !!B.opts.boss, gold, ko: B.foe.length, lost: B.me.some(u => !alive(u)), alive: B.me.filter(alive).length, turns: B.turn });
       const lines = [`しょうぶに 勝った！ ${gold}G 手に入れた。`, `なかまは それぞれ ${exp} けいけんちを もらった。`];
       for (const u of B.me) { const nl = Game.giveExp(u.id, exp); if (nl) lines.push(`${u.sp.name} は Lv${nl} に 上がった！`); }
       B = null;
@@ -265,6 +268,7 @@
     } else {
       Sfx.play('bad');
       B = null;
+      if (window.Meta) Meta.onBattle({ win: false });
       await Game.talk(['なかまが みんな たおれてしまった…', '博物館に もどって ひとやすみしよう。']);
       end(false);
     }
@@ -277,7 +281,7 @@
     document.getElementById('runBtn').onclick = async () => {
       if (!B || B.busy) return;
       if (B.opts.boss) { Game.toast('ボスからは にげられない！'); return; }
-      const end = B.onEnd; B = null; Game.toast('うまく にげきれた'); end(null);
+      const end = B.onEnd; B = null; Game.toast('うまく にげきれた'); if (window.Meta) Meta.onBattle({ win: null }); end(null);
     };
   }
 

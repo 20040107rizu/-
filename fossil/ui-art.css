@@ -83,3 +83,7 @@ html[class*="a-icon-el_"] .el { background: none; padding: 0; }
 .shopKeeper { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .shopKeeper img { width: 88px; height: 88px; object-fit: contain; }
 .shopKeeper p { flex: 1; margin: 0; }
+/* タブ（プロフィール・ランキング）は 道具ボタンの絵を使う */
+.a-ui-btn_tool .tabs button { border: 12px solid transparent; border-image: var(--a-ui-btn_tool) 56 fill / 12px stretch; white-space: nowrap; background: none; box-shadow: none; padding: 2px 0; font-size: .85em; }
+.a-ui-btn_tool_on .tabs button.on { border-image: var(--a-ui-btn_tool_on) 56 fill / 12px stretch; }
+.a-ui-btn_sub .titleRow, .a-ui-btn_sub .look, .a-ui-btn_sub .rankRow { border: 3px solid #2a1c10; border-image: none; padding: 6px 8px; }
