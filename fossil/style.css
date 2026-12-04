@@ -284,3 +284,8 @@ canvas.card { width: min(78vw, 300px); aspect-ratio: 2 / 3; border-radius: 16px;
 #coach .cHand { position: fixed; width: 56px; z-index: 3; pointer-events: none; animation: handTap .8s infinite alternate; }
 @keyframes handTap { from { transform: translate(0, 0); } to { transform: translate(-6px, -10px); } }
 #nameBox { z-index: 41; }
+/* キラキラ衣装 */
+.gemHead small { font-size: .65em; opacity: .85; font-weight: normal; }
+.look.gem { background: linear-gradient(160deg, #6a3fa088, #1a2a6a88); }
+.look.gem.locked.buy img { filter: brightness(.75); }
+.look.gem.buy small { color: #ffe26a; font-weight: bold; }

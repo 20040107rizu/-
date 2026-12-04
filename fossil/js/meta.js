@@ -7,8 +7,8 @@
   function rid() { const c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; let s = ''; const a = new Uint32Array(12); (crypto.getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => a[i] = Math.random() * 1e9)); for (const v of a) s += c[v % c.length]; return s; }
   function ensure() {
     const S = Game.S;
-    S.meta = Object.assign({ id: rid(), name: '', avatar: 'player', cardBg: 'basic', frame: 'wood', partner: null, title: null, titles: {}, st: {}, flags: {}, days: { last: '', count: 0 }, goldMax: 0 }, S.meta || {});
-    S.meta.st = S.meta.st || {}; S.meta.flags = S.meta.flags || {}; S.meta.titles = S.meta.titles || {};
+    S.meta = Object.assign({ id: rid(), name: '', avatar: 'player', cardBg: 'basic', frame: 'wood', partner: null, title: null, titles: {}, owned: {}, st: {}, flags: {}, days: { last: '', count: 0 }, goldMax: 0 }, S.meta || {});
+    S.meta.st = S.meta.st || {}; S.meta.flags = S.meta.flags || {}; S.meta.titles = S.meta.titles || {}; S.meta.owned = S.meta.owned || {};
     return S.meta;
   }
   const P = () => Game.S.meta;
@@ -36,6 +36,7 @@
       teamEl, teamLegend: team.length === 3 && team.every(t => t.rare >= 4),
       goldMax: m.goldMax, shopAll: S.up.drill >= 2 && S.up.hammer >= 2 && S.up.radar >= 2 && S.up.time >= 2,
       days: m.days.count, titleCount: Object.keys(m.titles).length,
+      gems: Object.keys(m.owned).length, gemShopAll: META.AVATARS.filter(a => a.price).every(a => m.owned[a.id]),
     };
   }
 
@@ -120,6 +121,7 @@
     const g = canvas.getContext('2d'); g.setTransform(SC, 0, 0, SC, 0, 0);
     const need = [`card/bg_${d.cardBg}`, `card/frame_${d.frame}`, (META.AVATARS.find(a => a.id === d.avatar) || META.AVATARS[0]).key];
     if (d.partner) need.push('creature/' + d.partner);
+    const gem = (META.AVATARS.find(a => a.id === d.avatar) || {}).gem; if (gem) need.push('card/sparkle');
     const t = d.title && META.title(d.title); if (t) need.push('ui/tplate_' + t.tier, 'icon/tt_' + t.cat);
     await Art.need(need);
     const F = (w, px) => `${w} ${px}px "M PLUS Rounded 1c", sans-serif`;
@@ -134,6 +136,7 @@
     g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(CW / 2, 560, 250, 34, 0, 0, 7); g.fill();
     if (pc) g.drawImage(pc, 250, 220, 360, 360);
     if (av) g.drawImage(av, 10, 200, 380, 380);
+    const sp = gem && Art.img('card/sparkle'); if (sp) g.drawImage(sp, 0, 120, CW, CW); // キラキラ衣装は 光のつぶを重ねる
     // 名前
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = F(900, 52); g.lineWidth = 12; g.strokeStyle = '#3a2008'; g.lineJoin = 'round'; g.strokeText(d.name, CW / 2, 92); g.fillStyle = '#fff8ea'; g.fillText(d.name, CW / 2, 92);
@@ -166,7 +169,8 @@
   // ---------- プロフィール画面 ----------
   let tab = 'titles';
   const owned = need => !need || !!P().titles[need];
-  async function profile() {
+  async function profile(goTab) {
+    if (goTab) tab = goTab;
     check(); Game.show('profile');
     const bg = Art.img('bg/profile'); if (bg) $('profile').style.backgroundImage = `url(${bg.src})`;
     await drawCard($('myCard'), cardData());
@@ -200,12 +204,35 @@
         }
         box.append(grid);
       };
-      sect('アバター', META.AVATARS, m.avatar, v => m.avatar = v, it => (Art.img(it.key) || Art.img('chara/player') || {}).src);
+      sect('アバター', META.AVATARS.filter(a => !a.gem), m.avatar, v => m.avatar = v, it => (Art.img(it.key) || Art.img('chara/player') || {}).src);
+      gemSect(box, m);
       sect('カードの背景', META.CARD_BGS.map(b => ({ ...b, swatch: `linear-gradient(${b.color[0]},${b.color[1]})` })), m.cardBg, v => m.cardBg = v, it => (Art.img('card/bg_' + it.id) || {}).src);
       sect('カードの枠', META.FRAMES.map(f => ({ ...f, swatch: f.color })), m.frame, v => m.frame = v, it => (Art.img('card/frame_' + it.id) || {}).src);
       const mates = DATA.SPECIES.filter(s => Game.isRevived(s.id)).map(s => ({ id: s.id, name: s.name, need: null }));
       if (mates.length) sect('いっしょに写る なかま', mates, m.partner || Game.S.team[0], v => m.partner = v, it => Art.creatureURL(it.id));
     }
+  }
+  // キラキラ衣装: お金で買うもの・称号で使えるもの。絵が入っていない衣装は まだ出さない
+  function gemSect(box, m) {
+    const list = META.AVATARS.filter(a => a.gem && Art.img(a.key));
+    if (!list.length) return;
+    box.append(Game.el('h3', 'gemHead', `💎 キラキラ衣装 <small>（${Object.keys(m.owned).length}/${META.AVATARS.filter(a => a.price).length}着・もちきん ${Game.S.gold}G）</small>`));
+    const grid = Game.el('div', 'lookGrid gems');
+    for (const it of list) {
+      const ok = it.price ? !!m.owned[it.id] : owned(it.need);
+      const label = ok ? it.name : it.price ? `💰${it.price}G` : '🔒 ' + (META.title(it.need) || {}).name;
+      const b = Game.el('button', 'look gem' + (m.avatar === it.id ? ' on' : '') + (ok ? '' : ' locked') + (!ok && it.price ? ' buy' : ''), `<img src="${Art.img(it.key).src}" alt=""><small>${label}</small>`);
+      b.onclick = () => {
+        if (ok) { m.avatar = it.id; m.flags.dressup = m.flags.dressup || Date.now(); Game.save(); Sfx.play('tap'); sync(); profile(); return; }
+        if (!it.price) { Game.toast(`称号「${(META.title(it.need) || {}).name}」で 着られるようになる`); return; }
+        if (Game.S.gold < it.price) { Game.toast(`お金が たりない（あと ${it.price - Game.S.gold}G）`); Sfx.play('bad'); return; }
+        if (!confirm(`「${it.name}」を ${it.price}G で 買う？`)) return;
+        Game.S.gold -= it.price; m.owned[it.id] = Date.now(); m.avatar = it.id; Game.save(); Sfx.play('found');
+        Game.toast(`${it.name} を 手に入れた！`); check(); sync(); profile();
+      };
+      grid.append(b);
+    }
+    box.append(grid);
   }
   function rename() {
     const v = prompt('名前（8文字まで）', P().name || '');

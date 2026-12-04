@@ -1,4 +1,4 @@
-// 称号（100こ）・見た目（アバター・カードの背景・カードの枠）・新しく増えた絵の一覧
+// 称号（103こ）・見た目（アバター・カードの背景・カードの枠）・新しく増えた絵の一覧
 // 称号の条件は M（その人の記録。meta.js が作る）を見て決める
 (function () {
   // tier: 0=銅 1=銀 2=金 3=虹（称号の札の色）。cat: 称号のマーク（icon/tt_<cat>）
@@ -86,9 +86,13 @@
   add('titles10', '称号コレクター', 1, 'star', '称号を10こ あつめた', M => M.titleCount >= 10);
   add('titles30', '称号マニア', 2, 'star', '称号を30こ あつめた', M => M.titleCount >= 30);
   add('titles60', '称号マスター', 3, 'star', '称号を60こ あつめた', M => M.titleCount >= 60);
-  add('titles99', '化石発掘隊 隊長', 3, 'star', 'ほかの称号を ぜんぶ あつめた', M => M.titleCount >= 99);
+  add('titles99', '化石発掘隊 隊長', 3, 'star', 'ほかの称号を ぜんぶ あつめた', M => M.titleCount >= T.length - 1);
+  // キラキラ衣装（宝石の衣装）
+  add('gem1', 'はじめてのキラキラ', 0, 'gem', 'キラキラ衣装を 1着 手に入れた', M => M.gems >= 1);
+  add('gem6', '宝石コレクター', 1, 'gem', 'キラキラ衣装を 6着 手に入れた', M => M.gems >= 6);
+  add('gemall', '宝石王', 2, 'gem', 'お店のキラキラ衣装を ぜんぶ 手に入れた', M => M.gemShopAll);
 
-  const TITLE_CATS = { dig: '発掘', revive: 'ふっかつ', great: '大成功', perfect: '100点', streak: '連続', fail: 'しっぱい', special: 'わざあり', rare: 'レア', el_fire: '炎', el_leaf: '森', el_water: '海', el_none: '大地', parts: '完全体', area: 'エリア', battle: 'バトル', level: '育成', team: 'チーム', gold: 'お金', login: '日数', time: '時間', star: 'とくべつ' };
+  const TITLE_CATS = { dig: '発掘', revive: 'ふっかつ', great: '大成功', perfect: '100点', streak: '連続', fail: 'しっぱい', special: 'わざあり', rare: 'レア', el_fire: '炎', el_leaf: '森', el_water: '海', el_none: '大地', parts: '完全体', area: 'エリア', battle: 'バトル', level: '育成', team: 'チーム', gold: 'お金', login: '日数', time: '時間', star: 'とくべつ', gem: 'キラキラ' };
   const TIERS = ['銅', '銀', '金', '虹'];
 
   // 見た目。need: 使えるようになる称号（null は最初から）
@@ -104,6 +108,17 @@
     { id: 'av_knight', key: 'chara/av_knight', name: 'ホネの騎士', need: 'win50' },
     { id: 'av_king', key: 'chara/av_king', name: '化石キング', need: 'titles30' },
     { id: 'av_legend', key: 'chara/av_legend', name: '伝説の隊長', need: 'legendall' },
+    // キラキラ衣装（宝石）。price: お金で買う。need: 称号で使えるようになる。絵が入るまでは出さない
+    ...[
+      ['ruby', 'ルビーの ドレスアーマー', 800], ['sapphire', 'サファイアの 騎士', 800], ['emerald', 'エメラルドの 探検服', 800],
+      ['topaz', 'トパーズの アイドル', 1200], ['amethyst', 'アメジストの 魔法使い', 1500], ['garnet', 'ガーネットの 怪盗', 2000],
+      ['pearl', '真珠の プリンセス', 2500], ['aquamarine', 'アクアマリンの 船長', 3000], ['opal', 'オパールの 妖精', 4000],
+      ['moonstone', 'ムーンストーンの 月の使者', 5000], ['amber', '琥珀の 古代王', 6000], ['diamond', 'ダイヤモンドの 王', 10000],
+    ].map(([id, name, price]) => ({ id: 'gem_' + id, key: 'chara/gem_' + id, name, need: null, price, gem: true })),
+    ...[
+      ['crystal', '水晶の 守り手', 'perfect10'], ['rose', 'ローズクォーツの スター', 'day30'], ['obsidian', '黒曜石の ダークナイト', 'win100'],
+      ['gold', '黄金の 大富豪', 'gold20000'], ['star', 'スターサファイアの 流れ星', 'streak10'], ['rainbow', '七色の 宝石王', 'gemall'],
+    ].map(([id, name, need]) => ({ id: 'gem_' + id, key: 'chara/gem_' + id, name, need, gem: true })),
   ];
   const CARD_BGS = [
     { id: 'basic', name: '博物館', need: null, color: ['#c98a45', '#6a3f1c'] },
@@ -142,7 +157,7 @@
     ...Object.keys(TITLE_CATS).map(c => 'icon/tt_' + c),
     'ui/title_get', 'ui/rank_1', 'ui/rank_2', 'ui/rank_3', 'ui/tut_hand', 'ui/lock',
     'bg/profile', 'bg/ranking',
-    'icon/menu_profile', 'icon/menu_rank', 'icon/menu_settings', 'icon/share',
+    'icon/menu_profile', 'icon/menu_rank', 'icon/menu_settings', 'icon/share', 'card/sparkle',
   ];
 
   const META = { TITLES: T, TITLE_CATS, TIERS, AVATARS, CARD_BGS, FRAMES, OPENING, META_ART, title: id => T.find(t => t.id === id) };

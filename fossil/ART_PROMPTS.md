@@ -1,6 +1,6 @@
 # 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 392 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 412 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -1754,6 +1754,101 @@ Game character illustration for a kids' fossil-digging adventure RPG, same art s
 Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A legendary kid expedition captain: a long dark explorer coat with gold trim, a captain hat with a golden fossil emblem, a glowing amber pendant, confident heroic pose, majestic. Same body proportions and art style as the hero (chara/player).
 ```
 
+### `chara/gem_ruby.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid in a ruby dress-armor: deep red shining ruby plates on the shoulders and chest, a short flowing red cape, a small ruby tiara-helmet, holding a ruby-tipped explorer pickaxe. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_sapphire.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid sapphire knight: royal blue armor inlaid with big sapphires, a silver-blue cape, a small shield with a sapphire in the center. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_emerald.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid in an emerald explorer outfit: a green explorer jacket studded with emeralds, an emerald-trimmed safari hat, a green gem pendant. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_topaz.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid topaz idol: a bright yellow-orange stage outfit decorated with topaz gems, a star-shaped topaz hair clip, holding a sparkly microphone. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_amethyst.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid amethyst wizard: a purple robe and pointy hat decorated with amethyst crystals, holding a staff topped with a big glowing amethyst cluster. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_garnet.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid garnet phantom thief: a dark red tailcoat and top hat with garnet buttons, a small domino mask, a white cape lined with deep red, a garnet brooch (cool and playful, kid-friendly). The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_pearl.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid pearl princess / prince: a white and soft pink outfit covered with strings of shining pearls, a pearl crown, a seashell-shaped pearl scepter. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_aquamarine.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid aquamarine sea captain: a light sea-blue captain coat with aquamarine buttons and epaulettes, a captain hat with an aquamarine badge, a small telescope. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_opal.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid opal fairy: a shimmering outfit that changes color like opal (pink, blue, green flashes), small translucent fairy wings, an opal flower crown. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_moonstone.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid moon messenger in a moonstone outfit: a pale silver-blue flowing robe with glowing moonstones, a crescent-moon headpiece, soft blue glow. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_amber.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid ancient king of amber: golden-orange robes, a crown and scepter made of amber with tiny ancient insects and fossil shapes visible inside, warm golden glow. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_diamond.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid diamond king / queen: a brilliant white-silver royal outfit covered in clear diamonds, a big diamond crown, a long white cape with diamond sparkles, the most dazzling of all. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_crystal.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid crystal guardian: clear quartz crystal armor with prism-like rainbow reflections, crystal shoulder spikes, a crystal sword. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_rose.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid rose-quartz star: a soft pink stage costume with heart-shaped rose quartz gems, a pink ribbon, a sparkly star wand. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_obsidian.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid obsidian dark knight: glossy black obsidian armor with purple gem accents and a dark purple cape, cool and mysterious (kid-friendly, not scary). The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_gold.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid golden tycoon: a shining gold suit with gold nugget buttons, a golden top hat, gold coins and golden gems sparkling around. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_star.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A kid shooting-star costume made of star sapphires: deep blue outfit with gems that show a six-ray star, a comet-tail scarf, star sparkles trailing behind. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `chara/gem_rainbow.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A legendary kid seven-color gem monarch: a magnificent outfit decorated with ruby, topaz, emerald, sapphire, amethyst and diamond in rainbow order, a rainbow gem crown, a rainbow cape, glowing aura. The most special costume. The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly. Same body proportions and art style as the hero (chara/player), same kid face.
+```
+
+### `card/sparkle.png`
+```
+Game visual effect overlay for a player card: many small bright sparkles, star-shaped glints and soft glowing light dots scattered around the edges and the middle of the image (leave the very center a little emptier), white, pale gold and light pink-blue colors, bright cel-shaded style. Square 1024x1024, fully transparent background, no text, no characters.
+```
+
 ### `card/bg_basic.png`
 ```
 Background art for a player profile card in a kids' fossil-digging adventure RPG, bright cel-shaded painterly style. Portrait 1024x1536, fills the whole image (no transparency), no text, no characters. Keep the center calm and a little darker at the bottom because a character, a name and numbers are placed on top. Theme: Warm museum hall: wooden walls, a big dinosaur skeleton silhouette faintly in the back, soft lamp light.
@@ -1937,6 +2032,11 @@ Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy
 ### `icon/tt_star.png`
 ```
 Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A small round emblem badge for a title category: a rainbow star with sparkles.
+```
+
+### `icon/tt_gem.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A small round emblem badge for a title category: a big shining faceted gemstone with star glints.
 ```
 
 ### `ui/title_get.png`

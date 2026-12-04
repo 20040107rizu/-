@@ -137,6 +137,7 @@
     const keeper = Art.img('chara/shopkeeper');
     if (keeper) { const k = Game.el('div', 'shopKeeper', `<img src="${keeper.src}" alt=""><p>いらっしゃい！ 発掘の道具なら おまかせだよ。</p>`); box.append(k); }
     $('shopGold').textContent = S.gold;
+    if (META.AVATARS.some(a => a.gem && Art.img(a.key))) { const g = Game.el('button', 'shopItem gemShop', '<b>💎 キラキラ衣装コーナー</b><small>宝石の衣装を 買って カードを 自慢しよう</small><span>見る ▶</span>'); g.onclick = () => { Sfx.play('tap'); Meta.profile('looks'); }; box.append(g); }
     const owned = { drill2: S.up.drill >= 2, hammer2: S.up.hammer >= 2, time: S.up.time >= 2, radar2: S.up.radar >= 2 };
     for (const it of DATA.SHOP) {
       const b = Game.el('button', 'shopItem', `<b>${it.name}</b><small>${it.text}</small><span>${owned[it.id] ? '買った' : it.price + 'G'}</span>`);

@@ -25,6 +25,31 @@ module.exports = (add, STYLE, STRETCH) => {
   };
   for (const [id, v] of Object.entries(AV)) add(`chara/${id}.png`, `${STYLE.person} ${v} Same body proportions and art style as the hero (chara/player).`);
 
+  // キラキラ衣装（宝石）。かわいくて かっこいい、きらきら光る衣装
+  const GEM = 'The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly.';
+  const GEMS = {
+    gem_ruby: 'A kid in a ruby dress-armor: deep red shining ruby plates on the shoulders and chest, a short flowing red cape, a small ruby tiara-helmet, holding a ruby-tipped explorer pickaxe.',
+    gem_sapphire: 'A kid sapphire knight: royal blue armor inlaid with big sapphires, a silver-blue cape, a small shield with a sapphire in the center.',
+    gem_emerald: 'A kid in an emerald explorer outfit: a green explorer jacket studded with emeralds, an emerald-trimmed safari hat, a green gem pendant.',
+    gem_topaz: 'A kid topaz idol: a bright yellow-orange stage outfit decorated with topaz gems, a star-shaped topaz hair clip, holding a sparkly microphone.',
+    gem_amethyst: 'A kid amethyst wizard: a purple robe and pointy hat decorated with amethyst crystals, holding a staff topped with a big glowing amethyst cluster.',
+    gem_garnet: 'A kid garnet phantom thief: a dark red tailcoat and top hat with garnet buttons, a small domino mask, a white cape lined with deep red, a garnet brooch (cool and playful, kid-friendly).',
+    gem_pearl: 'A kid pearl princess / prince: a white and soft pink outfit covered with strings of shining pearls, a pearl crown, a seashell-shaped pearl scepter.',
+    gem_aquamarine: 'A kid aquamarine sea captain: a light sea-blue captain coat with aquamarine buttons and epaulettes, a captain hat with an aquamarine badge, a small telescope.',
+    gem_opal: 'A kid opal fairy: a shimmering outfit that changes color like opal (pink, blue, green flashes), small translucent fairy wings, an opal flower crown.',
+    gem_moonstone: 'A kid moon messenger in a moonstone outfit: a pale silver-blue flowing robe with glowing moonstones, a crescent-moon headpiece, soft blue glow.',
+    gem_amber: 'A kid ancient king of amber: golden-orange robes, a crown and scepter made of amber with tiny ancient insects and fossil shapes visible inside, warm golden glow.',
+    gem_diamond: 'A kid diamond king / queen: a brilliant white-silver royal outfit covered in clear diamonds, a big diamond crown, a long white cape with diamond sparkles, the most dazzling of all.',
+    gem_crystal: 'A kid crystal guardian: clear quartz crystal armor with prism-like rainbow reflections, crystal shoulder spikes, a crystal sword.',
+    gem_rose: 'A kid rose-quartz star: a soft pink stage costume with heart-shaped rose quartz gems, a pink ribbon, a sparkly star wand.',
+    gem_obsidian: 'A kid obsidian dark knight: glossy black obsidian armor with purple gem accents and a dark purple cape, cool and mysterious (kid-friendly, not scary).',
+    gem_gold: 'A kid golden tycoon: a shining gold suit with gold nugget buttons, a golden top hat, gold coins and golden gems sparkling around.',
+    gem_star: 'A kid shooting-star costume made of star sapphires: deep blue outfit with gems that show a six-ray star, a comet-tail scarf, star sparkles trailing behind.',
+    gem_rainbow: 'A legendary kid seven-color gem monarch: a magnificent outfit decorated with ruby, topaz, emerald, sapphire, amethyst and diamond in rainbow order, a rainbow gem crown, a rainbow cape, glowing aura. The most special costume.',
+  };
+  for (const [id, v] of Object.entries(GEMS)) add(`chara/${id}.png`, `${STYLE.person} ${v} ${GEM} Same body proportions and art style as the hero (chara/player), same kid face.`);
+  add('card/sparkle.png', 'Game visual effect overlay for a player card: many small bright sparkles, star-shaped glints and soft glowing light dots scattered around the edges and the middle of the image (leave the very center a little emptier), white, pale gold and light pink-blue colors, bright cel-shaded style. Square 1024x1024, fully transparent background, no text, no characters.');
+
   const CARD = 'Background art for a player profile card in a kids\' fossil-digging adventure RPG, bright cel-shaded painterly style. Portrait 1024x1536, fills the whole image (no transparency), no text, no characters. Keep the center calm and a little darker at the bottom because a character, a name and numbers are placed on top.';
   const BG = {
     basic: 'Warm museum hall: wooden walls, a big dinosaur skeleton silhouette faintly in the back, soft lamp light.',
@@ -52,7 +77,7 @@ module.exports = (add, STYLE, STRETCH) => {
   const TT = {
     dig: 'a pickaxe stuck in a pile of dirt', revive: 'a fossil bone glowing with golden revival sparks', great: 'a big golden star with a check mark', perfect: 'a golden medal with a laurel wreath, perfectly round and shining', streak: 'three small flames in a row',
     fail: 'a cracked broken bone with a little sweat drop (funny, not sad)', special: 'a hand brush and a small drill crossed, with a sparkle', rare: 'a shining purple crystal gem', el_fire: 'a red-orange flame', el_leaf: 'a green fern leaf', el_water: 'a blue water drop with a little wave', el_none: 'a beige stone with an ammonite',
-    parts: 'a complete little dinosaur skeleton', area: 'a folded treasure map with a red X', battle: 'two crossed bone swords', level: 'a green up arrow with a small star', team: 'three small dinosaur heads side by side', gold: 'a stack of gold coins', login: 'a calendar page with a dinosaur footprint', time: 'an hourglass with sand', star: 'a rainbow star with sparkles',
+    parts: 'a complete little dinosaur skeleton', area: 'a folded treasure map with a red X', battle: 'two crossed bone swords', level: 'a green up arrow with a small star', team: 'three small dinosaur heads side by side', gold: 'a stack of gold coins', login: 'a calendar page with a dinosaur footprint', time: 'an hourglass with sand', star: 'a rainbow star with sparkles', gem: 'a big shining faceted gemstone with star glints',
   };
   for (const [id, v] of Object.entries(TT)) add(`icon/tt_${id}.png`, `${STYLE.icon} A small round emblem badge for a title category: ${v}.`);
 
