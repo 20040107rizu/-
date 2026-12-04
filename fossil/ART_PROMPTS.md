@@ -1,6 +1,6 @@
 # 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 319 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 327 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -1109,9 +1109,14 @@ Game item illustration: ONE big rock that a fossil is buried inside, made of mos
 Game item illustration: ONE big rock that a fossil is buried inside, made of mossy brown sandstone, seen straight from the front, a lumpy, uneven boulder with one bulging side, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
 ```
 
-### `rock/forest_inner.png`
+### `rock/forest_inner1.png`
 ```
-Seamless texture of the INSIDE of mossy brown sandstone: small round bumpy grains like a honeycomb, rougher and a bit darker than the rock surface, bright cel-shaded game style, medium value so the game can darken it for deeper layers. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+Seamless texture of the SHALLOW inside layer of mossy brown sandstone: small round bumpy grains like a honeycomb, a little rougher than the rock surface, medium-light value, bright cel-shaded game style. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+```
+
+### `rock/forest_inner2.png`
+```
+Seamless texture of the DEEP inside layer of mossy brown sandstone, right next to a buried fossil: denser, finer packed grains with a few tiny mineral crystals and thin cracks, a slightly different color tone from the shallow layer, medium value (the game darkens it more), bright cel-shaded game style. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
 ```
 
 ### `tile/forest_dug.png`
@@ -1149,9 +1154,14 @@ Game item illustration: ONE big rock that a fossil is buried inside, made of lay
 Game item illustration: ONE big rock that a fossil is buried inside, made of layered gray-beige coastal sedimentary rock, seen straight from the front, a lumpy, uneven boulder with one bulging side, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
 ```
 
-### `rock/coast_inner.png`
+### `rock/coast_inner1.png`
 ```
-Seamless texture of the INSIDE of layered gray-beige coastal sedimentary rock: small round bumpy grains like a honeycomb, rougher and a bit darker than the rock surface, bright cel-shaded game style, medium value so the game can darken it for deeper layers. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+Seamless texture of the SHALLOW inside layer of layered gray-beige coastal sedimentary rock: small round bumpy grains like a honeycomb, a little rougher than the rock surface, medium-light value, bright cel-shaded game style. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+```
+
+### `rock/coast_inner2.png`
+```
+Seamless texture of the DEEP inside layer of layered gray-beige coastal sedimentary rock, right next to a buried fossil: denser, finer packed grains with a few tiny mineral crystals and thin cracks, a slightly different color tone from the shallow layer, medium value (the game darkens it more), bright cel-shaded game style. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
 ```
 
 ### `tile/coast_dug.png`
@@ -1189,9 +1199,14 @@ Game item illustration: ONE big rock that a fossil is buried inside, made of dar
 Game item illustration: ONE big rock that a fossil is buried inside, made of dark reddish volcanic rock with tiny glowing specks, seen straight from the front, a lumpy, uneven boulder with one bulging side, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
 ```
 
-### `rock/volcano_inner.png`
+### `rock/volcano_inner1.png`
 ```
-Seamless texture of the INSIDE of dark reddish volcanic rock with tiny glowing specks: small round bumpy grains like a honeycomb, rougher and a bit darker than the rock surface, bright cel-shaded game style, medium value so the game can darken it for deeper layers. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+Seamless texture of the SHALLOW inside layer of dark reddish volcanic rock with tiny glowing specks: small round bumpy grains like a honeycomb, a little rougher than the rock surface, medium-light value, bright cel-shaded game style. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+```
+
+### `rock/volcano_inner2.png`
+```
+Seamless texture of the DEEP inside layer of dark reddish volcanic rock with tiny glowing specks, right next to a buried fossil: denser, finer packed grains with a few tiny mineral crystals and thin cracks, a slightly different color tone from the shallow layer, medium value (the game darkens it more), bright cel-shaded game style. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
 ```
 
 ### `tile/volcano_dug.png`
@@ -1229,9 +1244,14 @@ Game item illustration: ONE big rock that a fossil is buried inside, made of fro
 Game item illustration: ONE big rock that a fossil is buried inside, made of frozen gray permafrost rock with ice crystals, seen straight from the front, a lumpy, uneven boulder with one bulging side, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
 ```
 
-### `rock/glacier_inner.png`
+### `rock/glacier_inner1.png`
 ```
-Seamless texture of the INSIDE of frozen gray permafrost rock with ice crystals: small round bumpy grains like a honeycomb, rougher and a bit darker than the rock surface, bright cel-shaded game style, medium value so the game can darken it for deeper layers. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+Seamless texture of the SHALLOW inside layer of frozen gray permafrost rock with ice crystals: small round bumpy grains like a honeycomb, a little rougher than the rock surface, medium-light value, bright cel-shaded game style. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+```
+
+### `rock/glacier_inner2.png`
+```
+Seamless texture of the DEEP inside layer of frozen gray permafrost rock with ice crystals, right next to a buried fossil: denser, finer packed grains with a few tiny mineral crystals and thin cracks, a slightly different color tone from the shallow layer, medium value (the game darkens it more), bright cel-shaded game style. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
 ```
 
 ### `tile/glacier_dug.png`
@@ -1242,6 +1262,26 @@ Top-down game map tile, seen straight from above, seamless and tileable on all f
 ### `bg/glacier.png`
 ```
 Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: a sparkling glacier valley with blue ice walls, snow, northern lights in the sky and a dig site in the foreground.
+```
+
+### `rock/legend_1.png`
+```
+Game item illustration: ONE big special rock that a legendary fossil is buried inside: a rare, mysterious rock: dark blue-violet stone with shining golden veins and a few glowing crystal clusters, seen straight from the front, a wide, roughly oval lump, wider than tall (about 4:3), big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading, a faint magical glow around it. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/legend_2.png`
+```
+Game item illustration: ONE big special rock that a legendary fossil is buried inside: a rare, mysterious rock: dark blue-violet stone with shining golden veins and a few glowing crystal clusters, seen straight from the front, a chunky, lumpy boulder with a few crystal points sticking out of the top, wider than tall (about 4:3), big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading, a faint magical glow around it. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/legend_inner1.png`
+```
+Seamless texture of the SHALLOW inside layer of a rare, mysterious rock: dark blue-violet stone with shining golden veins and a few glowing crystal clusters: blue-violet bumpy grains like a honeycomb with tiny gold specks, bright cel-shaded game style, medium-light value. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+```
+
+### `rock/legend_inner2.png`
+```
+Seamless texture of the DEEP inside layer of a rare, mysterious rock: dark blue-violet stone with shining golden veins and a few glowing crystal clusters: dense dark violet grains with many small glowing crystal bits and gold threads, medium value, bright cel-shaded game style. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
 ```
 
 ### `bg/title.png`

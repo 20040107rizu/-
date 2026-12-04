@@ -10,8 +10,9 @@
     const keys = ['ui/logo', 'bg/title', 'bg/museum', 'chara/player', 'chara/rival', 'chara/rival2', 'chara/shopkeeper', 'chara/professor', 'chara/helper',
       'icon/hammer', 'icon/drill', 'icon/radar', 'icon/gold', 'icon/rock'];
     for (const s of DATA.SPECIES) keys.push('creature/' + s.id, 'fossil/' + s.id); // 化石は1体1枚（768×768 に4つの部位）
-    for (const a of DATA.AREAS) keys.push(`tile/${a.id}_ground`, `tile/${a.id}_block`, `tile/${a.id}_dug`, `rock/${a.id}_1`, `rock/${a.id}_2`, `rock/${a.id}_3`, `rock/${a.id}_inner`, `bg/${a.id}`, `chara/boss_${a.id}`);
+    for (const a of DATA.AREAS) keys.push(`tile/${a.id}_ground`, `tile/${a.id}_block`, `tile/${a.id}_dug`, `rock/${a.id}_1`, `rock/${a.id}_2`, `rock/${a.id}_3`, `rock/${a.id}_inner1`, `rock/${a.id}_inner2`, `bg/${a.id}`, `chara/boss_${a.id}`);
     for (const [k] of DATA.UI_ART) keys.push(k);
+    keys.push('rock/legend_1', 'rock/legend_2', 'rock/legend_inner1', 'rock/legend_inner2'); // レジェンドの化石が入った特別な岩
     return keys;
   }
 

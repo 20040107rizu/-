@@ -51,7 +51,8 @@
   function innerTex(r, pal, k, maxK, area) {
     const [c, g] = cv(TW, TH);
     const t = 0.15 + 0.6 * (1 - (k - 1) / Math.max(1, maxK - 1)); // k=1(いちばん下)ほど暗い
-    const tex = artImg('rock/' + area + '_inner');
+    // 中の層：浅い層(inner1)と深い層(inner2)で模様がちがう。深いほど暗くする
+    const tex = artImg(`rock/${area}_inner${k <= 2 ? 2 : 1}`) || artImg(`rock/${area}_inner${k <= 2 ? 1 : 2}`);
     if (tex) { // ChatGPT の中の層の模様。深いほど暗くする
       for (let y = 0; y < TH; y += 170) for (let x = 0; x < TW; x += 170) g.drawImage(tex, x, y, 170, 170);
       g.fillStyle = `rgba(20,8,0,${(1 - t) * 0.7})`; g.fillRect(0, 0, TW, TH);
@@ -113,7 +114,9 @@
     for (let i = 0; i < 64; i++) { const a = i / 64 * 6.28, k = rad(a); const p = [TW / 2 + Math.cos(a) * TW * 0.47 * k, TH / 2 + Math.sin(a) * TH * 0.45 * k]; blobPts.push(p); i ? blob.lineTo(...p) : blob.moveTo(...p); }
     blob.closePath();
     // ChatGPT の岩のかたまり（rock/<エリア>_1〜3）があれば、その形と表面をそのまま使う
-    const lumps = [1, 2, 3].map(i => artImg(`rock/${area}_${i}`)).filter(Boolean);
+    // レジェンドの化石は特別な岩に入っている（絵があれば）
+    const rockSet = DATA.species(spId).rare >= 4 && (artImg('rock/legend_1') || artImg('rock/legend_2')) ? 'legend' : area;
+    const lumps = [1, 2, 3].map(i => artImg(`rock/${rockSet}_${i}`)).filter(Boolean);
     let lump = null, la = null;
     if (lumps.length) {
       lump = cv(TW, TH); drawFit(lump[1], lumps[Math.floor(r() * lumps.length)], TW * 0.01, TH * 0.01, TW * 0.98, TH * 0.98);
@@ -135,7 +138,7 @@
     const [rc, rg] = cv(TW, TH);
     const surf = lump ? lump[0] : surfaceTex(r, pal, area);
     const pat = c => { const p = rg.createPattern(c, 'repeat'); p.setTransform(new DOMMatrix([1 / SC, 0, 0, 1 / SC, 0, 0])); return p; };
-    const inner = [null]; for (let k = 1; k <= maxK; k++) inner.push(pat(innerTex(r, pal, k, maxK, area)));
+    const inner = [null]; for (let k = 1; k <= maxK; k++) inner.push(pat(innerTex(r, pal, k, maxK, rockSet)));
     const [dc, dg] = cv(TW, TH); // 傷のついた化石
     const time = TIME + up.time * 10;
     st = {
