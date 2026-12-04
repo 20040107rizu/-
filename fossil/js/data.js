@@ -283,7 +283,7 @@
   ];
 
   // 画面のデザイン部品。kind: button=のびるボタン / panel=のびる枠(中もぬる) / frame=のびる枠(中は透明)
-  //  icon=アイコン / center=まん中に置く絵 / bg=画面の背景（縦長）
+  //  icon=アイコン / center=まん中に置く絵 / bg=画面の背景（縦長） / text=文字の絵 / fx=エフェクト
   const UI_ART = [
     ['ui/btn_main', 'button', '大事なボタン（はじめる・発掘に行く・ターン終了・OK）'],
     ['ui/btn_sub', 'button', 'ふつうのボタン（もどる・なかま・図鑑など）'],
@@ -310,6 +310,30 @@
     ['icon/el_fire', 'icon', '属性: 火'], ['icon/el_leaf', 'icon', '属性: 草'], ['icon/el_water', 'icon', '属性: 水'], ['icon/el_none', 'icon', '属性: 無'],
     ['bg/areas', 'bg', 'エリアえらびの背景'], ['bg/clean', 'bg', 'クリーニングの背景'], ['bg/team', 'bg', 'なかま画面の背景'],
     ['bg/dex', 'bg', '図鑑の背景'], ['bg/shop', 'bg', 'ショップの背景'],
+    // ふやしたボタン
+    ['ui/btn_back', 'button', 'もどるボタン'],
+    ['ui/btn_danger', 'button', 'にげる・やめるボタン（赤）'],
+    // クリーニング画面
+    ['ui/clean_board', 'bg', 'クリーニングで岩をのせる台（岩のうしろ）'],
+    ['ui/clean_info', 'bg', 'クリーニングの上の画面（時間・進み具合）の板'],
+    ['ui/timer_plate', 'center', '残り秒数をのせる札（数字なし）'],
+    ['icon/bone_on', 'icon', '化石の状態メーター（元気）'], ['icon/bone_off', 'icon', '化石の状態メーター（欠けた）'],
+    ['ui/loupe', 'center', 'ルーペの枠（まん中は透明）'],
+    ['ui/count_3', 'text', 'カウントダウン 3'], ['ui/count_2', 'text', 'カウントダウン 2'], ['ui/count_1', 'text', 'カウントダウン 1'],
+    ['ui/result_great', 'text', '結果の文字「大成功!!」'], ['ui/result_good', 'text', '結果の文字「成功!」'],
+    ['ui/result_ok', 'text', '結果の文字「まあまあ」'], ['ui/result_bad', 'text', '結果の文字「しっぱい…」'],
+    ['fx/hammer_hit', 'fx', 'ハンマーで叩いた時の衝撃'], ['fx/dust', 'fx', 'けずった岩のかけら'],
+    ['fx/drill_cursor', 'fx', 'ドリルでけずる場所のしるし'], ['fx/crack', 'fx', '化石についた傷'],
+    // ふっかつ
+    ['bg/revive', 'bg', 'ふっかつした生き物のうしろの背景'], ['fx/revive_lines', 'fx', 'ふっかつ演出の集中線'],
+    ['ui/revive_banner', 'text', '「ふっかつ！」の文字'],
+    // 探索
+    ['fx/sparkle', 'fx', '化石のありかが光るキラキラ'], ['fx/radar_wave', 'fx', 'レーダーの波'],
+    // バトル
+    ['ui/hp_frame', 'button', 'HPバーの入れ物'], ['ui/hp_fill', 'button', 'HPバーの中身'],
+    ['fx/hit', 'fx', 'こうげきが当たった（無属性）'], ['fx/hit_fire', 'fx', '火のこうげきが当たった'],
+    ['fx/hit_leaf', 'fx', '草のこうげきが当たった'], ['fx/hit_water', 'fx', '水のこうげきが当たった'],
+    ['fx/heal', 'fx', '回復'], ['fx/guard', 'fx', 'ぼうぎょ'],
   ];
 
   const DATA = { ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, UI_ART };

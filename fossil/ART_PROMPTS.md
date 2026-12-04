@@ -1,6 +1,6 @@
-# ホネホネ発掘隊 — 絵の指示文（ChatGPT用）
+# 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 269 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 319 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -550,6 +550,16 @@ Game character illustration for a kids' fossil-digging adventure RPG, same art s
 Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. The cleaning helper mascot that sits next to the player and comments: a tiny round flying creature shaped like a fluffy cream-colored bone with small wings, big sparkly eyes, a little brush tucked on its back, cheerful face. Upper body / whole small body, front view.
 ```
 
+### `chara/rival2.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. Another grunt of the same comical gang of fossil thieves (same dark purple jumpsuit and bone-pattern cloth mask), but tall and skinny with a pickaxe and a big magnifying glass, goofy pose (kid-friendly, not scary).
+```
+
+### `chara/shopkeeper.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. The digging-tools shopkeeper: a friendly middle-aged woman with rolled-up sleeves, a canvas apron full of tools, a bandana, goggles on her forehead, holding a small drill, warm smile.
+```
+
 ### `chara/rival.png`
 ```
 Game character illustration for a kids' fossil-digging adventure RPG, same art style as the creatures: bold clean dark-brown outlines, bright cel shading, cute chibi proportions (about 2.5 heads tall). Full body, front-facing 3/4 view, standing. Square 1024x1024, fully transparent background, only this one character, no text. A grunt of a comical gang of fossil thieves: dark purple jumpsuit, a cloth mask with a white bone pattern, a sack on the back, holding a small shovel, sneaky but funny pose (kid-friendly, not scary).
@@ -1084,9 +1094,29 @@ Top-down game map tile, seen straight from above, seamless and tileable on all f
 Top-down game map tile, seen straight from above, seamless and tileable on all four edges, bright cel-shaded painterly style with clean shapes, no characters, no text, no perspective. Square 1024x1024, fills the whole image (no transparency). An obstacle tile of the "forest" area: a round dense bush/tree crown seen from above, filling the tile. Put the same ground as the walkable tile (soft grass with small clovers and a few tiny flowers) around its edges so it fits next to the ground tile.
 ```
 
-### `rock/forest.png`
+### `rock/forest_1.png`
 ```
-Seamless texture of mossy brown sandstone, as a solid block of rock that a fossil is buried in, seen straight from the front, bright cel-shaded game style, medium-light value so the game can darken it. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+Game item illustration: ONE big rock that a fossil is buried inside, made of mossy brown sandstone, seen straight from the front, a wide, roughly oval lump, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/forest_2.png`
+```
+Game item illustration: ONE big rock that a fossil is buried inside, made of mossy brown sandstone, seen straight from the front, a chunky, slightly squarish lump with a few flat faces, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/forest_3.png`
+```
+Game item illustration: ONE big rock that a fossil is buried inside, made of mossy brown sandstone, seen straight from the front, a lumpy, uneven boulder with one bulging side, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/forest_inner.png`
+```
+Seamless texture of the INSIDE of mossy brown sandstone: small round bumpy grains like a honeycomb, rougher and a bit darker than the rock surface, bright cel-shaded game style, medium value so the game can darken it for deeper layers. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+```
+
+### `tile/forest_dug.png`
+```
+Top-down game map tile, seen straight from above, seamless and tileable on all four edges, bright cel-shaded painterly style with clean shapes, no characters, no text, no perspective. Square 1024x1024, fills the whole image (no transparency). A freshly dug hole in the "forest" area ground (soft grass with small clovers and a few tiny flowers), seen from above: a round hole with loose dirt piled around it, in the middle of the tile, with the same ground as the walkable tile around it.
 ```
 
 ### `bg/forest.png`
@@ -1104,9 +1134,29 @@ Top-down game map tile, seen straight from above, seamless and tileable on all f
 Top-down game map tile, seen straight from above, seamless and tileable on all four edges, bright cel-shaded painterly style with clean shapes, no characters, no text, no perspective. Square 1024x1024, fills the whole image (no transparency). An obstacle tile of the "coast" area: a big blue-gray coastal boulder with a little seaweed, filling the tile. Put the same ground as the walkable tile (light beach sand with small shells and pebbles) around its edges so it fits next to the ground tile.
 ```
 
-### `rock/coast.png`
+### `rock/coast_1.png`
 ```
-Seamless texture of layered gray-beige coastal sedimentary rock, as a solid block of rock that a fossil is buried in, seen straight from the front, bright cel-shaded game style, medium-light value so the game can darken it. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+Game item illustration: ONE big rock that a fossil is buried inside, made of layered gray-beige coastal sedimentary rock, seen straight from the front, a wide, roughly oval lump, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/coast_2.png`
+```
+Game item illustration: ONE big rock that a fossil is buried inside, made of layered gray-beige coastal sedimentary rock, seen straight from the front, a chunky, slightly squarish lump with a few flat faces, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/coast_3.png`
+```
+Game item illustration: ONE big rock that a fossil is buried inside, made of layered gray-beige coastal sedimentary rock, seen straight from the front, a lumpy, uneven boulder with one bulging side, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/coast_inner.png`
+```
+Seamless texture of the INSIDE of layered gray-beige coastal sedimentary rock: small round bumpy grains like a honeycomb, rougher and a bit darker than the rock surface, bright cel-shaded game style, medium value so the game can darken it for deeper layers. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+```
+
+### `tile/coast_dug.png`
+```
+Top-down game map tile, seen straight from above, seamless and tileable on all four edges, bright cel-shaded painterly style with clean shapes, no characters, no text, no perspective. Square 1024x1024, fills the whole image (no transparency). A freshly dug hole in the "coast" area ground (light beach sand with small shells and pebbles), seen from above: a round hole with loose dirt piled around it, in the middle of the tile, with the same ground as the walkable tile around it.
 ```
 
 ### `bg/coast.png`
@@ -1124,9 +1174,29 @@ Top-down game map tile, seen straight from above, seamless and tileable on all f
 Top-down game map tile, seen straight from above, seamless and tileable on all four edges, bright cel-shaded painterly style with clean shapes, no characters, no text, no perspective. Square 1024x1024, fills the whole image (no transparency). An obstacle tile of the "volcano" area: a black jagged lava rock with faint orange glowing veins, filling the tile. Put the same ground as the walkable tile (dark volcanic ash ground with small glowing cracks) around its edges so it fits next to the ground tile.
 ```
 
-### `rock/volcano.png`
+### `rock/volcano_1.png`
 ```
-Seamless texture of dark reddish volcanic rock with tiny glowing specks, as a solid block of rock that a fossil is buried in, seen straight from the front, bright cel-shaded game style, medium-light value so the game can darken it. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+Game item illustration: ONE big rock that a fossil is buried inside, made of dark reddish volcanic rock with tiny glowing specks, seen straight from the front, a wide, roughly oval lump, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/volcano_2.png`
+```
+Game item illustration: ONE big rock that a fossil is buried inside, made of dark reddish volcanic rock with tiny glowing specks, seen straight from the front, a chunky, slightly squarish lump with a few flat faces, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/volcano_3.png`
+```
+Game item illustration: ONE big rock that a fossil is buried inside, made of dark reddish volcanic rock with tiny glowing specks, seen straight from the front, a lumpy, uneven boulder with one bulging side, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/volcano_inner.png`
+```
+Seamless texture of the INSIDE of dark reddish volcanic rock with tiny glowing specks: small round bumpy grains like a honeycomb, rougher and a bit darker than the rock surface, bright cel-shaded game style, medium value so the game can darken it for deeper layers. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+```
+
+### `tile/volcano_dug.png`
+```
+Top-down game map tile, seen straight from above, seamless and tileable on all four edges, bright cel-shaded painterly style with clean shapes, no characters, no text, no perspective. Square 1024x1024, fills the whole image (no transparency). A freshly dug hole in the "volcano" area ground (dark volcanic ash ground with small glowing cracks), seen from above: a round hole with loose dirt piled around it, in the middle of the tile, with the same ground as the walkable tile around it.
 ```
 
 ### `bg/volcano.png`
@@ -1144,9 +1214,29 @@ Top-down game map tile, seen straight from above, seamless and tileable on all f
 Top-down game map tile, seen straight from above, seamless and tileable on all four edges, bright cel-shaded painterly style with clean shapes, no characters, no text, no perspective. Square 1024x1024, fills the whole image (no transparency). An obstacle tile of the "glacier" area: a big chunk of clear blue ice, filling the tile. Put the same ground as the walkable tile (packed snow with light blue shadows and small ice sparkles) around its edges so it fits next to the ground tile.
 ```
 
-### `rock/glacier.png`
+### `rock/glacier_1.png`
 ```
-Seamless texture of frozen gray permafrost rock with ice crystals, as a solid block of rock that a fossil is buried in, seen straight from the front, bright cel-shaded game style, medium-light value so the game can darken it. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+Game item illustration: ONE big rock that a fossil is buried inside, made of frozen gray permafrost rock with ice crystals, seen straight from the front, a wide, roughly oval lump, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/glacier_2.png`
+```
+Game item illustration: ONE big rock that a fossil is buried inside, made of frozen gray permafrost rock with ice crystals, seen straight from the front, a chunky, slightly squarish lump with a few flat faces, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/glacier_3.png`
+```
+Game item illustration: ONE big rock that a fossil is buried inside, made of frozen gray permafrost rock with ice crystals, seen straight from the front, a lumpy, uneven boulder with one bulging side, wider than tall (about 4:3), with big flat cracked faces, soft highlights on the upper left and darker edges, bold clean dark-brown outline, bright cel shading. NO fossil or bones visible. Fill most of the image. Wide image 1536x1024, fully transparent background, no text, no ground, no shadow.
+```
+
+### `rock/glacier_inner.png`
+```
+Seamless texture of the INSIDE of frozen gray permafrost rock with ice crystals: small round bumpy grains like a honeycomb, rougher and a bit darker than the rock surface, bright cel-shaded game style, medium value so the game can darken it for deeper layers. Seamless and tileable, no objects, no fossils, no text. Square 1024x1024, fills the whole image.
+```
+
+### `tile/glacier_dug.png`
+```
+Top-down game map tile, seen straight from above, seamless and tileable on all four edges, bright cel-shaded painterly style with clean shapes, no characters, no text, no perspective. Square 1024x1024, fills the whole image (no transparency). A freshly dug hole in the "glacier" area ground (packed snow with light blue shadows and small ice sparkles), seen from above: a round hole with loose dirt piled around it, in the middle of the tile, with the same ground as the walkable tile around it.
 ```
 
 ### `bg/glacier.png`
@@ -1189,7 +1279,12 @@ Background illustration for a kids' fossil-digging adventure RPG, bright cel-sha
 Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: A small digging-tools shop: hammers, drills, helmets and radars on wooden shelves, a counter, warm and welcoming.
 ```
 
-## 6. ボタン・枠（画面のデザイン）
+### `bg/revive.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. A dramatic golden-yellow radiant background for a creature reveal: soft sunburst rays from the center, glowing light, a few sparkles; plain enough that a creature can stand in the middle.
+```
+
+## 6. ボタン・枠・バー（画面のデザイン）
 
 ### `ui/btn_sub.png`
 ```
@@ -1266,12 +1361,166 @@ Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's exca
 Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A round medal badge with a ribbon-free gold rim and a plain flat center (a letter will be written on it by the game). Square 1024x1024, fully transparent background.
 ```
 
-## 7. タイトル・アイコン
+### `ui/burst.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A celebration banner shape: a big wide starburst with many sharp points, cream-to-gold gradient inside with a thick dark-brown outline, a little sparkle; the center is plain because big result text is written on it by the game. Wide image 1536x1024, fully transparent background.
+```
+
+### `ui/btn_back.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A back button: a wide rounded-rectangle plate of light sandstone with a lighter top edge, a darker bottom lip and a small rope detail on the left edge. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Wide image 1536x1024 with the button filling it (about 3:1 shape centered, transparent around it).
+```
+
+### `ui/btn_danger.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A warning button (run away / quit): a wide rounded-rectangle plate, brick red with a lighter top edge, a darker bottom lip and small dark iron rivets. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Wide image 1536x1024 with the button filling it (about 3:1 shape centered, transparent around it).
+```
+
+### `ui/clean_board.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A fossil cleaning work board seen straight from the front, filling the whole image: a flat slate-blue work mat with a faint measuring grid and ruler marks along the edges, a few small brushes and chisel marks at the borders. The middle must be calm and plain because a rock is placed there. Wide image 1536x1024, fills the whole image (no transparency).
+```
+
+### `ui/clean_info.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. The background board of a status screen for fossil cleaning, filling the whole image: a light cream-gray panel inside a wooden frame with brass corners. Leave a plain margin about 1/8 of the height all around inside the frame (a timer bar runs there) and a plain light window in the middle (a gauge is drawn there). Wide image 1536x768 (2:1), fills the whole image.
+```
+
+### `ui/timer_plate.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A small plate for a countdown timer: a rounded rectangle of light sandstone with brass rivets and a small stopwatch ornament on top; the center is plain because the game writes the numbers on it. Wide image 1536x1024, the plate centered, transparent around it.
+```
+
+### `ui/loupe.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A round magnifying-glass frame seen from the front: a thick brass ring with a small handle pointing to the lower right. The INSIDE OF THE RING MUST BE FULLY TRANSPARENT (no glass color). The ring fills about 80% of the image. Square 1024x1024, fully transparent background.
+```
+
+### `ui/hp_frame.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. An empty HP bar holder: a long thin rounded bar frame of dark wood with brass ends, the inside dark and empty. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Wide image 1536x1024 with a long thin bar (about 8:1) centered, transparent around it.
+```
+
+### `ui/hp_fill.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. The filling of an HP bar: a long thin rounded bar of bright fresh green with a light glossy stripe on top. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. Wide image 1536x1024 with a long thin bar (about 8:1) centered, transparent around it.
+```
+
+## 7. 文字（タイトル・カウント・結果・ふっかつ）
 
 ### `ui/logo.png`
 ```
-Game title logo that says "ホネホネ発掘隊" in big, chunky, rounded Japanese letters, warm ivory and orange colors with a thick dark-brown outline, decorated with a small bone and a pickaxe, playful adventure feel. Wide logo on a fully transparent background, 1536x1024. Only the logo, nothing else. (If the Japanese letters come out wrong, make it again; the letters must be exactly ホネホネ発掘隊.)
+Game title logo that says "化石発掘隊" in big, chunky, rounded Japanese letters, warm ivory and orange colors with a thick dark-brown outline, decorated with a small bone and a pickaxe, playful adventure feel. Wide logo on a fully transparent background, 1536x1024. Only the logo, nothing else. (If the Japanese letters come out wrong, make it again; the letters must be exactly 化石発掘隊.)
 ```
+
+### `ui/count_3.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, playful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The number "3", red-orange. Square 1024x1024.
+```
+
+### `ui/count_2.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, playful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The number "2", yellow. Square 1024x1024.
+```
+
+### `ui/count_1.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, playful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The number "1", green. Square 1024x1024.
+```
+
+### `ui/result_great.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, playful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The Japanese words "大成功!!" in shining gold-orange letters, with small sparkles. Wide image 1536x1024.
+```
+
+### `ui/result_good.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, playful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The Japanese words "成功!" in warm orange letters. Wide image 1536x1024.
+```
+
+### `ui/result_ok.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, playful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The Japanese word "まあまあ" in calm sky-blue letters. Wide image 1536x1024.
+```
+
+### `ui/result_bad.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, playful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The Japanese word "しっぱい…" in gray-purple letters, a little droopy. Wide image 1536x1024.
+```
+
+### `ui/revive_banner.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, playful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The Japanese word "ふっかつ！" in bold red-orange letters slanting forward with speed, white inner outline, a few sparkles. Wide image 1536x1024.
+```
+
+## 8. エフェクト
+
+### `fx/hammer_hit.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A hammer impact: a white-and-pale-yellow round shock ring with short sharp spikes and a few small rock chips flying outward; the center is empty.
+```
+
+### `fx/dust.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. ONE small rock chip / dust grain, tan-orange, chunky with a tiny highlight.
+```
+
+### `fx/drill_cursor.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A targeting mark for a drill: a thin red crosshair through a thin white circle with small tick marks; the center is clear.
+```
+
+### `fx/crack.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A small crack mark on bone: a dark-brown jagged crack line with a few tiny chips, no background.
+```
+
+### `fx/revive_lines.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. Anime speed lines for a dramatic appearance: white sharp rays radiating from the center toward the edges on a transparent background; the center area is empty.
+```
+
+### `fx/sparkle.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. ONE shiny golden four-point sparkle star.
+```
+
+### `fx/radar_wave.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A radar pulse: a thin glowing light-blue ring with a soft glow; the inside is empty.
+```
+
+### `fx/hit.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A hit effect: a white-yellow comic impact star burst with sharp points.
+```
+
+### `fx/hit_fire.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A fire attack hit effect: an orange-red burst of flames.
+```
+
+### `fx/hit_leaf.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A nature attack hit effect: a burst of sharp green leaves and vines.
+```
+
+### `fx/hit_water.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A water attack hit effect: a splash burst of blue water drops.
+```
+
+### `fx/heal.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A healing effect: soft green light with small plus marks and sparkles rising.
+```
+
+### `fx/guard.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A defense effect: a glowing translucent amber hexagon shield.
+```
+
+## 9. アイコン
 
 ### `icon/hammer.png`
 ```
@@ -1296,11 +1545,6 @@ Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy
 ### `icon/rock.png`
 ```
 Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A round brown rock with a hint of a fossil bone sticking out.
-```
-
-### `ui/burst.png`
-```
-Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A celebration banner shape: a big wide starburst with many sharp points, cream-to-gold gradient inside with a thick dark-brown outline, a little sparkle; the center is plain because big result text is written on it by the game. Wide image 1536x1024, fully transparent background.
 ```
 
 ### `icon/xray.png`
@@ -1376,5 +1620,15 @@ Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy
 ### `icon/el_none.png`
 ```
 Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A round element badge with a beige stone/rock symbol.
+```
+
+### `icon/bone_on.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A small bright cream-white bone, healthy and shiny.
+```
+
+### `icon/bone_off.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. The same small bone but broken in the middle, dull gray, cracked.
 ```
 

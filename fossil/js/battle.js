@@ -96,10 +96,12 @@
     return 1;
   }
 
-  async function hitFx(u, text, cls) {
+  async function hitFx(u, text, cls, fxKey) {
     const side = document.getElementById(u.side + 'Row');
     const c = side.querySelector(`.unit[data-idx="${posOf(u)}"]`);
     if (!c) return;
+    const fxi = fxKey && (Art.img(fxKey) || Art.img('fx/hit'));
+    if (fxi) { const e = Game.el('img', 'fxImg'); e.src = fxi.src; c.append(e); }
     const f = Game.el('div', 'pop ' + (cls || ''), text); c.append(f);
     c.classList.add(cls === 'heal' ? 'glow' : 'shake');
     await Game.sleep(450);
@@ -129,7 +131,7 @@
         if (em > 1) notes.push('こうかばつぐん！'); else if (em < 1) notes.push('いまひとつ…');
         if (crit) notes.push('きゅうしょに当たった！');
         render();
-        fx.push(hitFx(t, d, em > 1 ? 'big' : ''));
+        fx.push(hitFx(t, d, em > 1 ? 'big' : '', el === 'none' ? 'fx/hit' : 'fx/hit_' + el));
       }
       await Promise.all(fx);
       if (notes.length) { log([...new Set(notes)].join(' ')); await Game.sleep(500); }
@@ -137,10 +139,10 @@
       const targets = m.all ? B[side].filter(alive) : [target];
       Sfx.play('heal');
       const fx = [];
-      for (const t of targets) { const h = Math.round(m.pow * (0.6 + user.lv * 0.05) * (m.all ? 0.8 : 1) + t.max * 0.08); t.hp = Math.min(t.max, t.hp + h); render(); fx.push(hitFx(t, '+' + h, 'heal')); }
+      for (const t of targets) { const h = Math.round(m.pow * (0.6 + user.lv * 0.05) * (m.all ? 0.8 : 1) + t.max * 0.08); t.hp = Math.min(t.max, t.hp + h); render(); fx.push(hitFx(t, '+' + h, 'heal', 'fx/heal')); }
       await Promise.all(fx);
     } else if (m.kind === 'guard') {
-      user.guard = true; Sfx.play('heal'); render(); await hitFx(user, 'ぼうぎょ', 'heal');
+      user.guard = true; Sfx.play('heal'); render(); await hitFx(user, 'ぼうぎょ', 'heal', 'fx/guard');
     } else if (m.kind === 'burn') {
       target.burn = 3; Sfx.play('hit'); render(); await hitFx(target, 'やけど', '');
     } else if (m.kind === 'stun') {

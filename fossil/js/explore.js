@@ -34,7 +34,7 @@
     const take = () => { for (let k = 0; k < 200; k++) { const i = free[Math.floor(r() * free.length)]; if (!used.has(i)) { used.add(i); return i; } } return null; };
     const spots = [];
     for (let k = 0; k < 6; k++) { const i = take(); if (i != null) spots.push({ i, sp: pickWeighted(area.table, r), part: pickWeighted([['head', 4], ['body', 2], ['tail', 2], ['legs', 2]], r) }); }
-    const npcs = area.rivals.map((rv, k) => ({ i: take(), rival: rv, key: 'chara/rival', k }));
+    const npcs = area.rivals.map((rv, k) => ({ i: take(), rival: rv, key: k % 2 && Art.img('chara/rival2') ? 'chara/rival2' : 'chara/rival', k }));
     if (!Game.S.cleared[area.id]) npcs.push({ i: 1 * W + 4, rival: area.boss, key: 'chara/boss_' + area.id, boss: true });
     return { block, spots, npcs: npcs.filter(n => n.i != null) };
   }
@@ -42,7 +42,7 @@
   function start(areaId) {
     const area = DATA.AREAS.find(a => a.id === areaId);
     const m = gen(area);
-    st = { area, ...m, px: 4, py: H - 2, dx: 4, dy: H - 2, path: [], busy: false, ping: 0, sig: 0, last: performance.now() };
+    st = { area, ...m, px: 4, py: H - 2, dx: 4, dy: H - 2, path: [], dug: [], busy: false, ping: 0, sig: 0, last: performance.now() };
     document.getElementById('exploreName').textContent = area.name;
     const bg = Art.img('bg/' + area.id);
     document.getElementById('explore').style.backgroundImage = bg ? `linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url(${bg.src})` : '';
@@ -122,7 +122,7 @@
     const n = nearest();
     if (!n || n.d !== 0) { Game.toast('ここには なにもないみたい…'); Sfx.play('bad'); return; }
     st.busy = true;
-    st.spots = st.spots.filter(s => s !== n.s);
+    st.spots = st.spots.filter(s => s !== n.s); st.dug.push(n.s.i);
     Sfx.play('found');
     Game.toast('化石の入った岩を 見つけた！');
     setTimeout(() => Clean.start(n.s.sp, n.s.part, st.area.id, () => { Game.show('explore'); st.busy = false; updateSignal(); }), 700);
@@ -182,12 +182,17 @@
         else { ctx.fillStyle = a.block; ctx.beginPath(); ctx.roundRect(X + 2, Y + 2, ts - 4, ts - 4, ts * 0.25); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.beginPath(); ctx.arc(X + ts * 0.35, Y + ts * 0.35, ts * 0.15, 0, 7); ctx.fill(); }
       }
     }
+    // 掘ったあと
+    const dugImg = Art.img(`tile/${a.id}_dug`);
+    for (const i of st.dug) { const X = (i % W) * ts, Y = Math.floor(i / W) * ts; if (dugImg) ctx.drawImage(dugImg, X, Y, ts, ts); else { ctx.fillStyle = 'rgba(60,30,10,0.45)'; ctx.beginPath(); ctx.ellipse(X + ts / 2, Y + ts * 0.6, ts * 0.35, ts * 0.22, 0, 0, 7); ctx.fill(); } }
     // スタートの出口
     ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(4 * ts + 4, (H - 1) * ts, ts - 8, ts * 0.3);
     // 掘った所のヒント（強いはんのうの時、足もとがきらきら）
     if (st.sig === 4) {
       const t = now / 200;
-      for (let k = 0; k < 4; k++) { ctx.fillStyle = `rgba(255,240,150,${0.5 + 0.5 * Math.sin(t + k)})`; ctx.beginPath(); ctx.arc(st.dx * ts + ts / 2 + Math.cos(t + k * 1.6) * ts * 0.35, st.dy * ts + ts / 2 + Math.sin(t + k * 1.6) * ts * 0.35, 3, 0, 7); ctx.fill(); }
+      const sp = Art.img('fx/sparkle');
+      if (sp) for (let k = 0; k < 4; k++) { const s2 = ts * (0.25 + 0.12 * Math.sin(t + k)); ctx.drawImage(sp, st.dx * ts + ts / 2 + Math.cos(t + k * 1.6) * ts * 0.35 - s2 / 2, st.dy * ts + ts / 2 + Math.sin(t + k * 1.6) * ts * 0.35 - s2 / 2, s2, s2); }
+      else for (let k = 0; k < 4; k++) { ctx.fillStyle = `rgba(255,240,150,${0.5 + 0.5 * Math.sin(t + k)})`; ctx.beginPath(); ctx.arc(st.dx * ts + ts / 2 + Math.cos(t + k * 1.6) * ts * 0.35, st.dy * ts + ts / 2 + Math.sin(t + k * 1.6) * ts * 0.35, 3, 0, 7); ctx.fill(); }
     }
     for (const n of st.npcs) {
       const im = charaImg(n.key, n.boss ? '#7a2a8a' : '#5a5a7a');
@@ -199,7 +204,9 @@
     if (st.sig > 0 && st.sig < 4) {
       const t = (now % 1200) / 1200;
       ctx.strokeStyle = ['', 'rgba(120,200,255,', 'rgba(255,220,90,', 'rgba(255,110,80,'][st.sig] + (1 - t) + ')';
-      ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(st.dx * ts + ts / 2, st.dy * ts + ts / 2, ts * (0.4 + t * st.sig * 0.8), 0, 7); ctx.stroke();
+      const wv = Art.img('fx/radar_wave'), R = ts * (0.4 + t * st.sig * 0.8);
+      if (wv) { ctx.globalAlpha = 1 - t; ctx.drawImage(wv, st.dx * ts + ts / 2 - R, st.dy * ts + ts / 2 - R, R * 2, R * 2); ctx.globalAlpha = 1; }
+      else { ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(st.dx * ts + ts / 2, st.dy * ts + ts / 2, R, 0, 7); ctx.stroke(); }
     }
     const pim = charaImg('chara/player', '#e8892a');
     const ps = ts * 1.4;

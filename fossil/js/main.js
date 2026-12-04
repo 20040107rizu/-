@@ -20,7 +20,7 @@
   async function intro() {
     Game.show('museum'); renderMuseum();
     await Game.talk([
-      'ようこそ、ホネホネ博物館へ！ わしは館長のドクター・ルーペじゃ。',
+      'ようこそ、化石博物館へ！ わしは館長のドクター・ルーペじゃ。',
       'この島の地面には、大昔の生き物の化石が たくさんねむっておる。',
       '化石を掘り出して、岩をきれいにけずると…わしの機械で ふっかつさせられるのじゃ！',
       'ところが さいきん「ホネドロ団」という悪いやつらが、化石をぬすんでおってな…',
@@ -116,6 +116,8 @@
 
   function shop() {
     const S = Game.S, box = $('shopList'); box.innerHTML = '';
+    const keeper = Art.img('chara/shopkeeper');
+    if (keeper) { const k = Game.el('div', 'shopKeeper', `<img src="${keeper.src}" alt=""><p>いらっしゃい！ 発掘の道具なら おまかせだよ。</p>`); box.append(k); }
     $('shopGold').textContent = S.gold;
     const owned = { drill2: S.up.drill >= 2, hammer2: S.up.hammer >= 2, time: S.up.time >= 2, radar2: S.up.radar >= 2 };
     for (const it of DATA.SHOP) {

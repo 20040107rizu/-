@@ -17,8 +17,8 @@ const ART = path.join(__dirname, '..', 'art');
 const DATA = require('../js/data.js');
 // デザイン部品は種類で決める（ui-art.css の切る位置と合わせる）
 const UI_KIND = Object.fromEntries(DATA.UI_ART.map(([k, kind]) => [k, kind]));
-const KIND_RULE = { button: [[384, 144], 'stretch'], panel: [[512, 512], 'stretch'], frame: [[512, 512], 'stretch'], icon: [128, 'center'], bg: [1080, 'keep'] };
-const CENTER_SIZE = { 'ui/btn_dig': 256, 'ui/dpad_arrow': 128, 'ui/result_rays': 512, 'ui/badge': 128 };
+const KIND_RULE = { button: [[384, 144], 'stretch'], panel: [[512, 512], 'stretch'], frame: [[512, 512], 'stretch'], icon: [128, 'center'], bg: [1080, 'keep'], text: [768, 'center'], fx: [256, 'center'] };
+const CENTER_SIZE = { 'ui/btn_dig': 256, 'ui/dpad_arrow': 128, 'ui/result_rays': 512, 'ui/badge': 128, 'ui/loupe': 256, 'ui/timer_plate': 256, 'fx/revive_lines': 1024 };
 const RULES = {
   creature: [512, 'feet'], chara: [256, 'feet'], fossil: [384, 'center'], icon: [128, 'center'],
   tile: [128, 'tile'], rock: [512, 'tile'], bg: [1080, 'keep'], ui: [800, 'keep'],
@@ -58,7 +58,8 @@ async function place(buf, size, mode, rel) {
     if (only.length && !only.some(o => rel.startsWith(o))) continue;
     const top = rel.split('/')[0], key = rel.replace(/\.(png|webp|jpe?g)$/i, '');
     const kind = UI_KIND[key];
-    const rule = CENTER_SIZE[key] ? [CENTER_SIZE[key], 'center'] : kind ? KIND_RULE[kind === 'center' ? 'icon' : kind] : RULES[top];
+    // 岩のかたまり（rock/<エリア>_1〜3）は形を使うので、まん中に置く。rock/<エリア>_inner は中の層の模様
+    const rule = /^rock\/[a-z]+_\d$/.test(key) ? [768, 'center'] : CENTER_SIZE[key] ? [CENTER_SIZE[key], 'center'] : kind ? KIND_RULE[kind === 'center' ? 'icon' : kind] : RULES[top];
     if (!rule) { console.log('? しらないフォルダ', rel); continue; }
     const [size, mode] = rule;
     const src = fs.readFileSync(path.join(SRC, rel));
