@@ -317,13 +317,11 @@
   }
 
   // ルーペ：指でかくれて見えないので、削っている所を大きくして台のすみに出す
-  const LOUPE_R = 54, LOUPE_ZOOM = 2.3;
+  const LOUPE_R = 54, LOUPE_ZOOM = 1.6;
   function drawLoupe(ctx, x, y) {
     const sr = LOUPE_R / LOUPE_ZOOM;
-    // 台の左上に固定。左上を削っている時だけ右上に移る（削る所がかくれないように）
-    const M = LOUPE_R + 8;
-    let lx = M, ly = M;
-    if (x < M * 2 + 20 && y < M * 2 + 20) lx = TW - M;
+    // 台の右上に固定（どこを削っても動かない）
+    const lx = TW - LOUPE_R - 8, ly = LOUPE_R + 8;
     ctx.save();
     ctx.beginPath(); ctx.arc(lx, ly + 3, LOUPE_R + 4, 0, 7); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill(); // かげ
     ctx.beginPath(); ctx.arc(lx, ly, LOUPE_R, 0, 7); ctx.clip();
