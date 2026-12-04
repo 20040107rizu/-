@@ -81,15 +81,18 @@ async function place(buf, size, mode, rel) {
         }
         comps.push(((sx / n) >= W / 2 ? 1 : 0) + ((sy / n) >= H / 2 ? 2 : 0));
       }
-      const quads = { head: 0, body: 1, tail: 2, legs: 3 };
+      // 4つを 384×384 ずつ、768×768 の1枚にならべなおす（左上=頭・右上=胴・左下=しっぽ・右下=足）。ゲームが切って使う
+      const quads = { head: 0, body: 1, tail: 2, legs: 3 }, cellsOut = [];
       for (const [part, qi] of Object.entries(quads)) {
         const buf = Buffer.from(data);
         for (let s = 0; s < W * H; s++) if (lab[s] === -1 || comps[lab[s]] !== qi) buf[s * 4 + 3] = 0;
         const piece = await sharp(buf, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
-        const dest = path.join(ART, 'fossil', `${sheet[1]}_${part}.png`);
-        fs.mkdirSync(path.dirname(dest), { recursive: true });
-        fs.writeFileSync(dest, await place(piece, 384, 'center', rel + ' ' + part));
+        cellsOut.push({ input: await place(piece, 384, 'center', rel + ' ' + part), left: (qi % 2) * 384, top: (qi >> 1) * 384 });
       }
+      const dest = path.join(ART, 'fossil', `${sheet[1]}.png`);
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, await sharp({ create: { width: 768, height: 768, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite(cellsOut).png({ compressionLevel: 9, palette: true, quality: 92, effort: 8 }).toBuffer());
+      for (const part of Object.keys(quads)) { const old = path.join(ART, 'fossil', `${sheet[1]}_${part}.png`); if (fs.existsSync(old)) fs.unlinkSync(old); } // 前の形式の絵
       n++;
       continue;
     }

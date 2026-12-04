@@ -295,7 +295,7 @@ groups.forEach(([title, list], i) => {
   for (const o of list) html += `<div class="p" data-f="${o.file}" data-g="${i}"><div class="row"><code>${o.file}</code><span class="st"></span><label><input type="checkbox">作った</label><button data-copy="${esc(o.prompt)}">コピー</button></div><pre>${esc(o.prompt)}</pre></div>\n`;
 });
 let imported = [];
-try { imported = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'art', 'list.json'), 'utf8')).map(k => k.replace(/^fossil\/([a-z0-9]+)_(head|body|tail|legs)$/, 'fossil/$1') + '.png'); } catch (e) {}
+try { imported = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'art', 'list.json'), 'utf8')).map(k => k + '.png'); } catch (e) {}
 imported = [...new Set(imported)];
 html += `</main><script>
 const IMPORTED=${JSON.stringify(imported)};

@@ -9,7 +9,7 @@
   function allKeys() {
     const keys = ['ui/logo', 'bg/title', 'bg/museum', 'chara/player', 'chara/rival', 'chara/rival2', 'chara/shopkeeper', 'chara/professor', 'chara/helper',
       'icon/hammer', 'icon/drill', 'icon/radar', 'icon/gold', 'icon/rock'];
-    for (const s of DATA.SPECIES) { keys.push('creature/' + s.id); for (const p of DATA.PART_ORDER) keys.push(`fossil/${s.id}_${p}`); }
+    for (const s of DATA.SPECIES) keys.push('creature/' + s.id, 'fossil/' + s.id); // 化石は1体1枚（768×768 に4つの部位）
     for (const a of DATA.AREAS) keys.push(`tile/${a.id}_ground`, `tile/${a.id}_block`, `tile/${a.id}_dug`, `rock/${a.id}_1`, `rock/${a.id}_2`, `rock/${a.id}_3`, `rock/${a.id}_inner`, `bg/${a.id}`, `chara/boss_${a.id}`);
     for (const [k] of DATA.UI_ART) keys.push(k);
     return keys;
@@ -149,8 +149,11 @@
 
   function fossilCanvas(id, part, S) {
     const c = canvas(S); const g = c.getContext('2d');
-    const im = img(`fossil/${id}_${part}`);
-    if (im) { const k = Math.min(S * 0.86 / im.width, S * 0.86 / im.height); g.drawImage(im, (S - im.width * k) / 2, (S - im.height * k) / 2, im.width * k, im.height * k); }
+    const im = img(`fossil/${id}`);
+    if (im) { // 左上=頭・右上=胴・左下=しっぽ・右下=足 のマスを切り出す
+      const q = DATA.PART_ORDER.indexOf(part), cw = im.width / 2, ch = im.height / 2, k = S * 0.86 / Math.max(cw, ch);
+      g.drawImage(im, (q % 2) * cw, (q >> 1) * ch, cw, ch, (S - cw * k) / 2, (S - ch * k) / 2, cw * k, ch * k);
+    }
     else drawFossil(g, DATA.species(id), part, S);
     return c;
   }
