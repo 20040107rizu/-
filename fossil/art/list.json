@@ -1,3 +1,8 @@
 [
- "chara/player"
+ "chara/player",
+ "creature/flarex",
+ "fossil/flarex_body",
+ "fossil/flarex_head",
+ "fossil/flarex_legs",
+ "fossil/flarex_tail"
 ]
