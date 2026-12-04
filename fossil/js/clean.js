@@ -316,14 +316,14 @@
     if (st.phase === 'result') drawBanner(ctx);
   }
 
-  // ルーペ：指でかくれて見えないので、削っている所を大きくして指の上に出す
-  const LOUPE_R = 54, LOUPE_ZOOM = 2.3, LOUPE_OFF = 90;
+  // ルーペ：指でかくれて見えないので、削っている所を大きくして台のすみに出す
+  const LOUPE_R = 54, LOUPE_ZOOM = 2.3;
   function drawLoupe(ctx, x, y) {
     const sr = LOUPE_R / LOUPE_ZOOM;
-    // ふつうは指の上。上が足りない時は、指と反対の横に出す
-    let lx = x, ly = y - LOUPE_OFF;
-    if (ly - LOUPE_R < 2) { ly = Math.max(LOUPE_R + 2, y); lx = x > TW / 2 ? x - LOUPE_OFF : x + LOUPE_OFF; }
-    lx = Math.max(LOUPE_R + 2, Math.min(TW - LOUPE_R - 2, lx));
+    // 台の左上に固定。左上を削っている時だけ右上に移る（削る所がかくれないように）
+    const M = LOUPE_R + 8;
+    let lx = M, ly = M;
+    if (x < M * 2 + 20 && y < M * 2 + 20) lx = TW - M;
     ctx.save();
     ctx.beginPath(); ctx.arc(lx, ly + 3, LOUPE_R + 4, 0, 7); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill(); // かげ
     ctx.beginPath(); ctx.arc(lx, ly, LOUPE_R, 0, 7); ctx.clip();
