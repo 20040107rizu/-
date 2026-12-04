@@ -18,8 +18,13 @@
   async function load() {
     // art/list.json（tools/import-art.js が作る）にある絵だけ読む。読めなければ全部ためす
     let keys = allKeys();
-    try { const r = await fetch('art/list.json', { cache: 'no-cache' }); if (r.ok) { const have = new Set(await r.json()); keys = keys.filter(k => have.has(k)); } } catch (e) {}
-    return Promise.all(keys.map(k => new Promise(res => {
+    try { const r = await fetch('art/list.json', { cache: 'no-cache' }); if (r.ok) { have = new Set(await r.json()); keys = keys.filter(k => have.has(k)); } } catch (e) {}
+    // 化石の絵（400枚）は使うときに読む（need）
+    return fetchKeys(keys.filter(k => !k.startsWith('fossil/')));
+  }
+  let have = null;
+  function fetchKeys(keys) {
+    return Promise.all(keys.map(k => imgs[k] ? null : new Promise(res => {
       const im = new Image();
       im.onload = () => { imgs[k] = im; res(); };
       im.onerror = () => res();
@@ -27,6 +32,8 @@
     })));
   }
 
+  // 使う前に読んでおく（ない絵はとばす）
+  const need = keys => fetchKeys(keys.filter(k => !have || have.has(k)));
   const img = k => imgs[k] || null;
 
   // デザイン部品: ある絵ごとに <html> に a-ui-btn_main のようなクラスと --a-ui-btn_main の変数をつける（ui-art.css が使う）
@@ -160,5 +167,5 @@
     return (cache[k] = c.toDataURL());
   }
 
-  window.Art = { load, img, applyUI, icon, creatureCanvas, creatureURL, fossilCanvas, charaURL, allKeys, rng, hash };
+  window.Art = { load, need, img, applyUI, icon, creatureCanvas, creatureURL, fossilCanvas, charaURL, allKeys, rng, hash };
 })();

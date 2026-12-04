@@ -92,7 +92,11 @@
   }
 
   // ---------- はじめる ----------
+  // 化石の絵と岩の絵を読んでから始める
   function start(spId, part, area, onDone) {
+    return Art.need([`fossil/${spId}_${part}`]).then(() => start0(spId, part, area, onDone));
+  }
+  function start0(spId, part, area, onDone) {
     const up = Game.S.up;
     const r = Art.rng(Art.hash(spId + part + Date.now()));
     const pal = PALETTE[area] || PALETTE.forest;
