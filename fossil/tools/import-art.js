@@ -66,10 +66,26 @@ async function place(buf, size, mode, rel) {
     // 化石の 2×2 シート（fossil/<id>.png）は 4つに切り分ける: 左上=頭・右上=胴・左下=しっぽ・右下=足
     const sheet = rel.match(/^fossil\/([a-z0-9]+)\.(png|webp|jpe?g)$/i);
     if (sheet && DATA.species(sheet[1])) {
-      const meta = await sharp(src).metadata(), hw = Math.floor(meta.width / 2), hh = Math.floor(meta.height / 2);
-      const quads = { head: [0, 0], body: [hw, 0], tail: [0, hh], legs: [hw, hh] };
-      for (const [part, [left, top]] of Object.entries(quads)) {
-        const piece = await sharp(src).extract({ left, top, width: hw, height: hh }).png().toBuffer();
+      // 線で切ると、まん中の線に少しかかった骨が欠けるので、つながった骨のかたまりごとに「中心がどの4分の1にあるか」で分ける
+      const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+      const W = info.width, H = info.height, lab = new Int32Array(W * H).fill(-1), comps = [];
+      for (let s = 0; s < W * H; s++) {
+        if (lab[s] !== -1 || data[s * 4 + 3] <= 24) continue;
+        const id = comps.length, stack = [s]; lab[s] = id; let n = 0, sx = 0, sy = 0;
+        while (stack.length) {
+          const p = stack.pop(), x = p % W, y = (p - x) / W; n++; sx += x; sy += y;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+            const q = Y * W + X; if (lab[q] === -1 && data[q * 4 + 3] > 24) { lab[q] = id; stack.push(q); }
+          }
+        }
+        comps.push(((sx / n) >= W / 2 ? 1 : 0) + ((sy / n) >= H / 2 ? 2 : 0));
+      }
+      const quads = { head: 0, body: 1, tail: 2, legs: 3 };
+      for (const [part, qi] of Object.entries(quads)) {
+        const buf = Buffer.from(data);
+        for (let s = 0; s < W * H; s++) if (lab[s] === -1 || comps[lab[s]] !== qi) buf[s * 4 + 3] = 0;
+        const piece = await sharp(buf, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
         const dest = path.join(ART, 'fossil', `${sheet[1]}_${part}.png`);
         fs.mkdirSync(path.dirname(dest), { recursive: true });
         fs.writeFileSync(dest, await place(piece, 384, 'center', rel + ' ' + part));
