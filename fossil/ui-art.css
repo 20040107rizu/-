@@ -22,7 +22,7 @@
 html[class*="a-ui-btn"] button:active { filter: brightness(.85); }
 
 /* ---------- 枠 ---------- */
-.a-ui-panel #talk, .a-ui-panel #battleLog, .a-ui-panel .resMsg, .a-ui-panel .prof p {
+.a-ui-panel #talk, .a-ui-panel #battleLog, .a-ui-panel .resMsg, .a-ui-panel .prof p, .a-ui-panel .shopKeeper p {
   border: 30px solid transparent; border-image: var(--a-ui-panel) 120 fill / 30px stretch; background: none; border-radius: 0; padding: 0 4px;
 }
 .a-ui-panel #talk { padding: 0; }
@@ -30,11 +30,16 @@ html[class*="a-ui-btn"] button:active { filter: brightness(.85); }
 .a-ui-card #moveBox .hint, .a-ui-card button.shopItem {
   border: 24px solid transparent; border-image: var(--a-ui-card) 120 fill / 24px stretch; background: none; border-radius: 0; box-shadow: none; padding: 0 4px;
 }
+.a-ui-card .goldBox { border-width: 12px; border-image-width: 12px; padding: 0 2px; white-space: nowrap; }
+.a-ui-panel .shopKeeper p { color: #3a2a1a; text-shadow: none; }
+html[class*="a-ui-btn"] button.back, html[class*="a-ui-btn"] #exploreBack { white-space: nowrap; }
 .a-ui-card .tcard.in { filter: drop-shadow(0 0 5px #ffe066); }
 .a-ui-unit_frame .unit { border: 22px solid transparent; border-image: var(--a-ui-unit_frame) 120 fill / 22px stretch; background: none; border-radius: 0; padding: 0; }
 .a-ui-unit_frame .unit.sel { box-shadow: none; filter: drop-shadow(0 0 8px #ffe066); }
 .a-ui-title_plate header h2, .a-ui-title_plate #clean h2 {
   flex: none; border: 22px solid transparent; border-image: var(--a-ui-title_plate) 120 fill / 22px stretch; padding: 0 8px; margin: 0 auto;
+  /* 絵のまん中が少しすけているので、うしろを紙の色でうめる */
+  background: #f3e0b6 padding-box; color: #4a2a10; text-shadow: none; white-space: nowrap;
 }
 /* 枠つきのキャンバス（中は透明）。枠の分だけ外に広がるので content-box にする */
 .a-ui-tray #cleanCanvas { box-sizing: content-box; width: calc(100% - 44px); border: 22px solid transparent; border-image: var(--a-ui-tray) 100 / 22px stretch; border-radius: 0; box-shadow: none; }
