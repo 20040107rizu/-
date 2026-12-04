@@ -298,6 +298,7 @@
       ctx.strokeStyle = 'rgba(255,40,40,0.75)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, st.down[1]); ctx.lineTo(TW, st.down[1]); ctx.moveTo(st.down[0], 0); ctx.lineTo(st.down[0], TH); ctx.stroke();
       ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(st.down[0], st.down[1], drillR(), 0, 7); ctx.stroke();
+      drawLoupe(ctx, st.down[0], st.down[1]);
     }
     // カウントダウン
     if (st.phase === 'count') {
@@ -313,6 +314,31 @@
       }
     }
     if (st.phase === 'result') drawBanner(ctx);
+  }
+
+  // ルーペ：指でかくれて見えないので、削っている所を大きくして指の上に出す
+  const LOUPE_R = 54, LOUPE_ZOOM = 2.3, LOUPE_OFF = 90;
+  function drawLoupe(ctx, x, y) {
+    const sr = LOUPE_R / LOUPE_ZOOM;
+    // ふつうは指の上。上が足りない時は、指と反対の横に出す
+    let lx = x, ly = y - LOUPE_OFF;
+    if (ly - LOUPE_R < 2) { ly = Math.max(LOUPE_R + 2, y); lx = x > TW / 2 ? x - LOUPE_OFF : x + LOUPE_OFF; }
+    lx = Math.max(LOUPE_R + 2, Math.min(TW - LOUPE_R - 2, lx));
+    ctx.save();
+    ctx.beginPath(); ctx.arc(lx, ly + 3, LOUPE_R + 4, 0, 7); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill(); // かげ
+    ctx.beginPath(); ctx.arc(lx, ly, LOUPE_R, 0, 7); ctx.clip();
+    ctx.fillStyle = '#4d6282'; ctx.fillRect(lx - LOUPE_R, ly - LOUPE_R, LOUPE_R * 2, LOUPE_R * 2);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(ctx.canvas, (x - sr) * SC, (y - sr) * SC, sr * 2 * SC, sr * 2 * SC, lx - LOUPE_R, ly - LOUPE_R, LOUPE_R * 2, LOUPE_R * 2);
+    // ガラスの光
+    const gl = ctx.createLinearGradient(lx - LOUPE_R, ly - LOUPE_R, lx + LOUPE_R, ly + LOUPE_R);
+    gl.addColorStop(0, 'rgba(255,255,255,0.22)'); gl.addColorStop(0.4, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gl; ctx.fillRect(lx - LOUPE_R, ly - LOUPE_R, LOUPE_R * 2, LOUPE_R * 2);
+    ctx.restore();
+    // ふち
+    ctx.beginPath(); ctx.arc(lx, ly, LOUPE_R, 0, 7);
+    ctx.lineWidth = 6; ctx.strokeStyle = '#f4f6f9'; ctx.stroke();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#1c2433'; ctx.beginPath(); ctx.arc(lx, ly, LOUPE_R + 3, 0, 7); ctx.stroke();
   }
 
   // 結果の星形バナー
