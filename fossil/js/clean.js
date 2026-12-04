@@ -1,202 +1,524 @@
-// クリーニング: 岩をハンマーとドリルでけずって化石を取り出すミニゲーム
+// クリーニング: 岩は六角形のマスが何層も重なってできている。
+// ハンマー＝円の中のマスを1層わる（出ている化石に当たると傷）、ドリル＝おさえている所を少しずつけずる（粉が飛ぶ）、
+// X線＝少しのあいだ岩がすけて化石の形が見える。時間は90秒。化石が全部出るか時間が0で終わり。
 (function () {
-  const G = 64;           // 岩のマス目（64×64）
-  const PX = 384;         // 描く大きさ
+  const TW = 480, TH = 340;                 // 台（下の画面）
+  const IW = 480, IH = 230;                 // 情報（上の画面）
+  const HR = 8, HW = Math.sqrt(3) * HR, HH = 1.5 * HR; // 六角形の大きさ
+  const TIME = 90;
+  const SC = Math.min(2, window.devicePixelRatio || 1);
   let st = null;
 
+  const PALETTE = {
+    forest: ['#f1cf8e', '#d4903f', '#8a4e1c'],
+    coast: ['#f0dfb8', '#c9a46a', '#7c5e36'],
+    volcano: ['#e9a77c', '#b05a36', '#5c2416'],
+    glacier: ['#e7eff5', '#a9bccb', '#5d7183'],
+  };
+
+  // ---------- 小さな道具 ----------
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w * SC; c.height = h * SC; const g = c.getContext('2d'); g.scale(SC, SC); return [c, g]; };
+  const mix = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+  function hexPath(p, x, y, r) { for (let k = 0; k < 6; k++) { const a = Math.PI / 180 * (60 * k - 90); const X = x + r * Math.cos(a), Y = y + r * Math.sin(a); k ? p.lineTo(X, Y) : p.moveTo(X, Y); } p.closePath(); }
+  function noise(r) {
+    const w = Array.from({ length: 6 }, () => [0.01 + r() * 0.04, 0.01 + r() * 0.04, r() * 6.28, r() * 6.28]);
+    return (x, y) => { let s = 0; for (const [a, b, p, q] of w) s += Math.sin(x * a + p) * Math.cos(y * b + q); return s / w.length * 1.7; };
+  }
+
+  // ---------- 絵の材料（始めるたびに作る） ----------
+  function surfaceTex(r, pal, area) {
+    const [c, g] = cv(TW, TH);
+    const tex = Art.img('rock/' + area);
+    if (tex) { g.drawImage(tex, 0, 0, TW, TH); return c; }
+    g.fillStyle = pal[1]; g.fillRect(0, 0, TW, TH);
+    // 大きな面（光の当たる面と影の面）
+    for (let i = 0; i < 90; i++) {
+      const x = r() * TW, y = r() * TH, s = 25 + r() * 70, n = 3 + Math.floor(r() * 3), a0 = r() * 6.28;
+      g.beginPath();
+      for (let k = 0; k < n; k++) { const a = a0 + k / n * 6.28 + r() * 0.5; g.lineTo(x + Math.cos(a) * s * (0.6 + r() * 0.5), y + Math.sin(a) * s * (0.6 + r() * 0.5)); }
+      g.closePath();
+      const gr = g.createLinearGradient(x - s, y - s, x + s, y + s);
+      gr.addColorStop(0, pal[0]); gr.addColorStop(1, r() < 0.5 ? pal[1] : mix(pal[1], pal[2], 0.5));
+      g.globalAlpha = 0.45 + r() * 0.35; g.fillStyle = gr; g.fill();
+    }
+    g.globalAlpha = 0.25; g.strokeStyle = '#fff8e0'; g.lineWidth = 2;
+    for (let i = 0; i < 25; i++) { g.beginPath(); const x = r() * TW, y = r() * TH; g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 60, y + (r() - 0.5) * 40); g.stroke(); }
+    g.globalAlpha = 1;
+    return c;
+  }
+  // 中の層：つぶつぶのハチの巣。深いほど暗い
+  function innerTex(r, pal, k, maxK) {
+    const [c, g] = cv(TW, TH);
+    const t = 0.15 + 0.6 * (1 - (k - 1) / Math.max(1, maxK - 1)); // k=1(いちばん下)ほど暗い
+    g.fillStyle = mix(pal[1], pal[2], 1 - t); g.fillRect(0, 0, TW, TH);
+    for (let i = 0; i < 1400; i++) {
+      const x = r() * TW, y = r() * TH, s = 1.4 + r() * 2.6;
+      const gr = g.createRadialGradient(x - s * 0.3, y - s * 0.3, 0, x, y, s);
+      gr.addColorStop(0, mix(pal[0], pal[1], 1 - t)); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill();
+    }
+    g.fillStyle = 'rgba(40,15,0,0.25)';
+    for (let i = 0; i < 500; i++) g.fillRect(r() * TW, r() * TH, 1, 1);
+    return c;
+  }
+  // 1マスのふくらみ（上が明るく下が暗い）
+  function bumpSprite() {
+    const [c, g] = cv(HW + 2, HR * 2 + 2);
+    const p = new Path2D(); hexPath(p, HW / 2 + 1, HR + 1, HR);
+    const gr = g.createLinearGradient(0, 0, 0, HR * 2);
+    gr.addColorStop(0, 'rgba(255,240,200,0.35)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(40,15,0,0.4)');
+    g.fillStyle = gr; g.fill(p);
+    g.strokeStyle = 'rgba(60,25,5,0.55)'; g.lineWidth = 0.9; g.stroke(p);
+    return c;
+  }
+  function trayBg() {
+    const [c, g] = cv(TW, TH);
+    const gr = g.createLinearGradient(0, 0, 0, TH); gr.addColorStop(0, '#6f86a6'); gr.addColorStop(1, '#4d6282');
+    g.fillStyle = gr; g.fillRect(0, 0, TW, TH);
+    g.strokeStyle = 'rgba(220,235,255,0.35)'; g.lineWidth = 1;
+    for (let x = 12; x < TW; x += 24) { g.beginPath(); g.moveTo(x, 8); g.lineTo(x, TH - 8); g.stroke(); }
+    for (let y = 12; y < TH; y += 24) { g.beginPath(); g.moveTo(8, y); g.lineTo(TW - 8, y); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 3; g.strokeRect(4, 4, TW - 8, TH - 8);
+    return c;
+  }
+
+  // ---------- はじめる ----------
   function start(spId, part, area, onDone) {
     const up = Game.S.up;
-    const fossil = Art.fossilCanvas(spId, part, PX);
-    // 化石の形（マスごと）
-    const small = document.createElement('canvas'); small.width = small.height = G;
-    const sg = small.getContext('2d'); sg.drawImage(fossil, 0, 0, G, G);
-    const alpha = sg.getImageData(0, 0, G, G).data;
-    const isF = new Uint8Array(G * G); let nF = 0;
-    for (let i = 0; i < G * G; i++) if (alpha[i * 4 + 3] > 60) { isF[i] = 1; nF++; }
-    // 岩のかたまり（でこぼこの円）と厚さ
     const r = Art.rng(Art.hash(spId + part + Date.now()));
-    const bumps = Array.from({ length: 7 }, () => [r() * 6.28, 1.5 + r() * 2.5, r() * 6.28]);
-    const depth = new Float32Array(G * G), dmg = new Float32Array(G * G), noise = new Float32Array(G * G);
-    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
-      const i = y * G + x, dx = x - G / 2 + 0.5, dy = y - G / 2 + 0.5, a = Math.atan2(dy, dx);
-      let R = 29; for (const [p, amp, ph] of bumps) R += Math.sin(a * Math.round(p + 1) + ph) * amp * 0.5;
-      const d = Math.hypot(dx, dy);
-      noise[i] = r();
-      if (d < R || isF[i]) depth[i] = 0.9 + r() * 0.3 + Math.sin(x * 0.3 + bumps[0][2]) * 0.3 + Math.cos(y * 0.25) * 0.25 + (isF[i] ? 0.5 : 0) + Math.max(0, (R - d) / R) * 1.1;
+    const pal = PALETTE[area] || PALETTE.forest;
+    // 化石を台のまん中に
+    const FS = Math.round(TH * 0.92);
+    const fossil = Art.fossilCanvas(spId, part, FS * SC);
+    const [fc, fg] = cv(TW, TH); fg.drawImage(fossil, (TW - FS) / 2, (TH - FS) / 2, FS, FS);
+    const fa = fg.getImageData(0, 0, TW * SC, TH * SC).data;
+    const alphaAt = (x, y) => { const X = Math.round(x * SC), Y = Math.round(y * SC); if (X < 0 || Y < 0 || X >= TW * SC || Y >= TH * SC) return 0; return fa[(Y * TW * SC + X) * 4 + 3]; };
+    // 岩のかたち（でこぼこの楕円）
+    const bumps = Array.from({ length: 6 }, () => [1 + Math.floor(r() * 5), r() * 0.08, r() * 6.28]);
+    const rad = a => { let k = 1; for (const [f, amp, ph] of bumps) k += Math.sin(a * f + ph) * amp; return k; };
+    const blob = new Path2D(), blobPts = [];
+    for (let i = 0; i < 64; i++) { const a = i / 64 * 6.28, k = rad(a); const p = [TW / 2 + Math.cos(a) * TW * 0.47 * k, TH / 2 + Math.sin(a) * TH * 0.45 * k]; blobPts.push(p); i ? blob.lineTo(...p) : blob.moveTo(...p); }
+    blob.closePath();
+    const inBlob = (x, y) => { const dx = (x - TW / 2) / (TW * 0.47), dy = (y - TH / 2) / (TH * 0.45); return Math.hypot(dx, dy) < rad(Math.atan2(dy * TH * 0.45, dx * TW * 0.47)) + 0.04; };
+    // マス
+    const nz = noise(r), cells = [];
+    for (let row = 0; row * HH < TH + HR; row++) for (let col = 0; col * HW < TW + HW; col++) {
+      const x = col * HW + (row & 1 ? HW / 2 : 0), y = row * HH;
+      let cov = 0; for (let k = 0; k < 7; k++) { const a = k / 6 * 6.28; const d = k === 6 ? 0 : HR * 0.65; if (alphaAt(x + Math.cos(a) * d, y + Math.sin(a) * d) > 60) cov++; }
+      cov /= 7;
+      if (!inBlob(x, y) && !cov) continue;
+      const depth = Math.max(2, Math.min(5, Math.round(3 + nz(x, y) * 1.4 + (cov ? 0.6 : 0))));
+      cells.push({ x, y, init: depth, depth, cov, hp: 1, acc: 0, flash: 0 });
     }
-    const time = 45 + up.time * 10;
-    st = { spId, part, area, onDone, fossil, isF, nF, depth, dmg, noise, tool: 'drill', time, left: time, down: null, parts: [], shake: 0, ended: false, last: performance.now() };
-
-    const sp = DATA.species(spId);
-    document.getElementById('cleanTitle').textContent = `${DATA.PARTS[part].name}の化石（？？？）`;
-    document.getElementById('cleanHint').textContent = 'ハンマーで大きくわって、ドリルで化石のまわりをていねいにけずろう。化石を強くたたくと傷がつくよ！';
-    setTool('drill');
+    const maxK = 5;
+    const [rc, rg] = cv(TW, TH);
+    const surf = surfaceTex(r, pal, area);
+    const pat = c => { const p = rg.createPattern(c, 'repeat'); p.setTransform(new DOMMatrix([1 / SC, 0, 0, 1 / SC, 0, 0])); return p; };
+    const inner = [null]; for (let k = 1; k <= maxK; k++) inner.push(pat(innerTex(r, pal, k, maxK)));
+    const [dc, dg] = cv(TW, TH); // 傷のついた化石
+    const time = TIME + up.time * 10;
+    st = {
+      spId, part, area, onDone, cells, blob, blobPts, fossil: fc, dmgC: dc, dmgG: dg, rockC: rc, rockG: rg, surfPat: pat(surf), inner,
+      bump: bumpSprite(), bg: trayBg(), tool: 'hammer', time, left: time, phase: 'count', count: 3.2, fade: 0,
+      down: null, rings: [], dust: [], xray: 0, xrayCool: 0, dirty: true, dmgDirty: true, last: performance.now(),
+      talkT: 0, talkMin: 0, seen: false, doneT: 0, hits: { hammer: 0, drill: 0 }, lastDamage: -9,
+    };
+    st.fossilW = cells.reduce((a, c) => a + c.cov, 0) || 1;
+    st.fossilLayers = cells.reduce((a, c) => a + (c.cov ? c.init : 0), 0) || 1;
+    setTool('hammer');
+    document.getElementById('helperFace').src = Art.charaURL('chara/helper', '#7cc4e8');
+    say(pick('start'), true);
+    document.getElementById('xrayBtn').disabled = false;
     Game.show('clean');
-    sp; // 名前は取り出してからのお楽しみ
+    Sfx.play('tap');
     requestAnimationFrame(loop);
   }
 
+  // ---------- 相棒のひとこと ----------
+  const LINES = {
+    start: ['きんちょうするッピ…', 'さあ、クリーニング開始ッピ！'],
+    early: ['まずは ハンマーで 大きく わるッピ！', '岩は 何層にも なってるッピ。'],
+    hammer: ['ハンマーは 化石に当てないように 気をつけるッピ！', 'いい音ッピ！ その調子ッピ。'],
+    drill: ['ドリルの音って くすぐったいッピ〜', 'ていねいに けずっていくッピ〜'],
+    xray: ['X線で 中が まる見えッピ♪', '化石の形を おぼえておくッピ！'],
+    seen: ['化石が 見えてきたッピ！', 'おおっ、ホネっぽいのが 出てきたッピ！'],
+    damage: ['あっ！ 化石が 欠けちゃったッピ…', 'そこは化石ッピ！ やさしく、やさしく…'],
+    mid: ['まだ 時間は あるッピ。', 'あせらず いくッピ♪', 'がんばるッピ〜！ もっと点数を ねらうッピ♪'],
+    good: ['はやくて ていねい！ すごいッピ♪', 'いい調子ッピ！'],
+    late: ['あと少しッピ！', '時間が なくなってきたッピ！'],
+    done: ['全部 出たッピ！', 'このくらいで いいかもッピ。けずりすぎ注意ッピ！'],
+  };
+  const pick = k => LINES[k][Math.floor(Math.random() * LINES[k].length)];
+  function say(text, force) {
+    if (!st) return;
+    if (!force && st.talkMin > 0) return;
+    document.getElementById('helperText').textContent = text;
+    st.talkT = 4.5; st.talkMin = 2.2;
+  }
+  function autoTalk(m) {
+    if (st.talkT > 0) return;
+    if (st.left < 15) say(pick('late'));
+    else if (!st.seen) say(pick(st.hits.hammer < 3 ? 'early' : 'mid'));
+    else if (m.health > 0.95 && m.exposed > 0.5) say(pick('good'));
+    else say(pick('mid'));
+  }
+
+  // ---------- 道具 ----------
   function setTool(t) {
     if (!st) return;
     st.tool = t;
     document.querySelectorAll('#clean .tool').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   }
+  const drillR = () => HR * (Game.S.up.drill >= 2 ? 2.5 : 2);
 
-  const drillR = () => (Game.S.up.drill >= 2 ? 3.2 : 2.4);
+  function damage(c, n) {
+    c.hp = Math.max(0, c.hp - n); c.flash = 0.35; st.dmgDirty = true;
+    if (performance.now() / 1000 - st.lastDamage > 1.5) { st.lastDamage = performance.now() / 1000; say(pick('damage'), true); Sfx.play('crack'); }
+  }
 
-  function hitAt(cx, cy, kind) {
-    const { depth, dmg, isF } = st;
-    const up = Game.S.up;
-    const R = kind === 'hammer' ? 6 : drillR();
+  function hammer(x, y) {
+    const R = HR * 5;
+    const soft = Game.S.up.hammer >= 2 ? 0.6 : 1;
     let broke = 0;
-    for (let y = Math.floor(cy - R); y <= cy + R; y++) for (let x = Math.floor(cx - R); x <= cx + R; x++) {
-      if (x < 0 || y < 0 || x >= G || y >= G) continue;
-      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy); if (d > R) continue;
-      const i = y * G + x, k = 1 - d / R;
-      const before = depth[i];
-      if (kind === 'hammer') {
-        if (isF[i] && before <= 0) dmg[i] = Math.min(1, dmg[i] + (up.hammer >= 2 ? 0.14 : 0.24) * (0.4 + k));
-        else if (isF[i] && before < 1) dmg[i] = Math.min(1, dmg[i] + 0.05);
-        depth[i] = Math.max(0, before - (1.0 + 2.0 * k));
-      } else {
-        if (isF[i] && before <= 0) dmg[i] = Math.min(1, dmg[i] + 0.006 * k);
-        depth[i] = Math.max(0, before - 0.45 * (0.4 + k));
-      }
-      if (before > 0 && depth[i] === 0) broke++;
+    for (const c of st.cells) {
+      const d = Math.hypot(c.x - x, c.y - y); if (d > R) continue;
+      if (c.depth > 0) { c.depth--; c.acc = 0; broke++; }
+      else if (c.cov > 0) damage(c, (0.12 + 0.3 * (1 - d / R)) * soft);
     }
-    return broke;
+    st.rings.push({ x, y, t: 0 });
+    for (let i = 0; i < 6 + broke / 3; i++) { const a = Math.random() * 6.28, s = 40 + Math.random() * 120; st.dust.push({ x: x + Math.cos(a) * R * 0.5, y: y + Math.sin(a) * R * 0.5, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: 0.5 + Math.random() * 0.3, max: 0.8, big: true }); }
+    st.dirty = true; st.hits.hammer++;
+    Sfx.play('hammer');
+    if (st.hits.hammer === 1 || Math.random() < 0.15) say(pick('hammer'));
+  }
+
+  function drill(x, y, dt) {
+    const R = drillR();
+    for (const c of st.cells) {
+      const d = Math.hypot(c.x - x, c.y - y); if (d > R) continue;
+      const w = d < HR * 1.1 ? 1 : 0.5;
+      if (c.depth > 0) {
+        c.acc += dt * w * 9;
+        while (c.acc >= 1 && c.depth > 0) {
+          c.acc -= 1; c.depth--; st.dirty = true;
+          for (let i = 0; i < 6; i++) st.dust.push({ x: c.x, y: c.y, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.7) * 100, life: 0.6 + Math.random() * 0.6, max: 1.2 });
+        }
+      } else if (c.cov > 0) damage(c, dt * w * 0.35);
+    }
+    for (let i = 0; i < 3; i++) st.dust.push({ x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 6, vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.8) * 110, life: 0.5 + Math.random() * 0.7, max: 1.2 });
+    st.hits.drill += dt;
+  }
+
+  function xray() {
+    if (!st || st.phase !== 'play' || st.xrayCool > 0) return;
+    st.xray = 1.8; st.xrayCool = 8; Sfx.play('heal');
+    document.getElementById('xrayBtn').disabled = true;
+    say(pick('xray'), true);
   }
 
   function measure() {
-    let ex = 0, hurt = 0;
-    for (let i = 0; i < G * G; i++) if (st.isF[i]) { if (st.depth[i] <= 0) ex++; hurt += st.dmg[i]; }
-    const exposed = ex / st.nF, health = 1 - hurt / st.nF;
-    const score = Math.max(5, Math.round(100 * Math.min(1, exposed / 0.95) ** 1.3 * health ** 1.5));
-    return { exposed, health, score };
+    let ex = 0, hp = 0, layers = 0;
+    for (const c of st.cells) if (c.cov) { if (c.depth === 0) ex += c.cov; hp += c.cov * c.hp; layers += c.init - c.depth; }
+    const exposed = ex / st.fossilW, health = hp / st.fossilW, progress = layers / st.fossilLayers;
+    const score = Math.max(0, Math.min(100, Math.round(100 * Math.pow(exposed, 1.1) * Math.pow(health, 1.3))));
+    return { exposed, health, progress, score };
   }
 
-  function pos(e) {
-    const c = document.getElementById('cleanCanvas'), b = c.getBoundingClientRect();
-    return [(e.clientX - b.left) / b.width * G, (e.clientY - b.top) / b.height * G];
+  // ---------- 描く ----------
+  function drawRock() {
+    const g = st.rockG; g.clearRect(0, 0, TW, TH);
+    g.save(); g.clip(st.blob);
+    const paths = {}, innerCells = [];
+    for (const c of st.cells) {
+      if (c.depth <= 0) continue;
+      const k = c.depth === c.init ? 's' : c.depth;
+      (paths[k] || (paths[k] = new Path2D()));
+      hexPath(paths[k], c.x, c.y, HR + 0.5);
+      if (k !== 's') innerCells.push(c);
+    }
+    for (const k in paths) { g.fillStyle = k === 's' ? st.surfPat : st.inner[k]; g.fill(paths[k]); }
+    for (const c of innerCells) g.drawImage(st.bump, c.x - HW / 2 - 1, c.y - HR - 1, HW + 2, HR * 2 + 2);
+    // 丸みのある岩に見せる：左上が明るく、ふちが暗い
+    g.globalCompositeOperation = 'source-atop';
+    const sh = g.createRadialGradient(TW * 0.38, TH * 0.32, 20, TW / 2, TH / 2, TW * 0.55);
+    sh.addColorStop(0, 'rgba(255,250,225,0.28)'); sh.addColorStop(0.6, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(70,30,5,0.45)');
+    g.fillStyle = sh; g.fillRect(0, 0, TW, TH);
+    g.strokeStyle = 'rgba(80,35,8,0.6)'; g.lineWidth = 5; g.stroke(st.blob);
+    g.globalCompositeOperation = 'source-over';
+    g.restore();
+    st.dirty = false;
+  }
+  function drawDamage() {
+    const g = st.dmgG; g.clearRect(0, 0, TW, TH);
+    g.drawImage(st.fossil, 0, 0, TW, TH);
+    g.globalCompositeOperation = 'source-atop';
+    for (const c of st.cells) if (c.cov && c.hp < 0.98) {
+      const p = new Path2D(); hexPath(p, c.x, c.y, HR + 0.5);
+      g.fillStyle = `rgba(95,45,15,${Math.min(0.85, (1 - c.hp) * 0.9)})`; g.fill(p);
+      if (c.hp < 0.5) { g.strokeStyle = 'rgba(50,20,5,0.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(c.x - 4, c.y - 3); g.lineTo(c.x + 1, c.y + 1); g.lineTo(c.x - 1, c.y + 5); g.stroke(); }
+    }
+    g.globalCompositeOperation = 'source-over';
+    st.dmgDirty = false;
   }
 
+  function drawTray(ctx, dt) {
+    ctx.setTransform(SC, 0, 0, SC, 0, 0);
+    ctx.clearRect(0, 0, TW, TH);
+    ctx.drawImage(st.bg, 0, 0, TW, TH);
+    if (st.phase === 'count') ctx.globalAlpha = st.fade;
+    else ctx.drawImage(st.dmgC, 0, 0, TW, TH); // カウント中は化石を見せない
+    if (st.dirty) drawRock();
+    // X線：最初に白く光って、そのあと岩がすける
+    const xa = st.xray > 0 ? (st.xray > 1.5 ? 1 : 0.22) : 1;
+    ctx.globalAlpha *= xa;
+    ctx.drawImage(st.rockC, 0, 0, TW, TH);
+    ctx.globalAlpha = 1;
+    if (st.xray > 1.5) { ctx.fillStyle = `rgba(255,255,255,${(st.xray - 1.5) / 0.3 * 0.9})`; ctx.fillRect(0, 0, TW, TH); }
+    else if (st.xray > 0) { ctx.fillStyle = 'rgba(200,230,255,0.18)'; ctx.fillRect(0, 0, TW, TH); }
+    // 傷がついた所が赤く光る
+    for (const c of st.cells) if (c.flash > 0) { c.flash -= dt; const p = new Path2D(); hexPath(p, c.x, c.y, HR); ctx.fillStyle = `rgba(255,40,30,${Math.max(0, c.flash) * 1.6})`; ctx.fill(p); }
+    // ハンマーの白い輪
+    st.rings = st.rings.filter(r => (r.t += dt) < 0.35);
+    for (const r of st.rings) {
+      const k = r.t / 0.35, R = HR * 5 * (0.7 + k * 0.5);
+      ctx.fillStyle = `rgba(255,255,255,${(1 - k) * 0.35})`; ctx.beginPath(); ctx.arc(r.x, r.y, R, 0, 7); ctx.fill();
+      ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 4 * (1 - k) + 1; ctx.stroke();
+    }
+    // 粉
+    st.dust = st.dust.filter(p => (p.life -= dt) > 0);
+    for (const p of st.dust) {
+      p.vx *= 0.96; p.vy += 260 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      ctx.globalAlpha = Math.min(1, p.life / p.max * 1.5);
+      ctx.fillStyle = p.big ? '#c98a45' : (Math.random() < 0.5 ? '#f3cf7a' : '#d79a4a');
+      const s = p.big ? 3 : 1.6; ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+    // ドリルの赤い十字線
+    if (st.down && st.tool === 'drill' && st.phase === 'play') {
+      ctx.strokeStyle = 'rgba(255,40,40,0.75)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, st.down[1]); ctx.lineTo(TW, st.down[1]); ctx.moveTo(st.down[0], 0); ctx.lineTo(st.down[0], TH); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(st.down[0], st.down[1], drillR(), 0, 7); ctx.stroke();
+    }
+    // カウントダウン
+    if (st.phase === 'count') {
+      const n = Math.ceil(st.count - 0.2);
+      if (n >= 1 && n <= 3) {
+        const f = st.count - 0.2 - (n - 1); // 1→0
+        ctx.save(); ctx.translate(TW / 2, TH / 2); ctx.scale(1 + f * 0.5, 1 + f * 0.5);
+        ctx.font = '900 130px "M PLUS Rounded 1c", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 12; ctx.strokeStyle = '#fff'; ctx.strokeText(n, 0, 0);
+        ctx.fillStyle = ['#e8452c', '#f0b020', '#5cc84a'][n - 1]; ctx.fillText(n, 0, 0);
+        ctx.lineWidth = 3; ctx.strokeStyle = '#3a2410'; ctx.strokeText(n, 0, 0);
+        ctx.restore();
+      }
+    }
+    if (st.phase === 'result') drawBanner(ctx);
+  }
+
+  // 結果の星形バナー
+  function drawBanner(ctx) {
+    const R = st.result, t = Math.min(1, R.t / 0.35);
+    ctx.save(); ctx.translate(TW / 2, TH / 2 - 20); const s = 0.3 + 0.7 * t + Math.sin(Math.min(1, R.t / 0.5) * Math.PI) * 0.12; ctx.scale(s, s);
+    const im = Art.img('ui/burst');
+    if (im) ctx.drawImage(im, -200, -150, 400, 300);
+    else {
+      ctx.beginPath();
+      for (let i = 0; i < 28; i++) { const a = i / 28 * 6.28, rr = i % 2 ? 105 : 140; ctx.lineTo(Math.cos(a) * rr * 1.55, Math.sin(a) * rr * 0.95); }
+      ctx.closePath();
+      const gr = ctx.createRadialGradient(0, 0, 10, 0, 0, 200); gr.addColorStop(0, '#fff6cf'); gr.addColorStop(1, '#e8b84a');
+      ctx.fillStyle = gr; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = '#7a4a10'; ctx.stroke();
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 16px "M PLUS Rounded 1c", sans-serif'; ctx.fillStyle = '#7a4a10'; ctx.fillText(R.ruby, 0, -52);
+    ctx.font = '900 62px "M PLUS Rounded 1c", sans-serif'; ctx.lineWidth = 10; ctx.strokeStyle = '#fff'; ctx.strokeText(R.label, 0, -8);
+    const tg = ctx.createLinearGradient(0, -40, 0, 30); tg.addColorStop(0, '#ffd23a'); tg.addColorStop(1, '#f06a1a');
+    ctx.fillStyle = tg; ctx.fillText(R.label, 0, -8); ctx.lineWidth = 2.5; ctx.strokeStyle = '#6a3008'; ctx.strokeText(R.label, 0, -8);
+    ctx.restore();
+    // 点数が下から出てくる
+    const u = Math.max(0, Math.min(1, (R.t - 0.5) / 0.3));
+    if (u > 0) {
+      ctx.save(); ctx.translate(TW / 2, TH - 60 + (1 - u) * 60); ctx.globalAlpha = u;
+      ctx.font = '900 76px "M PLUS Rounded 1c", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const txt = R.shown + 'pt';
+      ctx.lineWidth = 10; ctx.strokeStyle = '#3a2a5a'; ctx.strokeText(txt, 0, 0);
+      const g2 = ctx.createLinearGradient(0, -30, 0, 30); g2.addColorStop(0, '#ffffff'); g2.addColorStop(1, '#c8d4ff');
+      ctx.fillStyle = g2; ctx.fillText(txt, 0, 0);
+      ctx.restore();
+    }
+    if (R.t > 1.6) { ctx.font = '700 15px "M PLUS Rounded 1c", sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(R.t * 5); ctx.fillText('タップで つぎへ', TW / 2, TH - 12); ctx.globalAlpha = 1; }
+  }
+
+  // 上の画面：時間の輪・残り秒数・水がたまる岩のシルエット・化石の状態
+  function drawInfo(ctx, m) {
+    ctx.setTransform(SC, 0, 0, SC, 0, 0);
+    ctx.clearRect(0, 0, IW, IH);
+    const gr = ctx.createLinearGradient(0, 0, 0, IH); gr.addColorStop(0, '#e9edf2'); gr.addColorStop(1, '#c9d2dc');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(0, 0, IW, IH, 18); ctx.fill();
+    // 時間の輪（上のまん中から時計回りに暗くなる）
+    const N = 90, m0 = 10, m1 = 34, W = IW - m0 * 2, H = IH - m0 * 2, per = 2 * (W + H);
+    const frac = st.left / st.time;
+    for (let i = 0; i < N; i++) {
+      let s = ((i + 0.5) / N * per + W / 2) % per; // 0=左上から、上のまん中スタート
+      let x, y, nx, ny;
+      if (s < W) { x = m0 + s; y = m0; nx = 0; ny = 1; }
+      else if ((s -= W) < H) { x = m0 + W; y = m0 + s; nx = -1; ny = 0; }
+      else if ((s -= H) < W) { x = m0 + W - s; y = m0 + H; nx = 0; ny = -1; }
+      else { s -= W; x = m0; y = m0 + H - s; nx = 1; ny = 0; }
+      const lit = i / N < frac;
+      const hue = 10 + (x / IW) * 80;
+      ctx.strokeStyle = lit ? `hsl(${hue},85%,55%)` : '#6b6b6b';
+      ctx.lineWidth = W / N * 1.3;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + nx * (m1 - m0 - 4), y + ny * (m1 - m0 - 4)); ctx.stroke();
+    }
+    // 中の窓
+    ctx.fillStyle = '#f4f6f9'; ctx.beginPath(); ctx.roundRect(m1, m1, IW - m1 * 2, IH - m1 * 2, 14); ctx.fill();
+    ctx.strokeStyle = '#9aa6b4'; ctx.lineWidth = 2; ctx.stroke();
+    // 岩のシルエットと水
+    const bx = m1 + 26, by = m1 + 14, bw = IW - (m1 + 26) * 2, bh = IH - (m1 + 14) * 2;
+    const sil = new Path2D();
+    st.blobPts.forEach(([x, y], i) => { const X = bx + x / TW * bw, Y = by + y / TH * bh; i ? sil.lineTo(X, Y) : sil.moveTo(X, Y); }); sil.closePath();
+    ctx.fillStyle = '#56616f'; ctx.fill(sil);
+    ctx.save(); ctx.clip(sil);
+    const lvl = by + bh * (1 - m.progress);
+    const wg = ctx.createLinearGradient(0, lvl, 0, by + bh); wg.addColorStop(0, '#5ab4ff'); wg.addColorStop(1, '#1a5fd0');
+    ctx.fillStyle = wg; ctx.fillRect(bx, lvl, bw, by + bh - lvl);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(bx, lvl, bw, 2);
+    ctx.restore();
+    // まん中の線と矢印
+    const ly = by + bh * 0.5;
+    ctx.strokeStyle = '#f2c230'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx - 6, ly); ctx.lineTo(bx + bw + 6, ly); ctx.stroke();
+    const arrow = (x, dir) => { ctx.fillStyle = '#ff7a2a'; ctx.strokeStyle = '#7a2a08'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, ly); ctx.lineTo(x - dir * 14, ly - 8); ctx.lineTo(x - dir * 10, ly); ctx.lineTo(x - dir * 14, ly + 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - dir * 16, ly - 6); ctx.lineTo(x - dir * 22, ly); ctx.lineTo(x - dir * 16, ly + 6); ctx.stroke(); };
+    arrow(bx - 2, 1); arrow(bx + bw + 2, -1);
+    // 化石の状態（ホネのギザギザ。傷つくと欠ける）
+    const segs = 8, hx = bx + bw * 0.55, hy = ly + bh * 0.2;
+    for (let i = 0; i < segs; i++) {
+      const on = m.health > i / segs + 0.001;
+      ctx.fillStyle = on ? '#ffffff' : 'rgba(255,255,255,0.18)'; ctx.strokeStyle = on ? '#8a94a3' : 'rgba(0,0,0,0)'; ctx.lineWidth = 1;
+      const x = hx + i * 14;
+      ctx.beginPath(); ctx.moveTo(x, hy); ctx.lineTo(x + 7, hy - 7); ctx.lineTo(x + 14, hy); ctx.lineTo(x + 7, hy + 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(hx - 8, hy, 9, 6, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#8a94a3'; ctx.stroke();
+    // 残り秒数
+    const sec = String(Math.max(0, Math.ceil(st.phase === 'count' ? st.time : st.left))).padStart(2, '0');
+    ctx.fillStyle = '#dfe5ec'; ctx.beginPath(); ctx.roundRect(IW / 2 - 40, 2, 80, 40, 8); ctx.fill();
+    ctx.font = '900 36px "M PLUS Rounded 1c", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 6; ctx.strokeStyle = '#7a3a08'; ctx.strokeText(sec, IW / 2, 23);
+    const ng = ctx.createLinearGradient(0, 5, 0, 40); ng.addColorStop(0, '#ffe066'); ng.addColorStop(1, st.left < 15 ? '#ff3a2a' : '#ff8a1a');
+    ctx.fillStyle = ng; ctx.fillText(sec, IW / 2, 23);
+  }
+
+  // ---------- 毎フレーム ----------
+  function loop(now) {
+    if (!st) return;
+    const dt = Math.min(0.05, (now - st.last) / 1000); st.last = now;
+    const m = measure();
+    if (st.phase === 'count') {
+      const before = Math.ceil(st.count - 0.2);
+      st.count -= dt; st.fade = Math.min(1, st.fade + dt / 2.5);
+      const after = Math.ceil(st.count - 0.2);
+      if (after !== before && after >= 1) Sfx.play('tap');
+      if (st.count <= 0) { st.phase = 'play'; st.fade = 1; Sfx.play('found'); say(pick('early'), true); }
+    } else if (st.phase === 'play') {
+      st.left -= dt;
+      if (st.down && st.tool === 'drill') { drill(st.down[0], st.down[1], dt); if (Math.random() < 0.35) Sfx.play('drill'); }
+      st.xray = Math.max(0, st.xray - dt);
+      if (st.xrayCool > 0) { st.xrayCool -= dt; if (st.xrayCool <= 0) document.getElementById('xrayBtn').disabled = false; }
+      if (!st.seen && m.exposed > 0.05) { st.seen = true; say(pick('seen'), true); }
+      if (m.exposed >= 0.999) { if (!st.doneT) say(pick('done'), true); st.doneT += dt; if (st.doneT > 1.6) finish(); }
+      if (st.left <= 0) { st.left = 0; finish(); }
+      st.talkT -= dt; st.talkMin -= dt;
+      if (st.down && st.tool === 'drill' && st.hits.drill > 0.6 && st.hits.drill < 0.7) say(pick('drill'));
+      autoTalk(m);
+    } else if (st.phase === 'result') {
+      st.result.t += dt;
+      const target = st.result.score;
+      if (st.result.t > 0.5) st.result.shown = Math.min(target, Math.round(target * Math.min(1, (st.result.t - 0.5) / 0.5)));
+    }
+    if (st.dmgDirty) drawDamage();
+    drawTray(document.getElementById('cleanCanvas').getContext('2d'), dt);
+    drawInfo(document.getElementById('cleanInfo').getContext('2d'), m);
+    if (st && st.phase !== 'gone') requestAnimationFrame(loop);
+  }
+
+  // ---------- 終わり ----------
+  function finish() {
+    if (!st || st.phase !== 'play') return;
+    st.down = null; st.xray = 0;
+    const m = measure();
+    const [label, ruby] = m.score >= 90 ? ['大成功!!', 'だいせいこう'] : m.score >= 70 ? ['成功!', 'せいこう'] : m.score >= 40 ? ['まあまあ', ''] : ['しっぱい…', ''];
+    st.phase = 'result';
+    st.result = { t: 0, score: m.score, shown: 0, label, ruby, m };
+    st.msgs = Game.addPart(st.spId, st.part, m.score);
+    Sfx.play(m.score >= 70 ? 'win' : m.score >= 40 ? 'found' : 'bad');
+    say(m.score >= 90 ? 'すごいッピ！ 大成功ッピ〜♪' : m.score >= 70 ? 'やったッピ！' : 'つぎは もっと うまくいくッピ…', true);
+  }
+
+  async function afterResult() {
+    if (!st || st.phase !== 'result' || st.result.t < 1.2) return;
+    st.phase = 'gone';
+    const s = st; Sfx.play('tap');
+    if (s.part === 'head' && s.msgs[0].includes('ふっかつ')) await revive(s.spId);
+    showMessages(s);
+  }
+
+  // ふっかつの演出：暗い画面→集中線→白いシルエット→光る→「ふっかつ！」→色つきで登場
+  function revive(id) {
+    return new Promise(res => {
+      const box = document.getElementById('revive');
+      const src = Art.creatureURL(id);
+      box.innerHTML = `<div class="rvLines"></div><img class="rvSil" src="${src}" alt=""><div class="rvFlash"></div><div class="rvBanner">ふっかつ！</div><img class="rvBody" src="${src}" alt=""><div class="rvName">${DATA.species(id).name}</div>`;
+      box.className = 'on';
+      Sfx.play('radar');
+      setTimeout(() => { box.classList.add('s2'); Sfx.play('heal'); }, 900);
+      setTimeout(() => { box.classList.add('s3'); Sfx.play('win'); }, 2200);
+      setTimeout(() => { box.classList.add('s4'); }, 3400);
+      setTimeout(() => { box.onclick = () => { box.className = ''; box.innerHTML = ''; box.onclick = null; res(); }; }, 3800);
+    });
+  }
+
+  function showMessages(s) {
+    const box = document.getElementById('cleanResult');
+    box.innerHTML = '';
+    const sp = DATA.species(s.spId), m = s.result.m;
+    const c = Art.fossilCanvas(s.spId, s.part, 200); c.className = 'resFossil';
+    box.append(c, Game.el('div', 'resName', `${sp.name}の${DATA.PARTS[s.part].name}`),
+      Game.el('div', 'resScore', `${s.result.label} ${m.score}pt`),
+      Game.el('div', 'resSub', `出てきた: ${Math.round(m.exposed * 100)}%　化石の状態: ${Math.round(m.health * 100)}%`));
+    for (const t of s.msgs) box.append(Game.el('p', 'resMsg', t));
+    const ok = Game.el('button', 'big', 'OK'); box.append(ok);
+    box.classList.add('on');
+    ok.onclick = () => { box.classList.remove('on'); if (st === s) st = null; s.onDone && s.onDone(); };
+  }
+
+  // ---------- 入力 ----------
+  function pos(e) { const c = document.getElementById('cleanCanvas'), b = c.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * TW, (e.clientY - b.top) / b.height * TH]; }
   function onDown(e) {
-    if (!st || st.ended) return;
+    if (!st) return;
     e.preventDefault();
+    if (st.phase === 'result') return afterResult();
+    if (st.phase !== 'play') return;
     const [x, y] = pos(e);
-    if (st.tool === 'hammer') {
-      hitAt(x, y, 'hammer'); st.shake = 8; Sfx.play('hammer');
-      for (let k = 0; k < 10; k++) st.parts.push({ x, y, vx: (Math.random() - 0.5) * 1.6, vy: -Math.random() * 1.6, life: 30 });
-    } else { st.down = [x, y]; try { e.target.setPointerCapture(e.pointerId); } catch (_) {} }
+    if (st.tool === 'hammer') hammer(x, y);
+    else { st.down = [x, y]; try { e.target.setPointerCapture(e.pointerId); } catch (_) {} }
   }
   function onMove(e) { if (st && st.down) { e.preventDefault(); st.down = pos(e); } }
   function onUp() { if (st) st.down = null; }
 
-  // 岩を描く: 厚いほど暗く、まわりはぼかす
-  const rockC = document.createElement('canvas'); rockC.width = rockC.height = PX;
-  const shadeC = document.createElement('canvas'); shadeC.width = shadeC.height = G;
-  function drawRock(ctx) {
-    const { depth, noise, area } = st;
-    const sg = shadeC.getContext('2d'), im = sg.createImageData(G, G);
-    const base = parseInt(DATA.AREAS.find(a => a.id === area).rock.slice(1), 16);
-    const tex = Art.img('rock/' + area);
-    for (let i = 0; i < G * G; i++) {
-      const d = depth[i];
-      if (d <= 0) continue;
-      const k = tex ? Math.max(0.45, 1.15 - d * 0.16) : Math.max(0.3, 1.3 - d * 0.22) * (0.85 + noise[i] * 0.3);
-      const layer = Math.floor(d);
-      const stripe = layer % 2 ? 0.86 : 1;
-      if (tex) { im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = Math.min(255, 255 * k * stripe); }
-      else { im.data[i * 4] = ((base >> 16) & 255) * k * stripe; im.data[i * 4 + 1] = ((base >> 8) & 255) * k * stripe; im.data[i * 4 + 2] = (base & 255) * k * stripe; }
-      im.data[i * 4 + 3] = d < 0.35 ? 255 * d / 0.35 : 255;
-    }
-    sg.putImageData(im, 0, 0);
-    const rg = rockC.getContext('2d');
-    rg.globalCompositeOperation = 'source-over'; rg.clearRect(0, 0, PX, PX);
-    rg.imageSmoothingEnabled = true;
-    if (tex) {
-      rg.drawImage(tex, 0, 0, PX, PX);
-      rg.globalCompositeOperation = 'multiply'; rg.drawImage(shadeC, 0, 0, PX, PX);
-      rg.globalCompositeOperation = 'destination-in'; rg.drawImage(shadeC, 0, 0, PX, PX);
-    } else rg.drawImage(shadeC, 0, 0, PX, PX);
-    rg.globalCompositeOperation = 'source-over';
-    ctx.drawImage(rockC, 0, 0);
-  }
-
-  function loop(now) {
-    if (!st || st.ended) return;
-    const dt = Math.min(0.05, (now - st.last) / 1000); st.last = now;
-    st.left -= dt;
-    if (st.down) { hitAt(st.down[0], st.down[1], 'drill'); if (Math.random() < 0.3) Sfx.play('drill'); if (Math.random() < 0.4) st.parts.push({ x: st.down[0], y: st.down[1], vx: (Math.random() - 0.5) * 0.8, vy: -Math.random() * 0.8, life: 14 }); }
-
-    const c = document.getElementById('cleanCanvas'), ctx = c.getContext('2d');
-    ctx.save();
-    ctx.clearRect(0, 0, PX, PX);
-    if (st.shake > 0) { ctx.translate((Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake); st.shake *= 0.8; if (st.shake < 0.5) st.shake = 0; }
-    // 台
-    ctx.fillStyle = '#2b2118'; ctx.fillRect(-10, -10, PX + 20, PX + 20);
-    ctx.fillStyle = 'rgba(255,255,255,0.04)'; for (let i = 0; i < PX; i += 24) ctx.fillRect(i, 0, 12, PX);
-    ctx.drawImage(st.fossil, 0, 0);
-    // 傷
-    const cs = PX / G;
-    for (let i = 0; i < G * G; i++) if (st.isF[i] && st.dmg[i] > 0.15) {
-      ctx.fillStyle = `rgba(70,30,10,${Math.min(0.75, st.dmg[i])})`;
-      ctx.fillRect((i % G) * cs, Math.floor(i / G) * cs, cs, cs);
-    }
-    drawRock(ctx);
-    // 岩のかけら
-    ctx.fillStyle = '#c9b48a';
-    st.parts = st.parts.filter(p => (p.x += p.vx, p.y += p.vy, p.vy += 0.12, --p.life > 0));
-    for (const p of st.parts) ctx.fillRect(p.x * cs - 3, p.y * cs - 3, 6, 6);
-    if (st.down && st.tool === 'drill') { ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(st.down[0] * cs, st.down[1] * cs, drillR() * cs, 0, 7); ctx.stroke(); }
-    ctx.restore();
-
-    const m = measure();
-    document.getElementById('cleanTime').textContent = Math.max(0, Math.ceil(st.left));
-    document.getElementById('cleanTimeBar').style.width = Math.max(0, st.left / st.time * 100) + '%';
-    document.getElementById('cleanExposed').textContent = Math.round(m.exposed * 100);
-    document.getElementById('cleanHealth').textContent = Math.round(m.health * 100);
-    document.getElementById('cleanHealthBar').style.width = m.health * 100 + '%';
-    if (st.left <= 0) return finish();
-    requestAnimationFrame(loop);
-  }
-
-  async function finish() {
-    if (!st || st.ended) return;
-    st.ended = true; st.down = null;
-    const m = measure();
-    const rank = m.score >= 90 ? 'S' : m.score >= 75 ? 'A' : m.score >= 50 ? 'B' : 'C';
-    const sp = DATA.species(st.spId);
-    Sfx.play(m.score >= 50 ? 'found' : 'bad');
-    const box = document.getElementById('cleanResult');
-    box.innerHTML = '';
-    const cv = Art.fossilCanvas(st.spId, st.part, 200); cv.className = 'resFossil';
-    box.append(cv, Game.el('div', 'resName', `${sp.name}の${DATA.PARTS[st.part].name}`),
-      Game.el('div', 'resScore', `<span class="rank r${rank}">${rank}</span> ${m.score}点`),
-      Game.el('div', 'resSub', `出てきた: ${Math.round(m.exposed * 100)}%　化石の状態: ${Math.round(m.health * 100)}%`));
-    const msgs = Game.addPart(st.spId, st.part, m.score);
-    if (st.part === 'head' && msgs[0].includes('ふっかつ')) {
-      const im = Game.el('img', 'reviveImg'); im.src = Art.creatureURL(st.spId);
-      box.append(im);
-      Sfx.play('win');
-    }
-    for (const t of msgs) box.append(Game.el('p', 'resMsg', t));
-    const ok = Game.el('button', 'big', 'OK'); box.append(ok);
-    box.classList.add('on');
-    const done = st.onDone;
-    ok.onclick = () => { box.classList.remove('on'); st = null; done && done(); };
-  }
-
   function init() {
-    const c = document.getElementById('cleanCanvas');
-    c.width = c.height = PX;
+    const c = document.getElementById('cleanCanvas'), i = document.getElementById('cleanInfo');
+    c.width = TW * SC; c.height = TH * SC; i.width = IW * SC; i.height = IH * SC;
     c.addEventListener('pointerdown', onDown);
     c.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
     document.querySelectorAll('#clean .tool').forEach(b => b.onclick = () => { setTool(b.dataset.tool); Sfx.play('tap'); });
-    document.getElementById('cleanDone').onclick = () => finish();
+    document.getElementById('xrayBtn').onclick = xray;
   }
 
-  window.Clean = { start, init, _st: () => st, _hit: (x, y, k) => hitAt(x, y, k), _measure: () => measure() };
+  window.Clean = {
+    start, init,
+    // テスト用
+    _st: () => st, _measure: () => measure(), _finish: () => finish(), _skipCount: () => { if (st) { st.count = 0.01; } },
+    _hit: (x, y, kind, dt) => kind === 'hammer' ? hammer(x, y) : drill(x, y, dt || 1 / 60),
+  };
 })();

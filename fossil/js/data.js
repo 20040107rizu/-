@@ -153,6 +153,8 @@
     ['ui/map_frame', 'frame', '探索マップの枠'],
     ['ui/result_rays', 'center', 'ふっかつした時の後光'],
     ['ui/badge', 'center', '点数ランクのメダル（文字なし）'],
+    ['ui/burst', 'center', 'クリーニング結果の星形バナー（文字なし）'],
+    ['icon/xray', 'icon', 'X線'],
     ['icon/menu_dig', 'icon', 'メニュー: 発掘'], ['icon/menu_team', 'icon', 'メニュー: なかま'],
     ['icon/menu_dex', 'icon', 'メニュー: 図鑑'], ['icon/menu_shop', 'icon', 'メニュー: ショップ'],
     ['icon/back', 'icon', 'もどる'], ['icon/dig', 'icon', '掘る'], ['icon/swap', 'icon', '入れかえ'], ['icon/run', 'icon', 'にげる'],

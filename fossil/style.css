@@ -67,19 +67,39 @@ header h2 { margin: 0; font-size: 1.2em; flex: 1; }
 #digBtn.ready { background: #e8462a; animation: pulse .6s infinite alternate; }
 @keyframes pulse { to { transform: scale(1.08); } }
 
-/* クリーニング */
-#clean { background: #3a2a1c; text-align: center; }
-#clean h2 { margin: 4px 0; font-size: 1.1em; }
-.meters { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; font-size: .85em; margin-bottom: 6px; }
-.bar { height: 8px; background: #0006; border-radius: 4px; overflow: hidden; margin-top: 3px; }
-.bar i { display: block; height: 100%; background: #6cf; width: 100%; }
-.bar.hp i { background: #7fe07f; }
-#cleanCanvas { width: min(100%, 420px); aspect-ratio: 1; touch-action: none; border-radius: 14px; border: 4px solid #1a120a; box-shadow: 0 6px 0 #1a120a; }
-.tools { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
-.tool { display: flex; flex-direction: column; align-items: center; width: 92px; font-size: .85em; }
-.tool .ti { width: 44px; height: 44px; font-size: 30px; line-height: 44px; }
-.tool.on { background: #e8b42a; color: #2a1c10; }
-.done { background: #3a8a4a; font-weight: bold; width: 92px; }
+/* クリーニング（上=情報、まん中=道具、下=岩の台） */
+#clean { background: #26303d; text-align: center; padding-top: 6px; }
+.cleanTop { background: #0b0f16; border-radius: 16px; padding: 6px; }
+#cleanInfo { width: 100%; aspect-ratio: 48 / 23; display: block; }
+.helper { display: flex; align-items: center; gap: 8px; background: linear-gradient(#5aa8e8, #2f7cc8); border-radius: 0 0 12px 12px; padding: 4px 8px; min-height: 56px; text-align: left; }
+.helper img { width: 48px; height: 48px; flex: none; }
+.helper p { margin: 0; font-size: .88em; text-shadow: 0 1px 2px #0008; }
+.cleanTools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0 6px; }
+.cleanTools button { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 2px; font-size: .9em; background: #4a5a74; border-color: #1c2433; box-shadow: 0 4px 0 #1c2433; }
+.cleanTools .tool.on { background: #e8eef6; color: #1c2433; }
+.cleanTools .xray { background: #e88a2a; }
+.cleanTools .ti { font-size: 22px; }
+#cleanCanvas { width: 100%; aspect-ratio: 48 / 34; display: block; touch-action: none; border-radius: 14px; border: 4px solid #1c2433; box-shadow: 0 6px 0 #1c2433; }
+#revive { display: none; position: fixed; inset: 0; z-index: 25; background: #000; overflow: hidden; }
+#revive.on { display: block; }
+.rvLines { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.55) 0deg 1.5deg, transparent 1.5deg 9deg); mask: radial-gradient(circle, transparent 18%, #000 45%); -webkit-mask: radial-gradient(circle, transparent 18%, #000 45%); animation: rvSpin 1.6s linear infinite; opacity: 0; transition: opacity .4s; }
+#revive.on .rvLines { opacity: 1; }
+@keyframes rvSpin { to { transform: rotate(8deg) scale(1.05); } }
+.rvSil, .rvBody { position: absolute; left: 50%; top: 42%; width: min(70vw, 340px); transform: translate(-50%, -50%); }
+.rvSil { filter: brightness(0) invert(1) drop-shadow(0 0 18px #9ff); opacity: 0; transition: opacity .8s; }
+#revive.s2 .rvSil { opacity: .9; }
+.rvFlash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+#revive.s3 .rvFlash { animation: rvFlash .7s ease-out; }
+@keyframes rvFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+.rvBanner { position: absolute; left: 0; right: 0; top: 40%; font-size: min(18vw, 84px); font-weight: 900; color: #ff6a3a; -webkit-text-stroke: 3px #fff; text-shadow: 0 6px 0 #7a1a08, 0 0 30px #ffb; transform: translateX(-120%) skewX(-10deg); }
+#revive.s3 .rvBanner { animation: rvBanner 1.2s ease-out forwards; }
+@keyframes rvBanner { 0% { transform: translateX(-120%) skewX(-10deg); } 25%, 75% { transform: translateX(0) skewX(-10deg); } 100% { transform: translateX(130%) skewX(-10deg); } }
+.rvBody { opacity: 0; }
+#revive.s4 { background: radial-gradient(circle, #fff3a0, #f0b818 70%); }
+#revive.s4 .rvLines, #revive.s4 .rvSil { display: none; }
+#revive.s4 .rvBody { opacity: 1; animation: revive .8s ease-out; }
+.rvName { position: absolute; left: 0; right: 0; bottom: 18%; font-size: 1.6em; font-weight: 900; color: #fff; text-shadow: 0 3px 0 #7a4a08; opacity: 0; }
+#revive.s4 .rvName { opacity: 1; transition: opacity .5s .4s; }
 .resFossil { width: 160px; height: 160px; }
 .resName { font-size: 1.2em; font-weight: bold; }
 .resScore { font-size: 1.6em; }

@@ -33,7 +33,7 @@
       const b = Game.el('button', 'starterRock el-' + sp.el, `<span class="rockIcon"></span><b>${DATA.ELEMENTS[sp.el].name}の気配がする岩</b>`);
       b.onclick = async () => {
         box.classList.remove('on');
-        await Game.talk(['ハンマーは 一気に広くわれるが、化石に当たると傷がつく。', 'ドリルは 指でなぞった所を少しずつけずる。化石のまわりは ドリルでていねいに！', '時間内に できるだけ化石を出して「できた！」をおすのじゃ。'], PROF);
+        await Game.talk(['岩は 六角形のつぶが 何層にも かさなっておる。', 'ハンマーは タッチした所のまわりを 1層ずつわる。じゃが、出ている化石に当てると 傷がつくぞ。', 'ドリルは おさえている所を 少しずつけずる。化石のまわりは ドリルでていねいに！', 'まん中の X線を使うと、少しのあいだ 中の化石がすけて見える。', '時間は90秒。化石が ぜんぶ出るか、時間が0になったら おしまいじゃ。'], PROF);
         Clean.start(id, 'head', 'forest', async () => {
           Game.S.intro = true; Game.save();
           museum();

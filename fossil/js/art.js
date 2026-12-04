@@ -7,7 +7,7 @@
   function rng(seed) { let s = seed || 1; return () => ((s = Math.imul(s ^ (s >>> 15), 2246822507) ^ Math.imul(s ^ (s >>> 13), 3266489909)) >>> 0) / 4294967296; }
 
   function allKeys() {
-    const keys = ['ui/logo', 'bg/title', 'bg/museum', 'chara/player', 'chara/rival', 'chara/professor',
+    const keys = ['ui/logo', 'bg/title', 'bg/museum', 'chara/player', 'chara/rival', 'chara/professor', 'chara/helper',
       'icon/hammer', 'icon/drill', 'icon/radar', 'icon/gold', 'icon/rock'];
     for (const s of DATA.SPECIES) { keys.push('creature/' + s.id); for (const p of DATA.PART_ORDER) keys.push(`fossil/${s.id}_${p}`); }
     for (const a of DATA.AREAS) keys.push(`tile/${a.id}_ground`, `tile/${a.id}_block`, `rock/${a.id}`, `bg/${a.id}`, `chara/boss_${a.id}`);

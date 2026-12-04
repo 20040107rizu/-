@@ -57,6 +57,7 @@ const add = (file, prompt) => out.push({ file, prompt });
 
 add('chara/player.png', `${STYLE.person} The hero: a cheerful 11-year-old kid fossil hunter with an orange explorer vest with many pockets, a yellow mining helmet with a lamp, a small pickaxe on the belt, short brown hair, big energetic smile. Gender-neutral look.`);
 add('chara/professor.png', `${STYLE.person} The museum director: a kind old scientist with a big white mustache, round glasses, a long white lab coat over a brown sweater, holding a big magnifying glass, happy expression.`);
+add('chara/helper.png', `${STYLE.person} The cleaning helper mascot that sits next to the player and comments: a tiny round flying creature shaped like a fluffy cream-colored bone with small wings, big sparkly eyes, a little brush tucked on its back, cheerful face. Upper body / whole small body, front view.`);
 add('chara/rival.png', `${STYLE.person} A grunt of a comical gang of fossil thieves: dark purple jumpsuit, a cloth mask with a white bone pattern, a sack on the back, holding a small shovel, sneaky but funny pose (kid-friendly, not scary).`);
 for (const a of DATA.AREAS) add(`chara/boss_${a.id}.png`, `${STYLE.person} ${BOSS_LOOK[a.id]}.`);
 
@@ -108,6 +109,7 @@ const UI_PROMPT = {
   'ui/tray': `${STYLE.ui} A square frame for a fossil-cleaning work tray: a thick wooden tray rim with brass corners and a few tools-scratches, seen from the front. The CENTER MUST BE FULLY TRANSPARENT (it is only a frame). ${STRETCH} Square 1024x1024.`,
   'ui/map_frame': `${STYLE.ui} A frame for an exploration map: a thick rim like an old treasure map border made of wood and rope, with small compass ornaments in the corners. The CENTER MUST BE FULLY TRANSPARENT (it is only a frame). ${STRETCH} Square 1024x1024.`,
   'ui/result_rays': `${STYLE.ui} A celebration burst: warm golden light rays radiating from the center with a few sparkles, soft and bright, for behind a revived creature. Square 1024x1024, fully transparent background.`,
+  'ui/burst': `${STYLE.ui} A celebration banner shape: a big wide starburst with many sharp points, cream-to-gold gradient inside with a thick dark-brown outline, a little sparkle; the center is plain because big result text is written on it by the game. Wide image 1536x1024, fully transparent background.`,
   'ui/badge': `${STYLE.ui} A round medal badge with a ribbon-free gold rim and a plain flat center (a letter will be written on it by the game). Square 1024x1024, fully transparent background.`,
 };
 const ICON_PROMPT = {
@@ -119,6 +121,7 @@ const ICON_PROMPT = {
   'icon/dig': 'A shovel digging into the ground with dirt flying.',
   'icon/swap': 'Two curved arrows chasing each other in a circle (swap).',
   'icon/run': 'A running shoe with speed lines.',
+  'icon/xray': 'A small X-ray scanner: a glowing light-blue screen panel showing a white bone silhouette.',
   'icon/st_on': 'A glowing round amber energy gem (full).',
   'icon/st_off': 'The same round gem but empty: dull, dark gray-brown, no glow.',
   'icon/el_fire': 'A round element badge with a red-orange flame symbol.',

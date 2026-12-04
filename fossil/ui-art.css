@@ -6,7 +6,7 @@
 /* ---------- ボタン ---------- */
 .a-ui-btn_sub button { border: 18px solid transparent; border-image: var(--a-ui-btn_sub) 56 fill / 18px stretch; background: none; box-shadow: none; padding: 2px 4px; }
 .a-ui-btn_main button.big { border: 18px solid transparent; border-image: var(--a-ui-btn_main) 56 fill / 18px stretch; background: none; box-shadow: none; padding: 4px 6px; }
-.a-ui-btn_ok #clean .done { border: 12px solid transparent; border-image: var(--a-ui-btn_ok) 56 fill / 12px stretch; white-space: nowrap; background: none; box-shadow: none; padding: 2px 4px; }
+.a-ui-btn_ok #xrayBtn { border: 12px solid transparent; border-image: var(--a-ui-btn_ok) 56 fill / 12px stretch; white-space: nowrap; background: none; box-shadow: none; padding: 2px 4px; }
 .a-ui-btn_move #moveBox .move { border: 18px solid transparent; border-image: var(--a-ui-btn_move) 56 fill / 18px stretch; background: none; box-shadow: none; padding: 0 4px; color: #3a2a1a; }
 .a-ui-btn_move #moveBox .move.on { filter: brightness(1.25) drop-shadow(0 0 6px #ffe066); color: inherit; }
 .a-ui-btn_tool #clean .tool { border: 12px solid transparent; border-image: var(--a-ui-btn_tool) 56 fill / 12px stretch; white-space: nowrap; background: none; box-shadow: none; padding: 0 2px; }
@@ -36,7 +36,7 @@ html[class*="a-ui-btn"] button:active { filter: brightness(.85); }
   flex: none; border: 22px solid transparent; border-image: var(--a-ui-title_plate) 120 fill / 22px stretch; padding: 0 8px; margin: 0 auto;
 }
 /* 枠つきのキャンバス（中は透明）。枠の分だけ外に広がるので content-box にする */
-.a-ui-tray #cleanCanvas { box-sizing: content-box; width: min(calc(100% - 44px), 380px); border: 22px solid transparent; border-image: var(--a-ui-tray) 100 / 22px stretch; border-radius: 0; box-shadow: none; }
+.a-ui-tray #cleanCanvas { box-sizing: content-box; width: calc(100% - 44px); border: 22px solid transparent; border-image: var(--a-ui-tray) 100 / 22px stretch; border-radius: 0; box-shadow: none; }
 .a-ui-map_frame #exploreCanvas { box-sizing: content-box; border: 22px solid transparent; border-image: var(--a-ui-map_frame) 100 / 22px stretch; border-radius: 0; }
 
 /* ---------- 小さな部品 ---------- */

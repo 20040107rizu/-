@@ -47,19 +47,18 @@
   </section>
 
   <section id="clean" class="screen">
-    <h2 id="cleanTitle"></h2>
-    <div class="meters">
-      <div>⏱ <b id="cleanTime">0</b>秒<div class="bar"><i id="cleanTimeBar"></i></div></div>
-      <div>出た <b id="cleanExposed">0</b>%　化石 <b id="cleanHealth">100</b>%<div class="bar hp"><i id="cleanHealthBar"></i></div></div>
+    <div class="cleanTop">
+      <canvas id="cleanInfo"></canvas>
+      <div class="helper"><img id="helperFace" alt=""><p id="helperText"></p></div>
+    </div>
+    <div class="cleanTools">
+      <button class="tool" data-tool="drill"><i class="ic ti" data-ic="drill">🪛</i>ドリル</button>
+      <button id="xrayBtn" class="xray"><i class="ic ti" data-ic="xray">🔍</i>X線</button>
+      <button class="tool" data-tool="hammer"><i class="ic ti" data-ic="hammer">🔨</i>ハンマー</button>
     </div>
     <canvas id="cleanCanvas"></canvas>
-    <div class="tools">
-      <button class="tool" data-tool="hammer"><i class="ic ti" data-ic="hammer">🔨</i>ハンマー</button>
-      <button class="tool" data-tool="drill"><i class="ic ti" data-ic="drill">🪛</i>ドリル</button>
-      <button id="cleanDone" class="done">できた！</button>
-    </div>
-    <p id="cleanHint" class="hint"></p>
     <div id="cleanResult" class="panel"></div>
+    <div id="revive"></div>
   </section>
 
   <section id="battle" class="screen">
