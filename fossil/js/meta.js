@@ -144,31 +144,33 @@
     // キャラ（アバター）と パートナー
     const av = Art.img((META.AVATARS.find(a => a.id === d.avatar) || META.AVATARS[0]).key) || Art.img('chara/player');
     const pc = d.partner && (d.partnerShiny ? Art.shinyCanvas(d.partner) : Art.img('creature/' + d.partner));
-    g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(CW / 2, 560, 250, 34, 0, 0, 7); g.fill();
-    if (pc) g.drawImage(pc, 250, 220, 360, 360);
-    if (av) g.drawImage(av, 10, 200, 380, 380);
+    g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(CW / 2, 562, 230, 30, 0, 0, 7); g.fill();
+    if (pc) g.drawImage(pc, 250, 250, 320, 320);
+    if (av) g.drawImage(av, 40, 250, 330, 330);
     const sp = gem && Art.img('card/sparkle'); if (sp) g.drawImage(sp, 0, 120, CW, CW); // キラキラ衣装は 光のつぶを重ねる
     // 名前
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = F(900, 52); g.lineWidth = 12; g.strokeStyle = '#3a2008'; g.lineJoin = 'round'; g.strokeText(d.name, CW / 2, 92); g.fillStyle = '#fff8ea'; g.fillText(d.name, CW / 2, 92);
+    g.font = F(900, 46); g.lineWidth = 12; g.strokeStyle = '#3a2008'; g.lineJoin = 'round'; g.strokeText(d.name, CW / 2, 150); g.fillStyle = '#fff8ea'; g.fillText(d.name, CW / 2, 150);
     // 称号の札
     if (t) {
       const tp = Art.img('ui/tplate_' + t.tier), em = Art.img('icon/tt_' + t.cat);
-      const PW = 440, PH = 92, px = (CW - PW) / 2, py = 140;
+      const PW = 420, PH = 84, px = (CW - PW) / 2, py = 186;
       if (tp) g.drawImage(tp, px, py, PW, PH);
       else { const c = ['#c98a4a', '#d8dee6', '#ffd23a', '#ff9ad5'][t.tier]; g.fillStyle = c; roundRect(g, px, py + 10, PW, PH - 20, 30); g.fill(); g.lineWidth = 5; g.strokeStyle = '#3a2008'; g.stroke(); }
       if (em) g.drawImage(em, px + 18, py + 14, PH - 28, PH - 28);
-      g.font = F(900, t.name.length > 9 ? 28 : 34); g.fillStyle = '#3a2008'; g.fillText(t.name, CW / 2 + (em ? 26 : 0), py + PH / 2 + 2);
+      let fs = 32; g.font = F(900, fs); const maxW = PW * (tp ? 0.56 : 0.7); while (fs > 16 && g.measureText(t.name).width > maxW) g.font = F(900, --fs);
+      g.fillStyle = '#3a2008'; g.fillText(t.name, CW / 2 + (em ? 14 : 0), py + PH / 2 + 2);
     }
     // 数字
     const rows = [['ふっかつ', `${d.revived}/${DATA.SPECIES.length}`], ['大成功', d.great], ['バトル勝利', d.wins], ['称号', `${d.titles}/${META.TITLES.length}`]];
-    g.fillStyle = 'rgba(255,248,234,0.92)'; roundRect(g, 40, 610, CW - 80, 230, 26); g.fill(); g.lineWidth = 4; g.strokeStyle = '#3a2008'; g.stroke();
+    // 枠の 四すみの かざりに かからないよう、まん中に 1列で ならべる
+    g.fillStyle = 'rgba(255,248,234,0.92)'; roundRect(g, 56, 592, CW - 112, 124, 24); g.fill(); g.lineWidth = 4; g.strokeStyle = '#3a2008'; g.stroke();
     rows.forEach(([k, v], i) => {
-      const x = 70 + (i % 2) * 245, y = 660 + Math.floor(i / 2) * 100;
-      g.textAlign = 'left'; g.font = F(800, 24); g.fillStyle = '#7a5a3a'; g.fillText(k, x, y);
-      g.font = F(900, 44); g.fillStyle = '#3a2008'; g.fillText(String(v), x, y + 46);
+      const x = 56 + (CW - 112) / 8 * (i * 2 + 1);
+      g.textAlign = 'center'; g.font = F(800, 19); g.fillStyle = '#7a5a3a'; g.fillText(k, x, 628);
+      const sv = String(v); g.font = F(900, sv.length > 6 ? 26 : 34); g.fillStyle = '#3a2008'; g.fillText(sv, x, 676);
     });
-    g.textAlign = 'center'; g.font = F(800, 18); g.fillStyle = 'rgba(255,248,234,0.85)'; g.fillText('化石発掘隊　ID ' + (d.id || ''), CW / 2, CH - 28);
+    g.textAlign = 'center'; g.font = F(800, 17); g.lineWidth = 5; g.strokeStyle = 'rgba(40,20,6,0.7)'; g.strokeText('化石発掘隊　ID ' + (d.id || ''), CW / 2, 742); g.fillStyle = '#fff8ea'; g.fillText('化石発掘隊　ID ' + (d.id || ''), CW / 2, 742);
     g.restore();
     // 枠
     const fr = Art.img('card/frame_' + d.frame), frD = META.FRAMES.find(f => f.id === d.frame) || META.FRAMES[0];
