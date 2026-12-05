@@ -28,7 +28,7 @@
   </section>
 
   <section id="museum" class="screen">
-    <header><span class="goldBox"><i class="ic" data-ic="gold">💰</i> <b id="gold">0</b>G</span><span id="progress"></span><button id="goSettings" class="gear" aria-label="設定"><i class="ic" data-ic="menu_settings">⚙</i></button></header>
+    <header><span class="goldBox"><i class="ic" data-ic="gold">💰</i> <b id="gold">0</b>G</span><span class="gemBox"><i class="ic" data-ic="diamond">💎</i> <b id="gems">0</b></span><span id="progress"></span><button id="goSettings" class="gear" aria-label="設定"><i class="ic" data-ic="menu_settings">⚙</i></button></header>
     <div class="prof"><img id="profImg" alt=""><p id="profTip"></p></div>
     <div id="teamMini"></div>
     <div id="evBanner" style="display:none"></div>
@@ -36,11 +36,13 @@
       <button id="goDig" class="big"><i class="ic" data-ic="menu_dig">⛏</i> 発掘に行く</button>
       <button id="goTeam"><i class="ic" data-ic="menu_team">🦖</i> なかま</button>
       <button id="goDex"><i class="ic" data-ic="menu_dex">📖</i> 図鑑</button>
-      <button id="goShop"><i class="ic" data-ic="menu_shop">🛒</i> ショップ</button>
+      <button id="goBag"><i class="ic" data-ic="menu_bag">🎒</i> もちもの</button>
       <button id="goMission"><i class="ic" data-ic="menu_mission">📋</i> ミッション</button>
       <button id="goTower"><i class="ic" data-ic="menu_tower">🏯</i> アジト</button>
+      <button id="goShop"><i class="ic" data-ic="menu_shop">🛒</i> ショップ</button>
       <button id="goProfile"><i class="ic" data-ic="menu_profile">🎖</i> プロフィール</button>
       <button id="goRank"><i class="ic" data-ic="menu_rank">🏆</i> ランキング</button>
+      <button id="goGacha" class="gachaBtn"><i class="ic" data-ic="menu_gacha">💎</i> ガチャ</button>
     </nav>
     <div id="settings" class="panel"></div>
     <div id="starter" class="panel"></div>
@@ -72,6 +74,7 @@
       <button class="tool" data-tool="hammer"><i class="ic ti" data-ic="hammer">🔨</i>ハンマー</button>
     </div>
     <canvas id="cleanCanvas"></canvas>
+    <canvas id="loupeCv"></canvas>
     <div id="cleanResult" class="panel"></div>
     <div id="revive"></div>
   </section>
@@ -100,6 +103,11 @@
   <section id="shop" class="screen">
     <header><button class="back"><i class="ic" data-ic="back">←</i> もどる</button><h2>ショップ</h2><span class="goldBox"><i class="ic" data-ic="gold">💰</i> <b id="shopGold">0</b>G</span></header>
     <div id="shopList"></div>
+  </section>
+
+  <section id="gacha" class="screen">
+    <header><button class="back"><i class="ic" data-ic="back">←</i> もどる</button><h2>化石ガチャ</h2><span class="gemBox"><i class="ic" data-ic="diamond">💎</i> <b id="gachaGems">0</b></span></header>
+    <div id="gachaBody"></div>
   </section>
 
   <section id="tower" class="screen">
@@ -131,6 +139,8 @@
 
   <div id="nameBox" class="panel"></div>
   <div id="extBox" class="panel"></div>
+  <div id="detBox" class="panel"></div>
+  <div id="gachaFx"></div>
   <div id="titleGet"></div>
   <div id="coach"></div>
   <div id="talk"><img id="talkFace" alt=""><p id="talkText"></p><span class="next">▼</span></div>
@@ -147,7 +157,9 @@
 <script src="js/meta.js"></script>
 <script src="js/ext.js"></script>
 <script src="js/tutorial.js"></script>
-<script src="js/main.js"></script>
+<script src="js/collection.js"></script>
+<script src="js/gacha.js"></script>
+  <script src="js/main.js"></script>
 <script>
 // ホーム画面に追加したアプリで、電波がなくても開けるようにする（claude.ai のプレビューでは使わない）
 // iPhone のダブルタップ・ピンチでのズームと、長おしの文字選択を止める（名前の入力らんは別）

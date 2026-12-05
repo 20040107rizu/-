@@ -1,7 +1,7 @@
 // セーブデータ・キャラの強さの計算・画面の切りかえ・効果音
 (function () {
   const KEY = 'fossil-save-v1';
-  const fresh = () => ({ gold: 200, up: { drill: 1, hammer: 1, time: 0, radar: 1 }, cleared: {}, dex: {}, team: [], intro: false, digs: 0 });
+  const fresh = () => ({ gold: 200, up: { drill: 1, hammer: 1, time: 0, radar: 1 }, cleared: {}, dex: {}, team: [], intro: false, digs: 0, gems: 300, items: [] });
   let S;
   try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { S = fresh(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -53,11 +53,26 @@
       msgs.push(`同じ化石をもう持っていたので、${sp.name} の かけらを ${fr}こ 手に入れた（いま ${d.frag}こ）。博物館から ${g}G もらった。なかま画面の「限界突破」で 使えるよ。`);
     }
     if (window.Ext) Ext.rollShiny(id, score, msgs); // 色ちがいが 生まれるかも
+    // クリーニングでも 経験値：チームのなかまが 見守って 成長する。同じ化石は その恐竜に 多めの経験値
+    if (old != null && score <= old) { const nl = giveExp(id, 25 * (sp.grade || sp.rare)); if (nl) msgs.push(`${sp.name} は かけらの力で Lv${nl} に 上がった！`); }
+    const ex = Math.round(8 + score * 0.25);
+    const ups = []; for (const t of S.team) { if (t === id && old == null) continue; const nl = giveExp(t, ex); if (nl) ups.push(`${DATA.species(t).name} Lv${nl}`); }
+    msgs.push(`チームのなかまに 経験値 +${ex}` + (ups.length ? `（レベルアップ！ ${ups.join('・')}）` : ''));
     S.digs++;
     save();
     return msgs;
   }
 
+  // 限界突破の 表示（凸1〜凸MAX）。凸MAX は 凸5
+  const totsu = n => n > 0 ? `<small class="totsu${n >= 5 ? ' max' : ''}">${n >= 5 ? '凸MAX' : '凸' + n}</small>` : '';
+  const stars = g => `<span class="gstar g${g}">${'★'.repeat(g)}</span>`;
+  // Gで とっくん：いまの レベルの 半分くらいの 経験値
+  const trainCost = lv => 40 + lv * 30;
+  function train(id) {
+    const d = S.dex[id]; if (!d || d.lv >= 50) return null;
+    const c = trainCost(d.lv); if (S.gold < c) return false;
+    S.gold -= c; return giveExp(id, Math.ceil(expNext(d.lv) * 0.5)) || true;
+  }
   function giveExp(id, n) {
     const d = S.dex[id]; if (!d) return null;
     d.exp += n; let up = false;
@@ -114,8 +129,19 @@
         o.start(t); o.stop(t + P[3] + 0.02);
       } catch (e) {}
     },
+    // 音を1つ（ガチャの 演出などで 重ねて使う）
+    tone(f, dur = 0.15, type = 'triangle', vol = 0.12, delay = 0, f2) {
+      try {
+        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+        const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+        o.connect(g); g.connect(ac.destination); o.type = type;
+        o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.start(t); o.stop(t + dur + 0.02);
+      } catch (e) {}
+    },
   };
 
-  window.Game = { get S() { return S; }, save, reset() { S = fresh(); save(); }, load(d) { S = Object.assign(fresh(), d); save(); }, hasSave: () => !!localStorage.getItem(KEY), stats, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, show, toast, talk, el, sleep };
+  window.Game = { get S() { return S; }, save, reset() { S = fresh(); save(); }, load(d) { S = Object.assign(fresh(), d); save(); }, hasSave: () => !!localStorage.getItem(KEY), stats, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, totsu, stars, train, trainCost, show, toast, talk, el, sleep };
   window.Sfx = Sfx;
 })();

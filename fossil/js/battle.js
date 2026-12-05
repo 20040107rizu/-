@@ -37,7 +37,7 @@
     const c = Game.el('div', `unit p${idx} ${u.side}${alive(u) ? '' : ' ko'}${B.sel === u ? ' sel' : ''}${u.acted && u.side === 'me' ? ' acted' : ''}`);
     const im = Game.el('img'); im.src = u.shiny ? Art.shinyURL(u.id) : Art.creatureURL(u.id); im.draggable = false;
     const hpPct = Math.max(0, u.hp / u.max * 100);
-    c.append(im, Game.el('div', 'uname', `<b class="el el-${u.el}">${Art.icon('el_' + u.el, DATA.ELEMENTS[u.el].name)}</b>${u.sp.name} <small>Lv${u.lv}${u.star ? '★' + u.star : ''}${u.shiny ? '✨' : ''}</small>`),
+    c.append(Game.el('span', 'lvb', `Lv<b>${u.lv}</b>`), im, Game.el('div', 'uname', `<b class="el el-${u.el}">${Art.icon('el_' + u.el, DATA.ELEMENTS[u.el].name)}</b>${u.sp.name}${u.shiny ? '✨' : ''}${Game.totsu(u.star)}`),
       Game.el('div', 'hpbar', `<i style="width:${hpPct}%" class="${hpPct < 30 ? 'low' : ''}"></i>`),
       Game.el('div', 'hptext', `${Math.max(0, u.hp)}/${u.max}${u.guard ? ' 🛡' : ''}${u.burn ? ' 🔥' : ''}${u.stun ? ' 💫' : ''}`));
     c.dataset.side = u.side; c.dataset.idx = idx;

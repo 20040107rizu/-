@@ -228,7 +228,9 @@ const SHINY_PAL = { fire: 'cool icy blue and silver instead of the red/orange co
 for (const s of DATA.SPECIES) add(`creature_shiny/${s.id}.png`, `${STYLE.creature} This is the rare "shiny" color version of the creature in the attached image creature/${s.id}.png (attach it). Keep EXACTLY the same creature, pose, shape, size and design; change only the colors to ${s.rare >= 4 ? 'a shimmering rainbow-iridescent pearl palette' : SHINY_PAL[s.el]}. Add 3 or 4 tiny sparkles near the body.`);
 // 新しい機能の絵
 const META = require('../js/titles.js');
-require('./meta-prompts.js')(add, STYLE, STRETCH);
+const MP = require('./meta-prompts.js'); MP(add, STYLE, STRETCH);
+const REDO = MP.REDO || new Set();
+const GACHA = f => f.startsWith('gacha/') || ['icon/diamond.png', 'icon/menu_gacha.png', 'icon/menu_bag.png'].includes(f);
 for (const k of META.META_ART) if (!out.some(o => o.file === k + '.png')) throw new Error('指示文がない: ' + k);
 const META_SET = new Set(META.META_ART.map(k => k + '.png'));
 const order0 = [
@@ -244,17 +246,18 @@ const order0 = [
 ];
 // MISSING=1 のときは まだ ゲームに入っていない絵だけ（MISSING_PROMPTS.md / .html）
 const MISSING = !!process.env.MISSING;
-if (MISSING) { let have = []; try { have = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'art', 'list.json'), 'utf8')); } catch (e) {} const H = new Set(have.map(k => k + '.png')); const keep = out.filter(o => !H.has(o.file)); out.length = 0; out.push(...keep); }
+if (MISSING) { let have = []; try { have = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'art', 'list.json'), 'utf8')); } catch (e) {} const H = new Set(have.map(k => k + '.png')); const keep = out.filter(o => !H.has(o.file) || REDO.has(o.file)); out.length = 0; out.push(...keep); }
 const OUT_MD = MISSING ? 'MISSING_PROMPTS.md' : 'ART_PROMPTS.md', OUT_HTML = MISSING ? 'MISSING_PROMPTS.html' : 'PROMPTS.html';
 const NEW_AREAS = ['desert', 'cave', 'sky'], NEW_SP = new Set(DATA.SPECIES.filter(x => NEW_AREAS.includes(x.home) || x.home === 'event').map(x => x.id));
 const isNew = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9]+)\.png$/); if (m) return NEW_SP.has(m[2]); return NEW_AREAS.some(a => f.includes(`/${a}_`) || f === `bg/${a}.png` || f === `chara/boss_${a}.png`); };
 // 13. 季節イベント（冬の氷河まつりの はじめの分は 10・11 に入っている）
 const EV_SP = new Set(DATA.SPECIES.filter(x => x.home === 'event' && x.id !== 'snowrex').map(x => x.id));
 const isEv = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9]+)\.png$/); if (m) return EV_SP.has(m[2]); return /^(chara\/ev_|card\/bg_ev_|ui\/ev_)/.test(f) && !['chara/ev_winter.png', 'card/bg_ev_winter.png', 'ui/ev_winter2026.png'].includes(f); };
-const order = [...order0.map(([t, f]) => [t, x => !META_SET.has(x) && !isNew(x) && !x.startsWith('creature_shiny/') && f(x)]), ['10. 新しい機能（ホーム画面アイコン・オープニング・着せかえ・称号・ランキング・ミッション・アジト・イベント）', f => META_SET.has(f) && !isEv(f)],
+const order = [['0. 作り直し：着せかえ（カッコイイ系に。できた絵は 同じファイル名で 入れれば 上書きされる）', f => MISSING && REDO.has(f)], ...order0.map(([t, f]) => [t, x => !META_SET.has(x) && !GACHA(x) && !isNew(x) && !x.startsWith('creature_shiny/') && f(x)]), ['10. 新しい機能（ホーム画面アイコン・オープニング・着せかえ・称号・ランキング・ミッション・アジト・イベント）', f => META_SET.has(f) && !isEv(f)],
   ['11. 新しいエリア（さばくの遺跡・やみの大洞くつ・天空の島）とイベント限定キャラ', f => isNew(f) && !isEv(f)],
   ['12. 色ちがい（元の絵を いっしょに見せて たのむ。少しずつでOK。ない分は ゲームが 仮の色で出す）', f => f.startsWith('creature_shiny/')],
-  ['13. 季節イベント（限定の恐竜・化石・衣装・特別衣装・カードの背景・バナー）。イベントが 近いものから たのめばOK', f => isEv(f)]];
+  ['13. 季節イベント（限定の恐竜・化石・衣装・特別衣装・カードの背景・バナー）。イベントが 近いものから たのめばOK', f => isEv(f)],
+  ['14. 化石ガチャ（ダイヤ・石・演出）', f => GACHA(f)]];
 // まだの絵のページでは 季節イベント（13）を 色ちがい（12）より先に（色ちがいは 元の絵が いるので）
 if (MISSING) { const i12 = order.findIndex(o => o[0].startsWith('12.')), i13 = order.findIndex(o => o[0].startsWith('13.')); if (i12 >= 0 && i13 > i12) order.splice(i12, 0, order.splice(i13, 1)[0]); }
 const used = new Set();

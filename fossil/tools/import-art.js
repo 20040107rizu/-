@@ -30,7 +30,11 @@ const META_RULE = key =>
   key === 'ui/title_get' ? [768, 'center'] :
   /^ui\/(rank_\d|tut_hand|lock)$/.test(key) ? [256, 'center'] :
   /^card\//.test(key) ? [768, 'keep'] :
-  /^scene\//.test(key) ? [1080, 'keep'] : null;
+  /^scene\//.test(key) ? [1080, 'keep'] :
+  key === 'gacha/bg' ? [1080, 'keep'] :
+  /^gacha\/(logo|banner_myth|rays)$/.test(key) ? [768, 'center'] :
+  key === 'gacha/machine' ? [512, 'center'] :
+  /^gacha\/stone_\d$/.test(key) ? [256, 'center'] : null;
 
 async function trim(buf) {
   const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });

@@ -13,7 +13,7 @@
 
   // ---------- イベント（events.json。なければ この中の一覧） ----------
   // 毎年の イベント（data.js の EVENT_THEMES）。events.json で 日にちを かえたり（同じ id）、とめたり（off: true）、たしたりできる
-  const rewardsOf = t => [{ pts: 100, gold: 500 }, { pts: 300, ufrag: 5 }, { pts: 600, title: t.title[0] }, { pts: 1000, look: t.look[0] }, { pts: 1500, look: 'bg_' + t.bg[0] }, { pts: 2500, charm: 1 }, { pts: 3000, look: t.look2[0] }, { pts: 4000, ufrag: 20 }];
+  const rewardsOf = t => [{ pts: 100, gold: 500, gems: 50 }, { pts: 300, ufrag: 5, gems: 50 }, { pts: 600, title: t.title[0] }, { pts: 1000, look: t.look[0] }, { pts: 1500, look: 'bg_' + t.bg[0] }, { pts: 2500, charm: 1, gems: 100 }, { pts: 3000, look: t.look2[0] }, { pts: 4000, ufrag: 20, gems: 200 }];
   function fill(e) {
     const t = DATA.EVENT_THEMES.find(x => x.theme === e.theme);
     if (!t) return e;
@@ -47,9 +47,19 @@
 
   // ---------- 色ちがい ----------
   function rollShiny(id, score, msgs) {
-    const d = Game.S.dex[id]; if (!d || d.parts.head == null || d.shiny || score < 70) return;
+    const d = Game.S.dex[id];
+    // ガチャの 色ちがいの石（削るまで わからない）
+    if (Ext.force && Ext.force.id === id && d) {
+      Ext.force = null;
+      if (d.shiny) { d.frag = (d.frag || 0) + 5; msgs.push(`✨ 色ちがいの 化石だった！ でも もう 色ちがいの ${sp(id).name} が いるので かけら 5こに なった`); Game.save(); return; }
+      if (d.parts.head == null) { d.shinyPending = 1; msgs.push(`✨ この化石… 色ちがいだ！！ 頭の化石を 見つけて ふっかつさせると 色ちがいの ${sp(id).name} になるぞ！`); Game.save(); return; }
+      score = 100; d.shinyPending = 1;
+    }
+    if (!d || d.parts.head == null || d.shiny) return;
+    if (d.shinyPending) { delete d.shinyPending; d.shiny = Date.now(); d.useShiny = true; msgs.push(`✨✨ 色ちがいの ${sp(id).name} が ふっかつした！！ ✨✨`); if (Game.S.meta) bump('shinyGot'); Game.save(); return; }
+    if (score < 70) return;
     const ev = active();
-    const rate = (score >= 90 ? 0.02 : 0.005) * (1 + 0.25 * Math.min(5, X().charm)) * ((ev && ev.bonus && ev.bonus.shiny) || 1);
+    const rate = (score >= 90 ? 0.003 : 0.001) * (1 + 0.1 * Math.min(5, X().charm)) * ((ev && ev.bonus && ev.bonus.shiny) || 1);
     if (Math.random() >= rate) return;
     d.shiny = Date.now(); d.useShiny = true;
     msgs.push(`✨ なんと！ 色ちがいの ${sp(id).name} が 生まれた！ めったに 見られない すがただ！（なかま画面で ふつうの色にも もどせるよ）`);
@@ -98,17 +108,21 @@
   function badge() { const b = $('goMission'); if (b) b.classList.toggle('dot', claimable()); }
 
   // ログインボーナス（7日で ひとまわり）
-  const LOGIN = [{ gold: 100 }, { ufrag: 1 }, { gold: 200 }, { ufrag: 2 }, { gold: 300 }, { ufrag: 3 }, { gold: 1000, ufrag: 5 }];
+  const LOGIN = [{ gold: 100, gems: 20 }, { ufrag: 1, gems: 20 }, { gold: 200, gems: 30 }, { ufrag: 2, gems: 30 }, { gold: 300, gems: 50 }, { ufrag: 3, gems: 50 }, { gold: 1000, ufrag: 5, gems: 150 }];
   const loginReady = () => X().login.last !== dayKey();
+  // 長いリストの 上にも 「もどる」を 出す（スクロールしても 上に のこる）
+  function topClose(box) { const b = Game.el('button', 'small topClose', '← もどる'); b.onclick = () => { Sfx.play('tap'); box.classList.remove('on'); }; box.append(b); box.scrollTop = 0; }
   function give(r) {
     const x = X(), out = [];
     if (r.gold) { const g = r.gold; Game.S.gold += g; out.push(`${g}G`); }
+    if (r.gems) { Game.S.gems = (Game.S.gems || 0) + r.gems; out.push(`💎ダイヤ ${r.gems}こ`); }
     if (r.ufrag) { x.ufrag += r.ufrag; out.push(`万能かけら ${r.ufrag}こ`); }
-    if (r.charm) { x.charm = Math.min(5, x.charm + r.charm); out.push('キラキラのお守り（色ちがいが 出やすくなる）'); }
+    if (r.charm) { x.charm = Math.min(5, x.charm + r.charm); out.push('キラキラのお守り（色ちがいが 少し出やすくなる）'); }
     if (r.title) { Game.S.meta.flags[r.title] = Date.now(); out.push(`称号「${(META.title(r.title) || {}).name}」`); }
     if (r.look) { Game.S.meta.owned[r.look] = Date.now(); const L = [...META.AVATARS, ...META.CARD_BGS.map(b => ({ ...b, own: b.own }))].find(a => a.own === r.look); out.push(`着せかえ「${L ? L.name : r.look}」`); }
     Game.save();
     const ge = $('gold'); if (ge) ge.textContent = Game.S.gold;
+    const gm = $('gems'); if (gm) gm.textContent = Game.S.gems || 0;
     return out.join('・');
   }
   async function loginBonus() {
@@ -123,7 +137,7 @@
     box.append(head ? Object.assign(Game.el('img', 'extHead'), { src: head.src }) : Game.el('h3', '', '🎁 ログインボーナス'));
     box.append(Game.el('p', '', `${x.login.n}日 つづけて 遊んでいるね！`));
     const row = Game.el('div', 'loginRow');
-    LOGIN.forEach((r, i) => row.append(Game.el('div', 'lday' + (i < day ? ' got' : i === day ? ' now' : ''), `<small>${i + 1}日目</small><b>${r.gold ? r.gold + 'G' : ''}${r.gold && r.ufrag ? '<br>' : ''}${r.ufrag ? '🧩' + r.ufrag : ''}</b>`)));
+    LOGIN.forEach((r, i) => row.append(Game.el('div', 'lday' + (i < day ? ' got' : i === day ? ' now' : ''), `<small>${i + 1}日目</small><b>${r.gold ? r.gold + 'G' : ''}${r.gold && r.ufrag ? '<br>' : ''}${r.ufrag ? '🧩' + r.ufrag : ''}<br>💎${r.gems}</b>`)));
     box.append(row, Game.el('p', 'big', `${got} を もらった！`));
     const ok = Game.el('button', 'big', 'やったね！'); box.append(ok);
     box.classList.add('on'); Sfx.play('found');
@@ -137,16 +151,16 @@
     box.append(Game.el('p', 'hint', `毎日 0時に かわるよ。🧩万能かけら ${x.ufrag}こ（どのなかまの 限界突破にも 使える）`));
     for (const m of d.list) {
       const p = POOL[m.i], done = m.have >= p.n;
-      const row = Game.el('div', 'mRow' + (m.claimed ? ' claimed' : done ? ' done' : ''), `<div><b>${p.t}</b><small>${m.have}/${p.n}　ごほうび ${p.g}G・🧩1</small><i class="mbar"><i style="width:${m.have / p.n * 100}%"></i></i></div>`);
+      const row = Game.el('div', 'mRow' + (m.claimed ? ' claimed' : done ? ' done' : ''), `<div><b>${p.t}</b><small>${m.have}/${p.n}　ごほうび ${p.g}G・🧩1・💎5</small><i class="mbar"><i style="width:${m.have / p.n * 100}%"></i></i></div>`);
       const b = Game.el('button', done && !m.claimed ? 'big' : 'small', m.claimed ? '受けとった' : done ? '受けとる' : 'ちょうせん中');
       b.disabled = !done || m.claimed;
-      b.onclick = () => { m.claimed = true; give({ gold: p.g, ufrag: 1 }); bump('missions'); addPts(20); Sfx.play('found'); Game.toast(`${p.g}G と 万能かけら1こ を もらった`); Meta.check(); missions(); badge(); };
+      b.onclick = () => { m.claimed = true; give({ gold: p.g, ufrag: 1, gems: 5 }); bump('missions'); addPts(20); Sfx.play('found'); Game.toast(`${p.g}G・万能かけら1こ・ダイヤ5こ を もらった`); Meta.check(); missions(); badge(); };
       row.append(b); box.append(row);
     }
     const all = d.list.every(m => m.claimed);
-    const bb = Game.el('button', all && !d.bonus ? 'big' : 'small', d.bonus ? 'ぜんぶクリアの ごほうび 受けとった' : '3つ ぜんぶクリアで 300G・🧩2');
+    const bb = Game.el('button', all && !d.bonus ? 'big' : 'small', d.bonus ? 'ぜんぶクリアの ごほうび 受けとった' : '3つ ぜんぶクリアで 300G・🧩2・💎30');
     bb.disabled = !all || d.bonus;
-    bb.onclick = () => { d.bonus = true; give({ gold: 300, ufrag: 2 }); bump('dailyAll'); Sfx.play('win'); Meta.check(); missions(); badge(); };
+    bb.onclick = () => { d.bonus = true; give({ gold: 300, ufrag: 2, gems: 30 }); bump('dailyAll'); Sfx.play('win'); Meta.check(); missions(); badge(); };
     box.append(bb);
     const ev = active();
     if (ev) { const e = Game.el('button', 'evBtn', `🎉 ${ev.name}（${evState(ev).pts}pt）`); e.onclick = () => { box.classList.remove('on'); eventPanel(); }; box.append(e); }
@@ -188,7 +202,7 @@
     if (keeper) { const big = DATA.SPECIES.filter(s => s.home !== 'event' && s.rare === Math.min(4, maxR + 1)); if (big.length) team[0][0] = big[Math.floor(r() * big.length)].id; }
     return { name: keeper ? `アジトの番人（${f}階）` : `ホネドロ団の見はり（${f}階）`, team, keeper };
   }
-  const floorReward = f => ({ gold: 40 + f * 15, ufrag: f % 5 === 0 ? 2 : 0, charm: f % 25 === 0 ? 1 : 0 });
+  const floorReward = f => ({ gold: 40 + f * 15, ufrag: f % 5 === 0 ? 2 : 0, gems: f % 5 === 0 ? 20 : 0, charm: f % 25 === 0 ? 1 : 0 });
   function tower() {
     const x = X(), f = x.tower.best + 1, T = floorTeam(f), rw = floorReward(f);
     const bg = Art.img('bg/tower'); if (bg) $('tower').style.backgroundImage = `url(${bg.src})`;
@@ -199,7 +213,7 @@
     if (guard) foes.append(Object.assign(Game.el('img', 'tGuard'), { src: guard.src }));
     for (const [id, lv, star] of T.team) foes.append(Game.el('div', 'tFoe', `<img src="${Art.creatureURL(id)}" alt=""><small>${sp(id).name}<br>Lv${lv}${star ? ' ' + '★'.repeat(star) : ''}</small>`));
     box.append(Game.el('p', 'tName', T.name), foes);
-    box.append(Game.el('p', 'hint', `クリアの ごほうび: ${rw.gold}G${rw.ufrag ? '・🧩万能かけら' + rw.ufrag : ''}${rw.charm ? '・キラキラのお守り' : ''}　/ 10階ごとに 強い番人が まっているぞ`));
+    box.append(Game.el('p', 'hint', `クリアの ごほうび: ${rw.gold}G${rw.ufrag ? '・🧩万能かけら' + rw.ufrag : ''}${rw.gems ? '・💎ダイヤ' + rw.gems : ''}${rw.charm ? '・キラキラのお守り' : ''}　/ 10階ごとに 強い番人が まっているぞ`));
     const go = Game.el('button', 'big', `${f}階に ちょうせん！`);
     go.onclick = () => {
       if (!Game.S.team.length) { Game.toast('なかまが いないよ'); return; }
@@ -222,33 +236,33 @@
   function lbInfo(id) { const d = Game.S.dex[id], star = d.star || 0; return { star, cost: LB_COST[star], frag: d.frag || 0, uf: X().ufrag, max: star >= 5 }; }
   function limitBreak(id) {
     const d = Game.S.dex[id], i = lbInfo(id);
-    if (i.max) { Game.toast('もう さいこうの ★5だ！'); return false; }
+    if (i.max) { Game.toast('もう 凸MAX だ！'); return false; }
     if (i.frag + i.uf < i.cost) { Game.toast(`かけらが たりない（${sp(id).name}のかけら ${i.frag}＋万能 ${i.uf} / ${i.cost}こ）`); Sfx.play('bad'); return false; }
     const useOwn = Math.min(i.frag, i.cost), useU = i.cost - useOwn;
-    if (!confirm(`${sp(id).name} を 限界突破する？\n${sp(id).name}のかけら ${useOwn}こ${useU ? `＋ 万能かけら ${useU}こ` : ''} を使って ★${i.star + 1} に なる（ぜんぶの 強さ +7%）`)) return false;
+    if (!confirm(`${sp(id).name} を 限界突破する？\n${sp(id).name}のかけら ${useOwn}こ${useU ? `＋ 万能かけら ${useU}こ` : ''} を使って ${i.star + 1 >= 5 ? '凸MAX' : '凸' + (i.star + 1)} に なる（ぜんぶの 強さ +7%）`)) return false;
     d.frag -= useOwn; X().ufrag -= useU; d.star = i.star + 1;
-    Game.save(); Sfx.play('win'); Game.toast(`${sp(id).name} が ★${d.star} に なった！`); Meta.check(); Meta.sync();
+    Game.save(); Sfx.play('win'); Game.toast(`${sp(id).name} が ${d.star >= 5 ? '凸MAX' : '凸' + d.star} に なった！`); Meta.check(); Meta.sync();
     return true;
   }
 
   // ---------- 図鑑コンプ報酬 ----------
   function groups() {
     const all = DATA.SPECIES.filter(s => s.home !== 'event');
-    const G = DATA.AREAS.map(a => ({ id: 'area_' + a.id, name: `${a.name}の なかま`, list: all.filter(s => s.home === a.id), r: { gold: 1000, ufrag: 5 } }));
-    for (const [e, n] of [['fire', '火'], ['leaf', '草'], ['water', '水'], ['none', '無']]) G.push({ id: 'el_' + e, name: `${n}の なかま ぜんぶ`, list: all.filter(s => s.el === e), r: { gold: 2000, ufrag: 8, charm: 1 } });
-    G.push({ id: 'legend', name: '★4（伝説）ぜんぶ', list: all.filter(s => s.rare >= 4), r: { gold: 3000, ufrag: 10, charm: 1 } });
-    G.push({ id: 'full', name: '図鑑 ぜんぶ', list: all, r: { gold: 10000, ufrag: 30, charm: 2 } });
-    for (const t of DATA.EVENT_THEMES) G.push({ id: 'ev_' + t.theme, name: `🎉${t.name}の なかま`, list: t.species.map(sp).filter(Boolean), r: { gold: 2000, ufrag: 8, charm: 1 } });
-    G.push({ id: 'shiny10', name: '色ちがい 10体', list: all, shiny: 10, r: { gold: 3000, charm: 1 } });
+    const G = DATA.AREAS.map(a => ({ id: 'area_' + a.id, name: `${a.name}の なかま`, list: all.filter(s => s.home === a.id), r: { gold: 1000, ufrag: 5, gems: 100 } }));
+    for (const [e, n] of [['fire', '火'], ['leaf', '草'], ['water', '水'], ['none', '無']]) G.push({ id: 'el_' + e, name: `${n}の なかま ぜんぶ`, list: all.filter(s => s.el === e), r: { gold: 2000, ufrag: 8, charm: 1, gems: 150 } });
+    G.push({ id: 'legend', name: '★4（伝説）ぜんぶ', list: all.filter(s => s.rare >= 4), r: { gold: 3000, ufrag: 10, charm: 1, gems: 300 } });
+    G.push({ id: 'full', name: '図鑑 ぜんぶ', list: all, r: { gold: 10000, ufrag: 30, charm: 2, gems: 1000 } });
+    for (const t of DATA.EVENT_THEMES) G.push({ id: 'ev_' + t.theme, name: `🎉${t.name}の なかま`, list: t.species.map(sp).filter(Boolean), r: { gold: 2000, ufrag: 8, charm: 1, gems: 150 } });
+    G.push({ id: 'shiny10', name: '色ちがい 10体', list: all, shiny: 10, r: { gold: 3000, charm: 1, gems: 300 } });
     return G;
   }
   function comp() {
-    const x = X(), box = $('extBox'); box.innerHTML = '';
+    const x = X(), box = $('extBox'); box.innerHTML = ''; topClose(box);
     box.append(Game.el('h3', '', '🏆 図鑑コンプ報酬'), Game.el('p', 'hint', `なかまを そろえると ごほうび！ キラキラのお守り ${x.charm}/5（色ちがいが 出やすくなる）`));
     for (const g of groups()) {
       const have = g.shiny ? Object.values(Game.S.dex).filter(d => d.shiny).length : g.list.filter(s => Game.isRevived(s.id)).length, need = g.shiny || g.list.length;
       const done = have >= need, claimed = !!x.dexClaim[g.id];
-      const rt = [g.r.gold && g.r.gold + 'G', g.r.ufrag && '🧩' + g.r.ufrag, g.r.charm && 'お守り' + g.r.charm].filter(Boolean).join('・');
+      const rt = [g.r.gold && g.r.gold + 'G', g.r.gems && '💎' + g.r.gems, g.r.ufrag && '🧩' + g.r.ufrag, g.r.charm && 'お守り' + g.r.charm].filter(Boolean).join('・');
       const row = Game.el('div', 'mRow' + (claimed ? ' claimed' : done ? ' done' : ''), `<div><b>${g.name}</b><small>${Math.min(have, need)}/${need}　${rt}</small><i class="mbar"><i style="width:${Math.min(1, have / need) * 100}%"></i></i></div>`);
       const b = Game.el('button', done && !claimed ? 'big' : 'small', claimed ? '受けとった' : done ? '受けとる' : 'あと' + (need - have));
       b.disabled = !done || claimed;
@@ -262,7 +276,7 @@
   // ---------- イベント画面 ----------
   function eventPanel() {
     const ev = active(); if (!ev) return;
-    const s = evState(ev), box = $('extBox'); box.innerHTML = '';
+    const s = evState(ev), box = $('extBox'); box.innerHTML = ''; topClose(box);
     const head = Art.img(ev.banner || 'ui/ev_' + ev.id);
     box.append(head ? Object.assign(Game.el('img', 'extHead'), { src: head.src }) : Game.el('h3', '', '🎉 ' + ev.name));
     const left = Math.max(0, Math.ceil((new Date(ev.end + 'T23:59:59') - Date.now()) / 864e5));
@@ -281,7 +295,7 @@
     box.append(Game.el('p', 'evPts', `いまの ポイント <b>${s.pts}</b>pt <small>（クリーニング10・大成功+10・限定キャラ+30・バトル5・アジト10・ミッション20）</small>`));
     for (const r of ev.rewards) {
       const done = s.pts >= r.pts, got = !!s.got[r.pts];
-      const name = r.gold ? r.gold + 'G' : r.ufrag ? '🧩万能かけら ' + r.ufrag : r.charm ? 'キラキラのお守り' : r.title ? '称号「' + ((META.title(r.title) || {}).name || '') + '」' : r.look ? '限定 着せかえ「' + (([...META.AVATARS, ...META.CARD_BGS].find(a => a.own === r.look) || {}).name || '') + '」' : '';
+      const name = (r.gems ? '💎' + r.gems + ' ' : '') + (r.gold ? r.gold + 'G' : r.ufrag ? '🧩万能かけら ' + r.ufrag : r.charm ? 'キラキラのお守り' : r.title ? '称号「' + ((META.title(r.title) || {}).name || '') + '」' : r.look ? '限定 着せかえ「' + (([...META.AVATARS, ...META.CARD_BGS].find(a => a.own === r.look) || {}).name || '') + '」' : '');
       const row = Game.el('div', 'mRow' + (got ? ' claimed' : done ? ' done' : ''), `<div><b>${r.pts}pt</b><small>${name}</small></div>`);
       const b = Game.el('button', done && !got ? 'big' : 'small', got ? '受けとった' : done ? '受けとる' : 'あと' + (r.pts - s.pts));
       b.disabled = !done || got;

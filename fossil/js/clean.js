@@ -247,9 +247,8 @@
   }
 
   function xray() {
-    if (!st || st.phase !== 'play' || st.xrayCool > 0) return;
-    st.xray = 1.8; st.xrayCool = 8; st.xrayUsed = (st.xrayUsed || 0) + 1; Sfx.play('heal');
-    document.getElementById('xrayBtn').disabled = true;
+    if (!st || st.phase !== 'play') return;
+    st.xray = 1.8; st.xrayCool = 0; st.xrayUsed = (st.xrayUsed || 0) + 1; Sfx.play('heal');
     say(pick('xray'), true);
   }
 
@@ -295,10 +294,12 @@
     g.globalCompositeOperation = 'source-atop';
     for (const c of st.cells) if (c.cov && c.hp < 0.98) {
       const p = new Path2D(); hexPath(p, c.x, c.y, HR + 0.5);
-      g.fillStyle = `rgba(95,45,15,${Math.min(0.85, (1 - c.hp) * 0.9)})`; g.fill(p);
+      // 岩の色（茶色）と まちがえないよう、傷は 赤むらさきに くすませる
+      g.fillStyle = `rgba(120,20,45,${Math.min(0.8, (1 - c.hp) * 0.85)})`; g.fill(p);
+      if (c.hp < 0.75) { g.strokeStyle = `rgba(255,50,70,${Math.min(0.9, (0.75 - c.hp) * 2)})`; g.lineWidth = 1.2; g.stroke(p); }
       const ck = artImg('fx/crack');
       if (c.hp < 0.5 && ck) { g.globalCompositeOperation = 'source-over'; g.drawImage(ck, c.x - HR * 1.2, c.y - HR * 1.2, HR * 2.4, HR * 2.4); g.globalCompositeOperation = 'source-atop'; }
-      else if (c.hp < 0.5) { g.strokeStyle = 'rgba(50,20,5,0.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(c.x - 4, c.y - 3); g.lineTo(c.x + 1, c.y + 1); g.lineTo(c.x - 1, c.y + 5); g.stroke(); }
+      else if (c.hp < 0.5) { g.strokeStyle = 'rgba(70,0,20,0.9)'; g.lineWidth = 1; g.beginPath(); g.moveTo(c.x - 4, c.y - 3); g.lineTo(c.x + 1, c.y + 1); g.lineTo(c.x - 1, c.y + 5); g.stroke(); }
     }
     g.globalCompositeOperation = 'source-over';
     st.dmgDirty = false;
@@ -350,7 +351,7 @@
       ctx.beginPath(); ctx.moveTo(0, st.down[1]); ctx.lineTo(TW, st.down[1]); ctx.moveTo(st.down[0], 0); ctx.lineTo(st.down[0], TH); ctx.stroke();
       ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(st.down[0], st.down[1], drillR(), 0, 7); ctx.stroke();
       drawLoupe(ctx, st.down[0], st.down[1]);
-    }
+    } else hideLoupe();
     // カウントダウン
     if (st.phase === 'count') {
       const n = Math.ceil(st.count - 0.2);
@@ -371,8 +372,8 @@
     if (st.phase === 'result') drawBanner(ctx);
   }
 
-  // ルーペ：指でかくれて見えないので、削っている所を大きくして台のすみに出す
-  const LOUPE_R = 50, LOUPE_ZOOM = 1.3;
+  // ルーペ：指でかくれて見えないので、削っている所を 台の外（道具ボタンの上）に うかべて見せる
+  const LOUPE_CSS = 124, LOUPE_ZOOM = 1.15; // 画面で見たときの 大きさの倍率（1 = 同じ大きさ）
   // ルーペの絵の「レンズの穴」（外から届かない透明なところ）の中心と半径を調べる（絵が変わっても合うように）
   let lensInfo;
   function lensOf(fr) {
@@ -390,29 +391,40 @@
     } catch (e) {}
     return lensInfo;
   }
+  function hideLoupe() { const lc = document.getElementById('loupeCv'); if (lc && lc.style.display !== 'none') lc.style.display = 'none'; }
   function drawLoupe(ctx, x, y) {
+    const lc = document.getElementById('loupeCv'), main = ctx.canvas;
+    if (!lc) return;
+    let N = +lc.dataset.n || LOUPE_CSS;
+    if (lc.style.display !== 'block') {
+      // 台の下が あいていれば そこに大きく。せまい画面では 道具ボタンの列の上に うかべる（指は 台の上なので じゃまにならない）
+      const scr = document.getElementById('clean'), sb = scr.getBoundingClientRect(), mb = main.getBoundingClientRect();
+      const below = window.innerHeight - mb.bottom - 14;
+      if (below >= 130) { N = Math.min(210, below); lc.style.top = (mb.bottom - sb.top + scr.scrollTop + 10) + 'px'; }
+      else { N = LOUPE_CSS; const tb = document.querySelector('#clean .cleanTools').getBoundingClientRect(); lc.style.top = Math.max(0, tb.top - sb.top + scr.scrollTop + tb.height / 2 - N / 2 - 10) + 'px'; }
+      lc.dataset.n = N; lc.style.width = lc.style.height = N + 'px';
+      lc.style.display = 'block';
+    }
+    if (lc.width !== N * SC) { lc.width = N * SC; lc.height = N * SC; }
+    const g = lc.getContext('2d'); g.setTransform(SC, 0, 0, SC, 0, 0); g.clearRect(0, 0, N, N);
     const fr = artImg('ui/loupe'), L = fr && lensOf(fr);
-    // 絵があるときは、レンズの穴がちょうど LOUPE_R になる大きさにして、台の右上におさめる
-    const S = L ? LOUPE_R / L.r : 0;
-    const lx = L ? TW - 6 - (1 - L.x) * S : TW - LOUPE_R - 8, ly = L ? Math.max(LOUPE_R + 6, 6 + L.y * S) : LOUPE_R + 8;
-    const sr = LOUPE_R / LOUPE_ZOOM;
-    ctx.save();
-    if (!L) { ctx.beginPath(); ctx.arc(lx, ly + 3, LOUPE_R + 4, 0, 7); ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill(); } // かげ
-    ctx.beginPath(); ctx.arc(lx, ly, LOUPE_R + (L ? 1.5 : 0), 0, 7); ctx.clip(); // レンズの中だけに出す
-    ctx.fillStyle = '#4d6282'; ctx.fillRect(lx - LOUPE_R - 2, ly - LOUPE_R - 2, LOUPE_R * 2 + 4, LOUPE_R * 2 + 4);
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(ctx.canvas, (x - sr) * SC, (y - sr) * SC, sr * 2 * SC, sr * 2 * SC, lx - LOUPE_R, ly - LOUPE_R, LOUPE_R * 2, LOUPE_R * 2);
-    // ガラスの光
-    const gl = ctx.createLinearGradient(lx - LOUPE_R, ly - LOUPE_R, lx + LOUPE_R, ly + LOUPE_R);
+    const R = L ? L.r * N : N / 2 - 5, cx = L ? L.x * N : N / 2, cy = L ? L.y * N : N / 2;
+    const cssPerUnit = main.getBoundingClientRect().width / TW || 1;
+    const sr = R / (LOUPE_ZOOM * cssPerUnit); // 台の上の 何ドット分を うつすか
+    g.save();
+    g.beginPath(); g.arc(cx, cy, R + (L ? 1.5 : 0), 0, 7); g.clip();
+    g.fillStyle = '#4d6282'; g.fillRect(0, 0, N, N);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(main, (x - sr) * SC, (y - sr) * SC, sr * 2 * SC, sr * 2 * SC, cx - R, cy - R, R * 2, R * 2);
+    // まん中の しるし
+    g.strokeStyle = 'rgba(255,60,60,0.8)'; g.lineWidth = 1; g.beginPath(); g.moveTo(cx - 6, cy); g.lineTo(cx + 6, cy); g.moveTo(cx, cy - 6); g.lineTo(cx, cy + 6); g.stroke();
+    const gl = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
     gl.addColorStop(0, 'rgba(255,255,255,0.22)'); gl.addColorStop(0.4, 'rgba(255,255,255,0)');
-    ctx.fillStyle = gl; ctx.fillRect(lx - LOUPE_R, ly - LOUPE_R, LOUPE_R * 2, LOUPE_R * 2);
-    ctx.restore();
-    if (L) { ctx.drawImage(fr, lx - L.x * S, ly - L.y * S, S, S); return; }
-    if (fr) { const s = LOUPE_R * 2.5; ctx.drawImage(fr, lx - s / 2, ly - s / 2, s, s); return; }
-    // ふち
-    ctx.beginPath(); ctx.arc(lx, ly, LOUPE_R, 0, 7);
-    ctx.lineWidth = 6; ctx.strokeStyle = '#f4f6f9'; ctx.stroke();
-    ctx.lineWidth = 1.5; ctx.strokeStyle = '#1c2433'; ctx.beginPath(); ctx.arc(lx, ly, LOUPE_R + 3, 0, 7); ctx.stroke();
+    g.fillStyle = gl; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+    g.restore();
+    if (fr) { g.drawImage(fr, 0, 0, N, N); return; }
+    g.beginPath(); g.arc(cx, cy, R, 0, 7); g.lineWidth = 6; g.strokeStyle = '#f4f6f9'; g.stroke();
+    g.lineWidth = 1.5; g.strokeStyle = '#1c2433'; g.beginPath(); g.arc(cx, cy, R + 3, 0, 7); g.stroke();
   }
 
   // 結果の星形バナー
@@ -587,7 +599,7 @@
     for (const t of s.msgs) box.append(Game.el('p', 'resMsg', t));
     const ok = Game.el('button', 'big', 'OK'); box.append(ok);
     box.classList.add('on');
-    ok.onclick = () => { box.classList.remove('on'); if (st === s) st = null; s.onDone && s.onDone(); };
+    ok.onclick = () => { box.classList.remove('on'); if (st === s) st = null; s.onDone && s.onDone(!!(s.result && s.result.fail)); };
   }
 
   // ---------- 入力 ----------

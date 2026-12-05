@@ -54,6 +54,7 @@
       for (const t of META.TITLES) if (!m.titles[t.id]) { let ok = false; try { ok = t.cond(M); } catch (e) {} if (ok) { m.titles[t.id] = Date.now(); got.push(t); more = true; } }
       if (!more) break;
     }
+    if (got.length && !silent) { const gm = got.reduce((a, t) => a + [10, 20, 40, 80][t.tier || 0], 0); Game.S.gems = (Game.S.gems || 0) + gm; }
     if (got.length) { if (!m.title) m.title = got[got.length - 1].id; Game.save(); if (!silent) { queue.push(...got); popNext(); } sync(); }
     return got;
   }
@@ -66,7 +67,7 @@
     const t = queue.shift(), box = $('titleGet');
     const head = Art.img('ui/title_get');
     box.innerHTML = `<div class="tgHead">${head ? `<img src="${head.src}" alt="称号ゲット！">` : '称号ゲット！'}</div>`;
-    box.append(plateEl(t, true), Game.el('p', 'tgDesc', t.desc));
+    box.append(plateEl(t, true), Game.el('p', 'tgDesc', t.desc), Game.el('p', 'tgDesc', `💎ダイヤ +${[10, 20, 40, 80][t.tier || 0]}`));
     // この称号で 使えるようになった見た目
     const looks = [...META.AVATARS.map(x => ['アバター', x]), ...META.CARD_BGS.map(x => ['カードの背景', x]), ...META.FRAMES.map(x => ['カードの枠', x])].filter(([, x]) => x.need === t.id);
     if (looks.length) box.append(Game.el('p', 'tgLook', '✨ 着せかえ が ふえた！<br>' + looks.map(([k, x]) => `${k}「${x.name}」`).join('<br>') + '<br><small>プロフィールの「着せかえ」で 変えられるよ</small>'));
@@ -145,7 +146,7 @@
     const av = Art.img((META.AVATARS.find(a => a.id === d.avatar) || META.AVATARS[0]).key) || Art.img('chara/player');
     const pc = d.partner && (d.partnerShiny ? Art.shinyCanvas(d.partner) : Art.img('creature/' + d.partner));
     g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(CW / 2, 562, 230, 30, 0, 0, 7); g.fill();
-    if (pc) g.drawImage(pc, 250, 250, 320, 320);
+    if (pc) g.drawImage(pc, 236, 262, 300, 300);
     if (av) g.drawImage(av, 40, 250, 330, 330);
     const sp = gem && Art.img('card/sparkle'); if (sp) g.drawImage(sp, 0, 120, CW, CW); // キラキラ衣装は 光のつぶを重ねる
     // 名前
@@ -275,14 +276,18 @@
     const go = () => {
       lastSync = Date.now();
       const d = cardData();
+      if (!rankOK(d)) return; // ちゃんと遊んでいる人だけ（発掘に2回以上 行って、2体以上 ふっかつ）
       // 友だちバトル用に チーム（id・Lv・限界突破・色ちがい）も送る
       const team = JSON.stringify(Game.S.team.slice(0, 3).map(id => { const x = Game.S.dex[id]; return [id, x.lv, x.star || 0, x.shiny && x.useShiny !== false ? 1 : 0]; }));
-      const body = JSON.stringify({ playerId: d.id, name: d.name, title: d.title || '', avatar: d.avatar, cardBg: d.cardBg, frame: d.frame, partner: d.partner || '', partnerShiny: d.partnerShiny ? 1 : 0, revived: d.revived, great: d.great, wins: d.wins, titles: d.titles, best: d.best, digs: P().st.cleans || 0, tower: d.tower, shiny: d.shiny, team, version: VERSION });
+      const body = JSON.stringify({ playerId: d.id, name: d.name, title: d.title || '', avatar: d.avatar, cardBg: d.cardBg, frame: d.frame, partner: d.partner || '', partnerShiny: d.partnerShiny ? 1 : 0, revived: d.revived, great: d.great, wins: d.wins, titles: d.titles, best: d.best, digs: digsOf(P().st), tower: d.tower, shiny: d.shiny, team, version: VERSION });
       // text/plain で送ると、ブラウザの事前確認（CORS）が要らない
       fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {});
     };
     if (now || Date.now() - lastSync > 20000) go(); else syncT = setTimeout(go, 20000 - (Date.now() - lastSync));
   }
+  // ランキングに のせる 条件：発掘に 2回以上 行って、2体以上 ふっかつ させた人
+  const digsOf = st => Math.max((st && st.explores) || 0, 0);
+  function rankOK(d) { return d.revived >= 2 && digsOf(P().st) >= 2; }
   const BOARDS = [['revived', 'ふっかつ', '体'], ['great', '大成功', '回'], ['wins', 'バトル', '勝'], ['tower', 'アジト', '階'], ['shiny', '色ちがい', '体'], ['titles', '称号', 'こ']];
   let board = 'revived', rows = null;
   async function ranking() {
@@ -297,7 +302,7 @@
     try { const r = await fetch(RANK_URL()); const j = await r.json(); rows = (j.rows || []).filter(x => x && x.playerId); }
     catch (e) { box.innerHTML = '<p class="hint">ランキングを よみこめなかった。電波のいい所で もう一度ひらいてね</p>'; return; }
     // 自分の行は いまの記録でうわがき（送ったばかりで まだ反映されていなくても正しく出す）
-    const me = cardData(); rows = rows.filter(x => x.playerId !== me.id); if (P().name) rows.push({ playerId: me.id, ...me, title: me.title || '' });
+    const me = cardData(); rows = rows.filter(x => x.playerId !== me.id); if (P().name) rows.push({ playerId: me.id, ...me, digs: digsOf(P().st), title: me.title || '' });
     renderRank();
   }
   function renderBoards() {
@@ -307,8 +312,8 @@
   function renderRank() {
     const box = $('rankList'); box.innerHTML = '';
     const unit = BOARDS.find(b => b[0] === board)[2];
-    const list = rows.slice().sort((a, b) => (Number(b[board]) || 0) - (Number(a[board]) || 0));
-    if (!list.length) { box.innerHTML = '<p class="hint">まだ だれも のっていない</p>'; return; }
+    const list = rows.filter(r => (Number(r.revived) || 0) >= 2 && (Number(r.digs) || 0) >= 2).sort((a, b) => (Number(b[board]) || 0) - (Number(a[board]) || 0));
+    if (!list.length) { box.innerHTML = '<p class="hint">まだ だれも のっていない<br><small>（発掘に 2回以上 行って、2体以上 ふっかつさせると のるよ）</small></p>'; return; }
     let rank = 0, prev = null;
     list.forEach((r, i) => {
       const v = Number(r[board]) || 0; if (v !== prev) { rank = i + 1; prev = v; }
@@ -320,6 +325,7 @@
       row.innerHTML = `<span class="rk">${medal ? `<img src="${medal.src}" alt="${rank}位">` : rank}</span>${av ? `<img class="av" src="${av.src}" alt="">` : ''}<span class="who"><b>${esc(r.name)}</b></span><span class="val">${v}<small>${unit}</small></span>`;
       if (t) row.querySelector('.who').append(plateEl(t));
       row.onclick = () => showCard(r);
+      Col.longPress(row, () => Col.friendTeam(r)); // 長押しで その人の 恐竜を 見る
       box.append(row);
     });
   }
@@ -377,6 +383,8 @@
 
   function init() {
     ensure(); login();
+    // 前から遊んでいる人は 発掘に行った回数を クリーニングの回数から だいたいで入れておく
+    if (P().st.explores == null) { P().st.explores = Math.ceil((P().st.cleans || 0) / 3); Game.save(); }
     $('goProfile').onclick = () => { Sfx.play('tap'); profile(); };
     $('goRank').onclick = () => { Sfx.play('tap'); ranking(); };
     $('goSettings').onclick = () => { Sfx.play('tap'); settings(); };

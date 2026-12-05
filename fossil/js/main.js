@@ -68,7 +68,7 @@
   function museum() { renderMuseum(); Game.show('museum'); if (window.Meta) { Meta.check(); Meta.sync(); } if (window.Ext) Ext.museum(); }
   function renderMuseum() {
     const S = Game.S;
-    $('gold').textContent = S.gold;
+    $('gold').textContent = S.gold; $('gems').textContent = S.gems || 0; if (window.Gacha) Gacha.updateHead();
     const bg = Art.img('bg/museum'); if (bg) $('museum').style.backgroundImage = `url(${bg.src})`;
     $('profImg').src = Art.charaURL('chara/professor', '#6a8fb0');
     const team = $('teamMini'); team.innerHTML = '';
@@ -98,55 +98,7 @@
     Game.show('areas');
   }
 
-  // なかま: 3体までチームにえらぶ
-  function team() {
-    const S = Game.S, box = $('teamList'); box.innerHTML = '';
-    const ids = DATA.SPECIES.filter(s => Game.isRevived(s.id)).map(s => s.id);
-    if (!ids.length) box.append(Game.el('p', 'hint', 'まだ なかまがいない'));
-    for (const id of ids) {
-      const sp = DATA.species(id), d = S.dex[id], s = Game.stats(id, d.lv);
-      const inTeam = S.team.indexOf(id);
-      const c = Game.el('div', 'tcard' + (inTeam >= 0 ? ' in' : ''));
-      const im = Game.el('img'); im.src = Art.myURL(id);
-      const lb = Ext.lbInfo(id);
-      const parts = DATA.PART_ORDER.map(p => `<span class="${d.parts[p] != null ? 'got' : ''}">${DATA.PARTS[p].name}${d.parts[p] != null ? d.parts[p] : ''}</span>`).join('');
-      c.append(im, Game.el('div', 'tinfo', `<b><i class="el el-${sp.el}">${Art.icon('el_' + sp.el, DATA.ELEMENTS[sp.el].name)}</i>${sp.name}</b> Lv${d.lv} <small>${sp.role}</small>
-        <div class="stats">HP${s.hp} こうげき${s.atk} ぼうぎょ${s.def} すばやさ${s.spd}</div>
-        <div class="parts">${parts}</div>
-        <div class="moves">${Game.movesOf(id, Game.ownedParts(id).length).map(m => DATA.MOVES[m].name).join('・')}</div>
-        <div class="expbar"><i style="width:${d.exp / Game.expNext(d.lv) * 100}%"></i></div>
-        <div class="lbRow"><span class="stars">${'★'.repeat(lb.star)}<i>${'★'.repeat(5 - lb.star)}</i></span><small>🧩${lb.frag}${lb.max ? '' : '/' + lb.cost}</small></div>`),
-      Game.el('div', 'badge', inTeam === 0 ? 'まん中' : inTeam > 0 ? 'チーム' : ''));
-      // 限界突破・色ちがいの きりかえ
-      const acts = Game.el('div', 'tActs');
-      if (!lb.max) { const b = Game.el('button', 'small' + (lb.frag + lb.uf >= lb.cost ? ' ready' : ''), `限界突破 ★${lb.star + 1}`); b.onclick = e => { e.stopPropagation(); if (Ext.limitBreak(id)) team(); }; acts.append(b); }
-      if (d.shiny) { const b = Game.el('button', 'small shinyT', d.useShiny !== false ? '✨色ちがい' : 'ふつうの色'); b.onclick = e => { e.stopPropagation(); d.useShiny = d.useShiny === false; Game.save(); Meta.sync(); team(); }; acts.append(b); }
-      c.querySelector('.tinfo').append(acts);
-      c.onclick = () => {
-        Sfx.play('tap');
-        const i = S.team.indexOf(id);
-        if (i >= 0) { if (S.team.length > 1) S.team.splice(i, 1); else Game.toast('1体は チームに入れておこう'); }
-        else if (S.team.length < 3) S.team.push(id); else Game.toast('チームは3体まで。先にだれかを外そう');
-        Game.save(); team();
-      };
-      box.append(c);
-    }
-    $('teamOrder').innerHTML = 'チーム：' + (S.team.map((id, i) => `${i === 0 ? '<b>' : ''}${DATA.species(id).name}${i === 0 ? '（まん中）</b>' : ''}`).join(' / ') || 'なし') + '<br><small>タップでチームに入れる・外す。最初に入れたなかまが まん中でスタート</small>';
-    Game.show('team');
-  }
-
-  function dex() {
-    const box = $('dexList'); box.innerHTML = '';
-    for (const sp of DATA.SPECIES) {
-      const d = Game.S.dex[sp.id], rev = Game.isRevived(sp.id), seen = !!d;
-      const evName = sp.home === 'event' ? ((DATA.EVENT_THEMES.find(t => t.theme === sp.ev) || {}).name || 'イベント') : '';
-      const c = Game.el('div', 'dcard' + (rev ? '' : ' unk'));
-      const im = Game.el('img'); im.src = rev ? Art.myURL(sp.id) : Art.creatureURL(sp.id);
-      c.append(im, Game.el('div', '', rev ? `<b>${sp.name}${d.shiny ? ' ✨' : ''}</b><small>${'★'.repeat(sp.rare)}${evName ? ' 🎉イベント限定' : ''}</small><p>${sp.text}</p>` : `<b>${seen ? sp.name : '？？？'}</b><p>${seen ? '頭の化石がまだない' : evName ? `🎉「${evName}」で 出てくる` : 'まだ 見つけていない'}</p>`));
-      box.append(c);
-    }
-    Game.show('dex');
-  }
+  // なかま・図鑑は collection.js（Col.team / Col.dex）
 
   function shop() {
     const S = Game.S, box = $('shopList'); box.innerHTML = '';
@@ -174,11 +126,12 @@
     await Art.load();
     Meta.init();
     await Ext.init();
+    Gacha.init();
     Clean.init(); Explore.init(); Battle.init();
     $('startBtn').onclick = begin;
     $('goDig').onclick = areas;
-    $('goTeam').onclick = team;
-    $('goDex').onclick = dex;
+    $('goTeam').onclick = () => Col.team();
+    $('goDex').onclick = () => Col.dex();
     $('goShop').onclick = shop;
     document.querySelectorAll('.back').forEach(b => b.onclick = () => { Sfx.play('tap'); museum(); });
     $('resetBtn').onclick = () => { Sfx.play('tap'); Meta.transferIn(); };

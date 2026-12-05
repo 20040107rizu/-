@@ -309,8 +309,8 @@
   const AREAS = [
     { id: 'forest', name: 'ささやきの森', color: '#3f7a3a', ground: '#6b9a4a', block: '#2e5a2a', rock: '#8a7552',
       table: [['leafraptor', 5], ['trilobee', 5], ['greenceratops', 3], ['clubankylo', 2]],
-      rivals: [{ name: 'ホネドロ団の下っぱ', team: [['trilobee', 2], ['leafraptor', 2]] }, { name: 'ホネドロ団の下っぱ', team: [['leafraptor', 3]] }],
-      boss: { name: 'ホネドロ団 リーダー・ガラン', team: [['leafraptor', 4], ['clubankylo', 4], ['greenceratops', 5]] } },
+      rivals: [{ name: 'ホネドロ団の下っぱ', team: [['trilobee', 1]] }, { name: 'ホネドロ団の下っぱ', team: [['leafraptor', 1], ['trilobee', 1]] }],
+      boss: { name: 'ホネドロ団 リーダー・ガラン', team: [['trilobee', 2], ['leafraptor', 2], ['greenceratops', 3]] } },
     { id: 'coast', name: 'あおなみ海岸', color: '#2f6f9a', ground: '#d9c58f', block: '#3a87b8', rock: '#9c8c6e',
       table: [['spiralmonite', 5], ['aquaptera', 5], ['trilobee', 3], ['wavemosa', 2]],
       rivals: [{ name: 'ホネドロ団の下っぱ', team: [['aquaptera', 6], ['spiralmonite', 6]] }, { name: 'ホネドロ団の下っぱ', team: [['trilobee', 6], ['aquaptera', 7]] }],
@@ -338,8 +338,21 @@
   ];
 
   // 掘れるキャラはエリアごとに自動で決める（レア度が高いほど出にくい）
-  const WEIGHT = { 1: 10, 2: 5, 3: 2, 4: 0.6 }; // 出やすさ（★が多いほど めったに出ない）
-  for (const a of AREAS) a.table = SPECIES.filter(s => s.home === a.id || s.home === 'all').map(s => [s.id, WEIGHT[s.rare]]);
+  // 強さの星（★1〜★5）。★4（伝説）のうち 後半のエリアと イベントの 伝説は ★5（神話級）
+  const LATE = ['glacier', 'desert', 'cave', 'sky', 'event'];
+  for (const s of SPECIES) {
+    s.grade = s.rare >= 4 ? (LATE.includes(s.home) ? 5 : 4) : s.rare;
+    if (s.grade === 5 && !s.boosted) { s.base = s.base.map((v, i) => i === 3 ? v : Math.round(v * 1.08)); s.boosted = 1; }
+  }
+  // 出やすさ：最初のエリアは 弱い★1が たくさん。後ろのエリアほど 星の多い恐竜が 出やすい（エリアの順番 0〜6）
+  const WEIGHT = {
+    1: [14, 11, 9, 7, 5, 4, 3],
+    2: [3, 5, 6, 6, 6, 5, 5],
+    3: [0.5, 1, 1.6, 2.2, 2.8, 3.4, 4],
+    4: [0.12, 0.25, 0.4, 0.6, 0.8, 1, 1.2],
+    5: [0.08, 0.15, 0.25, 0.35, 0.5, 0.7, 0.9],
+  };
+  AREAS.forEach((a, i) => { a.table = SPECIES.filter(s => s.home === a.id || s.home === 'all').map(s => [s.id, WEIGHT[s.grade][Math.min(i, 6)]]); });
 
   const SHOP = [
     { id: 'drill2', name: 'ドリル Lv2', price: 300, text: 'ドリルの太さが大きくなる' },

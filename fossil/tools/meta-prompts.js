@@ -11,48 +11,52 @@ module.exports = (add, STYLE, STRETCH) => {
   };
   for (const [k, v] of Object.entries(OP)) add(k + '.png', `Story illustration for the opening of a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean bold shapes, cinematic. Portrait 1024x1536, fills the whole image (no transparency), no text. Keep the bottom 30% calm and simple because story text is placed there. Scene: ${v}`);
 
+  // 着せかえ：あそぶのは 20代の 男の人。かわいい系ではなく、カッコよくて テンションが 上がる デザイン（ラインナップは そのまま）
+  const COOL = 'DESIGN DIRECTION: cool, heroic and stylish, the kind of outfit young adult male gamers find awesome and hype. Sharp angular silhouette, layered battle-ready gear with straps, plates and metal parts, a dramatic coat or cape with motion, glowing accent lines, a fearless confident pose and a determined smirk. NOT cute: no hearts, no ribbons, no bows, no frills, no pastel colors, no dresses, no fairy wings, no plush or mascot look.';
+  const PERSON = STYLE.person.replace('cute chibi proportions', 'chibi proportions');
+  const KEEP = 'Same body proportions, head size and art style as the hero (chara/player), so it fits the game; only the outfit, gear, hair and expression change.';
   const AV = {
-    av_girl: 'A cheerful 11-year-old girl fossil hunter: orange explorer vest with many pockets, yellow mining helmet with a lamp, brown ponytail, a small brush and pickaxe on the belt, big energetic smile.',
-    av_ranger: 'A kid forest ranger explorer: green ranger hat with a leaf badge, olive vest, binoculars around the neck, a leaf-pattern scarf.',
-    av_diver: 'A kid sea diver explorer: blue-and-yellow diving suit, diving goggles on the forehead, a small air tank on the back, holding a shell.',
-    av_fire: 'A kid in a silver-orange heat-proof volcano suit with a round visor helmet (face visible), thick gloves, holding a heat-proof hammer.',
-    av_snow: 'A kid in a fluffy white-and-sky-blue winter parka with a fur hood, snow goggles on the forehead, mittens, holding an ice pick.',
-    av_doctor: 'A kid dressed as a mini scientist: an oversized white lab coat with rolled sleeves, round glasses, holding a big magnifying glass and a small fossil.',
-    av_ninja: 'A kid "digging ninja": dark blue ninja outfit with a bone-pattern headband, a small pickaxe used like a ninja tool, cool action pose (kid-friendly).',
-    av_knight: 'A kid "bone knight": shining armor decorated with fossil bone shapes, a small cape, a shield shaped like a dinosaur skull, proud pose.',
-    av_king: 'A kid "fossil king": a royal red cape with white fur trim, a golden crown decorated with amber and small bones, holding a scepter topped with an ammonite.',
-    av_legend: 'A legendary kid expedition captain: a long dark explorer coat with gold trim, a captain hat with a golden fossil emblem, a glowing amber pendant, confident heroic pose, majestic.',
-    av_desert: 'A kid desert ruins explorer: a sand-colored explorer outfit with a scarf over the mouth pulled down, a wide-brim hat, goggles, holding a brush and a small golden relic.',
-    av_cave: 'A kid cave explorer: a dark blue caving suit with a bright headlamp helmet, a coil of rope, holding a glowing crystal lantern.',
-    av_sky: 'A kid sky pilot: a brown leather flight jacket with a fur collar, aviator cap with goggles, a long white scarf blowing in the wind, a small propeller backpack.',
-    av_tower: 'A kid tower raider: a purple-and-gold adventurer outfit with a captured thieves banner as a cape, a big key on the belt, confident pose.',
-    ev_winter: 'A kid in a cozy winter festival outfit: a fluffy white-and-red coat with snowflake patterns, a pom-pom hat, mittens, holding a small ice lantern, rosy cheeks.',
+    av_girl: 'A tough female fossil hunter: a rugged burnt-orange explorer jacket with rolled sleeves and many tool pockets, a dented yellow mining helmet with a bright lamp, ponytail, fingerless gloves, a heavy pickaxe resting on her shoulder, a bold fearless grin.',
+    av_ranger: 'A forest ranger commando: dark olive tactical jacket with a camo leaf-pattern scarf pulled down, a ranger hat with a sharp leaf emblem, binoculars and a long survival knife-shaped digging tool on a chest harness, crouched ready stance.',
+    av_diver: 'A deep-sea combat diver: a sleek black-and-teal wetsuit with armored shoulder plates, a high-tech mask pushed up on the forehead, twin air tanks with glowing blue lights, holding a harpoon-shaped excavation spear.',
+    av_fire: 'A volcano assault specialist: a heavy heat-proof suit in charcoal and molten orange with reinforced armor plates, a visor helmet with a glowing orange slit (face visible), a big hydraulic hammer with heat vents, sparks and embers around.',
+    av_snow: 'A glacier strike explorer: a white-and-steel-blue armored parka with a fur hood, frost-covered goggles on the forehead, ice-climbing gear, twin sharp ice axes, cold breath mist, a stoic cool look.',
+    av_doctor: 'A cool genius scientist: a long white lab coat worn open over a black tech suit, sleek glasses with a glowing HUD lens, a high-tech scanner gauntlet on one arm projecting a holographic fossil, a smug clever smile.',
+    av_ninja: 'A digging ninja assassin: a dark navy-black ninja outfit with armored sleeves, a long flowing scarf, a bone-pattern headband, a pickaxe used like a kunai with a chain, a dynamic action pose with speed lines.',
+    av_knight: 'A bone knight: heavy dark-silver armor reinforced with real fossil bone plates, a tattered dark red cape, a shield made from a dinosaur skull, a great sword with a bone hilt, a fierce battle-ready stance.',
+    av_king: 'A fossil warlord king: a black-and-crimson royal coat with gold trim over armor, a jagged golden crown set with amber and fang shapes, a fur-lined mantle, holding a massive scepter-axe topped with an ammonite, commanding pose.',
+    av_legend: 'A legendary expedition commander: a long dark navy greatcoat with gold trim and epaulettes flowing in the wind, a captain hat with a golden fossil emblem, a glowing amber pendant, one hand on a sheathed sword, golden aura, the most epic and heroic look.',
+    av_desert: 'A desert ruin raider: a sand-and-black wrap outfit with a hooded scarf over the mouth, sharp tinted goggles, leather armor bracers, a curved digging blade on the back, holding a glowing golden relic, sand swirling.',
+    av_cave: 'A cave recon specialist: a matte dark-blue armored caving suit, a helmet with twin bright headlamps, a climbing rope and carabiners across the chest, holding a glowing crystal lantern like a weapon, mysterious blue light.',
+    av_sky: 'An ace sky pilot: a battered brown leather bomber jacket with a fur collar and squadron patches, aviator cap with goggles, a long white scarf whipping in the wind, a small jet-propeller backpack with exhaust flames, cocky salute.',
+    av_tower: 'A tower raider: a black-and-gold infiltration outfit with armored shoulders, a torn purple thieves banner worn as a war cape, a giant iron key slung across the back like a weapon, a smirking victorious pose.',
+    ev_winter: 'A winter festival guardian: a black-and-crimson armored winter coat with white fur trim and sharp snowflake emblems, a fur-lined hood, holding an ice lantern on a chain like a flail, frosty glow.',
   };
-  for (const [id, v] of Object.entries(AV)) add(`chara/${id}.png`, `${STYLE.person} ${v} Same body proportions and art style as the hero (chara/player).`);
+  for (const [id, v] of Object.entries(AV)) add(`chara/${id}.png`, `${PERSON} ${v} ${COOL} ${KEEP}`);
 
-  // キラキラ衣装（宝石）。かわいくて かっこいい、きらきら光る衣装
-  const GEM = 'The costume is made with sparkling gemstones: faceted jewels that shine with bright highlights and small star-shaped glints, a few tiny sparkles floating around the character. Glamorous and dazzling, but still cute and kid-friendly.';
+  // キラキラ衣装（宝石）。宝石の 光る 鎧や 武器。カッコよく ド派手に
+  const GEM = 'The costume is forged from sparkling gemstones: big faceted jewels set into armor and weapons, sharp crystal edges, bright highlights and star-shaped glints, glowing energy lines, a few sparkles floating around. Flashy, powerful and epic like a top-rarity gacha character.';
   const GEMS = {
-    gem_ruby: 'A kid in a ruby dress-armor: deep red shining ruby plates on the shoulders and chest, a short flowing red cape, a small ruby tiara-helmet, holding a ruby-tipped explorer pickaxe.',
-    gem_sapphire: 'A kid sapphire knight: royal blue armor inlaid with big sapphires, a silver-blue cape, a small shield with a sapphire in the center.',
-    gem_emerald: 'A kid in an emerald explorer outfit: a green explorer jacket studded with emeralds, an emerald-trimmed safari hat, a green gem pendant.',
-    gem_topaz: 'A kid topaz idol: a bright yellow-orange stage outfit decorated with topaz gems, a star-shaped topaz hair clip, holding a sparkly microphone.',
-    gem_amethyst: 'A kid amethyst wizard: a purple robe and pointy hat decorated with amethyst crystals, holding a staff topped with a big glowing amethyst cluster.',
-    gem_garnet: 'A kid garnet phantom thief: a dark red tailcoat and top hat with garnet buttons, a small domino mask, a white cape lined with deep red, a garnet brooch (cool and playful, kid-friendly).',
-    gem_pearl: 'A kid pearl princess / prince: a white and soft pink outfit covered with strings of shining pearls, a pearl crown, a seashell-shaped pearl scepter.',
-    gem_aquamarine: 'A kid aquamarine sea captain: a light sea-blue captain coat with aquamarine buttons and epaulettes, a captain hat with an aquamarine badge, a small telescope.',
-    gem_opal: 'A kid opal fairy: a shimmering outfit that changes color like opal (pink, blue, green flashes), small translucent fairy wings, an opal flower crown.',
-    gem_moonstone: 'A kid moon messenger in a moonstone outfit: a pale silver-blue flowing robe with glowing moonstones, a crescent-moon headpiece, soft blue glow.',
-    gem_amber: 'A kid ancient king of amber: golden-orange robes, a crown and scepter made of amber with tiny ancient insects and fossil shapes visible inside, warm golden glow.',
-    gem_diamond: 'A kid diamond king / queen: a brilliant white-silver royal outfit covered in clear diamonds, a big diamond crown, a long white cape with diamond sparkles, the most dazzling of all.',
-    gem_crystal: 'A kid crystal guardian: clear quartz crystal armor with prism-like rainbow reflections, crystal shoulder spikes, a crystal sword.',
-    gem_rose: 'A kid rose-quartz star: a soft pink stage costume with heart-shaped rose quartz gems, a pink ribbon, a sparkly star wand.',
-    gem_obsidian: 'A kid obsidian dark knight: glossy black obsidian armor with purple gem accents and a dark purple cape, cool and mysterious (kid-friendly, not scary).',
-    gem_gold: 'A kid golden tycoon: a shining gold suit with gold nugget buttons, a golden top hat, gold coins and golden gems sparkling around.',
-    gem_star: 'A kid shooting-star costume made of star sapphires: deep blue outfit with gems that show a six-ray star, a comet-tail scarf, star sparkles trailing behind.',
-    gem_rainbow: 'A legendary kid seven-color gem monarch: a magnificent outfit decorated with ruby, topaz, emerald, sapphire, amethyst and diamond in rainbow order, a rainbow gem crown, a rainbow cape, glowing aura. The most special costume.',
+    gem_ruby: 'Ruby dress-armor reimagined as ruby battle armor: crimson ruby plates on the shoulders and chest, a long flowing red battle coat, a ruby-crested helmet-crown, holding a ruby-tipped war pickaxe trailing fire-red light.',
+    gem_sapphire: 'A sapphire knight: royal blue full armor inlaid with big sapphires, a steel-blue cape, a tall kite shield with a sapphire core, a long sword glowing blue.',
+    gem_emerald: 'An emerald ranger: a dark green long coat studded with emeralds, emerald shoulder guards, a hood with an emerald clasp, twin emerald daggers, green wind swirling.',
+    gem_topaz: 'A topaz rock star: a black leather stage jacket with blazing yellow-orange topaz studs and spikes, a lightning-bolt topaz pin, playing a topaz-studded electric guitar with sparks flying, wild hair, stage-lighting glow.',
+    gem_amethyst: 'An amethyst battle mage: a dark purple armored robe with sharp amethyst crystals growing from the shoulders, a high collar, a staff topped with a huge glowing amethyst cluster crackling with purple energy.',
+    gem_garnet: 'A garnet phantom thief: a dark red tailcoat with garnet buttons over a black suit, a sharp top hat, a sleek mask, a cape lined with deep red, a cane-sword with a garnet pommel, slick cool pose.',
+    gem_pearl: 'A pearl prince-paladin (also fine for a princess): white-and-silver armor trimmed with shining pearls, a tall pearl-set crown helm, a white cape, a shell-shaped pearl lance, noble and powerful (not frilly).',
+    gem_aquamarine: 'An aquamarine pirate captain: a sea-blue captain greatcoat with aquamarine buttons and epaulettes, a tricorn hat with an aquamarine badge, a cutlass and a brass telescope, ocean spray around.',
+    gem_opal: 'An opal spirit warrior: shimmering armor that flashes pink, blue and green like opal, sharp crystalline energy wings made of light (not fairy wings), an opal-bladed glaive, mysterious powerful aura.',
+    gem_moonstone: 'A moonstone envoy of the moon: a silver-blue armored robe with glowing moonstones, a crescent-moon helm, a crescent-moon scythe, a cold blue-white glow and night-sky particles.',
+    gem_amber: 'An ancient amber emperor: golden-orange armor and robes, a jagged crown and a heavy scepter made of amber with tiny ancient insects and fossil shapes inside, warm golden aura, imposing pose.',
+    gem_diamond: 'A diamond king: brilliant white-silver royal armor covered in clear diamonds, a huge diamond crown, a long white cape bursting with diamond sparkles, a diamond greatsword, the most dazzling and overwhelming of all.',
+    gem_crystal: 'A crystal guardian: clear quartz crystal armor with prism-like rainbow reflections, jagged crystal shoulder spikes, a crystal greatsword, a defensive stance with a crystal barrier glow.',
+    gem_rose: 'A rose-quartz star: a rose-gold and black stage outfit with sharp rose-quartz crystal shoulder pieces, a long coat, holding a microphone-stand like a spear, spotlights and star sparks, a rock-star idol vibe (cool, not girly).',
+    gem_obsidian: 'An obsidian dark knight: glossy black obsidian armor with sharp edges and purple gem accents, a dark purple cape, glowing violet eyes slit in the helmet visor, a jagged black sword.',
+    gem_gold: 'A golden tycoon: a sharp gold suit with gold-nugget buttons, a golden top hat, gold rings, holding a gold cane, gold coins and golden gems raining around, smug rich pose.',
+    gem_star: 'A shooting-star hero made of star sapphires: deep blue armor with gems that show a six-ray star, a comet-tail scarf of light, star sparks trailing behind a flying kick pose.',
+    gem_rainbow: 'A legendary seven-gem monarch: magnificent armor set with ruby, topaz, emerald, sapphire, amethyst and diamond in rainbow order, a rainbow gem crown, a rainbow cape, a radiant rainbow aura and a giant gem sword. The most special and epic costume.',
   };
-  for (const [id, v] of Object.entries(GEMS)) add(`chara/${id}.png`, `${STYLE.person} ${v} ${GEM} Same body proportions and art style as the hero (chara/player), same kid face.`);
+  for (const [id, v] of Object.entries(GEMS)) add(`chara/${id}.png`, `${PERSON} ${v} ${GEM} ${COOL} ${KEEP}`);
   add('card/sparkle.png', 'Game visual effect overlay for a player card: many small bright sparkles, star-shaped glints and soft glowing light dots scattered around the edges and the middle of the image (leave the very center a little emptier), white, pale gold and light pink-blue colors, bright cel-shaded style. Square 1024x1024, fully transparent background, no text, no characters.');
 
   const CARD = 'Background art for a player profile card in a kids\' fossil-digging adventure RPG, bright cel-shaded painterly style. Portrait 1024x1536, fills the whole image (no transparency), no text, no characters. Keep the center calm and a little darker at the bottom because a character, a name and numbers are placed on top.';
@@ -120,21 +124,23 @@ module.exports = (add, STYLE, STRETCH) => {
   add('ui/ev_winter2026.png', `Event banner for a kids' fossil-digging adventure RPG: the Japanese words 「冬の氷河まつり」 in big chunky rounded icy-blue letters with a thick dark-navy outline and snow on top, next to a fluffy white feathered T-rex wearing a red scarf, snowflakes, ice crystals and festival lanterns. Bright cel-shaded style. Wide image 1536x512 (3:1). Background fully transparent outside the banner shape. The letters must be EXACTLY as written.`);
   // ---------- 季節イベント（限定の衣装・特別衣装・カードの背景・バナー） ----------
   const EVC = {
-    ev_winter2: 'A kid in a dazzling aurora costume: a flowing cape that shimmers green-pink-blue like the northern lights, a white fur-trimmed outfit with ice-crystal ornaments, a small crown of ice crystals, holding a staff with a glowing snowflake.',
-    ev_valentine: 'A kid chocolatier: a cute brown-and-pink pastry chef outfit with a heart-pattern apron, a puffy chef hat with a small heart, holding a whisk and a heart-shaped chocolate box.',
-    ev_valentine2: 'A kid in a royal heart costume: a pink-and-red outfit with golden heart ornaments, a short cape with heart patterns, a small heart tiara-crown, holding a heart-topped scepter (can suit a prince or a princess).',
-    ev_spring: 'A kid on a cherry-blossom picnic: a light pink spring jacket with petal patterns, a straw hat with a cherry blossom, a picnic basket, petals floating around.',
-    ev_spring2: 'A kid cherry-blossom spirit: a flowing pink-and-white outfit made of petals, cherry-blossom hair ornaments, light floating petals and soft sparkles around, gentle magical pose.',
-    ev_rainy: 'A kid in a frog-style raincoat: a bright green raincoat with a cute frog-face hood, yellow rain boots, holding a blue umbrella with raindrops.',
-    ev_rainy2: 'A kid rainbow wizard: a purple-blue robe decorated with hydrangea flowers and raindrop gems, a pointy hat with a small rainbow arching over it, holding a staff that sprinkles rainbow light.',
-    ev_summer: 'A kid on a summer beach: a colorful tropical shirt over swim shorts, sunglasses on the head, a striped float ring around the waist, holding a shovel and a starfish.',
-    ev_summer2: 'A kid in a festival yukata (a light summer kimono) with a firework pattern in navy blue and orange, a fan in one hand and a small paper lantern in the other, a few fireworks sparkles behind.',
-    ev_moon: 'A kid moon-viewing explorer: a navy outfit with silver star patterns, a rabbit-ear hood, holding a small telescope and a plate of round white rice dumplings.',
-    ev_moon2: 'A kid moon royal: a flowing silver-white robe with crescent-moon ornaments, a small crescent moon crown, glowing pale gold light, elegant pose (can suit a prince or a princess).',
-    ev_halloween: 'A kid in a Halloween witch costume: a purple-and-orange outfit, a big pointy hat with a pumpkin badge, a small broom, a jack-o-lantern candy bucket. Cute, not scary.',
-    ev_halloween2: 'A kid wearing a full-body cute ghost-dinosaur onesie costume: pale purple, softly see-through looking fabric, a spiky sail on the back, the kid\'s face visible in the hood. Funny and cute, not scary.',
+    ev_winter2: 'An aurora envoy: dark armor under a long flowing cape that shimmers green-violet-blue like the northern lights, sharp ice-crystal shoulder pieces, an ice-crystal crown-helm, a spear with a glowing snowflake blade.',
+    ev_valentine: 'A dark chocolatier: a sharp black-and-dark-brown chef coat with gold buttons, a bandana instead of a chef hat, rolled sleeves, holding a big whisk and a chocolate-dipped cleaver like weapons, cool confident smirk.',
+    ev_valentine2: 'A crimson heart king (also fine for a queen): black-and-deep-red royal armor with sharp gold ornaments, a dark red cape, a jagged crown with a ruby, a scepter-sword, majestic and dangerous (no cute hearts; at most one sharp ruby emblem).',
+    ev_spring: 'A cherry-blossom samurai: a dark navy hakama-style outfit with a pink petal pattern on the haori jacket, a katana-shaped pickaxe at the waist, petals blowing in the wind, calm cool stance.',
+    ev_spring2: 'A cherry-blossom spirit swordsman: flowing white-and-crimson armored robes, a mask with petal patterns pushed to the side, a long blade trailing a storm of glowing petals, mystic and powerful.',
+    ev_rainy: 'A rain trooper: a dark green tactical raincoat with a frog-shaped helmet visor (cool, armored, not cute), heavy black boots, holding a black umbrella with a steel tip like a sword, rain splashing.',
+    ev_rainy2: 'A rainbow storm mage: a deep blue-purple armored robe with raindrop gems, a hood with glowing runes, a staff that splits lightning into a rainbow, storm clouds swirling.',
+    ev_summer: 'A summer beach surfer: an open tropical shirt over a black rash guard, board shorts, sunglasses, a surfboard with a fossil decal under one arm, a cool laid-back grin, splashing waves.',
+    ev_summer2: 'A festival yukata warrior: a dark navy yukata with an orange firework pattern worn loosely, a tasuki sash, a fox mask on the side of the head, a paper fan held like a blade, fireworks exploding behind.',
+    ev_moon: 'A moon-viewing ranger: a dark navy hooded outfit with silver star patterns and rabbit-ear-shaped hood tips styled like a ninja, a telescope on the back, a moonlit cool pose.',
+    ev_moon2: 'A moon emperor: silver-white armored robes with crescent-moon ornaments, a crescent moon crown, a glowing pale gold aura, a moon-blade glaive, elegant and powerful.',
+    ev_halloween: 'A Halloween dark warlock: a black-and-orange hooded coat, a tall pointed hat with a jack-o-lantern badge, a scythe-shaped broom, ghostly green flames floating around (cool, not scary, no gore).',
+    ev_halloween2: 'A ghost-dino phantom: a hooded dark-purple cloak that looks like a ghostly dinosaur with a spiky sail and glowing eyes on the hood, the face visible inside, purple spirit flames around (cool, not scary).',
   };
-  for (const [id, v] of Object.entries(EVC)) add(`chara/${id}.png`, `${STYLE.person} ${v} Same body proportions and art style as the hero (chara/player).`);
+  for (const [id, v] of Object.entries(EVC)) add(`chara/${id}.png`, `${PERSON} ${v} ${COOL} ${KEEP}`);
+  // 作り直す 衣装（もう絵が あっても、まだの絵の ページに 出す）
+  module.exports.REDO = new Set([...Object.keys(AV), ...Object.keys(GEMS), ...Object.keys(EVC)].map(id => `chara/${id}.png`));
   const EVBG = {
     ev_valentine: 'A sweet chocolate shop: shelves of heart-shaped chocolates, pink ribbons, floating hearts and soft warm light.',
     ev_spring: 'A road lined with cherry trees in full bloom, pink petals falling, blue spring sky.',
@@ -153,5 +159,17 @@ module.exports = (add, STYLE, STRETCH) => {
     halloween: ['ハロウィン化石ナイト', 'orange letters with a purple outline', 'an ankylosaurus with a jack-o-lantern tail club, cute friendly ghosts and bats'],
   };
   for (const [id, [txt, col, pic]] of Object.entries(EVBN)) add(`ui/ev_${id}.png`, `Event banner for a kids' fossil-digging adventure RPG: the Japanese words 「${txt}」 in big chunky rounded ${col}, next to ${pic}. Bright cel-shaded style. Wide image 1536x512 (3:1). Background fully transparent outside the banner shape. The letters must be EXACTLY as written.`);
+  // ---------- 化石ガチャ（ダイヤ・石・演出） ----------
+  const HYPE = 'Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares.';
+  add('gacha/bg.png', `${STYLE.bg.replace('no creatures, ', '')} Scene: a dramatic underground gacha vault: a dark purple-and-navy crystal cavern, glowing gem veins in the walls, golden light pouring down from above onto a round stone altar in the center, floating sparkles. ${HYPE} Keep the center area clear for the effects.`);
+  add('gacha/logo.png', `${STYLE.text.replace('playful and easy to', 'bold, powerful and easy to')} The Japanese words 「化石ガチャ」 in big heavy metallic gold letters with a dark outline, a sharp diamond gem and a fossil bone behind the letters, light rays and sparkles. ${HYPE} Wide image 1536x1024, transparent background. The letters must be EXACTLY as written.`);
+  add('gacha/machine.png', `${STYLE.icon.replace(', no text', '')} A massive ancient gacha machine: a heavy stone-and-brass pedestal with a huge glass dome full of glowing fossil-filled rocks in white, blue, gold, magenta and rainbow light, a big brass lever, gem lights around the base. ${HYPE} No text.`);
+  const STN = { 1: 'a plain gray-brown rock with thin faint white light leaking from a few cracks (common)', 2: 'a dark rock with bright BLUE light leaking from glowing cracks, a few blue sparks (uncommon)', 3: 'a dark rock with brilliant GOLD light bursting from deep cracks, gold sparks and a small glow halo (rare)', 4: 'a black obsidian-like rock with intense MAGENTA-PURPLE light blasting out of jagged cracks, purple lightning arcs and a strong aura (legendary)', 5: 'a black rock wrapped in a golden ornament, with blinding RAINBOW light exploding out of every crack, rainbow lightning, star sparkles and a huge halo (mythic, the rarest)' };
+  for (const [g, v] of Object.entries(STN)) add(`gacha/stone_${g}.png`, `${STYLE.icon} A round fist-sized rock with a fossil sealed inside (only a hint of a bone shape visible through the cracks): ${v}. Same rock shape for every rarity so they look like a set; only the light and decoration change.`);
+  add('gacha/rays.png', `${STYLE.fx} A huge radial burst of light rays spreading out from the exact center to all edges, white-gold core, alternating thick and thin rays, sparkles. Square, fully transparent background (only the light). ${HYPE}`);
+  add('gacha/banner_myth.png', `${STYLE.text.replace('playful and easy to', 'bold, powerful and easy to')} The Japanese words 「神話級!!」 in huge heavy letters filled with a shining rainbow gradient, a thick black outline and a gold inner edge, cracked-stone texture, lightning and light rays behind. ${HYPE} Wide image 1536x1024, transparent background. The letters must be EXACTLY as written.`);
+  add('icon/diamond.png', `${STYLE.icon} A brilliant cut cyan-blue diamond gem with sharp facets, white highlights and a small star glint (premium currency).`);
+  add('icon/menu_gacha.png', `${STYLE.icon} A glowing rock cracked open with rainbow light bursting out and a small cyan diamond in front (gacha button).`);
+  add('icon/menu_bag.png', `${STYLE.icon} A rugged leather explorer backpack with buckles, a glowing gold-cracked fossil rock peeking out of the top (inventory).`);
   add('ui/levelup_star.png', `${STYLE.fx} A burst of golden light with a big shining five-pointed star in the center and small stars flying outward (power-up effect).`);
 };

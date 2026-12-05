@@ -41,6 +41,7 @@
 
   function start(areaId) {
     const area = DATA.AREAS.find(a => a.id === areaId);
+    if (window.Meta) Meta.bump('explores');
     const m = gen(area);
     st = { area, ...m, px: 4, py: H - 2, dx: 4, dy: H - 2, path: [], dug: [], busy: false, ping: 0, sig: 0, last: performance.now() };
     document.getElementById('exploreName').textContent = area.name;
@@ -112,9 +113,9 @@
       if (win) {
         st.npcs = st.npcs.filter(n => n !== npc);
         if (npc.boss) {
-          Game.S.cleared[st.area.id] = true; Game.save();
+          Game.S.cleared[st.area.id] = true; Game.S.gems = (Game.S.gems || 0) + 100; Game.save();
           const idx = DATA.AREAS.indexOf(st.area), nx = DATA.AREAS[idx + 1];
-          await Game.talk([`${npc.rival.name}「く、くやしい…おぼえてろ！」`, nx ? `新しいエリア「${nx.name}」に 行けるようになった！` : 'ホネドロ団をたおした！ すべてのエリアをクリア！ おめでとう！'], who);
+          await Game.talk([`${npc.rival.name}「く、くやしい…おぼえてろ！」`, nx ? `新しいエリア「${nx.name}」に 行けるようになった！` : 'ホネドロ団をたおした！ すべてのエリアをクリア！ おめでとう！', 'はじめて ボスに 勝った ごほうび：💎ダイヤ 100こ！'], who);
         }
       } else if (win === false) { leave(); return; }
       st.busy = false;
