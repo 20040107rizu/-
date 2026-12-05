@@ -242,6 +242,10 @@ const order0 = [
   ['8. エフェクト', f => /^fx\//.test(f)],
   ['9. アイコン', f => /^(ui|icon)\//.test(f)],
 ];
+// MISSING=1 のときは まだ ゲームに入っていない絵だけ（MISSING_PROMPTS.md / .html）
+const MISSING = !!process.env.MISSING;
+if (MISSING) { let have = []; try { have = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'art', 'list.json'), 'utf8')); } catch (e) {} const H = new Set(have.map(k => k + '.png')); const keep = out.filter(o => !H.has(o.file)); out.length = 0; out.push(...keep); }
+const OUT_MD = MISSING ? 'MISSING_PROMPTS.md' : 'ART_PROMPTS.md', OUT_HTML = MISSING ? 'MISSING_PROMPTS.html' : 'PROMPTS.html';
 const NEW_AREAS = ['desert', 'cave', 'sky'], NEW_SP = new Set(DATA.SPECIES.filter(x => NEW_AREAS.includes(x.home) || x.home === 'event').map(x => x.id));
 const isNew = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9]+)\.png$/); if (m) return NEW_SP.has(m[2]); return NEW_AREAS.some(a => f.includes(`/${a}_`) || f === `bg/${a}.png` || f === `chara/boss_${a}.png`); };
 // 13. 季節イベント（冬の氷河まつりの はじめの分は 10・11 に入っている）
@@ -275,20 +279,22 @@ let md = `# 化石発掘隊 — 絵の指示文（ChatGPT用）
 
 `;
 for (const [title, test] of order) {
+  if (MISSING && !out.some(o => !used.has(o.file) && test(o.file))) continue;
   md += `## ${title}\n\n`;
   for (const o of out) if (!used.has(o.file) && test(o.file)) { used.add(o.file); md += `### \`${o.file}\`\n\`\`\`\n${o.prompt}\n\`\`\`\n\n`; }
 }
-fs.writeFileSync(path.join(__dirname, '..', 'ART_PROMPTS.md'), md);
-console.log(`ART_PROMPTS.md: ${out.length}枚`);
+fs.writeFileSync(path.join(__dirname, '..', OUT_MD), md);
+console.log(`${OUT_MD}: ${out.length}枚`);
 
 // コピーしやすいページ（PROMPTS.html）。ボタンで指示文をコピー、作った絵にチェック
 const groups = [];
 const used2 = new Set();
 for (const [title, test] of order) groups.push([title, out.filter(o => !used2.has(o.file) && test(o.file) && used2.add(o.file))]);
+if (MISSING) for (let i = groups.length - 1; i >= 0; i--) if (!groups[i][1].length) groups.splice(i, 1);
 const intro = 'これから子ども向けの化石発掘RPGの絵をたくさん作ってもらいます。全部同じ絵柄でそろえてください。1回に1枚ずつ、指示文どおりに作ってください。背景透明と書いてあるものは必ず透明なPNGにしてください。';
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 let html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>化石発掘隊 絵の指示文</title><style>
+<title>化石発掘隊 ${MISSING ? 'まだの絵の指示文' : '絵の指示文'}</title><style>
 :root{--bg:#f6f1e7;--card:#fff;--ink:#3a2c1c;--sub:#7a6a55;--acc:#c0702a;--ok:#3f8f4a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,sans-serif}
 header{position:sticky;top:0;background:var(--ink);color:#fff;padding:10px 14px;z-index:2}
@@ -307,7 +313,7 @@ button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:6px 12px;
 button.c2{background:#6b5a45}button.ok{background:var(--ok)}
 label{display:flex;align-items:center;gap:4px;color:var(--sub);font-size:13px}
 nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}nav a{font-size:13px;color:var(--acc)}
-</style></head><body><header><h1>絵の指示文（全${out.length}枚） <span id="cnt"></span></h1><div class="bar"><i id="bar"></i></div></header><main>
+</style></head><body><header><h1>${MISSING ? 'まだの絵' : '絵'}の指示文（全${out.length}枚） <span id="cnt"></span></h1><div class="bar"><i id="bar"></i></div></header><main>
 <div class="how"><b>たのみ方</b><ol>
 <li>ChatGPT の新しいチャットに、最初にこれを送る <button class="c2" data-copy="${esc(intro)}">コピー</button></li>
 <li>「1. まず最初に」の4枚で絵の感じを決める</li>
@@ -362,5 +368,5 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 upd();
 </script></body></html>
 `;
-fs.writeFileSync(path.join(__dirname, '..', 'PROMPTS.html'), html);
-console.log('PROMPTS.html も作った');
+fs.writeFileSync(path.join(__dirname, '..', OUT_HTML), html);
+console.log(OUT_HTML + ' も作った');
