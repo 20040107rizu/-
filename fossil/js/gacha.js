@@ -3,7 +3,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   const S = () => Game.S;
-  window.GACHA_ART = ['gacha/bg', 'gacha/logo', 'gacha/machine', 'gacha/stone_1', 'gacha/stone_2', 'gacha/stone_3', 'gacha/stone_4', 'gacha/stone_5', 'gacha/rays', 'gacha/banner_myth', 'icon/diamond', 'icon/menu_gacha', 'icon/menu_bag'];
+  window.GACHA_ART = ['gacha/bg', 'gacha/logo', 'gacha/machine', 'gacha/stone_1', 'gacha/stone_2', 'gacha/stone_3', 'gacha/stone_4', 'gacha/stone_5', 'gacha/rays', 'icon/diamond', 'icon/menu_gacha', 'icon/menu_bag'];
 
   const COST1 = 50, COST10 = 450;
   const RATE = [[1, 40], [2, 33], [3, 18], [4, 6], [5, 3]]; // ★ と %
@@ -132,18 +132,6 @@
         for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += U * 0.03; p.life -= 0.012; if (p.life <= 0) continue; x.globalAlpha = p.life; x.fillStyle = colOf(p.g, p.k); x.save(); x.translate(p.x, p.y); x.rotate(p.k + t * 4); x.fillRect(-p.s, -p.s * 0.4, p.s * 2, p.s * 0.8); x.restore(); }
         parts = parts.filter(p => p.life > 0); x.globalAlpha = 1;
         if (cracked && Math.random() < 0.15 * top) burst(top, 3);
-        // ★5 の 文字
-        if (banner) {
-          const e = (now - tPh) / 1000, s = Math.min(1, e * 3);
-          x.save(); x.translate(cx, H * 0.2); x.scale(0.4 + s * 0.6 + Math.sin(e * 8) * 0.03, 0.4 + s * 0.6);
-          const bm = Art.img('gacha/banner_myth'); if (bm) { const w = U * 90, h = w * bm.height / bm.width; x.drawImage(bm, -w / 2, -h / 2, w, h); x.restore(); } else {
-          x.font = `900 ${U * 15}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
-          const lg = x.createLinearGradient(-U * 40, 0, U * 40, 0); for (let i = 0; i <= 6; i++) lg.addColorStop(i / 6, `hsl(${(i * 60 + now / 3) % 360},100%,60%)`);
-          x.lineWidth = U * 2.4; x.strokeStyle = '#000'; x.strokeText('神話級!!', 0, 0); x.fillStyle = lg; x.fillText('神話級!!', 0, 0); x.restore(); }
-        } else if (cracked && top >= 3) {
-          x.font = `900 ${U * 11}px sans-serif`; x.textAlign = 'center'; x.lineWidth = U * 2; x.strokeStyle = '#000'; x.fillStyle = GCOL[top];
-          const tx = top === 4 ? '伝説!!' : 'レア!'; x.strokeText(tx, cx, H * 0.2); x.fillText(tx, cx, H * 0.2);
-        }
         if (flash > 0.01) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = flash; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.globalAlpha = 1; flash *= 0.88; }
         if (phase === 'crack' && now - tPh > (top === 5 ? 2600 : top >= 4 ? 1800 : 1100)) { finish(); return; }
         requestAnimationFrame(frame);

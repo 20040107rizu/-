@@ -32,7 +32,7 @@ const META_RULE = key =>
   /^card\//.test(key) ? [768, 'keep'] :
   /^scene\//.test(key) ? [1080, 'keep'] :
   key === 'gacha/bg' ? [1080, 'keep'] :
-  /^gacha\/(logo|banner_myth|rays)$/.test(key) ? [768, 'center'] :
+  /^gacha\/(logo|rays)$/.test(key) ? [768, 'center'] :
   key === 'gacha/machine' ? [512, 'center'] :
   /^gacha\/stone_\d$/.test(key) ? [256, 'center'] : null;
 

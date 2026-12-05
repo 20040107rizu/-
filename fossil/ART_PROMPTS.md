@@ -1,6 +1,6 @@
 # 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 760 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 759 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -3827,11 +3827,6 @@ Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy
 ### `gacha/rays.png`
 ```
 Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A huge radial burst of light rays spreading out from the exact center to all edges, white-gold core, alternating thick and thin rays, sparkles. Square, fully transparent background (only the light). Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares.
-```
-
-### `gacha/banner_myth.png`
-```
-Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, bold, powerful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The Japanese words 「神話級!!」 in huge heavy letters filled with a shining rainbow gradient, a thick black outline and a gold inner edge, cracked-stone texture, lightning and light rays behind. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Wide image 1536x1024, transparent background. The letters must be EXACTLY as written.
 ```
 
 ### `icon/diamond.png`
