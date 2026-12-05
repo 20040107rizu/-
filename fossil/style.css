@@ -369,10 +369,11 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 #tower { text-align: center; background-color: #1a1020; }
 .tFloor { display: inline-flex; flex-direction: column; align-items: center; background: #000a; border-radius: 16px; padding: 8px 30px; margin: 6px 0; }
 .tFloor b { font-size: 3.2em; line-height: 1; color: #ffe26a; text-shadow: 0 3px 0 #7a3a00; } .tFloor b span { font-size: .4em; } .tFloor small { font-size: .75em; opacity: .85; }
-.tName { font-weight: bold; margin: 6px 0; }
-.tFoes { display: flex; justify-content: center; align-items: flex-end; gap: 4px; background: #0007; border-radius: 14px; padding: 8px; }
+.tName { font-weight: bold; margin: 6px auto; display: inline-block; background: #000b; border-radius: 12px; padding: 4px 14px; }
+#tower .hint { background: #000b; border-radius: 12px; padding: 6px 12px; margin: 8px auto 0; max-width: 360px; }
+.tFoes { display: flex; justify-content: center; align-items: flex-end; gap: 4px; background: #000b; border-radius: 14px; padding: 8px; }
 .tFoe { width: 27%; } .tFoe img { width: 100%; aspect-ratio: 1; object-fit: contain; transform: scaleX(-1); } .tFoe small { font-size: .7em; }
-.tGuard { width: 22%; }
+.tGuard { width: 24%; filter: drop-shadow(0 0 6px #b86aff88); }
 #tower .big { margin-top: 10px; width: min(90vw, 360px); }
 .area.tower { border-color: #b86aff; }
 #battle[data-area=desert] { background: linear-gradient(#f0c070, #d8a050 55%, #8a5a20); }
