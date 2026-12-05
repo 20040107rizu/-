@@ -19,6 +19,58 @@
 - 枠（`ui/tray`・`ui/map_frame`）はまん中が透明。まん中が埋まっていたら作り直してもらう。
 - 既存のゲームやアニメのキャラに似せない。作品名は書かない。
 
+## 13. 季節イベント（限定の恐竜・化石・衣装・特別衣装・カードの背景・バナー）。イベントが 近いものから たのめばOK
+
+### `creature/auroraquetz.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a majestic quetzalcoatlus, a giant pterosaur whose huge wings shimmer with flowing green-pink-blue aurora light, ice crystals on its crest. Element feel: water (blues). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/chocoraptor.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a velociraptor with glossy chocolate-brown feathers, a pink heart-shaped crest and a little ribbon on its tail. Element feel: fire (warm reds and oranges).
+```
+
+### `creature/heartcera.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a triceratops with a big pink heart-shaped frill decorated with small flowers, gentle eyes and soft rosy-green skin. Element feel: nature (greens). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/sakurasaur.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a parasaurolophus whose long head crest blooms with pink cherry blossoms, petals drifting around it, light green and pink skin. Element feel: nature (greens).
+```
+
+### `creature/hanamibrachio.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a gentle giant brachiosaurus with a whole blooming cherry tree growing on its back, pink petals falling, soft green skin. Element feel: nature (greens). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/ajisaistego.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a stegosaurus whose back plates are round clusters of blue and purple hydrangea flowers, raindrops shining on them. Element feel: water (blues).
+```
+
+### `creature/amagumosa.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a mighty mosasaurus with a small dark raincloud above its head, fins glowing with a rainbow edge, splashing raindrops. Element feel: water (blues). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/natsuplesio.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a cheerful plesiosaur with a striped summer float ring around its long neck, sunny turquoise skin and sparkling splashes. Element feel: water (blues).
+```
+
+### `creature/hanabirex.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a powerful tyrannosaurus with colorful fireworks bursting from the spikes on its back, glowing orange-gold scales. Element feel: fire (warm reds and oranges). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
+```
+
+### `creature/tsukimiptera.png`
+```
+Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a pteranodon with a silver crescent-moon-shaped crest, pale lavender wings with tiny star patterns. Element feel: earthy natural colors.
+```
+
 ## 12. 色ちがい（元の絵を いっしょに見せて たのむ。少しずつでOK。ない分は ゲームが 仮の色で出す）
 
 ### `creature_shiny/auroraquetz.png`
@@ -84,57 +136,5 @@ Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-c
 ### `creature_shiny/ghostspino.png`
 ```
 Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. This is the rare "shiny" color version of the creature in the attached image creature/ghostspino.png (attach it). Keep EXACTLY the same creature, pose, shape, size and design; change only the colors to a shimmering rainbow-iridescent pearl palette. Add 3 or 4 tiny sparkles near the body.
-```
-
-## 13. 季節イベント（限定の恐竜・化石・衣装・特別衣装・カードの背景・バナー）。イベントが 近いものから たのめばOK
-
-### `creature/auroraquetz.png`
-```
-Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a majestic quetzalcoatlus, a giant pterosaur whose huge wings shimmer with flowing green-pink-blue aurora light, ice crystals on its crest. Element feel: water (blues). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
-```
-
-### `creature/chocoraptor.png`
-```
-Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a velociraptor with glossy chocolate-brown feathers, a pink heart-shaped crest and a little ribbon on its tail. Element feel: fire (warm reds and oranges).
-```
-
-### `creature/heartcera.png`
-```
-Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a triceratops with a big pink heart-shaped frill decorated with small flowers, gentle eyes and soft rosy-green skin. Element feel: nature (greens). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
-```
-
-### `creature/sakurasaur.png`
-```
-Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a parasaurolophus whose long head crest blooms with pink cherry blossoms, petals drifting around it, light green and pink skin. Element feel: nature (greens).
-```
-
-### `creature/hanamibrachio.png`
-```
-Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a gentle giant brachiosaurus with a whole blooming cherry tree growing on its back, pink petals falling, soft green skin. Element feel: nature (greens). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
-```
-
-### `creature/ajisaistego.png`
-```
-Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a stegosaurus whose back plates are round clusters of blue and purple hydrangea flowers, raindrops shining on them. Element feel: water (blues).
-```
-
-### `creature/amagumosa.png`
-```
-Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a mighty mosasaurus with a small dark raincloud above its head, fins glowing with a rainbow edge, splashing raindrops. Element feel: water (blues). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
-```
-
-### `creature/natsuplesio.png`
-```
-Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a cheerful plesiosaur with a striped summer float ring around its long neck, sunny turquoise skin and sparkling splashes. Element feel: water (blues).
-```
-
-### `creature/hanabirex.png`
-```
-Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a powerful tyrannosaurus with colorful fireworks bursting from the spikes on its back, glowing orange-gold scales. Element feel: fire (warm reds and oranges). This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.
-```
-
-### `creature/tsukimiptera.png`
-```
-Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. The creature: a pteranodon with a silver crescent-moon-shaped crest, pale lavender wings with tiny star patterns. Element feel: earthy natural colors.
 ```
 

@@ -255,6 +255,8 @@ const order = [...order0.map(([t, f]) => [t, x => !META_SET.has(x) && !isNew(x) 
   ['11. 新しいエリア（さばくの遺跡・やみの大洞くつ・天空の島）とイベント限定キャラ', f => isNew(f) && !isEv(f)],
   ['12. 色ちがい（元の絵を いっしょに見せて たのむ。少しずつでOK。ない分は ゲームが 仮の色で出す）', f => f.startsWith('creature_shiny/')],
   ['13. 季節イベント（限定の恐竜・化石・衣装・特別衣装・カードの背景・バナー）。イベントが 近いものから たのめばOK', f => isEv(f)]];
+// まだの絵のページでは 季節イベント（13）を 色ちがい（12）より先に（色ちがいは 元の絵が いるので）
+if (MISSING) { const i12 = order.findIndex(o => o[0].startsWith('12.')), i13 = order.findIndex(o => o[0].startsWith('13.')); if (i12 >= 0 && i13 > i12) order.splice(i12, 0, order.splice(i13, 1)[0]); }
 const used = new Set();
 let md = `# 化石発掘隊 — 絵の指示文（ChatGPT用）
 
