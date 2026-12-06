@@ -81,7 +81,7 @@
     return best;
   }
   function updateSignal() {
-    const n = nearest(), R = Game.S.up.radar >= 2 ? 5 : 3;
+    const n = nearest(), R = [3, 3, 5, 6, 7, 8][Math.min(5, Game.S.up.radar || 1)];
     const lab = document.getElementById('radarText'), dig = document.getElementById('digBtn');
     let sig = 0, text = 'はんのうなし…';
     if (n) {

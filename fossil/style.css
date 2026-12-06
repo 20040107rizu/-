@@ -565,3 +565,14 @@ html, body { overflow-x: hidden; max-width: 100%; overscroll-behavior-x: none; }
 * { touch-action: pan-y; }
 canvas, #exploreCanvas, #cleanCanvas { touch-action: none; }
 .screen, .panel, #app { overflow-x: hidden; max-width: 100vw; }
+/* ショップ：見出し・道具の Lv・技伝授本 */
+.shopSec { margin: 12px 0 6px; font-size: 1em; text-align: left; color: #ffe066; text-shadow: 0 2px 0 #000; }
+.shopSec small { font-size: .7em; margin-left: 6px; opacity: .8; color: #fff; }
+.shopItem .tlv { font-style: normal; font-size: .7em; letter-spacing: -.05em; color: #3fa04a; margin-left: 4px; }
+.shopItem.daily { box-shadow: 0 0 0 2px #ffcf3a inset; }
+.shopNote { text-align: left; font-size: .9em; }
+.bookList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bookMate { display: flex; flex-direction: column; align-items: center; padding: 6px 2px; font-size: .8em; }
+.bookMate img { width: 64px; height: 64px; object-fit: contain; }
+.bookMate small { font-size: .78em; opacity: .85; }
+.detMoves span.book { box-shadow: 0 0 0 2px #c58cff inset; }

@@ -216,7 +216,7 @@
     st.tool = t;
     document.querySelectorAll('#clean .tool').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   }
-  const drillR = () => HR * (Game.S.up.drill >= 2 ? 2.5 : 2);
+  const drillR = () => HR * [2, 2, 2.5, 2.8, 3.1, 3.4][Math.min(5, Game.S.up.drill || 1)]; // ショップの Lv で 太く
 
   function damage(c, n) {
     c.hp = Math.max(0, c.hp - n * st.fragile); c.flash = 0.35; st.dmgDirty = true;
@@ -225,7 +225,7 @@
 
   function hammer(x, y) {
     const R = HR * 5;
-    const soft = Game.S.up.hammer >= 2 ? 0.6 : 1;
+    const soft = [1, 1, 0.6, 0.45, 0.33, 0.25][Math.min(5, Game.S.up.hammer || 1)]; // Lv が 上がるほど 化石が 傷つきにくい
     let broke = 0;
     for (const c of st.cells) {
       const d = Math.hypot(c.x - x, c.y - y); if (d > R) continue;

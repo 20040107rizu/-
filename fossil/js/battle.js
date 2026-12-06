@@ -8,7 +8,7 @@
   function makeUnit(id, lv, side, nParts, scores, star, shiny) {
     const s = Game.stats(id, lv, scores, star);
     const sp = DATA.species(id);
-    return { id, sp, lv, star: star || 0, shiny: !!shiny, side, max: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd, el: sp.el, moves: Game.movesOf(id, nParts), guard: false, burn: 0, stun: false, acted: false };
+    return { id, sp, lv, star: star || 0, shiny: !!shiny, side, max: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd, el: sp.el, moves: side === 'me' ? Game.allMoves(id, nParts) : Game.movesOf(id, nParts), guard: false, burn: 0, stun: false, acted: false };
   }
 
   const HEAL_MAX = 5; // 回復の技は 1回の バトルで チーム ぜんぶで 5回まで（ずっと 終わらないのを ふせぐ）

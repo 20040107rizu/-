@@ -48,6 +48,7 @@
     pounce: { name: 'とびかかり', pow: 40, st: 2, kind: 'atk', stun: 0.2 },
     curlUp: { name: 'まるまる', pow: 0, st: 1, kind: 'guard' },
     tinyCheer: { name: 'がんばれコール', pow: 25, st: 2, kind: 'heal', all: true },
+    greatForest: { name: 'だいしんりんの いかり', pow: 82, st: 6, kind: 'atk', el: 'leaf' }, // ショップの 技伝授本
   };
 
   // キャラ（復活した古代生物）。base: hp/atk/def/spd。moves は部位の順（頭・胴・しっぽ・足）でふえる

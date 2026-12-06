@@ -105,6 +105,7 @@
   // なかま・図鑑は collection.js（Col.team / Col.dex）
 
   function shop() {
+    if (window.Shop) return Shop.open();
     const S = Game.S, box = $('shopList'); box.innerHTML = '';
     const keeper = Art.img('chara/shopkeeper');
     if (keeper) { const k = Game.el('div', 'shopKeeper', `<img src="${keeper.src}" alt=""><p>いらっしゃい！ 発掘の道具なら おまかせだよ。</p>`); box.append(k); }
