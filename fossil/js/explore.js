@@ -45,10 +45,10 @@
     const m = gen(area);
     st = { area, ...m, px: 4, py: H - 2, dx: 4, dy: H - 2, path: [], dug: [], busy: false, ping: 0, sig: 0, last: performance.now() };
     document.getElementById('exploreName').textContent = area.name;
-    const bg = Art.img('bg/' + area.id);
-    document.getElementById('explore').style.backgroundImage = bg ? `linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url(${bg.src})` : '';
+    document.getElementById('explore').style.backgroundImage = '';
+    Art.when('bg/' + area.id, bg => document.getElementById('explore').style.backgroundImage = `linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url(${bg.src})`);
     Game.show('explore');
-    resize();
+    resize(); requestAnimationFrame(() => st && resize()); setTimeout(() => st && resize(), 400);
     updateSignal();
     requestAnimationFrame(loop);
   }
@@ -61,11 +61,15 @@
     const scr = document.getElementById('explore'), cs = getComputedStyle(scr);
     let other = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 12;
     for (const e of scr.children) if (e !== c) { const m = getComputedStyle(e); other += e.getBoundingClientRect().height + parseFloat(m.marginTop) + parseFloat(m.marginBottom); }
-    const wmax = Math.min(window.innerWidth - 16, 460) - fr, hmax = window.innerHeight - other - fr;
-    ts = Math.floor(Math.min(wmax / W, hmax / H));
+    // 画面の 本当の 高さ（スマホの ブラウザは バーの ぶん innerHeight より 小さいことがある）
+    const vh = Math.min(window.innerHeight, scr.clientHeight || 1e9, (window.visualViewport && visualViewport.height) || 1e9);
+    const wmax = Math.min(window.innerWidth - 16, 460) - fr, hmax = vh - other - fr;
+    ts = Math.max(12, Math.floor(Math.min(wmax / W, hmax / H)));
     const dpr = window.devicePixelRatio || 1;
-    c.width = W * ts * dpr; c.height = H * ts * dpr; c.style.width = W * ts + 'px'; c.style.height = H * ts + 'px';
-    c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    const set = () => { c.width = W * ts * dpr; c.height = H * ts * dpr; c.style.width = W * ts + 'px'; c.style.height = H * ts + 'px'; c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); };
+    set();
+    // それでも 下の ボタンが はみ出すなら、はみ出さなくなるまで 地図を 小さく
+    if (scr.classList.contains('on')) { let n = 0; while (scr.scrollHeight > scr.clientHeight + 1 && ts > 12 && n++ < 40) { ts--; set(); } }
   }
 
   const npcAt = i => st.npcs.find(n => n.i === i);
@@ -160,7 +164,8 @@
   function loop(now) {
     if (!st) return;
     // ほかの 画面の あいだは 毎フレーム 描かない（かるく する）。もどったら また 動く
-    if (!document.getElementById('explore').classList.contains('on')) { setTimeout(() => requestAnimationFrame(loop), 250); return; }
+    if (!document.getElementById('explore').classList.contains('on')) { st.hidden = true; setTimeout(() => requestAnimationFrame(loop), 250); return; }
+    if (st.hidden) { st.hidden = false; resize(); } // もどってきたら 大きさを はかりなおす
     const dtm = now - st.last;
     if (st.path.length && dtm > 150 && !st.busy) {
       st.last = now;
@@ -238,6 +243,7 @@
       if (k) { e.preventDefault(); step(...dirs[k]); } else if (e.key === ' ' || e.key === 'Enter') dig();
     });
     window.addEventListener('resize', () => st && resize());
+    if (window.visualViewport) visualViewport.addEventListener('resize', () => st && resize());
   }
 
   window.Explore = { start, init, _st: () => st };
