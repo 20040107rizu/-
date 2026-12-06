@@ -536,3 +536,6 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .gxTag { color: #ff9ae8; }
 .ccard.gx::after { content: "💎"; position: absolute; left: 3px; bottom: 3px; font-size: .8em; }
 .gstar.g5 { text-shadow: none !important; }
+/* 虹の★にも 影（text-shadow は 透けて 茶色に なるので filter で 付ける） */
+.gstar.g5 { filter: drop-shadow(0 2px 0 #0009) drop-shadow(0 0 3px #ffd23a99); }
+.rvName .gstar, .rvName .gstar.g5 { filter: drop-shadow(0 0 1.5px #3a1a00) drop-shadow(0 3px 0 #7a4a08) drop-shadow(0 0 6px #fff6); }
