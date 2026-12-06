@@ -111,10 +111,6 @@
     const pal = PALETTE[area] || PALETTE.forest;
     const rare = DATA.species(spId).rare || 1;
     // 化石を台のまん中に
-    const FS = Math.round(TH * 0.92);
-    const fossil = Art.fossilCanvas(spId, part, FS * SC);
-    const [fc, fg] = cv(TW, TH); fg.drawImage(fossil, (TW - FS) / 2, (TH - FS) / 2, FS, FS);
-    const fa = fg.getImageData(0, 0, TW * SC, TH * SC).data;
     const alphaAt = (x, y) => { const X = Math.round(x * SC), Y = Math.round(y * SC); if (X < 0 || Y < 0 || X >= TW * SC || Y >= TH * SC) return 0; return fa[(Y * TW * SC + X) * 4 + 3]; };
     // 岩のかたち（でこぼこの楕円）
     const bumps = Array.from({ length: 6 }, () => [1 + Math.floor(r() * 5), r() * 0.08, r() * 6.28]);
@@ -132,6 +128,19 @@
       la = lump[1].getImageData(0, 0, TW * SC, TH * SC).data;
     }
     const lumpAt = (x, y) => { const X = Math.round(x * SC), Y = Math.round(y * SC); if (X < 0 || Y < 0 || X >= TW * SC || Y >= TH * SC) return 0; return la[(Y * TW * SC + X) * 4 + 3]; };
+    // 化石を 台の まん中に。岩の絵から はみ出さない 大きさに ちぢめる（はみ出た 所は 削れない 見えない岩に なっていた）
+    const fossil = Art.fossilCanvas(spId, part, Math.round(TH * 0.92) * SC);
+    const [fc, fg] = cv(TW, TH);
+    let FS = Math.round(TH * 0.92), fa;
+    for (let tries = 0; tries < 8; tries++) {
+      fg.clearRect(0, 0, TW, TH); fg.drawImage(fossil, (TW - FS) / 2, (TH - FS) / 2, FS, FS);
+      fa = fg.getImageData(0, 0, TW * SC, TH * SC).data;
+      if (!la) break;
+      let tot = 0, out = 0;
+      for (let Y = 0; Y < TH * SC; Y += 4) for (let X = 0; X < TW * SC; X += 4) { const i = (Y * TW * SC + X) * 4 + 3; if (fa[i] > 60) { tot++; if (la[i] <= 100) out++; } }
+      if (!tot || out / tot < 0.015) break;
+      FS = Math.round(FS * 0.93);
+    }
     const inBlob = lump ? (x, y) => lumpAt(x, y) > 100 : (x, y) => { const dx = (x - TW / 2) / (TW * 0.47), dy = (y - TH / 2) / (TH * 0.45); return Math.hypot(dx, dy) < rad(Math.atan2(dy * TH * 0.45, dx * TW * 0.47)) + 0.04; };
     // マス
     const nz = noise(r), cells = [];
@@ -140,7 +149,8 @@
       let cov = 0; for (let k = 0; k < 7; k++) { const a = k / 6 * 6.28; const d = k === 6 ? 0 : HR * 0.65; if (alphaAt(x + Math.cos(a) * d, y + Math.sin(a) * d) > 60) cov++; }
       cov /= 7;
       if (!inBlob(x, y) && !cov) continue;
-      const depth = Math.max(2, Math.min(5, Math.round(3 + nz(x, y) * 1.4 + (cov ? 0.6 : 0) + THICK[rare])));
+      // 岩の絵の 外に はみ出た 化石は さいしょから 出ている（見えない 岩が のこって 99%で 止まるのを ふせぐ）
+      const depth = !inBlob(x, y) ? 0 : Math.max(2, Math.min(5, Math.round(3 + nz(x, y) * 1.4 + (cov ? 0.6 : 0) + THICK[rare])));
       cells.push({ x, y, init: depth, depth, cov, hp: 1, acc: 0, flash: 0 });
     }
     const maxK = 5;
@@ -158,7 +168,6 @@
     };
     if (lump) { // 岩の形のマスク：岩の絵＋化石の上のマス
       const [mc, mg] = cv(TW, TH); mg.drawImage(lump[0], 0, 0, TW, TH);
-      mg.fillStyle = '#000'; for (const c of cells) if (c.cov) { const p = new Path2D(); hexPath(p, c.x, c.y, HR + 0.5); mg.fill(p); }
       st.mask = mc; st.lump = lump[0];
     }
     st.fossilW = cells.reduce((a, c) => a + c.cov, 0) || 1;
@@ -256,7 +265,8 @@
   function measure() {
     let ex = 0, hp = 0, layers = 0;
     for (const c of st.cells) if (c.cov) { if (c.depth === 0) ex += c.cov; hp += c.cov * c.hp; layers += c.init - c.depth; }
-    const exposed = ex / st.fossilW, health = hp / st.fossilW, progress = layers / st.fossilLayers;
+    let exposed = ex / st.fossilW; if (exposed > 0.985) exposed = 1; // のこり ほんの 少しは 終わりに する
+    const health = hp / st.fossilW, progress = layers / st.fossilLayers;
     const score = Math.max(0, Math.min(100, Math.round(100 * Math.pow(exposed, 1.1) * Math.pow(health, 1.6))));
     return { exposed, health, progress, score };
   }
