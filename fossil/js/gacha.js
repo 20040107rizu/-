@@ -148,7 +148,7 @@
       const grid = Game.el('div', 'gresGrid' + (res.length === 1 ? ' one' : '')); box.append(grid);
       const ok = Game.el('button', 'big', 'もちものに 入れた！'); ok.style.visibility = 'hidden';
       const go = Game.el('button', '', '🎒 もちもので 削る'); go.style.visibility = 'hidden';
-      box.append(Game.el('p', 'hint', '石は もちものに 入ったよ。削ると 化石が 手に入る。色ちがいかどうかは 削るまで わからない…！'), ok, go);
+      box.append(Game.el('p', 'hint', '石は もちものに 入ったよ。削ると 化石が 手に入る！'), ok, go);
       let i = 0, timer = null, fast = false;
       const one = () => {
         if (i >= res.length) { ok.style.visibility = go.style.visibility = 'visible'; return; }
@@ -210,7 +210,7 @@
       const list = pool(g);
       box.append(Game.el('div', 'mRow', `<div><b>${stars(g)} ${GNAME[g]}　${p}%</b><small>${list.length}種類（1種類 ${(p / Math.max(1, list.length)).toFixed(2)}%）：${list.map(s => s.name).join('・')}</small></div>`));
     }
-    box.append(Game.el('p', 'hint', `部位：頭 70%・胴 10%・しっぽ 10%・足 10%<br>色ちがい：${SHINY * 100}%（削るまで わからない）`));
+    box.append(Game.el('p', 'hint', '部位：頭 70%・胴 10%・しっぽ 10%・足 10%'));
     const c = Game.el('button', '', 'とじる'); c.onclick = () => box.classList.remove('on'); box.append(c);
     box.classList.add('on');
   }
