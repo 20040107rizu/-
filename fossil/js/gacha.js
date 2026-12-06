@@ -22,7 +22,10 @@
     let list = pool(g); while (!list.length && g > 1) list = pool(--g);
     // ガチャ限定は 同じ★の中で 出やすい（3倍）
     const sp = pickW(list.map(s => [s, s.gacha ? 3 : 1]));
-    return { uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), sp: sp.id, part: pickW(PART_RATE), grade: g, shiny: Math.random() < SHINY ? 1 : 0, t: Date.now() };
+    // ガチャ限定で もう 頭が ある 恐竜は、まだ ない 部位が 出る
+    let part = pickW(PART_RATE);
+    if (sp.gacha) { const d = S().dex[sp.id]; if (d && d.parts[part] != null) { const m = DATA.PART_ORDER.filter(p => d.parts[p] == null); if (m.length) part = m[Math.floor(Math.random() * m.length)]; } }
+    return { uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), sp: sp.id, part, grade: g, shiny: Math.random() < SHINY ? 1 : 0, t: Date.now() };
   }
   function pull(n) {
     const cost = n === 10 ? COST10 : COST1 * n;
@@ -181,7 +184,7 @@
     const mach = Art.img('gacha/machine');
     const m = Game.el('div', 'gMachine'); m.innerHTML = mach ? `<img src="${mach.src}">` : `<img src="${stoneURL(5)}" class="gm5"><img src="${stoneURL(3)}" class="gm3"><img src="${stoneURL(4)}" class="gm4">`;
     body.append(m);
-    body.append(Game.el('p', 'gInfo', `レアな化石が 入った <b>石</b> が 出る！<br>ほとんど <b>頭の化石</b>（ふっかつできる！）<br>💎<b>ガチャ限定</b>の ★4・★5 の 恐竜が いる！`));
+    body.append(Game.el('p', 'gInfo', `レアな化石が 入った <b>石</b> が 出る！<br>ほとんど <b>頭の化石</b>（ふっかつできる！）<br>💎<b>ガチャ限定</b>の ★4・★5 の 恐竜が いる！<br><small>ガチャ限定の 恐竜は 頭で ふっかつさせると、のこりの 骨が 発掘でも 見つかるように なる</small>`));
     const row = Game.el('div', 'gBtns');
     const b1 = Game.el('button', 'big g1btn', `1回<br><small>💎${COST1}</small>`), b10 = Game.el('button', 'big g10btn', `10回<br><small>💎${COST10}・★3以上 1つ かくてい</small>`);
     b1.onclick = () => go(1); b10.onclick = () => go(10);

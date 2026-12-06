@@ -41,8 +41,12 @@
   function table(area) {
     const ev = active(), t = area.table.slice();
     if (ev && ev.species) for (const id of ev.species) if (sp(id)) t.push([id, sp(id).rare >= 4 ? 1 : ev.area && ev.area !== area.id ? 2 : 4]);
+    // ガチャ限定の恐竜は、頭で ふっかつさせたら のこりの骨が どのエリアでも 掘れるように なる
+    const tot = t.reduce((a, x) => a + x[1], 0); // 1体ごとに 岩の 3%くらい（6こ 岩が あるので 6回に1回くらい 見つかる）
+    for (const s of DATA.SPECIES) if (s.gacha && missingParts(s.id).length && Game.isRevived(s.id)) t.push([s.id, tot * 0.03]);
     return t;
   }
+  const missingParts = id => { const d = Game.S.dex[id]; return DATA.PART_ORDER.filter(p => p !== 'head' && (!d || d.parts[p] == null)); };
   const goldMul = () => { const ev = active(); return (ev && ev.bonus && ev.bonus.gold) || 1; };
 
   // ---------- 色ちがい ----------
@@ -358,5 +362,5 @@
     $('compBtn').onclick = () => { Sfx.play('tap'); comp(); };
   }
 
-  window.Ext = { init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
+  window.Ext = { missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
 })();
