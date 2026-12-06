@@ -18,6 +18,8 @@
     const S = Game.S;
     const mine = S.team.slice(0, 3).map(id => makeUnit(id, S.dex[id].lv, 'me', Game.ownedParts(id).length, undefined, S.dex[id].star || 0, S.dex[id].shiny && S.dex[id].useShiny !== false));
     const foe = opts.enemy.team.map(([id, lv, star, shiny]) => makeUnit(id, lv, 'foe', Math.min(4, 1 + Math.floor(lv / 5)), [opts.friend ? 85 : 55 + Math.min(40, lv * 3)], star || 0, shiny));
+    // オンライン対戦（ホスト）：あいての 技は あいてから もらった ものを つかう
+    if (opts.pvp) opts.enemy.team.forEach((t, i) => { const mv = Array.isArray(t[4]) && t[4].filter(k => DATA.MOVES[k] && !String(k).startsWith('__')).slice(0, 5); if (mv && mv.length && foe[i]) foe[i].moves = mv; });
     // 協力バトル：まん中に 巨大ボス 1体。HP は みんなで 共通（opts.raid が 管理）
     if (opts.raid) { const g = foe[0]; g.max = opts.raid.max; g.hp = opts.raid.hp; g.atk = Math.round(g.atk * 1.25); g.giant = true; foe.length = 1; }
     // まん中(0)・左(1)・右(2)
@@ -38,7 +40,46 @@
   const alive = u => u && u.hp > 0;
   const posOf = u => B[u.side].indexOf(u);
 
-  function log(t) { document.getElementById('battleLog').textContent = t; }
+  function log(t) { document.getElementById('battleLog').textContent = t; if (B) { B.lastLog = t; if (B.opts.pvp) B.opts.pvp.sync(snap(), t); } }
+  // ---------- オンライン対戦 ----------
+  // ホストが バトルを 動かして、ようすを あいて（ゲスト）に 送る。ゲストは 左右を 入れかえて 見る
+  const pack = u => ({ id: u.id, lv: u.lv, star: u.star, shiny: u.shiny ? 1 : 0, hp: u.hp, max: u.max, guard: u.guard, burn: u.burn, stun: u.stun, acted: u.acted, moves: u.moves, atk: u.atk, def: u.def, spd: u.spd });
+  function snap() { return { me: B.me.map(pack), foe: B.foe.map(pack), st: B.st, heals: B.heals, turn: B.turn, log: B.lastLog || '' }; }
+  const unpack = (x, side) => ({ ...x, sp: DATA.species(x.id), el: DATA.species(x.id).el, side, shiny: !!x.shiny });
+  function guestApply(sn) {
+    // ゲストの 画面：me ＝ ホストから 見た foe
+    const keepSel = B && B.sel ? posOf(B.sel) : -1;
+    B.me = sn.foe.map(x => unpack(x, 'me')); B.foe = sn.me.map(x => unpack(x, 'foe'));
+    B.st = { me: sn.st.foe, foe: sn.st.me }; B.heals = { me: sn.heals.foe, foe: sn.heals.me }; B.turn = sn.turn;
+    if (keepSel >= 0 && B.me[keepSel]) B.sel = B.me[keepSel];
+  }
+  function startGuest(sn, opts, onEnd) {
+    B = { me: [], foe: [], heals: {}, st: {}, turn: 1, sel: null, move: null, swapped: false, busy: true, onEnd, opts, plan: [] };
+    guestApply(sn);
+    const bt = document.getElementById('battle');
+    bt.style.backgroundImage = ''; Art.when('bg/' + opts.area, bg => bt.style.backgroundImage = `url(${bg.src})`);
+    bt.dataset.area = opts.area; bt.classList.remove('raid');
+    document.getElementById('foeName').textContent = opts.enemy.name;
+    Game.show('battle'); render(); log(`${opts.enemy.name} と しょうぶ！ あいての ターンを まってね`);
+    B.auto = Game.S.autoBattle === true ? 1 : Game.S.autoBattle || 0; autoUI();
+  }
+  function guestSync(sn, text) {
+    if (!B || !B.opts.guest) return;
+    const before = B.me.reduce((a, u) => a + u.hp, 0) + B.foe.reduce((a, u) => a + u.hp, 0);
+    if (!B.myTurn) guestApply(sn);
+    const after = B.me.reduce((a, u) => a + u.hp, 0) + B.foe.reduce((a, u) => a + u.hp, 0);
+    if (after < before) Sfx.play('hit'); else if (after > before) Sfx.play('heal');
+    render(); if (text) document.getElementById('battleLog').textContent = text;
+  }
+  function guestTurn(sn) {
+    if (!B || !B.opts.guest) return;
+    guestApply(sn); B.myTurn = true; B.plan = []; B.busy = false; B.swapped = false;
+    for (const u of B.me) u.acted = false;
+    B.sel = B.me.find(u => alive(u) && !u.stun) || null;
+    render(); document.getElementById('battleLog').textContent = 'きみの ターン！ 技を えらんで「ターン終了」';
+    Sfx.play('found'); if (B.auto) autoRun();
+  }
+  function pvpEnd() { const was = !!B; B = null; document.getElementById('battle').classList.remove('fast'); return was; }
 
   function card(u, idx) {
     const c = Game.el('div', `unit p${idx} ${u.side}${u.giant ? ' giant' : ''}${alive(u) ? '' : ' ko'}${B.sel === u ? ' sel' : ''}${u.acted && u.side === 'me' ? ' acted' : ''}`);
@@ -73,6 +114,7 @@
         box.append(b);
       });
     } else if (!B.busy) box.append(Game.el('div', 'hint', 'なかまをタップして技をえらぼう'));
+    if (B.opts.pvp) B.opts.pvp.sync(snap());
     document.getElementById('swapBtn').disabled = B.busy || B.swapped;
     document.getElementById('endBtn').disabled = B.busy;
   }
@@ -178,6 +220,13 @@
 
   async function act(user, mid, target) {
     if (B.busy) return;
+    if (B.opts.guest) {
+      const m = DATA.MOVES[mid];
+      B.plan.push({ u: posOf(user), mid, ts: target ? (target.side === 'me' ? 'foe' : 'me') : null, ti: target ? posOf(target) : -1 });
+      user.acted = true; B.st.me -= m.st; if (m.kind === 'heal') B.heals.me--; B.move = null;
+      document.getElementById('battleLog').textContent = `${user.sp.name} は ${m.name} を つかう よてい`;
+      B.sel = B.me.find(u => alive(u) && !u.acted && !u.stun) || null; render(); return;
+    }
     B.busy = true; B.move = null;
     await doMove(user, mid, target);
     if (!B) return;
@@ -198,13 +247,15 @@
     const i = posOf(u);
     if (i === 0 || !alive(u)) { log('入れかえをやめた'); render(); return; }
     [B.me[0], B.me[i]] = [B.me[i], B.me[0]];
+    if (B.opts.guest) B.plan.push({ swap: i });
     B.swapped = true; Sfx.play('step');
     log(`${u.sp.name} が 前に出た！`);
     render();
   }
 
   async function endTurn() {
-    if (B.busy) return;
+    if (!B || B.busy) return;
+    if (B.opts.guest) { B.busy = true; B.myTurn = false; B.sel = null; render(); document.getElementById('battleLog').textContent = 'あいての ばん…'; B.opts.guest.sendPlan(B.plan); return; }
     B.busy = true; B.sel = null; B.move = null; B.swapMode = false;
     for (const u of B.me) u.stun = false; // まひは1ターンだけ
     render();
@@ -216,7 +267,8 @@
     log(`${B.opts.enemy.name} のターン`);
     await wait(600);
     if (!B) return;
-    const order = B.foe.filter(alive).sort((a, b) => b.spd - a.spd);
+    if (B.opts.pvp) { if (await pvpFoeTurn()) return; }
+    const order = B.opts.pvp ? [] : B.foe.filter(alive).sort((a, b) => b.spd - a.spd);
     if (B.opts.raid && order[0]) order.push(order[0]); // 巨大ボスは 2回 うごく
     for (const u of order) {
       if (!B) return;
@@ -239,6 +291,31 @@
     B.sel = B.me.find(u => alive(u) && !u.stun) || null;
     log(`ターン ${B.turn}　スタミナ +${ST_GAIN}`);
     render();
+  }
+
+  // ホスト：あいて（ゲスト）の きめた 技を じゅんばんに うごかす。おわったら true
+  async function pvpFoeTurn() {
+    for (const u of B.foe) u.acted = false;
+    let plan = await B.opts.pvp.foeTurn(snap());
+    if (!B) return true;
+    if (!Array.isArray(plan)) plan = null;
+    if (!plan) { // 時間ぎれ：かわりに コンピューターが うごかす
+      plan = []; for (const u of B.foe.filter(x => alive(x) && !x.stun)) { const p = aiPick(u); if (p) plan.push({ u: B.foe.indexOf(u), mid: p.mid, ts: p.target ? p.target.side : null, ti: p.target ? posOf(p.target) : -1 }); }
+    }
+    let swapped = false;
+    for (const a of plan.slice(0, 6)) {
+      if (!B) return true;
+      if (a && a.swap) { const i = a.swap | 0; if (!swapped && (i === 1 || i === 2) && alive(B.foe[i])) { swapped = true; [B.foe[0], B.foe[i]] = [B.foe[i], B.foe[0]]; log(`${B.foe[0].sp.name} が 前に出た！`); render(); await wait(400); } continue; }
+      const u = B.foe[a.u | 0], m = DATA.MOVES[a.mid];
+      if (!u || !m || !alive(u) || u.acted || u.stun || !u.moves.includes(a.mid) || m.st > B.st.foe || (m.kind === 'heal' && B.heals.foe <= 0)) continue;
+      let t = null;
+      if (m.kind === 'atk' || m.kind === 'burn' || m.kind === 'stun') { t = B.me[a.ti | 0]; if (!alive(t)) t = B.me.find(alive); }
+      else if (m.kind === 'heal' && !m.all) { t = B.foe[a.ti | 0]; if (!alive(t)) t = u; }
+      await doMove(u, a.mid, t);
+      if (await checkEnd()) return true;
+    }
+    if (B) for (const u of B.foe) u.stun = false;
+    return false;
   }
 
   async function tickStatus(side) {
@@ -302,6 +379,7 @@
     if (!B) return true;
     const win = !B.foe.some(alive), lose = !B.me.some(alive);
     if (!win && !lose) return false;
+    if (B.opts.pvp) { B.busy = true; render(); await wait(500); const p = B.opts.pvp; B = null; p.end(win); return true; }
     if (B.opts.raid) { // 協力：おわりは ホストが きめる。たおれたら 少し まって 復活
       if (win) { B.busy = true; render(); log('ボスを たおした！'); return true; }
       if (B.reviving) return true;
@@ -352,6 +430,7 @@
     };
     document.getElementById('runBtn').onclick = async () => {
       if (!B) return;
+      if (B.opts.pvp || B.opts.guest) { if (confirm('こうさんする？（まけに なる）')) { const o = B.opts.pvp || B.opts.guest; B = null; o.quit(); } return; }
       if (B.opts.raid) { if (confirm('協力バトルから ぬける？（ごほうびは もらえない）')) { const r = B.opts.raid; B = null; r.leave(); } return; }
       if (B.busy) return;
       if (B.opts.boss) { Game.toast('ボスからは にげられない！'); return; }
@@ -367,5 +446,5 @@
   }
   function raidEnd() { const r = B && B.opts.raid; B = null; document.getElementById('battle').classList.remove('raid', 'fast'); return !!r; }
   const isRaid = () => !!(B && B.opts.raid);
-  window.Battle = { start, init, raidHp, raidEnd, isRaid, _win: () => { if (B) { B.foe.forEach(u => u.hp = 0); checkEnd(); } } };
+  window.Battle = { start, init, raidHp, raidEnd, isRaid, startGuest, guestSync, guestTurn, pvpEnd, _win: () => { if (B) { B.foe.forEach(u => u.hp = 0); checkEnd(); } } };
 })();

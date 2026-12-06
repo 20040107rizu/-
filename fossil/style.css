@@ -614,3 +614,23 @@ html:not(.a-ui-btn_sub) #autoBtn.on.x2 { background: linear-gradient(#ffb02a, #e
 #battle .raidTime.hurry { color: #ff5a4a; animation: blink .5s infinite alternate; }
 #raidHud { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: .72em; color: #fff; text-shadow: 0 1px 2px #000; padding: 2px 0; }
 #raidHud b { color: #ffe066; }
+/* オンライン：入口・対戦・交換 */
+.onlineItem b { font-size: 1.1em; }
+.vsBox { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
+.vsBox > i { font-style: normal; font-weight: 900; font-size: 1.4em; color: #ff5a3a; text-shadow: 0 2px 0 #000; }
+.vsSide { flex: 1; background: #2a1c10; border: 2px solid #5a3a1a; border-radius: 12px; padding: 6px; }
+.vsSide > div { display: flex; flex-wrap: wrap; justify-content: center; }
+.vsSide img { width: 44px; height: 44px; object-fit: contain; }
+.vsSide small { font-size: .65em; width: 100%; display: none; }
+.tradeRow { display: flex; align-items: stretch; gap: 4px; margin: 8px 0; }
+.tradeRow > span { align-self: center; font-size: 1.6em; color: #ffe066; }
+.tradeSlot { flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; background: #2a1c10; border: 2px solid #5a3a1a; border-radius: 12px; padding: 6px 4px; min-height: 130px; font-size: .85em; }
+.tradeSlot.ok { border-color: #3fd07a; box-shadow: 0 0 10px #3fd07a88; }
+.tradeSlot > i { margin: auto; opacity: .6; font-style: normal; }
+.tradeSlot em { position: absolute; top: 4px; right: 6px; color: #3fd07a; font-weight: 900; font-style: normal; }
+.tradeSlot .tStone, .tradeItem .tStone { width: 44px; height: 44px; object-fit: contain; }
+.tradeSlot .tSp { width: 56px; height: 56px; object-fit: contain; margin-top: -18px; }
+.tradeList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tradeItem { display: flex; flex-direction: column; align-items: center; padding: 4px 2px; font-size: .72em; }
+.tradeItem .tSp { width: 48px; height: 48px; object-fit: contain; margin-top: -14px; }
+.tradeItem.picked { outline: 3px solid #ffe066; filter: brightness(1.2); }

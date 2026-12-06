@@ -1,0 +1,225 @@
+// オンライン：入口（協力・対戦・交換）と、2人で あそぶ 対戦・交換
+// サーバーいらずの P2P（PeerJS）。へやを つくった人（ホスト）が すすめ役。
+(() => {
+  const $ = id => document.getElementById(id);
+  const S = () => Game.S;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const PREFIX = 'kaseki-hakkutai-';
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  let C = null; // いまの へや { kind, host, code, peer, conn, other, ... }
+
+  function lib() {
+    if (window.Peer) return Promise.resolve();
+    return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'lib/peerjs.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('lib')); document.head.append(sc); });
+  }
+  const peerOpts = () => Object.assign({ debug: 0 }, (window.CONFIG && CONFIG.PEER) || {});
+  function panel() { const box = $('extBox'); box.innerHTML = ''; box.classList.add('on'); box.scrollTop = 0; return box; }
+  const close = () => $('extBox').classList.remove('on');
+  const back = (box, label, fn) => { const b = Game.el('button', 'small topClose', label); b.onclick = () => { Sfx.play('tap'); fn(); }; box.append(b); };
+  const myName = () => (Meta.ensure().name || 'たいいん').slice(0, 8);
+  const send = m => { try { C && C.conn && C.conn.open && C.conn.send(m); } catch (e) {} };
+
+  // ---------- 入口 ----------
+  function hub() {
+    Sfx.play('tap');
+    leave();
+    const box = panel(); back(box, '← もどる', close);
+    box.append(Game.el('h3', '', '🌐 オンライン'));
+    box.append(Game.el('p', 'raidNote', '友だちと 同じ <b>4けたの 番号</b>で つながって あそぼう！<br><small>1人が「へやを つくる」→ 出てきた 番号を 友だちに 教えてね</small>'));
+    const items = [
+      ['🤝 みんなで 協力バトル', '巨大な 恐竜に 4人まで みんなで いどむ', () => window.Raid && Raid.open()],
+      ['⚔ 対戦', '友だちの チームと 1対1で しょうぶ', () => room('vs')],
+      ['🔁 交換', 'もちものの 化石の石を 友だちと こうかん', () => room('trade')],
+    ];
+    for (const [t, d, fn] of items) { const b = Game.el('button', 'shopItem onlineItem', `<b>${t}</b><small>${d}</small><span>▶</span>`); b.onclick = fn; box.append(b); }
+  }
+
+  // ---------- 2人の へや（対戦・交換）----------
+  const KIND = { vs: '⚔ 対戦', trade: '🔁 交換' };
+  function room(kind) {
+    Sfx.play('tap');
+    if (kind === 'vs' && !S().team.length) { Game.toast('なかまが いないよ'); return; }
+    const box = panel(); back(box, '← もどる', hub);
+    box.append(Game.el('h3', '', KIND[kind]));
+    box.append(Game.el('p', 'raidNote', kind === 'vs' ? '友だちと 1対1の バトル！ おたがい 3体の チームで たたかう。<br><small>勝つと 300G＋💎5（1日 5回まで）</small>' : 'もちものの 化石の石を 1こずつ 出しあって こうかんする。<br><small>2人とも「OK」を おすと こうかん</small>'));
+    const mk = Game.el('button', 'big', '🏠 へやを つくる'); mk.onclick = () => create(kind); box.append(mk);
+    const row = Game.el('div', 'raidJoin');
+    const inp = Object.assign(Game.el('input'), { type: 'tel', inputMode: 'numeric', maxLength: 4, placeholder: '0000', id: 'onCode' });
+    const jb = Game.el('button', '', '🚪 へやに はいる'); jb.onclick = () => { const c = inp.value.replace(/\D/g, ''); if (c.length !== 4) { Game.toast('4けたの 番号を 入れてね'); return; } enter(kind, c); };
+    row.append(inp, jb); box.append(row);
+  }
+  async function create(kind) {
+    Sfx.play('tap');
+    try { await lib(); } catch (e) { Game.toast('通信の じゅんびが できなかった'); return; }
+    leave();
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    C = { kind, host: true, code };
+    C.peer = new Peer(PREFIX + kind + '-' + code, peerOpts());
+    C.peer.on('open', () => wait());
+    C.peer.on('error', e => { if (e.type === 'unavailable-id') { leave(); create(kind); } else netErr(); });
+    C.peer.on('connection', conn => {
+      if (C.conn) { conn.on('open', () => { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 500); }); return; }
+      C.conn = conn; wire(conn);
+    });
+    const box = panel(); box.append(Game.el('p', 'raidNote', 'へやを つくっています…'));
+  }
+  async function enter(kind, code) {
+    Sfx.play('tap');
+    try { await lib(); } catch (e) { Game.toast('通信の じゅんびが できなかった'); return; }
+    leave();
+    C = { kind, host: false, code };
+    C.peer = new Peer(peerOpts());
+    const box = panel(); box.append(Game.el('p', 'raidNote', `へや ${code} を さがしています…`));
+    C.peer.on('error', e => { if (e.type === 'peer-unavailable') { const k = C.kind; leave(); Game.toast('その 番号の へやが 見つからない'); room(k); } else netErr(); });
+    C.peer.on('open', () => { C.conn = C.peer.connect(PREFIX + kind + '-' + code, { reliable: true }); wire(C.conn); });
+  }
+  function wire(conn) {
+    conn.on('open', () => send({ t: 'hi', name: myName(), team: myTeam() }));
+    conn.on('data', m => onData(m));
+    conn.on('close', () => { if (!C) return; const k = C.kind, inBattle = C.battle && !C.done; leave(); if (inBattle) { Battle.pvpEnd(); result(true, 'あいてが いなくなった'); } else { Game.toast('あいてが ぬけた'); room(k); } });
+  }
+  function netErr() { const k = C && C.kind, inBattle = C && C.battle && !C.done; leave(); Game.toast('通信が うまく いかなかった。電波の よい ところで もう一度'); if (inBattle) { Battle.pvpEnd(); Main.museum(); } else if (k) room(k); }
+  function leave() {
+    if (!C) return;
+    const c = C; C = null;
+    clearTimeout(c.turnTimer);
+    try { c.conn && c.conn.close(); } catch (e) {}
+    try { c.peer && c.peer.destroy(); } catch (e) {}
+  }
+  function wait() { // ホスト：あいてを まつ
+    const box = panel(); back(box, '← ぬける', () => { const k = C && C.kind; leave(); room(k); });
+    box.append(Game.el('h3', '', `${KIND[C.kind]} へや <b class="raidCode">${C.code}</b>`));
+    box.append(Game.el('p', 'raidNote', 'この 番号を 友だちに 教えてね。あいてが はいると 始まるよ。'));
+  }
+  function onData(m) {
+    if (!C || !m || typeof m !== 'object') return;
+    if (m.t === 'full') { const k = C.kind; leave(); Game.toast('その へやは もう いっぱい'); room(k); return; }
+    if (m.t === 'hi') { C.other = { name: String(m.name || 'ともだち').slice(0, 8), team: cleanTeam(m.team) }; C.kind === 'vs' ? vsLobby() : trade(); return; }
+    if (C.kind === 'vs') vsData(m); else tradeData(m);
+  }
+
+  // ---------- 対戦 ----------
+  function myTeam() {
+    return S().team.slice(0, 3).map(id => { const d = S().dex[id]; return [id, d.lv, d.star || 0, d.shiny && d.useShiny !== false ? 1 : 0, Game.allMoves(id, Game.ownedParts(id).length)]; });
+  }
+  function cleanTeam(t) {
+    return (Array.isArray(t) ? t : []).filter(x => Array.isArray(x) && DATA.species(x[0])).slice(0, 3)
+      .map(([id, lv, st, sh, mv]) => [id, Math.max(1, Math.min(60, Number(lv) || 1)), Math.max(0, Math.min(5, Number(st) || 0)), sh ? 1 : 0, (Array.isArray(mv) ? mv : []).filter(k => DATA.MOVES[k]).slice(0, 5)]);
+  }
+  function vsLobby() {
+    const box = panel(); back(box, '← ぬける', () => { const k = C.kind; leave(); room(k); });
+    box.append(Game.el('h3', '', `⚔ 対戦 <b class="raidCode">${C.code}</b>`));
+    const side = (name, team) => `<div class="vsSide"><b>${esc(name)}</b><div>${team.map(t => `<img src="${t[3] ? Art.shinyURL(t[0]) : Art.creatureURL(t[0])}" alt=""><small>Lv${t[1]}</small>`).join('')}</div></div>`;
+    box.append(Game.el('div', 'vsBox', side(myName(), myTeam()) + '<i>VS</i>' + side(C.other.name, C.other.team)));
+    if (C.host) { const go = Game.el('button', 'big', '⚔ しょうぶ！'); go.onclick = () => vsStart(); box.append(go); }
+    else box.append(Game.el('p', 'raidNote', 'ホストが 始めるのを まってね'));
+  }
+  function vsStart() {
+    if (!C || !C.host || C.battle) return;
+    Sfx.play('tap'); close(); C.battle = true;
+    let last = 0, pend = null;
+    const pvp = {
+      // ようすを あいてに（多すぎないように 少し まとめる）
+      sync: (sn, text) => { pend = { t: 'sync', sn, text }; const now = Date.now(); if (now - last > 120 || text) { last = now; send(pend); pend = null; } else setTimeout(() => { if (pend) { send(pend); pend = null; last = Date.now(); } }, 130); },
+      foeTurn: sn => new Promise(res => {
+        send({ t: 'turn', sn, sec: 60 });
+        C.planWait = res;
+        C.turnTimer = setTimeout(() => { if (C && C.planWait === res) { C.planWait = null; res(null); } }, 62000);
+      }),
+      end: win => { send({ t: 'end', hostWin: win }); result(win); },
+      quit: () => { send({ t: 'quit' }); result(false, 'こうさんした'); },
+    };
+    Battle.start({ enemy: { name: C.other.name, team: C.other.team }, area: 'coast', friend: true, pvp }, () => {});
+    send({ t: 'start', name: myName() });
+  }
+  function vsData(m) {
+    if (m.t === 'start' && !C.host) {
+      C.battle = true; C.hostName = String(m.name || 'ともだち').slice(0, 8); close();
+    } else if (m.t === 'sync' && !C.host && m.sn) {
+      if (!C.started) { C.started = true; C.battle = true; close(); Battle.startGuest(m.sn, { area: 'coast', enemy: { name: C.hostName || C.other.name }, guest: { sendPlan: plan => send({ t: 'plan', plan }), quit: () => { send({ t: 'quit' }); result(false, 'こうさんした'); } } }, () => {}); }
+      else Battle.guestSync(m.sn, m.text);
+    } else if (m.t === 'turn' && !C.host) {
+      if (!C.started) return; Battle.guestTurn(m.sn);
+    } else if (m.t === 'plan' && C.host && C.planWait) {
+      const r = C.planWait; C.planWait = null; clearTimeout(C.turnTimer); r(Array.isArray(m.plan) ? m.plan.slice(0, 8) : null);
+    } else if (m.t === 'end' && !C.host) {
+      Battle.pvpEnd(); result(!m.hostWin);
+    } else if (m.t === 'quit') {
+      if (C.battle && !C.done) { Battle.pvpEnd(); result(true, 'あいてが こうさんした'); }
+    }
+  }
+  async function result(win, why) {
+    if (!C || C.done) return;
+    C.done = true;
+    const x = S().pvp || (S().pvp = { day: '', n: 0, wins: 0, games: 0 }); if (x.day !== dayKey()) { x.day = dayKey(); x.n = 0; }
+    x.games++; const lines = [];
+    if (why) lines.push(why);
+    if (win) {
+      Sfx.play('win'); x.wins++;
+      if (x.n < 5) { x.n++; S().gold += 300; S().gems = (S().gems || 0) + 5; lines.push(`${esc(C.other ? C.other.name : '')} に 勝った！ 300G と 💎5 を もらった`); }
+      else { S().gold += 100; lines.push('勝った！（きょうの ごほうびは おわり。100G）'); }
+    } else { Sfx.play('bad'); S().gold += 100; lines.push('まけた… でも いい しょうぶ だった！ 100G'); }
+    lines.push(`対戦 せいせき：${x.wins}勝 / ${x.games}戦`);
+    Game.save(); if (window.Gacha) Gacha.updateHead();
+    setTimeout(leave, 800);
+    await Game.talk(lines);
+    if (window.Meta) Meta.check();
+    Main.museum();
+  }
+
+  // ---------- 交換 ----------
+  const stoneSrc = g => (Art.img('gacha/stone_' + g) || {}).src || '';
+  const itemHTML = it => { const sp = DATA.species(it.sp); return `<img class="tStone" src="${stoneSrc(it.grade)}" alt=""><img class="tSp" src="${Art.creatureURL(it.sp)}" alt=""><b>${sp ? esc(sp.name) : '?'}</b><small>${Game.stars(it.grade)} ${DATA.PARTS[it.part] ? DATA.PARTS[it.part].name : ''}の化石</small>`; };
+  const cleanItem = it => it && DATA.species(it.sp) && DATA.PARTS[it.part] && it.grade >= 1 && it.grade <= 5 ? { sp: it.sp, part: it.part, grade: it.grade | 0, shiny: it.shiny ? 1 : 0 } : null;
+  function trade() {
+    if (!C) return;
+    C.mine = C.mine && S().items.find(i => i.uid === C.mine.uid) ? C.mine : null;
+    const box = panel(); back(box, '← ぬける', () => { const k = C.kind; leave(); room(k); });
+    box.append(Game.el('h3', '', `🔁 ${esc(C.other.name)} と 交換`));
+    const row = Game.el('div', 'tradeRow');
+    const slot = (title, it, ok) => `<div class="tradeSlot${ok ? ' ok' : ''}"><small>${title}</small>${it ? itemHTML(it) : '<i>まだ えらんでいない</i>'}${ok ? '<em>OK!</em>' : ''}</div>`;
+    row.innerHTML = slot('きみが 出す', C.mine, C.myOk) + '<span>⇄</span>' + slot(`${esc(C.other.name)} が 出す`, C.theirs, C.theirOk);
+    box.append(row);
+    const ok = Game.el('button', 'big' + (C.myOk ? ' on' : ''), C.myOk ? '✅ OK（もう一度 おすと やめる）' : '👍 これで OK');
+    ok.disabled = !C.mine || !C.theirs;
+    ok.onclick = () => { Sfx.play('tap'); C.myOk = !C.myOk; send({ t: 'ok', v: C.myOk }); trade(); maybeSwap(); };
+    box.append(ok);
+    box.append(Game.el('p', 'raidNote', '<small>出す 石を えらんでね（えらびなおすと OK は とりけし）</small>'));
+    const items = S().items.slice().sort((a, b) => b.grade - a.grade);
+    if (!items.length) box.append(Game.el('p', 'raidNote', 'もちものに 石が ない…（ガチャや ショップの 日替わりで 手に入る）'));
+    const list = Game.el('div', 'tradeList');
+    for (const it of items) {
+      const b = Game.el('button', 'tradeItem' + (C.mine && C.mine.uid === it.uid ? ' picked' : ''), itemHTML(it));
+      b.onclick = () => { Sfx.play('tap'); C.mine = it; C.myOk = false; C.theirOk = false; send({ t: 'offer', item: cleanItem(it) }); trade(); };
+      list.append(b);
+    }
+    box.append(list);
+  }
+  function tradeData(m) {
+    if (m.t === 'offer') { C.theirs = cleanItem(m.item); C.theirOk = false; C.myOk = false; trade(); }
+    else if (m.t === 'ok') { C.theirOk = !!m.v; trade(); maybeSwap(); }
+    else if (m.t === 'swap' && !C.host) { doSwap(cleanItem(m.give)); send({ t: 'swapped' }); }
+  }
+  // ホストが 2人とも OK を 見て 交換を きめる
+  function maybeSwap() {
+    if (!C || !C.host || !C.myOk || !C.theirOk || !C.mine || !C.theirs) return;
+    const give = cleanItem(C.mine), get = C.theirs;
+    send({ t: 'swap', give });
+    doSwap(get);
+  }
+  function doSwap(get) {
+    if (!C || !get || !C.mine) return;
+    const i = S().items.findIndex(x => x.uid === C.mine.uid); if (i < 0) return;
+    const gave = DATA.species(C.mine.sp);
+    S().items.splice(i, 1);
+    S().items.push(Object.assign({ uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: Date.now() }, get));
+    S().trades = (S().trades || 0) + 1;
+    Game.save(); Sfx.play('win');
+    Game.toast(`${gave ? gave.name : ''} の 石と ${DATA.species(get.sp).name} の 石を こうかんした！`);
+    C.mine = null; C.theirs = null; C.myOk = false; C.theirOk = false;
+    if (window.Gacha) Gacha.updateHead(); if (window.Meta) Meta.check();
+    trade();
+  }
+
+  window.Online = { hub, leave, _state: () => C };
+})();

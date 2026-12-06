@@ -36,7 +36,7 @@
     Sfx.play('tap');
     if (!S().team.length) { Game.toast('なかまが いないよ'); return; }
     const box = panel();
-    const back = Game.el('button', 'small topClose', '← もどる'); back.onclick = () => { Sfx.play('tap'); leave(); close(); }; box.append(back);
+    const back = Game.el('button', 'small topClose', '← もどる'); back.onclick = () => { Sfx.play('tap'); leave(); if (window.Online) Online.hub(); else close(); }; box.append(back);
     box.append(Game.el('h3', '', '🤝 みんなで 協力バトル'));
     box.append(Game.el('p', 'raidNote', `友だちと 同じ <b>4けたの 番号</b>で 集まって、<b>巨大な 恐竜</b>に みんなで いどもう！（${MAX}人まで）<br>${TIME / 60}分 以内に たおせば みんなに ごほうび。<br><small>1人が「へやを つくる」→ 出てきた 番号を 友だちに 教えてね</small>`));
     const mk = Game.el('button', 'big', '🏠 へやを つくる'); mk.onclick = () => host();
