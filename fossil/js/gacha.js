@@ -20,7 +20,8 @@
   function roll(minG = 1) {
     let g = pickW(RATE.filter(r => r[0] >= minG));
     let list = pool(g); while (!list.length && g > 1) list = pool(--g);
-    const sp = list[Math.floor(Math.random() * list.length)];
+    // ガチャ限定は 同じ★の中で 出やすい（3倍）
+    const sp = pickW(list.map(s => [s, s.gacha ? 3 : 1]));
     return { uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), sp: sp.id, part: pickW(PART_RATE), grade: g, shiny: Math.random() < SHINY ? 1 : 0, t: Date.now() };
   }
   function pull(n) {
@@ -180,7 +181,7 @@
     const mach = Art.img('gacha/machine');
     const m = Game.el('div', 'gMachine'); m.innerHTML = mach ? `<img src="${mach.src}">` : `<img src="${stoneURL(5)}" class="gm5"><img src="${stoneURL(3)}" class="gm3"><img src="${stoneURL(4)}" class="gm4">`;
     body.append(m);
-    body.append(Game.el('p', 'gInfo', `レアな化石が 入った <b>石</b> が 出る！<br>ほとんど <b>頭の化石</b>（ふっかつできる！） ★4・★5 も ねらえる`));
+    body.append(Game.el('p', 'gInfo', `レアな化石が 入った <b>石</b> が 出る！<br>ほとんど <b>頭の化石</b>（ふっかつできる！）<br>💎<b>ガチャ限定</b>の ★4・★5 の 恐竜が いる！`));
     const row = Game.el('div', 'gBtns');
     const b1 = Game.el('button', 'big g1btn', `1回<br><small>💎${COST1}</small>`), b10 = Game.el('button', 'big g10btn', `10回<br><small>💎${COST10}・★3以上 1つ かくてい</small>`);
     b1.onclick = () => go(1); b10.onclick = () => go(10);
@@ -208,7 +209,8 @@
     box.append(Game.el('p', 'hint', `1回 💎${COST1}　10回 💎${COST10}（★3以上が 1つ かならず 出る）${ev ? '<br>🎉 いまは イベントの 限定キャラも 出る！' : ''}`));
     for (const [g, p] of RATE.slice().reverse()) {
       const list = pool(g);
-      box.append(Game.el('div', 'mRow', `<div><b>${stars(g)} ${GNAME[g]}　${p}%</b><small>${list.length}種類（1種類 ${(p / Math.max(1, list.length)).toFixed(2)}%）：${list.map(s => s.name).join('・')}</small></div>`));
+      const W = list.reduce((a, s) => a + (s.gacha ? 3 : 1), 0) || 1, gl = list.filter(s => s.gacha), nl = list.filter(s => !s.gacha);
+      box.append(Game.el('div', 'mRow', `<div><b>${stars(g)} ${GNAME[g]}　${p}%</b><small>${gl.length ? `<b class="gxTag">💎ガチャ限定</b> 1種類 ${(p * 3 / W).toFixed(2)}%：${gl.map(s => s.name).join('・')}<br>` : ''}${nl.length ? `ほかの ${nl.length}種類 1種類 ${(p / W).toFixed(2)}%：${nl.map(s => s.name).join('・')}` : ''}</small></div>`));
     }
     box.append(Game.el('p', 'hint', '部位：頭 70%・胴 10%・しっぽ 10%・足 10%'));
     const c = Game.el('button', '', 'とじる'); c.onclick = () => box.classList.remove('on'); box.append(c);
@@ -219,6 +221,7 @@
   // ---------- もちもの ----------
   function areaOf(spId) {
     const s = DATA.species(spId);
+    if (s.gacha) return { fire: 'volcano', water: 'coast', leaf: 'forest', none: 'desert' }[s.el];
     if (s.home === 'event') { const t = DATA.EVENT_THEMES.find(t => t.species.includes(spId)); return (t && t.area) || 'forest'; }
     return DATA.AREAS.some(a => a.id === s.home) ? s.home : 'forest';
   }

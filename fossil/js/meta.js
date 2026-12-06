@@ -24,13 +24,13 @@
     const S = Game.S, m = P();
     const sp = DATA.SPECIES, rev = sp.filter(s => Game.isRevived(s.id));
     const revEl = { fire: 0, leaf: 0, water: 0, none: 0 }, allEl = { fire: 0, leaf: 0, water: 0, none: 0 };
-    for (const s of sp) { if (s.home === 'event') continue; allEl[s.el]++; if (Game.isRevived(s.id)) revEl[s.el]++; }
+    for (const s of sp) { if (s.home === 'event' || s.gacha) continue; allEl[s.el]++; if (Game.isRevived(s.id)) revEl[s.el]++; }
     const team = S.team.map(id => DATA.species(id));
     const teamEl = team.length === 3 && team.every(t => t.el === team[0].el) ? team[0].el : null;
     m.goldMax = Math.max(m.goldMax || 0, S.gold);
     return {
       st: m.st, flags: m.flags, cleared: S.cleared, revived: rev.length,
-      revLegend: rev.filter(s => s.rare >= 4 && s.home !== 'event').length, allLegend: sp.filter(s => s.rare >= 4 && s.home !== 'event').length,
+      revLegend: rev.filter(s => s.rare >= 4 && s.home !== 'event' && !s.gacha).length, allLegend: sp.filter(s => s.rare >= 4 && s.home !== 'event' && !s.gacha).length,
       evTitles: DATA.EVENT_THEMES.filter(e => m.flags[e.title[0]]).length, evRev: rev.filter(s => s.home === 'event').length, revEl, allEl,
       full: Object.values(S.dex).filter(d => DATA.PART_ORDER.every(p => d.parts[p] != null)).length,
       maxLv: Math.max(1, ...Object.values(S.dex).map(d => d.lv || 1)),

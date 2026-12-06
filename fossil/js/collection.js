@@ -116,6 +116,8 @@
       c.title = stageName(d, rev);
       const s = sp(id);
       if (!rev && s.home === 'event' && !d) c.querySelector('.cname').textContent = '🎉イベント';
+      if (!rev && s.gacha && !d) c.querySelector('.cname').textContent = '💎ガチャ限定';
+      if (s.gacha) c.classList.add('gx');
       c.onclick = () => { Sfx.play('tap'); Game.toast(rev ? `${s.name}：${stageName(d, rev)}（長押しで くわしく）` : d ? `${s.name}：${stageName(d, rev)}。頭の化石で ふっかつ！` : s.home === 'event' ? `「${(DATA.EVENT_THEMES.find(t => t.theme === s.ev) || {}).name || 'イベント'}」で 出てくる` : 'まだ 見つけていない'); };
       longPress(c, () => rev ? detail(id) : Game.toast('ふっかつすると くわしく見られる'));
       return c;

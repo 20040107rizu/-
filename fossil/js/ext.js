@@ -192,7 +192,7 @@
   const towerOpen = () => !!Game.S.cleared.forest;
   function floorTeam(f) {
     const r = Art.rng(Art.hash('tower' + f));
-    const maxR = Math.min(4, 1 + Math.floor(f / 12)), pool = DATA.SPECIES.filter(s => s.home !== 'event' && s.rare <= maxR);
+    const maxR = Math.min(4, 1 + Math.floor(f / 12)), pool = DATA.SPECIES.filter(s => s.home !== 'event' && !s.gacha && s.rare <= maxR);
     const keeper = f % 10 === 0, lv = Math.min(60, Math.round(3 + f * 0.75)) + (keeper ? 3 : 0);
     const team = [];
     while (team.length < 3) {
@@ -200,7 +200,7 @@
       if (team.some(t => t[0] === s.id)) continue;
       team.push([s.id, Math.max(1, lv - (team.length ? Math.floor(r() * 3) : 0)), Math.min(5, Math.floor(f / 15))]);
     }
-    if (keeper) { const big = DATA.SPECIES.filter(s => s.home !== 'event' && s.rare === Math.min(4, maxR + 1)); if (big.length) team[0][0] = big[Math.floor(r() * big.length)].id; }
+    if (keeper) { const big = DATA.SPECIES.filter(s => s.home !== 'event' && !s.gacha && s.rare === Math.min(4, maxR + 1)); if (big.length) team[0][0] = big[Math.floor(r() * big.length)].id; }
     return { name: keeper ? `アジトの番人（${f}階）` : `ホネドロ団の見はり（${f}階）`, team, keeper };
   }
   const floorReward = f => ({ gold: 40 + f * 15, ufrag: f % 5 === 0 ? 2 : 0, gems: f % 5 === 0 ? 20 : 0, charm: f % 25 === 0 ? 1 : 0 });
@@ -248,10 +248,11 @@
 
   // ---------- 図鑑コンプ報酬 ----------
   function groups() {
-    const all = DATA.SPECIES.filter(s => s.home !== 'event');
+    const all = DATA.SPECIES.filter(s => s.home !== 'event' && !s.gacha);
     const G = DATA.AREAS.map(a => ({ id: 'area_' + a.id, name: `${a.name}の なかま`, list: all.filter(s => s.home === a.id), r: { gold: 1000, ufrag: 5, gems: 100 } }));
     for (const [e, n] of [['fire', '火'], ['leaf', '草'], ['water', '水'], ['none', '無']]) G.push({ id: 'el_' + e, name: `${n}の なかま ぜんぶ`, list: all.filter(s => s.el === e), r: { gold: 2000, ufrag: 8, charm: 1, gems: 150 } });
     G.push({ id: 'legend', name: '★4（伝説）ぜんぶ', list: all.filter(s => s.rare >= 4), r: { gold: 3000, ufrag: 10, charm: 1, gems: 300 } });
+    G.push({ id: 'gacha_all', name: '💎ガチャ限定 ぜんぶ', list: DATA.SPECIES.filter(s => s.gacha), r: { gold: 10000, ufrag: 30, charm: 1, gems: 1000 } });
     G.push({ id: 'full', name: '図鑑 ぜんぶ', list: all, r: { gold: 10000, ufrag: 30, charm: 2, gems: 1000 } });
     for (const t of DATA.EVENT_THEMES) G.push({ id: 'ev_' + t.theme, name: `🎉${t.name}の なかま`, list: t.species.map(sp).filter(Boolean), r: { gold: 2000, ufrag: 8, charm: 1, gems: 150 } });
     G.push({ id: 'shiny10', name: '色ちがい 10体', list: all, shiny: 10, r: { gold: 3000, charm: 1, gems: 300 } });

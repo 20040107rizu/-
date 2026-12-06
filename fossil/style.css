@@ -533,3 +533,5 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .menu #goProfile { font-size: .66em; }
 .resName .gstar { font-size: .9em; } .resName .resGrade { font-size: .6em; opacity: .9; }
 .rvName .gstar { font-size: 1.3em; filter: drop-shadow(0 0 2px #000) drop-shadow(0 2px 0 #7a4a08); }
+.gxTag { color: #ff9ae8; }
+.ccard.gx::after { content: "💎"; position: absolute; left: 3px; bottom: 3px; font-size: .8em; }

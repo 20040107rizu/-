@@ -91,7 +91,7 @@ add('chara/rival.png', `${STYLE.person} A grunt of a comical gang of fossil thie
 for (const a of DATA.AREAS) add(`chara/boss_${a.id}.png`, `${STYLE.person} ${BOSS_LOOK[a.id]}.`);
 
 for (const s of DATA.SPECIES) {
-  add(`creature/${s.id}.png`, `${STYLE.creature} The creature: ${s.look}. Element feel: ${{ fire: 'fire (warm reds and oranges)', leaf: 'nature (greens)', water: 'water (blues)', none: 'earthy natural colors' }[s.el]}. ${s.rare >= 4 ? 'This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.' : ''}`.trim());
+  add(`creature/${s.id}.png`, `${STYLE.creature} The creature: ${s.look}. Element feel: ${{ fire: 'fire (warm reds and oranges)', leaf: 'nature (greens)', water: 'water (blues)', none: 'earthy natural colors' }[s.el]}. ${s.gacha ? 'This is an ULTRA-RARE gacha-exclusive creature (' + (s.grade === 5 ? 'mythic, the very top rarity' : 'legendary') + '): make it look EXTREMELY cool and powerful, the kind of creature young adult gamers would scream about when they pull it. Sharp armored silhouette, glowing energy lines, dramatic heroic pose, strong aura and particles' + (s.grade === 5 ? ', a few golden ornaments and a faint halo of light' : '') + '. Proportions can be more heroic and sleek than the friendly base style (less chubby, longer legs, fiercer face), but keep the same art style (bold clean outlines, bright cel shading), full body, facing right.' : s.rare >= 4 ? 'This is a legendary rare creature, so make it look majestic and powerful while keeping the same style.' : ''}`.trim());
 }
 for (const s of DATA.SPECIES) {
   const animal = s.look.replace(/ with .*/, '').replace(/,.*$/, '');
@@ -259,6 +259,11 @@ const order = [['0. 作り直し：着せかえ（カッコイイ系に。でき
   ['13. 季節イベント（限定の恐竜・化石・衣装・特別衣装・カードの背景・バナー）。イベントが 近いものから たのめばOK', f => isEv(f)],
   ['14. 化石ガチャ（ダイヤ・石・演出）', f => GACHA(f)]];
 // まだの絵のページでは 季節イベント（13）を 色ちがい（12）より先に（色ちがいは 元の絵が いるので）
+// 15. ガチャ限定の恐竜（絵・化石・色ちがい）。ほかの グループには 入れない
+const GSP = new Set(DATA.SPECIES.filter(x => x.gacha).map(x => x.id));
+const isGsp = f => { const m = f.match(/^(creature|fossil|creature_shiny)\/([a-z0-9_]+)\.png$/); return !!(m && GSP.has(m[2])); };
+for (const o of order) { const t = o[1]; o[1] = f => !isGsp(f) && t(f); }
+order.push(['15. ガチャ限定の恐竜 30体（まず creature の絵 → 化石 → 色ちがいは 元の絵を いっしょに 見せて）', f => isGsp(f)]);
 if (MISSING) { const i12 = order.findIndex(o => o[0].startsWith('12.')), i13 = order.findIndex(o => o[0].startsWith('13.')); if (i12 >= 0 && i13 > i12) order.splice(i12, 0, order.splice(i13, 1)[0]); }
 const used = new Set();
 let md = `# 化石発掘隊 — 絵の指示文（ChatGPT用）
