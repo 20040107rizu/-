@@ -555,3 +555,4 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .bagItem.picked::after { content: "✔"; position: absolute; left: 4px; top: 2px; color: #fff; background: #ff4a4a; border-radius: 50%; width: 1.4em; height: 1.4em; line-height: 1.4em; font-weight: 900; }
 .bagPrice { color: #ffe27a; font-weight: 900; }
 .bagSell { position: sticky; bottom: 6px; z-index: 2; }
+.ccard .gstar.gimg img, .bagItem .gstar.gimg img, .gcard .gstar.gimg img { height: 1.35em; margin-right: -.18em; }
