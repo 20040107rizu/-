@@ -126,6 +126,9 @@
     Game.show('shop');
   }
 
+  // iPhone の ピンチで 拡大・横に ずれるのを ふせぐ（縦画面の ゲーム）
+  for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  window.addEventListener('scroll', () => { if (window.scrollX) window.scrollTo(0, window.scrollY); }, { passive: true });
   async function boot() {
     await Art.load();
     Meta.init();

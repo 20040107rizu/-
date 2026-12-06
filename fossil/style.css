@@ -556,3 +556,9 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .bagPrice { color: #ffe27a; font-weight: 900; }
 .bagSell { position: sticky; bottom: 6px; z-index: 2; }
 .ccard .gstar.gimg img, .bagItem .gstar.gimg img, .gcard .gstar.gimg img { height: 1.35em; margin-right: -.18em; }
+
+/* 縦画面で 遊ぶので 横には 動かない（横スクロール・ピンチで 拡大して 横に ずれる のを ふせぐ） */
+html, body { overflow-x: hidden; max-width: 100%; overscroll-behavior-x: none; }
+* { touch-action: pan-y; }
+canvas, #exploreCanvas, #cleanCanvas { touch-action: none; }
+.screen, .panel, #app { overflow-x: hidden; max-width: 100vw; }
