@@ -111,11 +111,27 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   // ---------- 効果音（WebAudio で作る。音ファイルなし） ----------
-  let ac = null;
+  let ac = null, stale = false;
+  // 他のアプリから もどると 音が 止まったままに なることがある（とくに iPhone）。
+  // 画面が かくれたら しるしを つけ、もどって 最初に さわった時に 音の しくみを 作り直す
+  function getAC() {
+    if (ac && (stale || ac.state === 'closed')) { try { ac.close(); } catch (e) {} ac = null; }
+    stale = false;
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      try { const b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination); src.start(0); } catch (e) {} // 音を出せる状態に する
+    }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    return ac;
+  }
+  const wake = () => { if (!ac && !stale) return; try { if (stale || ac.state !== 'running') getAC(); } catch (e) {} };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ac) stale = true; } else if (ac && ac.state !== 'running') ac.resume().catch(() => {}); });
+  window.addEventListener('pagehide', () => { if (ac) stale = true; });
+  for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, wake, true);
   const Sfx = {
     play(kind) {
       try {
-        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+        const ac = getAC();
         const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
         o.connect(g); g.connect(ac.destination);
         const P = {
@@ -132,7 +148,7 @@
     // 音を1つ（ガチャの 演出などで 重ねて使う）
     tone(f, dur = 0.15, type = 'triangle', vol = 0.12, delay = 0, f2) {
       try {
-        if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+        const ac = getAC();
         const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
         o.connect(g); g.connect(ac.destination); o.type = type;
         o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
