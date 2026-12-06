@@ -94,3 +94,4 @@ html #battle .bBtns button .ic, html #battle .bBtns button img { flex: none; }
 html.a-ui-btn_sub #battle #autoBtn.on { background: none; filter: hue-rotate(75deg) saturate(1.3) brightness(1.1) drop-shadow(0 0 6px #3fd07a); }
 html #battle .bBtns button { font-size: .78em; letter-spacing: -.04em; }
 html #battle .bBtns button .ic { width: 1.1em; height: 1.1em; font-size: 1em; margin: 0; }
+html .bookTabs button { min-width: 0; border-width: 10px; border-image-width: 10px; padding: 0; display: flex; align-items: center; justify-content: center; font-size: .78em; }

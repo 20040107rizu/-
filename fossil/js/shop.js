@@ -15,12 +15,21 @@
       price: [0, 0, 500, 2000, 5000, 10000], text: n => `遠くの 化石まで 反応する（Lv${n}）` },
   ];
 
-  // 技伝授本：[技, ねだん]。属性の ある 技は 同じ 属性の なかまだけ おぼえられる
-  const BOOKS = [
-    ['shellGuard', 4000], ['inkCloud', 5000], ['stomp', 8000], ['spiralHeal', 9000],
-    ['lavaRoar', 12000], ['leafStorm', 12000], ['tidalWave', 12000], ['forestHeal', 14000],
-    ['saberFang', 16000], ['infernoRex', 25000], ['greatForest', 25000], ['deepBite', 25000],
-  ];
+  // 技伝授本：恐竜の 限定技（sig_）いがいの 技は ぜんぶ いつでも 売っている。
+  // 強い 技ほど ものすごく 高い（威力の 3じょうで 上がる）。属性の ある 技は 同じ 属性の なかまだけ
+  const r500 = n => n >= 10000 ? Math.round(n / 1000) * 1000 : Math.round(n / 500) * 500;
+  function bookPrice(m) {
+    if (m.kind === 'guard') return 5000;
+    if (m.kind === 'burn') return 8000;
+    if (m.kind === 'stun') return m.st >= 3 ? 12000 : 9000;
+    const v = m.pow * (m.all ? 1.6 : 1) * (m.kind === 'heal' ? 1.2 : 1) * (m.stun ? 1.15 : 1);
+    return r500(1000 + 0.12 * v * v * v);
+  }
+  // 恐竜の 限定技 ＝ sig_ と、1体だけが もっている 技（その 恐竜 とくべつの 技）
+  const users = {}; for (const sp of DATA.SPECIES) for (const k of sp.moves) users[k] = (users[k] || 0) + 1;
+  const BOOKS = Object.keys(DATA.MOVES).filter(k => !k.startsWith('sig_') && users[k] !== 1).map(k => [k, bookPrice(DATA.MOVES[k])]).sort((a, b) => a[1] - b[1]);
+  const bookKey = mid => 'book/' + mid;
+  let bookTab = 'all';
   const kindText = m => m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') + (m.stun ? '・まひ' : '') : { heal: '回復' + (m.all ? '・全体' : ''), guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind];
   const canLearn = (id, mid) => { const m = DATA.MOVES[mid], sp = DATA.species(id); return Game.isRevived(id) && (!m.el || m.el === sp.el) && !sp.moves.includes(mid) && (S().dex[id].book !== mid); };
 
@@ -40,11 +49,8 @@
       const id = pick(rev), sp = DATA.species(id);
       out.push({ id: 'frag', name: `${sp.name}の かけら ×3`, text: '限界突破に 使える', price: 600 + (sp.grade || sp.rare) * 400, buy: () => { const d = S().dex[id]; d.frag = (d.frag || 0) + 3; return `${sp.name}の かけらを 3こ 手に入れた！（いま ${d.frag}こ）`; } });
     }
-    // 技伝授本の セール or ダイヤ
-    if (r() < 0.5) {
-      const [mid, p] = pick(BOOKS), m = DATA.MOVES[mid];
-      out.push({ id: 'book', name: `📕 ${m.name}の 本（3わりびき）`, text: kindText(m), price: Math.round(p * 0.7 / 100) * 100, book: mid });
-    } else out.push({ id: 'gems', name: '💎 ダイヤ 30こ', text: 'ガチャに 使える', price: 4000, buy: () => { S().gems = (S().gems || 0) + 30; return 'ダイヤを 30こ 手に入れた！'; } });
+    // ダイヤ
+    out.push({ id: 'gems', name: '💎 ダイヤ 30こ', text: 'ガチャに 使える', price: 4000, buy: () => { S().gems = (S().gems || 0) + 30; return 'ダイヤを 30こ 手に入れた！'; } });
     return out;
   }
 
@@ -67,7 +73,6 @@
       const b = Game.el('button', 'shopItem daily', `<b>${it.name}</b><small>${it.text}</small><span>${got ? '買った' : it.price + 'G'}</span>`);
       b.disabled = !!got;
       b.onclick = () => {
-        if (it.book) return teach(it.book, it.price, () => { S().shopDay.got[it.id] = 1; });
         if (!pay(it.price)) return;
         S().shopDay.got[it.id] = 1; const msg = it.buy();
         Game.save(); Sfx.play('found'); Game.toast(msg); if (window.Gacha) Gacha.updateHead(); open();
@@ -79,21 +84,34 @@
     sec(box, '🔧 道具', 'Lv5 まで 強くできる');
     for (const t of TOOLS) {
       const n = t.lv(), max = n >= 5;
-      const b = Game.el('button', 'shopItem', `<b>${t.ic} ${t.name} <em class="tlv">${'■'.repeat(n)}${'□'.repeat(5 - n)}</em></b><small>${max ? 'さいこう Lv5！' : 'Lv' + n + ' → ' + t.text(n + 1)}</small><span>${max ? 'MAX' : t.price[n + 1] + 'G'}</span>`);
+      const ti = Art.img('icon/tool_' + t.id);
+      const b = Game.el('button', 'shopItem' + (ti ? ' hasIc' : ''), `${ti ? `<img class="shopIc" src="${ti.src}" alt="">` : ''}<b>${ti ? '' : t.ic + ' '}${t.name} <em class="tlv">${'■'.repeat(n)}${'□'.repeat(5 - n)}</em></b><small>${max ? 'さいこう Lv5！' : 'Lv' + n + ' → ' + t.text(n + 1)}</small><span>${max ? 'MAX' : t.price[n + 1] + 'G'}</span>`);
       b.disabled = max;
       b.onclick = () => { if (!pay(t.price[n + 1])) return; t.set(n + 1); Game.save(); Sfx.play('found'); Game.toast(`${t.name}が Lv${n + 1} に なった！`); if (window.Meta) Meta.check(); open(); };
       box.append(b);
     }
 
-    // 技伝授本
-    sec(box, '📕 技伝授本', 'なかま 1体に 5つめの 技を おしえる');
+    // 技伝授本（ぜんぶ いつでも）
+    sec(box, '📕 技伝授本', 'なかま 1体に 5つめの 技を おしえる・恐竜の 限定技は 売っていない');
+    const tabs = Game.el('div', 'bookTabs');
+    for (const [k, label] of [['all', 'ぜんぶ'], ['fire', '火'], ['leaf', '草'], ['water', '水'], ['none', 'だれでも']]) {
+      const t = Game.el('button', 'small' + (bookTab === k ? ' on' : ''), k === 'all' || k === 'none' ? label : `${Art.icon('el_' + k)}${label}`);
+      t.onclick = () => { Sfx.play('tap'); bookTab = k; const y = window.scrollY; open(); window.scrollTo(0, y); };
+      tabs.append(t);
+    }
+    box.append(tabs);
     for (const [mid, p] of BOOKS) {
       const m = DATA.MOVES[mid];
+      if (bookTab !== 'all' && (m.el || 'none') !== bookTab) continue;
       const el = m.el ? `${Art.icon('el_' + m.el)}${DATA.ELEMENTS[m.el].name}の なかまだけ` : 'だれでも';
-      const b = Game.el('button', 'shopItem book', `<b>📕 ${m.name}</b><small>${kindText(m)}・ST${m.st}　${el}</small><span>${p}G</span>`);
+      const bi = Art.img(bookKey(mid));
+      const b = Game.el('button', 'shopItem book' + (bi ? ' hasIc' : '') + (p >= 50000 ? ' legend' : p >= 20000 ? ' rare' : ''), `${bi ? `<img class="shopIc" src="${bi.src}" alt="">` : ''}<b>${bi ? '' : '📕 '}${m.name}</b><small>${kindText(m)}・ST${m.st}　${el}</small><span>${p.toLocaleString()}G</span>`);
       b.onclick = () => teach(mid, p);
       box.append(b);
     }
+    // 本と 道具の 絵は ショップを ひらいたときに 読む
+    const keys = BOOKS.map(([k]) => bookKey(k)).concat(TOOLS.map(t => 'icon/tool_' + t.id)).filter(k => !Art.img(k));
+    if (keys.length && !open.loading) { open.loading = true; Art.need(keys).then(() => { open.loading = false; if ($('shop').classList.contains('on') && keys.some(k => Art.img(k))) { const y = window.scrollY; open(); window.scrollTo(0, y); } }); }
 
     // キラキラ衣装
     if (META.AVATARS.some(a => a.gem && Art.img(a.key))) { const g = Game.el('button', 'shopItem gemShop', '<b>💎 キラキラ衣装コーナー</b><small>宝石の衣装を 買って カードを 自慢しよう</small><span>見る ▶</span>'); g.onclick = () => { Sfx.play('tap'); Meta.profile('looks'); }; box.append(g); }
@@ -126,5 +144,5 @@
     box.classList.add('on'); box.scrollTop = 0;
   }
 
-  window.Shop = { open, TOOLS, BOOKS, daily };
+  window.Shop = { open, TOOLS, BOOKS, daily, bookPrice };
 })();

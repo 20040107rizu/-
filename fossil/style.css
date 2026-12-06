@@ -576,3 +576,12 @@ canvas, #exploreCanvas, #cleanCanvas { touch-action: none; }
 .bookMate img { width: 64px; height: 64px; object-fit: contain; }
 .bookMate small { font-size: .78em; opacity: .85; }
 .detMoves span.book { box-shadow: 0 0 0 2px #c58cff inset; }
+.shopItem.hasIc { grid-template-columns: 52px 1fr auto; column-gap: 8px; }
+.shopItem.hasIc .shopIc { grid-row: 1 / 3; grid-column: 1; width: 52px; height: 52px; object-fit: contain; align-self: center; }
+.shopItem.hasIc b, .shopItem.hasIc small { grid-column: 2; }
+.shopItem.hasIc span { grid-column: 3; }
+.bookTabs { display: flex; gap: 3px; margin-bottom: 8px; flex-wrap: nowrap; }
+.bookTabs button { flex: 1; padding: 6px 2px; font-size: .8em; white-space: nowrap; }
+.bookTabs button.on { filter: brightness(1.3) drop-shadow(0 0 4px #ffe066); }
+.shopItem.book.rare span { color: #ff9cf0; }
+.shopItem.book.legend span { color: #ff6a3a; text-shadow: 0 0 6px #ffcf3a; }

@@ -49,6 +49,27 @@
     curlUp: { name: 'まるまる', pow: 0, st: 1, kind: 'guard' },
     tinyCheer: { name: 'がんばれコール', pow: 25, st: 2, kind: 'heal', all: true },
     greatForest: { name: 'だいしんりんの いかり', pow: 82, st: 6, kind: 'atk', el: 'leaf' }, // ショップの 技伝授本
+    // ここから ショップの 技伝授本で おぼえる 技（どの 恐竜も もともとは 持っていない）
+    blazeCharge: { name: 'フレイムチャージ', pow: 58, st: 3, kind: 'atk', el: 'fire' },
+    flameWall: { name: 'ほのおの かべ', pow: 0, st: 2, kind: 'guard', el: 'fire' },
+    scorchBreath: { name: 'やけつく いき', pow: 0, st: 2, kind: 'burn', el: 'fire' },
+    volcanoBurst: { name: 'ボルケーノバースト', pow: 95, st: 7, kind: 'atk', el: 'fire' },
+    thornCharge: { name: 'いばらタックル', pow: 58, st: 3, kind: 'atk', el: 'leaf' },
+    pollenSleep: { name: 'ねむりの 花粉', pow: 0, st: 2, kind: 'stun', el: 'leaf' },
+    bloomHeal: { name: 'はなの いやし', pow: 50, st: 3, kind: 'heal', el: 'leaf' },
+    verdantStorm: { name: 'みどりの だいせんぷう', pow: 44, st: 5, kind: 'atk', el: 'leaf', all: true },
+    worldTree: { name: 'せかいじゅの いかり', pow: 95, st: 7, kind: 'atk', el: 'leaf' },
+    bubbleShot: { name: 'あわシャワー', pow: 32, st: 1, kind: 'atk', el: 'water' },
+    torrent: { name: 'げきりゅう', pow: 58, st: 3, kind: 'atk', el: 'water' },
+    frostBreath: { name: 'こおりの いき', pow: 0, st: 2, kind: 'stun', el: 'water' },
+    tideHeal: { name: 'しおの めぐみ', pow: 38, st: 4, kind: 'heal', el: 'water', all: true },
+    maelstrom: { name: 'だいうずしお', pow: 44, st: 5, kind: 'atk', el: 'water', all: true },
+    abyssCrush: { name: 'アビスクラッシュ', pow: 95, st: 7, kind: 'atk', el: 'water' },
+    ironGuard: { name: 'てっぺきの かまえ', pow: 0, st: 1, kind: 'guard' },
+    roar: { name: 'いかくの ほえごえ', pow: 0, st: 3, kind: 'stun' },
+    boneBoomerang: { name: 'ホネブーメラン', pow: 62, st: 4, kind: 'atk' },
+    quake: { name: 'だいじしん', pow: 48, st: 6, kind: 'atk', all: true },
+    ancientPower: { name: 'こだいの ちから', pow: 100, st: 8, kind: 'atk' },
   };
 
   // キャラ（復活した古代生物）。base: hp/atk/def/spd。moves は部位の順（頭・胴・しっぽ・足）でふえる
