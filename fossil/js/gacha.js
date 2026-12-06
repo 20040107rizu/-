@@ -6,7 +6,7 @@
   window.GACHA_ART = ['gacha/bg', 'gacha/logo', 'gacha/machine', 'gacha/stone_1', 'gacha/stone_2', 'gacha/stone_3', 'gacha/stone_4', 'gacha/stone_5', 'gacha/rays', 'icon/diamond', 'icon/menu_gacha', 'icon/menu_bag'];
 
   const COST1 = 50, COST10 = 450;
-  const RATE = [[1, 40], [2, 33], [3, 18], [4, 6], [5, 3]]; // ★ と %
+  const RATE = [[1, 50], [2, 32], [3, 13], [4, 3.5], [5, 1.5]]; // ★ と %
   const SHINY = 0.003;
   const PART_RATE = [['head', 70], ['body', 10], ['tail', 10], ['legs', 10]];
   const GNAME = { 1: 'ふつう', 2: 'ちょっとレア', 3: 'レア', 4: '伝説', 5: '神話級' };
