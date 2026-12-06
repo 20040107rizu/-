@@ -225,19 +225,50 @@
     if (s.home === 'event') { const t = DATA.EVENT_THEMES.find(t => t.species.includes(spId)); return (t && t.area) || 'forest'; }
     return DATA.AREAS.some(a => a.id === s.home) ? s.home : 'forest';
   }
-  function bag() {
+  // 売ると G に なる（★が 高いほど 高い。ガチャ限定は 1.5ばい）
+  const SELL = { 1: 60, 2: 150, 3: 400, 4: 1200, 5: 3000 };
+  const priceOf = it => Math.round(SELL[it.grade] * (DATA.species(it.sp).gacha ? 1.5 : 1));
+  function bag(mode) {
     const box = $('extBox'); box.innerHTML = ''; topClose(box);
+    const selling = mode === 'sell', pick = bag.pick = selling ? (bag.pick || new Set()) : new Set();
     const items = (S().items || []).slice().sort((a, b) => b.grade - a.grade || a.t - b.t);
-    box.append(Game.el('h3', '', '🎒 もちもの'), Game.el('p', 'hint', `化石の 入った 石：${items.length}こ。タップして 削ると 化石が 手に入る（失敗しても 石は なくならない）`));
+    box.append(Game.el('h3', '', selling ? '💰 化石の石を 売る' : '🎒 もちもの'), Game.el('p', 'hint', selling ? '売りたい 石を タップして えらんでね。売ると G に なる（★が 高いほど 高い）' : `化石の 入った 石：${items.length}こ。タップして 削ると 化石が 手に入る（失敗しても 石は なくならない）`));
     if (!items.length) box.append(Game.el('p', '', 'まだ 石が ないよ。化石ガチャで 手に入る！'));
+    const tabs = Game.el('div', 'bagTabs');
+    const t1 = Game.el('button', 'small' + (selling ? '' : ' on'), '⛏ 削る'), t2 = Game.el('button', 'small' + (selling ? ' on' : ''), '💰 売る');
+    t1.onclick = () => { Sfx.play('tap'); bag(); }; t2.onclick = () => { Sfx.play('tap'); bag.pick = new Set(); bag('sell'); };
+    if (items.length) { tabs.append(t1, t2); box.append(tabs); }
+    let bar = null;
+    if (selling && items.length) {
+      const q = Game.el('div', 'bagQuick');
+      const sel = f => { Sfx.play('tap'); for (const it of items) if (f(it)) pick.add(it.uid); bag('sell'); };
+      const qs = [['★1を ぜんぶ', it => it.grade === 1], ['★2までを ぜんぶ', it => it.grade <= 2], ['もう持っている 化石', it => { const d = S().dex[it.sp]; return d && d.parts[it.part] != null; }], ['えらぶのを やめる', null]];
+      for (const [t, f] of qs) { const b = Game.el('button', 'small', t); b.onclick = f ? () => sel(f) : () => { pick.clear(); bag('sell'); }; q.append(b); }
+      box.append(q);
+    }
     const grid = Game.el('div', 'bagGrid');
     for (const it of items) {
       const sp = DATA.species(it.sp), d = S().dex[it.sp], isNew = !d || d.parts[it.part] == null;
-      const c = Game.el('div', 'bagItem g' + it.grade, `<img src="${stoneURL(it.grade)}">${isNew ? '<i class="gnew">NEW</i>' : ''}<div>${stars(it.grade)}</div><b>${sp.name}</b><small>${DATA.PARTS[it.part].name}の化石</small>`);
-      c.onclick = () => scrape(it);
+      const c = Game.el('div', 'bagItem g' + it.grade + (pick.has(it.uid) ? ' picked' : ''), `<img src="${stoneURL(it.grade)}">${isNew ? '<i class="gnew">NEW</i>' : ''}<div>${stars(it.grade)}</div><b>${sp.name}</b><small>${DATA.PARTS[it.part].name}の化石</small>${selling ? `<small class="bagPrice">💰${priceOf(it)}G</small>` : ''}`);
+      c.onclick = selling ? () => { Sfx.play('tap'); pick.has(it.uid) ? pick.delete(it.uid) : pick.add(it.uid); c.classList.toggle('picked'); upd(); } : () => scrape(it);
       grid.append(c);
     }
     box.append(grid);
+    function upd() {
+      if (!bar) return;
+      const list = items.filter(it => pick.has(it.uid)), sum = list.reduce((a, it) => a + priceOf(it), 0), rare = list.some(it => it.grade >= 4 || (S().dex[it.sp] || { parts: {} }).parts[it.part] == null);
+      bar.disabled = !list.length; bar.dataset.ok = '';
+      bar.innerHTML = list.length ? `えらんだ ${list.length}こを 売る（💰${sum}G）` : '売る 石を えらんでね';
+      bar.onclick = () => {
+        if (rare && !bar.dataset.ok) { bar.dataset.ok = '1'; bar.innerHTML = `⚠ ★4以上や NEWの 化石も 入ってるよ。本当に 売る？（💰${sum}G）`; Sfx.play('bad'); return; }
+        S().items = S().items.filter(x => !pick.has(x.uid)); S().gold += sum;
+        const st = S().meta && S().meta.st; if (st) st.earned = (st.earned || 0) + sum;
+        Game.save(); pick.clear(); Sfx.play('win'); Game.toast(`${list.length}こ 売って 💰${sum}G に なった！`);
+        const g = $('gold'); if (g) g.textContent = S().gold; updateHead();
+        S().items.length ? bag('sell') : bag();
+      };
+    }
+    if (selling && items.length) { bar = Game.el('button', 'big bagSell'); box.append(bar); upd(); }
     const c = Game.el('button', '', 'とじる'); c.onclick = () => box.classList.remove('on'); box.append(c);
     box.classList.add('on');
   }

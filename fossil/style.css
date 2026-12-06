@@ -546,3 +546,12 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .rvName .gstar.gimg img { height: 1.4em; }
 .ccard .gstar.gimg img, .gstar.gimg img { width: auto !important; aspect-ratio: auto !important; display: inline-block !important; object-fit: contain; }
 .ccard .gstar.gimg img { height: 1.05em; }
+.bagTabs { display: flex; gap: 8px; width: 100%; }
+.bagTabs button { flex: 1; opacity: .6; }
+.bagTabs button.on { opacity: 1; box-shadow: 0 0 0 3px #ffd23a; }
+.bagQuick { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+.bagQuick button { flex: 1 1 45%; font-size: .8em; }
+.bagItem.picked { outline: 4px solid #ff4a4a; outline-offset: -2px; transform: scale(.95); }
+.bagItem.picked::after { content: "✔"; position: absolute; left: 4px; top: 2px; color: #fff; background: #ff4a4a; border-radius: 50%; width: 1.4em; height: 1.4em; line-height: 1.4em; font-weight: 900; }
+.bagPrice { color: #ffe27a; font-weight: 900; }
+.bagSell { position: sticky; bottom: 6px; z-index: 2; }
