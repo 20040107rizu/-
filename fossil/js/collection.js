@@ -75,7 +75,8 @@
         const k = S.team.indexOf(id);
         if (k >= 0) { if (S.team.length > 1) S.team.splice(k, 1); else Game.toast('1体は チームに入れておこう'); }
         else if (S.team.length < 3) S.team.push(id); else Game.toast('チームは3体まで。先にだれかを外そう');
-        Game.save(); team();
+        // えらび直しても 見ていた 場所の まま（いちばん上に もどらない）
+        const y = window.scrollY; Game.save(); team(); window.scrollTo(0, y);
       };
       longPress(c, () => detail(id));
       return c;
