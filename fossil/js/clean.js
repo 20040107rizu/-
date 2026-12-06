@@ -571,20 +571,17 @@
     showMessages(s);
   }
 
-  // ふっかつの演出：暗い画面に 集中線と 光るシルエット → ピカッ → 色つきで登場＋「ふっかつ！」
+  // ふっかつの演出：ピカッ → 色つきで登場＋「ふっかつ！」
   function revive(id) {
     return new Promise(res => {
       const box = document.getElementById('revive');
       const src = Art.myURL(id);
       const ban = Art.img('ui/revive_banner');
-      box.innerHTML = `<div class="rvLines"></div><img class="rvSil" src="${src}" alt=""><div class="rvFlash"></div><div class="rvBanner">${ban ? `<img src="${ban.src}" alt="ふっかつ！">` : 'ふっかつ！'}</div><img class="rvBody" src="${src}" alt=""><div class="rvName">${DATA.species(id).name}</div>`;
-      box.className = 'on';
-      Sfx.play('radar');
-      // まん中に 光るシルエットが すぐ出て、力をためる → ピカッと光って 色つきで登場 と同時に「ふっかつ！」
-      requestAnimationFrame(() => box.classList.add('s2'));
-      setTimeout(() => Sfx.play('heal'), 500);
-      setTimeout(() => { box.classList.add('s3', 's4'); Sfx.play('win'); }, 1700);
-      setTimeout(() => { box.onclick = () => { box.className = ''; box.innerHTML = ''; box.onclick = null; res(); }; }, 2600);
+      box.innerHTML = `<div class="rvFlash"></div><div class="rvBanner">${ban ? `<img src="${ban.src}" alt="ふっかつ！">` : 'ふっかつ！'}</div><img class="rvBody" src="${src}" alt=""><div class="rvName">${DATA.species(id).name}</div>`;
+      // 黒い画面で ためずに、すぐ ピカッと光って 色つきで登場＋「ふっかつ！」
+      box.className = 'on s3 s4';
+      Sfx.play('win');
+      setTimeout(() => { box.onclick = () => { box.className = ''; box.innerHTML = ''; box.onclick = null; res(); }; }, 900);
     });
   }
 

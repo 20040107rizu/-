@@ -65,7 +65,11 @@
     box.classList.add('on');
   }
 
-  function museum() { renderMuseum(); Game.show('museum'); if (window.Meta) { Meta.check(); Meta.sync(); } if (window.Ext) Ext.museum(); }
+  function museum() {
+    // 今までの プレイヤーにも、ふえた ボタンの 説明を 1回だけ
+    const fl = Game.S.meta && Game.S.meta.flags;
+    if (window.Tut && fl && fl.tutorial && !fl.tutMenu2 && !Tut.active) { fl.tutMenu2 = Date.now(); Game.save(); Tut.pending = true; setTimeout(() => { Tut.pending = false; if (document.getElementById('museum').classList.contains('on')) Tut.museum(); }, 700); }
+    renderMuseum(); Game.show('museum'); if (window.Meta) { Meta.check(); Meta.sync(); } if (window.Ext) Ext.museum(); }
   function renderMuseum() {
     const S = Game.S;
     $('gold').textContent = S.gold; $('gems').textContent = S.gems || 0; if (window.Gacha) Gacha.updateHead();

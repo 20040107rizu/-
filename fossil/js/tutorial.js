@@ -139,14 +139,25 @@
   }
 
   async function museum() {
-    await coach([
-      { sel: '#goDig', text: '「発掘に行く」で 化石を さがしに行くのじゃ。', who: PROF },
-      { sel: '#goTeam', text: '「なかま」で バトルに出る3体を えらべるぞ。', who: PROF },
+    const steps = [
+      { sel: '#goDig', text: '「発掘に行く」で 化石を さがしに行くのじゃ。ボスを たおすと 次のエリアに 行けるぞ。', who: PROF },
+      { sel: '#goTeam', text: '「なかま」で バトルに出る3体を えらべるぞ。長押しすると くわしい強さや「とっくん」が 見られる。', who: PROF },
+      { sel: '#goDex', text: '「図鑑」では どの骨を どこまで 集めたか 見られる。そろえると「コンプ報酬」も もらえるぞ。', who: PROF },
+      { sel: '#goBag', text: '「もちもの」には ガチャで 出た 化石の石が 入る。タップして 削ると 化石が 手に入るのじゃ。', who: PROF },
+      { sel: '#goMission', text: '「ミッション」は 毎日 かわる おつかいじゃ。クリアすると G や ダイヤが もらえる。赤い丸は 受けとれる しるしじゃ。', who: PROF },
+      { sel: '#goTower', text: '「アジト」は ホネドロ団の 塔じゃ。1階ずつ のぼって ごほうびを もらえ。ささやきの森の ボスを たおすと 入れるぞ。', who: PROF },
+      { sel: '#goShop', text: '「ショップ」で G を 使って ハンマーや ドリルを 強くできる。クリーニングが らくになるぞ。', who: PROF },
       { sel: '#goProfile', text: '「プロフィール」では 称号を つけたり、見た目を 着せかえたりできる。カードを 友だちに 自慢するのじゃ！', who: PROF },
-      { sel: '#goRank', text: '「ランキング」で 友だちと 競争じゃ。ふっかつ数・大成功・バトル・称号で 1位を ねらえ！', who: PROF },
-      { sel: '#goSettings', text: '⚙は 設定じゃ。ほかの端末や ホーム画面のアプリに 続きを持っていく「引き継ぎコード」も ここじゃ。', who: PROF },
-    ]);
-    Meta.flag('tutorial');
+      { sel: '#goRank', text: '「ランキング」で 友だちと 競争じゃ。名前を 長押しすると その人の 恐竜が 見られるぞ。', who: PROF },
+      { sel: '#goGacha', text: '「ガチャ」は ダイヤで 引ける。レアな 化石の 入った 石が 出るぞ！', who: PROF },
+      { sel: '#museum .goldBox', text: '左上は きみの G と ダイヤじゃ。おすと 集め方が 見られるぞ。', who: PROF },
+    ];
+    const ev = document.getElementById('evBanner');
+    if (ev && ev.offsetParent) steps.push({ sel: '#evBanner', text: 'ここは イベントじゃ。期間中だけの 恐竜や 衣装が 手に入るぞ。', who: PROF });
+    steps.push({ sel: '#goSettings', text: '⚙は 設定じゃ。ほかの端末や ホーム画面のアプリに 続きを持っていく「引き継ぎコード」も ここじゃ。', who: PROF });
+    await coach(steps);
+    Meta.flag('tutorial'); Meta.flag('tutMenu2');
+    if (window.Ext) setTimeout(() => Ext.museum(), 300); // ログインボーナスなど
   }
 
   Object.assign(Tut, { opening, nameEntry, coach, clean, explore, battle, museum });

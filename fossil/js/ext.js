@@ -104,7 +104,7 @@
     for (const m of d.list) { const p = POOL[m.i]; if (p.k === k && m.have < p.n) { m.have = Math.min(p.n, m.have + n); changed = true; if (m.have >= p.n) Game.toast(`📋 ミッション「${p.t}」 クリア！`); } }
     if (changed) { Game.save(); badge(); }
   }
-  const claimable = () => { const d = daily(); return d.list.some(m => !m.claimed && m.have >= POOL[m.i].n) || (!d.bonus && d.list.every(m => m.claimed)) || loginReady(); };
+  const claimable = () => { const d = daily(); return d.list.some(m => !m.claimed && m.have >= POOL[m.i].n) || (!d.bonus && d.list.length > 0 && d.list.every(m => m.claimed)); };
   function badge() { const b = $('goMission'); if (b) b.classList.toggle('dot', claimable()); }
 
   // ログインボーナス（7日で ひとまわり）
@@ -126,7 +126,8 @@
     return out.join('・');
   }
   async function loginBonus() {
-    if (!loginReady() || !Game.S.intro || !Game.S.meta.flags.tutorial || (window.Tut && Tut.active) || $('talk').classList.contains('on') || !$('museum').classList.contains('on')) return;
+    if (!loginReady() || !Game.S.intro || !Game.S.meta.flags.tutorial || !$('museum').classList.contains('on')) return;
+    if ((window.Tut && (Tut.active || Tut.pending)) || $('talk').classList.contains('on') || $('titleGet').className === 'on' || document.querySelector('.panel.on')) { clearTimeout(loginBonus.t); loginBonus.t = setTimeout(loginBonus, 1500); return; }
     const x = X(), y = new Date(Date.now() - 864e5);
     x.login.n = x.login.last === dayKey(y) ? x.login.n + 1 : 1;
     x.login.last = dayKey();
