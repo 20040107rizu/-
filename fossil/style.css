@@ -587,3 +587,6 @@ canvas, #exploreCanvas, #cleanCanvas { touch-action: none; }
 .shopItem.book.legend span { color: #ff6a3a; text-shadow: 0 0 6px #ffcf3a; }
 .resScore small { font-size: .45em; opacity: .85; }
 .resSub.resHint { font-size: .75em; opacity: .75; }
+/* バトルの カードの ★ */
+#battle .unit .ustars { flex: none; line-height: 1; font-size: .7em; text-align: center; margin-top: -2px; }
+#battle .unit .ustars img { flex: none; width: 15px !important; height: 15px; min-height: 0; aspect-ratio: 1; margin: 0 -0.5px; vertical-align: middle; }
