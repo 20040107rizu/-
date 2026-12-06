@@ -590,3 +590,7 @@ canvas, #exploreCanvas, #cleanCanvas { touch-action: none; }
 /* バトルの カードの ★ */
 #battle .unit .ustars { flex: none; line-height: 1; font-size: .7em; text-align: center; margin-top: -2px; }
 #battle .unit .ustars img { flex: none; width: 15px !important; height: 15px; min-height: 0; aspect-ratio: 1; margin: 0 -0.5px; vertical-align: middle; }
+/* オート×2：演出も はやく */
+#battle.fast .unit, #battle.fast .unit * { animation-duration: .22s !important; transition-duration: .15s !important; }
+#autoBtn.on.x2 { filter: hue-rotate(160deg) saturate(1.6) brightness(1.15) drop-shadow(0 0 6px #ffb02a) !important; }
+html:not(.a-ui-btn_sub) #autoBtn.on.x2 { background: linear-gradient(#ffb02a, #e0661a); }

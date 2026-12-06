@@ -11,6 +11,8 @@
     return { id, sp, lv, star: star || 0, shiny: !!shiny, side, max: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd, el: sp.el, moves: side === 'me' ? Game.allMoves(id, nParts) : Game.movesOf(id, nParts), guard: false, burn: 0, stun: false, acted: false };
   }
 
+  // オート×2 の ときは 待ち時間を 半分に（2倍速）
+  const wait = ms => Game.sleep(B && B.auto === 2 ? ms / 2 : ms);
   const HEAL_MAX = 5; // 回復の技は 1回の バトルで チーム ぜんぶで 5回まで（ずっと 終わらないのを ふせぐ）
   function start(opts, onEnd) {
     const S = Game.S;
@@ -26,7 +28,7 @@
     Game.show('battle');
     render();
     log(`${opts.enemy.name} が しょうぶをしかけてきた！`);
-    B.auto = !!Game.S.autoBattle && !(window.Tut && Game.S.meta && !Game.S.meta.flags.tutBattle); autoUI(); if (B.auto) autoRun();
+    B.auto = (Game.S.autoBattle === true ? 1 : Game.S.autoBattle || 0) * !(window.Tut && Game.S.meta && !Game.S.meta.flags.tutBattle); autoUI(); if (B.auto) autoRun();
     if (window.Tut && Game.S.meta && !Game.S.meta.flags.tutBattle) Tut.battle(); // はじめてのバトルだけ 説明
   }
 
@@ -108,7 +110,7 @@
     if (fxi) { const e = Game.el('img', 'fxImg'); e.src = fxi.src; c.append(e); }
     const f = Game.el('div', 'pop ' + (cls || ''), text); c.append(f);
     c.classList.add(cls === 'heal' ? 'glow' : 'shake');
-    await Game.sleep(450);
+    await wait(450);
   }
 
   async function doMove(user, mid, target) {
@@ -120,7 +122,7 @@
     log(`${user.sp.name} の ${m.name}！${m.kind === 'heal' ? `（回復 のこり${B.heals[side]}回）` : ''}`);
     render();
     const uc = document.querySelector(`#${side}Row .unit[data-idx="${posOf(user)}"]`); if (uc) uc.classList.add('lunge');
-    await Game.sleep(350);
+    await wait(350);
     if (m.kind === 'atk') {
       const targets = m.all ? B[other].filter(alive) : [target];
       Sfx.play('hit');
@@ -140,7 +142,7 @@
         fx.push(hitFx(t, d, em > 1 ? 'big' : '', el === 'none' ? 'fx/hit' : 'fx/hit_' + el));
       }
       await Promise.all(fx);
-      if (notes.length) { log([...new Set(notes)].join(' ')); await Game.sleep(500); }
+      if (notes.length) { log([...new Set(notes)].join(' ')); await wait(500); }
     } else if (m.kind === 'heal') {
       const targets = m.all ? B[side].filter(alive) : [target];
       Sfx.play('heal');
@@ -152,9 +154,9 @@
     } else if (m.kind === 'burn') {
       target.burn = 3; Sfx.play('hit'); render(); await hitFx(target, 'やけど', '');
     } else if (m.kind === 'stun') {
-      if (Math.random() < 0.7) { target.stun = true; render(); await hitFx(target, 'まひ', ''); } else { log('しかし 効かなかった！'); await Game.sleep(500); }
+      if (Math.random() < 0.7) { target.stun = true; render(); await hitFx(target, 'まひ', ''); } else { log('しかし 効かなかった！'); await wait(500); }
     }
-    for (const s of ['me', 'foe']) for (const u of B[s]) if (u.hp <= 0 && !u.koShown) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await Game.sleep(500); }
+    for (const s of ['me', 'foe']) for (const u of B[s]) if (u.hp <= 0 && !u.koShown) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(500); }
     autoFront('me'); autoFront('foe');
     render();
   }
@@ -203,11 +205,11 @@
     // 敵のターン
     B.st.foe = Math.min(ST_MAX, B.st.foe + (B.turn === 1 ? 0 : ST_GAIN));
     log(`${B.opts.enemy.name} のターン`);
-    await Game.sleep(600);
+    await wait(600);
     const order = B.foe.filter(alive).sort((a, b) => b.spd - a.spd);
     for (const u of order) {
       if (!alive(u)) continue;
-      if (u.stun) { u.stun = false; log(`${u.sp.name} は まひして動けない！`); render(); await Game.sleep(600); continue; }
+      if (u.stun) { u.stun = false; log(`${u.sp.name} は まひして動けない！`); render(); await wait(600); continue; }
       const plan = aiPick(u);
       if (!plan) continue;
       await doMove(u, plan.mid, plan.target);
@@ -230,7 +232,7 @@
     for (const u of B[side]) if (alive(u) && u.burn > 0) {
       u.burn--; const d = Math.max(1, Math.round(u.max * 0.08)); u.hp = Math.max(0, u.hp - d);
       log(`${u.sp.name} は やけどのダメージ！`); render(); await hitFx(u, d, '');
-      if (u.hp <= 0) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await Game.sleep(400); }
+      if (u.hp <= 0) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(400); }
     }
     autoFront(side); render();
   }
@@ -256,13 +258,18 @@
   }
 
   // オート：行動できる なかまが 順番に 技を つかって、終わったら ターン終了
-  function autoUI() { const b = document.getElementById('autoBtn'); if (b) { b.classList.toggle('on', !!(B && B.auto)); b.innerHTML = B && B.auto ? '■ オート中' : '▶ オート'; } }
+  function autoUI() {
+    const b = document.getElementById('autoBtn'), a = B ? B.auto : 0; if (!b) return;
+    b.classList.toggle('on', !!a); b.classList.toggle('x2', a === 2);
+    b.innerHTML = a === 2 ? '▶▶ ×2' : a ? '▶ オート中' : '▶ オート';
+    document.getElementById('battle').classList.toggle('fast', a === 2);
+  }
   async function autoRun() {
     if (!B || !B.auto || B.autoing) return;
     const me = B; me.autoing = true;
     try {
       while (B === me && B.auto) {
-        await Game.sleep(400);
+        await wait(400);
         if (B !== me || !B.auto) break;
         if (B.busy) continue;
         B.swapMode = false; B.move = null;
@@ -279,7 +286,7 @@
     const win = !B.foe.some(alive), lose = !B.me.some(alive);
     if (!win && !lose) return false;
     B.busy = true; render();
-    await Game.sleep(400);
+    await wait(400);
     const end = B.onEnd;
     if (win) {
       Sfx.play('win');
@@ -307,8 +314,11 @@
     document.getElementById('endBtn').onclick = endTurn;
     document.getElementById('autoBtn').onclick = () => {
       if (!B) return;
-      B.auto = !B.auto; Game.S.autoBattle = B.auto; Game.save(); Sfx.play('tap'); autoUI();
-      if (B.auto) { log('オートで たたかうよ！（もう一度 おすと 止まる）'); autoRun(); }
+      // おすたびに オート → オート×2（2倍速）→ とめる
+      B.auto = (B.auto + 1) % 3; Game.S.autoBattle = B.auto; Game.save(); Sfx.play('tap'); autoUI();
+      if (B.auto === 1) { log('オートで たたかうよ！（もう一度 おすと 2倍速）'); autoRun(); }
+      else if (B.auto === 2) log('2倍速！（もう一度 おすと 止まる）');
+      else log('オートを とめた');
     };
     document.getElementById('runBtn').onclick = async () => {
       if (!B || B.busy) return;
