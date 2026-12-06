@@ -142,6 +142,7 @@
     $('goDex').onclick = () => Col.dex();
     $('goShop').onclick = shop;
     document.querySelectorAll('.back').forEach(b => b.onclick = () => { Sfx.play('tap'); museum(); });
+    const ob = document.getElementById('goOnline'); if (ob) ob.onclick = () => window.Raid && Raid.open();
     $('resetBtn').onclick = () => { Sfx.play('tap'); Meta.transferIn(); };
     Art.applyUI();
     title();

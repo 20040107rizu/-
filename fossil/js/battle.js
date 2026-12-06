@@ -18,16 +18,19 @@
     const S = Game.S;
     const mine = S.team.slice(0, 3).map(id => makeUnit(id, S.dex[id].lv, 'me', Game.ownedParts(id).length, undefined, S.dex[id].star || 0, S.dex[id].shiny && S.dex[id].useShiny !== false));
     const foe = opts.enemy.team.map(([id, lv, star, shiny]) => makeUnit(id, lv, 'foe', Math.min(4, 1 + Math.floor(lv / 5)), [opts.friend ? 85 : 55 + Math.min(40, lv * 3)], star || 0, shiny));
+    // 協力バトル：まん中に 巨大ボス 1体。HP は みんなで 共通（opts.raid が 管理）
+    if (opts.raid) { const g = foe[0]; g.max = opts.raid.max; g.hp = opts.raid.hp; g.atk = Math.round(g.atk * 1.25); g.giant = true; foe.length = 1; }
     // まん中(0)・左(1)・右(2)
     B = { me: mine, foe, heals: { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 3, foe: 3 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
     document.getElementById('battle').style.backgroundImage = '';
     Art.when('bg/' + opts.area, bg => document.getElementById('battle').style.backgroundImage = `url(${bg.src})`);
     document.getElementById('battle').dataset.area = opts.area;
+    document.getElementById('battle').classList.toggle('raid', !!opts.raid);
     document.getElementById('foeName').textContent = opts.enemy.name;
     B.sel = mine.find(alive) || null;
     Game.show('battle');
     render();
-    log(`${opts.enemy.name} が しょうぶをしかけてきた！`);
+    log(opts.raid ? `巨大な ${foe[0].sp.name} が あらわれた！ みんなで たおそう！` : `${opts.enemy.name} が しょうぶをしかけてきた！`);
     B.auto = (Game.S.autoBattle === true ? 1 : Game.S.autoBattle || 0) * !(window.Tut && Game.S.meta && !Game.S.meta.flags.tutBattle); autoUI(); if (B.auto) autoRun();
     if (window.Tut && Game.S.meta && !Game.S.meta.flags.tutBattle) Tut.battle(); // はじめてのバトルだけ 説明
   }
@@ -38,7 +41,7 @@
   function log(t) { document.getElementById('battleLog').textContent = t; }
 
   function card(u, idx) {
-    const c = Game.el('div', `unit p${idx} ${u.side}${alive(u) ? '' : ' ko'}${B.sel === u ? ' sel' : ''}${u.acted && u.side === 'me' ? ' acted' : ''}`);
+    const c = Game.el('div', `unit p${idx} ${u.side}${u.giant ? ' giant' : ''}${alive(u) ? '' : ' ko'}${B.sel === u ? ' sel' : ''}${u.acted && u.side === 'me' ? ' acted' : ''}`);
     const im = Game.el('img'); im.src = u.shiny ? Art.shinyURL(u.id) : Art.creatureURL(u.id); im.draggable = false;
     const hpPct = Math.max(0, u.hp / u.max * 100);
     c.append(Game.el('span', 'lvb', `Lv<b>${u.lv}</b>`), im, Game.el('div', 'ustars', Game.stars(u.sp.grade || u.sp.rare)), Game.el('div', 'uname', `<b class="el el-${u.el}">${Art.icon('el_' + u.el, DATA.ELEMENTS[u.el].name)}</b>${u.sp.name}${u.shiny ? '✨' : ''}${Game.totsu(u.star)}`),
@@ -50,6 +53,7 @@
   }
 
   function render() {
+    if (!B) return;
     for (const side of ['foe', 'me']) {
       const row = document.getElementById(side + 'Row'); row.innerHTML = '';
       [1, 0, 2].forEach(i => { if (B[side][i]) row.append(card(B[side][i], i)); });
@@ -123,6 +127,7 @@
     render();
     const uc = document.querySelector(`#${side}Row .unit[data-idx="${posOf(user)}"]`); if (uc) uc.classList.add('lunge');
     await wait(350);
+    if (!B) return;
     if (m.kind === 'atk') {
       const targets = m.all ? B[other].filter(alive) : [target];
       Sfx.play('hit');
@@ -135,7 +140,8 @@
         let d = m.pow * (user.atk / t.def) * 0.55 * em * POS_ATK[posOf(user)] * POS_DEF[posOf(t)] * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1);
         d = Math.max(1, Math.round(d));
         t.hp = Math.max(0, t.hp - d);
-        if (m.stun && Math.random() < m.stun) t.stun = true;
+        if (t.giant && B.opts.raid) B.opts.raid.hit(d, m.name); // 協力：ボスへの ダメージを みんなに
+        if (m.stun && Math.random() < m.stun && !t.giant) t.stun = true;
         if (em > 1) notes.push('こうかばつぐん！'); else if (em < 1) notes.push('いまひとつ…');
         if (crit) notes.push('きゅうしょに当たった！');
         render();
@@ -154,8 +160,9 @@
     } else if (m.kind === 'burn') {
       target.burn = 3; Sfx.play('hit'); render(); await hitFx(target, 'やけど', '');
     } else if (m.kind === 'stun') {
-      if (Math.random() < 0.7) { target.stun = true; render(); await hitFx(target, 'まひ', ''); } else { log('しかし 効かなかった！'); await wait(500); }
+      if (Math.random() < 0.7 && !target.giant) { target.stun = true; render(); await hitFx(target, 'まひ', ''); } else { log('しかし 効かなかった！'); await wait(500); }
     }
+    if (!B) return; // 協力バトルが 外から おわった
     for (const s of ['me', 'foe']) for (const u of B[s]) if (u.hp <= 0 && !u.koShown) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(500); }
     autoFront('me'); autoFront('foe');
     render();
@@ -173,6 +180,7 @@
     if (B.busy) return;
     B.busy = true; B.move = null;
     await doMove(user, mid, target);
+    if (!B) return;
     B.busy = false;
     if (await checkEnd()) return;
     // 次の行動できるなかまを自動でえらぶ
@@ -201,13 +209,17 @@
     for (const u of B.me) u.stun = false; // まひは1ターンだけ
     render();
     await tickStatus('me');
+    if (!B) return;
     if (await checkEnd()) return;
     // 敵のターン
     B.st.foe = Math.min(ST_MAX, B.st.foe + (B.turn === 1 ? 0 : ST_GAIN));
     log(`${B.opts.enemy.name} のターン`);
     await wait(600);
+    if (!B) return;
     const order = B.foe.filter(alive).sort((a, b) => b.spd - a.spd);
+    if (B.opts.raid && order[0]) order.push(order[0]); // 巨大ボスは 2回 うごく
     for (const u of order) {
+      if (!B) return;
       if (!alive(u)) continue;
       if (u.stun) { u.stun = false; log(`${u.sp.name} は まひして動けない！`); render(); await wait(600); continue; }
       const plan = aiPick(u);
@@ -216,6 +228,7 @@
       if (await checkEnd()) return;
     }
     await tickStatus('foe');
+    if (!B) return;
     if (await checkEnd()) return;
     // こちらのターン
     B.turn++;
@@ -230,10 +243,13 @@
 
   async function tickStatus(side) {
     for (const u of B[side]) if (alive(u) && u.burn > 0) {
-      u.burn--; const d = Math.max(1, Math.round(u.max * 0.08)); u.hp = Math.max(0, u.hp - d);
+      u.burn--; const d = u.giant ? Math.max(1, Math.round(u.atk * 1.2)) : Math.max(1, Math.round(u.max * 0.08)); u.hp = Math.max(0, u.hp - d);
+      if (u.giant && B.opts.raid) B.opts.raid.hit(d, 'やけど');
       log(`${u.sp.name} は やけどのダメージ！`); render(); await hitFx(u, d, '');
+      if (!B) return;
       if (u.hp <= 0) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(400); }
     }
+    if (!B) return;
     autoFront(side); render();
   }
 
@@ -283,8 +299,22 @@
   }
 
   async function checkEnd() {
+    if (!B) return true;
     const win = !B.foe.some(alive), lose = !B.me.some(alive);
     if (!win && !lose) return false;
+    if (B.opts.raid) { // 協力：おわりは ホストが きめる。たおれたら 少し まって 復活
+      if (win) { B.busy = true; render(); log('ボスを たおした！'); return true; }
+      if (B.reviving) return true;
+      B.busy = true; B.reviving = true; render();
+      const me = B;
+      for (let n = 8; n > 0; n--) { if (B !== me) return true; log(`なかまが たおれた… ${n}秒後に 復活！`); await Game.sleep(1000); }
+      if (B !== me) return true;
+      for (const u of B.me) { u.hp = Math.round(u.max * 0.6); u.koShown = false; u.burn = 0; u.stun = false; u.acted = false; }
+      B.st.me = Math.max(B.st.me, 6); B.reviving = false; B.busy = false; B.swapped = false;
+      B.sel = B.me.find(alive); log('復活！ もう一回 いくぞ！'); render();
+      if (B.auto) autoRun();
+      return true;
+    }
     B.busy = true; render();
     await wait(400);
     const end = B.onEnd;
@@ -321,11 +351,21 @@
       else log('オートを とめた');
     };
     document.getElementById('runBtn').onclick = async () => {
-      if (!B || B.busy) return;
+      if (!B) return;
+      if (B.opts.raid) { if (confirm('協力バトルから ぬける？（ごほうびは もらえない）')) { const r = B.opts.raid; B = null; r.leave(); } return; }
+      if (B.busy) return;
       if (B.opts.boss) { Game.toast('ボスからは にげられない！'); return; }
       const end = B.onEnd; B = null; Game.toast('うまく にげきれた'); if (window.Meta) Meta.onBattle({ win: null }); end(null);
     };
   }
 
-  window.Battle = { start, init, _win: () => { if (B) { B.foe.forEach(u => u.hp = 0); checkEnd(); } } };
+  // 協力：みんなの ダメージで へった ボスの HP を 合わせる
+  function raidHp(hp, text) {
+    if (!B || !B.opts.raid) return; const g = B.foe[0]; if (!g) return;
+    g.hp = Math.max(0, Math.min(g.max, hp)); if (text && !B.busy) log(text);
+    if (!B.busy) render(); else { const bar = document.querySelector('#foeRow .unit.giant .hpbar i'), tx = document.querySelector('#foeRow .unit.giant .hptext'); if (bar) bar.style.width = (g.hp / g.max * 100) + '%'; if (tx) tx.textContent = `${g.hp}/${g.max}`; }
+  }
+  function raidEnd() { const r = B && B.opts.raid; B = null; document.getElementById('battle').classList.remove('raid', 'fast'); return !!r; }
+  const isRaid = () => !!(B && B.opts.raid);
+  window.Battle = { start, init, raidHp, raidEnd, isRaid, _win: () => { if (B) { B.foe.forEach(u => u.hp = 0); checkEnd(); } } };
 })();

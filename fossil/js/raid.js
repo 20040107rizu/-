@@ -1,0 +1,227 @@
+// みんなで 協力バトル（オンライン）
+// サーバーいらずの P2P（PeerJS）。へやを 作った人（ホスト）が ボスの HP を 管理して、みんなに 知らせる。
+// 4けたの へや番号で 2〜4人。3分以内に 巨大ボスを たおせば みんなに ごほうび。
+(() => {
+  const $ = id => document.getElementById(id);
+  const S = () => Game.S;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const PREFIX = 'kaseki-hakkutai-raid-';
+  const MAX = 4, TIME = 180; // 人数・時間（秒）
+  // 巨大ボス（★5 の 強い 恐竜）
+  const BOSSES = [
+    { id: 'terratitan', area: 'cave' }, { id: 'leviathan', area: 'coast' }, { id: 'sandstormdelta', area: 'desert' },
+    { id: 'skyargent', area: 'sky' }, { id: 'pharaotitan', area: 'desert' }, { id: 'utahraptor', area: 'forest' },
+  ].filter(b => DATA.species(b.id));
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+  let R = null; // いまの へや
+
+  // PeerJS は 使うときに 読む
+  function lib() {
+    if (window.Peer) return Promise.resolve();
+    return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'lib/peerjs.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('lib')); document.head.append(sc); });
+  }
+  const peerOpts = () => Object.assign({ debug: 0 }, (window.CONFIG && CONFIG.PEER) || {});
+
+  function myInfo() {
+    const team = S().team.slice(0, 3).map(id => { const d = S().dex[id]; return [id, d.lv, d.star || 0, d.shiny && d.useShiny !== false ? 1 : 0]; });
+    return { name: (Meta.ensure().name || 'たいいん').slice(0, 8), team };
+  }
+  const avgLv = team => team.length ? team.reduce((a, t) => a + (Number(t[1]) || 1), 0) / team.length : 1;
+
+  // ---------- 画面（extBox を つかう）----------
+  function panel() { const box = $('extBox'); box.innerHTML = ''; box.classList.add('on'); box.scrollTop = 0; return box; }
+  function close() { $('extBox').classList.remove('on'); }
+  function open() {
+    Sfx.play('tap');
+    if (!S().team.length) { Game.toast('なかまが いないよ'); return; }
+    const box = panel();
+    const back = Game.el('button', 'small topClose', '← もどる'); back.onclick = () => { Sfx.play('tap'); leave(); close(); }; box.append(back);
+    box.append(Game.el('h3', '', '🤝 みんなで 協力バトル'));
+    box.append(Game.el('p', 'raidNote', `友だちと 同じ <b>4けたの 番号</b>で 集まって、<b>巨大な 恐竜</b>に みんなで いどもう！（${MAX}人まで）<br>${TIME / 60}分 以内に たおせば みんなに ごほうび。<br><small>1人が「へやを つくる」→ 出てきた 番号を 友だちに 教えてね</small>`));
+    const mk = Game.el('button', 'big', '🏠 へやを つくる'); mk.onclick = () => host();
+    box.append(mk);
+    const row = Game.el('div', 'raidJoin');
+    const inp = Object.assign(Game.el('input'), { type: 'tel', inputMode: 'numeric', maxLength: 4, placeholder: '0000', id: 'raidCode' });
+    const jb = Game.el('button', '', '🚪 へやに はいる'); jb.onclick = () => { const c = inp.value.replace(/\D/g, ''); if (c.length !== 4) { Game.toast('4けたの 番号を 入れてね'); return; } join(c); };
+    row.append(inp, jb); box.append(row);
+    const x = rewardState(); box.append(Game.el('p', 'raidNote', `<small>きょうの ごほうび：のこり ${Math.max(0, 3 - x.n)}回（1日 3回まで。それいがいは 少しの G）</small>`));
+  }
+  function status(t) { const e = $('raidStatus'); if (e) e.innerHTML = t; }
+
+  // ---------- へやを つくる（ホスト）----------
+  async function host() {
+    Sfx.play('tap');
+    try { await lib(); } catch (e) { Game.toast('通信の じゅんびが できなかった'); return; }
+    leave();
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    R = { host: true, code, conns: [], members: [Object.assign({ me: true }, myInfo())], boss: BOSSES[Math.floor(Math.random() * BOSSES.length)], started: false };
+    R.peer = new Peer(PREFIX + code, peerOpts());
+    R.peer.on('open', () => lobby());
+    R.peer.on('error', e => { if (e.type === 'unavailable-id') { leave(); host(); } else netErr(e); });
+    R.peer.on('connection', conn => {
+      conn.on('data', m => onHostData(conn, m));
+      conn.on('close', () => { if (!R) return; R.conns = R.conns.filter(c => c !== conn); R.members = R.members.filter(x => x.conn !== conn); if (!R.started) lobby(); });
+    });
+    const box = panel(); box.append(Game.el('p', 'raidNote', 'へやを つくっています…'));
+  }
+  function onHostData(conn, m) {
+    if (!R || !m || typeof m !== 'object') return;
+    if (m.t === 'hello') {
+      if (R.started || R.members.length >= MAX) { conn.send({ t: 'full', started: R.started }); setTimeout(() => conn.close(), 500); return; }
+      const team = (Array.isArray(m.team) ? m.team : []).filter(x => Array.isArray(x) && DATA.species(x[0])).slice(0, 3).map(([id, lv, st, sh]) => [id, Math.max(1, Math.min(60, Number(lv) || 1)), Math.max(0, Math.min(5, Number(st) || 0)), sh ? 1 : 0]);
+      R.conns.push(conn); R.members.push({ name: String(m.name || 'ともだち').slice(0, 8), team, conn, dmg: 0 });
+      lobby();
+    } else if (m.t === 'dmg' && R.started) {
+      const mem = R.members.find(x => x.conn === conn); if (!mem) return;
+      hit(mem, Math.max(0, Math.min(9999, Number(m.d) || 0)), String(m.mv || '').slice(0, 16));
+    }
+  }
+  const send = m => { if (R && R.host) for (const c of R.conns) { try { c.send(m); } catch (e) {} } };
+  const pub = () => R.members.map(x => ({ name: x.name, team: x.team, dmg: x.dmg || 0, me: false }));
+
+  // ---------- へやに はいる ----------
+  async function join(code) {
+    Sfx.play('tap');
+    try { await lib(); } catch (e) { Game.toast('通信の じゅんびが できなかった'); return; }
+    leave();
+    R = { host: false, code, members: [], started: false };
+    R.peer = new Peer(peerOpts());
+    const box = panel(); box.append(Game.el('p', 'raidNote', `へや ${code} を さがしています…`));
+    R.peer.on('error', e => { if (e.type === 'peer-unavailable') { leave(); Game.toast('その 番号の へやが 見つからない'); open(); } else netErr(e); });
+    R.peer.on('open', () => {
+      const conn = R.peer.connect(PREFIX + code, { reliable: true });
+      R.conn = conn;
+      conn.on('open', () => conn.send(Object.assign({ t: 'hello' }, myInfo())));
+      conn.on('data', m => onClientData(m));
+      conn.on('close', () => { if (!R || R.ended) return; const st = R.started; leave(); Game.toast('へやが なくなった（ホストが ぬけた）'); if (st) { Battle.raidEnd(); goMuseum(); } else open(); });
+    });
+  }
+  function onClientData(m) {
+    if (!R || !m || typeof m !== 'object') return;
+    if (m.t === 'full') { leave(); Game.toast(m.started ? 'もう バトルが 始まっている' : 'へやが いっぱい（4人まで）'); open(); }
+    else if (m.t === 'lobby') { R.members = m.members; R.boss = m.boss; lobby(); }
+    else if (m.t === 'start') { R.members = m.members; begin(m); }
+    else if (m.t === 'hp') { R.hp = m.hp; R.members = m.members || R.members; Battle.raidHp(m.hp, m.text); hud(); }
+    else if (m.t === 'end') finish(m);
+  }
+  function netErr(e) { const st = R && R.started; leave(); Game.toast('通信が うまく いかなかった。電波の よい ところで もう一度'); if (st) { Battle.raidEnd(); goMuseum(); } else open(); }
+
+  // ---------- まちあわせ ----------
+  function lobby() {
+    if (!R || R.started) return;
+    if (R.host) send({ t: 'lobby', members: pub(), boss: R.boss });
+    const box = panel();
+    const back = Game.el('button', 'small topClose', '← ぬける'); back.onclick = () => { Sfx.play('tap'); leave(); open(); }; box.append(back);
+    box.append(Game.el('h3', '', `🤝 へや <b class="raidCode">${R.code}</b>`));
+    box.append(Game.el('p', 'raidNote', R.host ? 'この 番号を 友だちに 教えてね。そろったら スタート！' : 'ホストが スタートするのを まってね'));
+    const bs = DATA.species(R.boss.id);
+    box.append(Game.el('div', 'raidBoss', `<img src="${Art.creatureURL(bs.id)}" alt=""><div><small>あいて</small><b>巨大 ${esc(bs.name)}</b>${Game.stars(bs.grade || bs.rare)}</div>`));
+    if (R.host) { const ch = Game.el('button', 'small', '🔄 ボスを かえる'); ch.onclick = () => { Sfx.play('tap'); const i = BOSSES.indexOf(R.boss); R.boss = BOSSES[(i + 1) % BOSSES.length]; lobby(); }; box.append(ch); }
+    const list = Game.el('div', 'raidMembers');
+    for (const x of R.members) {
+      const lead = x.team[0];
+      list.append(Game.el('div', 'raidMem', `${lead ? `<img src="${Art.creatureURL(lead[0])}" alt="">` : ''}<b>${esc(x.name)}</b><small>Lv${Math.round(avgLv(x.team))}</small>`));
+    }
+    for (let i = R.members.length; i < MAX; i++) list.append(Game.el('div', 'raidMem empty', '<b>…</b><small>まち</small>'));
+    box.append(list);
+    if (R.host) {
+      const go = Game.el('button', 'big', R.members.length > 1 ? '⚔ スタート！' : '⚔ ひとりで スタート');
+      go.onclick = () => startRaid(); box.append(go);
+    }
+    box.append(Game.el('p', 'raidNote', '<small id="raidStatus"></small>'));
+  }
+
+  // ---------- バトル ----------
+  function startRaid() {
+    if (!R || !R.host || R.started) return;
+    Sfx.play('tap');
+    // ボスの 強さ：人数と みんなの レベルで きまる
+    let max = 0; for (const x of R.members) max += 900 + avgLv(x.team) * 260;
+    const lv = Math.min(60, Math.round(Math.max(...R.members.map(x => avgLv(x.team)))) + 6);
+    R.max = Math.round(max); R.hp = R.max; R.lv = lv; R.endsAt = Date.now() + TIME * 1000;
+    for (const x of R.members) x.dmg = 0;
+    const m = { t: 'start', boss: R.boss, max: R.max, lv, left: TIME, members: pub() };
+    send(m); begin(m);
+    R.timer = setTimeout(() => endRaid(false), TIME * 1000);
+  }
+  function begin(m) {
+    R.started = true; R.boss = m.boss; R.max = m.max; R.hp = m.max; R.endsAt = Date.now() + m.left * 1000;
+    close();
+    const bs = DATA.species(m.boss.id);
+    Battle.start({ enemy: { name: `巨大 ${bs.name}`, team: [[bs.id, m.lv, 0, 0]] }, area: m.boss.area, raid: { max: m.max, hp: m.max, hit: (d, mv) => myHit(d, mv), leave: () => { leave(); goMuseum(); } } }, () => {});
+    hud(); R.tick = setInterval(hud, 500);
+  }
+  function myHit(d, mv) {
+    if (!R || !R.started) return;
+    if (R.host) hit(R.members[0], d, mv);
+    else try { R.conn.send({ t: 'dmg', d, mv }); } catch (e) {}
+  }
+  // ホスト：ダメージを うけとって みんなに 知らせる
+  function hit(mem, d, mv) {
+    if (!R || !R.host || !R.started || R.ended || !mem) return;
+    R.hp = Math.max(0, R.hp - d); mem.dmg = (mem.dmg || 0) + d;
+    const text = mem.me ? null : `${mem.name} の ${mv || 'こうげき'}！ ${d} ダメージ`;
+    send({ t: 'hp', hp: R.hp, text, members: pub() });
+    Battle.raidHp(R.hp, text); hud();
+    if (R.hp <= 0) endRaid(true);
+  }
+  function endRaid(win) {
+    if (!R || !R.host || R.ended) return;
+    const m = { t: 'end', win, members: pub() };
+    send(m); finish(m);
+  }
+  // 上の ボスの 名前の ところに のこり時間、ログの 上に みんなの ダメージ
+  function hud() {
+    if (!R || !R.started || R.ended) return;
+    const left = Math.max(0, Math.ceil((R.endsAt - Date.now()) / 1000));
+    const bs = DATA.species(R.boss.id);
+    $('foeName').innerHTML = `巨大 ${esc(bs.name)} <small class="raidTime${left <= 30 ? ' hurry' : ''}">⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</small>`;
+    let h = $('raidHud'); if (!h) { h = Game.el('div'); h.id = 'raidHud'; $('battle').insertBefore(h, $('battleLog')); }
+    const ms = R.members.map((x, i) => ({ name: x.name, dmg: x.dmg || 0, me: R.host ? i === 0 : false }));
+    h.innerHTML = ms.map(x => `<span>${esc(x.name)} <b>${x.dmg}</b></span>`).join('');
+  }
+
+  // ---------- おわり ----------
+  function rewardState() { const x = S().raid || (S().raid = { day: '', n: 0, wins: 0 }); if (x.day !== dayKey()) { x.day = dayKey(); x.n = 0; } return x; }
+  async function finish(m) {
+    if (!R || R.ended) return;
+    R.ended = true; clearInterval(R.tick); clearTimeout(R.timer);
+    const h = $('raidHud'); if (h) h.remove();
+    const ms = (m.members || []).slice().sort((a, b) => b.dmg - a.dmg);
+    await Game.sleep(600);
+    Battle.raidEnd();
+    const x = rewardState(), lines = [];
+    const myName = myInfo().name, mvp = ms[0] && ms[0].dmg > 0 && ms[0].name === myName && ms.length > 1;
+    if (m.win) {
+      Sfx.play('win'); x.wins = (x.wins || 0) + 1;
+      if (x.n < 3) {
+        x.n++;
+        const st = Gacha.roll(3); S().items.push(st);
+        S().gems = (S().gems || 0) + 20 + (mvp ? 10 : 0); S().gold += 1000;
+        lines.push('巨大ボスを みんなで たおした！', `ごほうび：💎${20 + (mvp ? 10 : 0)}・1000G・★${st.grade}の 化石の石（もちものに 入れた）`);
+      } else { S().gold += 300; lines.push('巨大ボスを みんなで たおした！', 'きょうの ごほうびは もう もらったので 300G'); }
+      for (const id of S().team.slice(0, 3)) { const nl = Game.giveExp(id, 200); if (nl) lines.push(`${DATA.species(id).name} は Lv${nl} に 上がった！`); }
+    } else { Sfx.play('bad'); S().gold += 200; lines.push('時間ぎれ… ボスに にげられた。', 'さんかしょう 200G'); }
+    lines.push('みんなの ダメージ：' + ms.map((y, i) => `${i === 0 && y.dmg > 0 ? '👑' : ''}${y.name} ${y.dmg}`).join('・'));
+    if (mvp) lines.push('いちばん ダメージを あたえた！ MVP ボーナス 💎+10');
+    Game.save(); if (window.Gacha) Gacha.updateHead();
+    leave();
+    await Game.talk(lines);
+    if (window.Meta) Meta.check();
+    goMuseum();
+  }
+  function goMuseum() { if (window.Main) Main.museum(); }
+
+  function leave() {
+    if (!R) return;
+    const r = R; R = null;
+    clearInterval(r.tick); clearTimeout(r.timer);
+    const h = $('raidHud'); if (h) h.remove();
+    try { if (r.conn) r.conn.close(); } catch (e) {}
+    try { for (const c of r.conns || []) c.close(); } catch (e) {}
+    try { r.peer && r.peer.destroy(); } catch (e) {}
+  }
+
+  window.Raid = { open, leave, BOSSES, _state: () => R };
+})();

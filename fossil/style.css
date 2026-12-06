@@ -594,3 +594,23 @@ canvas, #exploreCanvas, #cleanCanvas { touch-action: none; }
 #battle.fast .unit, #battle.fast .unit * { animation-duration: .22s !important; transition-duration: .15s !important; }
 #autoBtn.on.x2 { filter: hue-rotate(160deg) saturate(1.6) brightness(1.15) drop-shadow(0 0 6px #ffb02a) !important; }
 html:not(.a-ui-btn_sub) #autoBtn.on.x2 { background: linear-gradient(#ffb02a, #e0661a); }
+/* みんなで 協力バトル */
+.menu #goOnline { grid-column: 1 / -1; background: linear-gradient(135deg, #1f8a6a, #2ab0d0); color: #fff; font-weight: 900; text-shadow: 0 1px 2px #000; }
+.raidNote { text-align: left; font-size: .9em; }
+.raidJoin { display: flex; gap: 6px; margin: 10px 0; }
+.raidJoin input { flex: 1; min-width: 0; font-size: 1.6em; text-align: center; letter-spacing: .3em; border-radius: 10px; border: 3px solid #5a3a1a; padding: 4px; font-weight: 900; }
+.raidCode { font-size: 1.5em; letter-spacing: .15em; color: #ffe066; }
+.raidBoss { display: flex; align-items: center; gap: 10px; background: #2a1c10; border: 2px solid #c0392b; border-radius: 12px; padding: 6px 10px; margin: 6px 0; text-align: left; }
+.raidBoss img { width: 80px; height: 80px; object-fit: contain; }
+.raidBoss b { display: block; font-size: 1.1em; }
+.raidMembers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.raidMem { display: flex; align-items: center; gap: 6px; background: #2a1c10; border: 2px solid #5a3a1a; border-radius: 10px; padding: 4px 6px; }
+.raidMem img { width: 40px; height: 40px; object-fit: contain; }
+.raidMem small { margin-left: auto; opacity: .8; font-size: .75em; }
+.raidMem.empty { opacity: .45; justify-content: center; }
+#battle.raid #foeRow .unit.giant { flex: 0 1 78%; max-width: 78%; }
+#battle.raid #foeRow .unit.giant img { transform: scale(1.15); filter: drop-shadow(0 0 10px #ff3a2a); }
+#battle .raidTime { font-size: .8em; margin-left: 6px; color: #ffe066; }
+#battle .raidTime.hurry { color: #ff5a4a; animation: blink .5s infinite alternate; }
+#raidHud { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: .72em; color: #fff; text-shadow: 0 1px 2px #000; padding: 2px 0; }
+#raidHud b { color: #ffe066; }
