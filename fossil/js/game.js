@@ -65,7 +65,8 @@
 
   // 限界突破の 表示（凸1〜凸MAX）。凸MAX は 凸5
   const totsu = n => n > 0 ? `<small class="totsu${n >= 5 ? ' max' : ''}">${n >= 5 ? '凸MAX' : '凸' + n}</small>` : '';
-  const stars = g => `<span class="gstar g${g}">${'★'.repeat(g)}</span>`;
+  // ★の絵（icon/gstar_1〜5）が あれば 絵で、なければ 文字で
+  const stars = g => { const im = window.Art && Art.img('icon/gstar_' + g); return im ? `<span class="gstar gimg g${g}" aria-label="★${g}">${`<img src="${im.src}" alt="">`.repeat(g)}</span>` : `<span class="gstar g${g}">${'★'.repeat(g)}</span>`; };
   // Gで とっくん：いまの レベルの 半分くらいの 経験値
   const trainCost = lv => 40 + lv * 30;
   function train(id) {

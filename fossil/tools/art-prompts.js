@@ -230,6 +230,7 @@ for (const s of DATA.SPECIES) add(`creature_shiny/${s.id}.png`, `${STYLE.creatur
 const META = require('../js/titles.js');
 const MP = require('./meta-prompts.js'); MP(add, STYLE, STRETCH);
 const REDO = MP.REDO || new Set();
+const GSTARF = f => /^icon\/gstar_\d\.png$/.test(f);
 const GACHA = f => f.startsWith('gacha/') || ['icon/diamond.png', 'icon/menu_gacha.png', 'icon/menu_bag.png'].includes(f);
 for (const k of META.META_ART) if (!out.some(o => o.file === k + '.png')) throw new Error('指示文がない: ' + k);
 const META_SET = new Set(META.META_ART.map(k => k + '.png'));
@@ -263,6 +264,8 @@ const order = [['0. 作り直し：着せかえ（カッコイイ系に。でき
 const GSP = new Set(DATA.SPECIES.filter(x => x.gacha).map(x => x.id));
 const isGsp = f => { const m = f.match(/^(creature|fossil|creature_shiny)\/([a-z0-9_]+)\.png$/); return !!(m && GSP.has(m[2])); };
 for (const o of order) { const t = o[1]; o[1] = f => !isGsp(f) && t(f); }
+order.push(['16. 強さの★（★1〜★5。1つの★を ゲームが 数だけ ならべる。5枚とも 同じ形で）', f => GSTARF(f)]);
+for (const o of order.slice(0, -1)) { const t = o[1]; o[1] = f => !GSTARF(f) && t(f); }
 order.push(['15. ガチャ限定の恐竜 30体（まず creature の絵 → 化石 → 色ちがいは 元の絵を いっしょに 見せて）', f => isGsp(f)]);
 if (MISSING) { const i12 = order.findIndex(o => o[0].startsWith('12.')), i13 = order.findIndex(o => o[0].startsWith('13.')); if (i12 >= 0 && i13 > i12) order.splice(i12, 0, order.splice(i13, 1)[0]); }
 const used = new Set();

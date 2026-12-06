@@ -539,3 +539,10 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 /* 虹の★にも 影（text-shadow は 透けて 茶色に なるので filter で 付ける） */
 .gstar.g5 { filter: drop-shadow(0 2px 0 #0009) drop-shadow(0 0 3px #ffd23a99); }
 .rvName .gstar, .rvName .gstar.g5 { filter: drop-shadow(0 0 1.5px #3a1a00) drop-shadow(0 3px 0 #7a4a08) drop-shadow(0 0 6px #fff6); }
+/* ★の絵 */
+.gstar.gimg { background: none; color: inherit; filter: none; letter-spacing: 0; white-space: nowrap; display: inline-block; }
+.gstar.gimg img { height: 1.15em; width: auto; vertical-align: -.2em; margin-right: -.12em; }
+.rvName .gstar.gimg { filter: drop-shadow(0 3px 0 #7a4a08); }
+.rvName .gstar.gimg img { height: 1.4em; }
+.ccard .gstar.gimg img, .gstar.gimg img { width: auto !important; aspect-ratio: auto !important; display: inline-block !important; object-fit: contain; }
+.ccard .gstar.gimg img { height: 1.05em; }

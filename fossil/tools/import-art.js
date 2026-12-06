@@ -31,6 +31,7 @@ const META_RULE = key =>
   /^ui\/(rank_\d|tut_hand|lock)$/.test(key) ? [256, 'center'] :
   /^card\//.test(key) ? [768, 'keep'] :
   /^scene\//.test(key) ? [1080, 'keep'] :
+  /^icon\/gstar_\d$/.test(key) ? [96, 'center'] :
   key === 'gacha/bg' ? [1080, 'keep'] :
   /^gacha\/(logo|rays)$/.test(key) ? [768, 'center'] :
   key === 'gacha/machine' ? [512, 'center'] :

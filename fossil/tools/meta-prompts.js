@@ -171,5 +171,15 @@ module.exports = (add, STYLE, STRETCH) => {
   add('icon/diamond.png', `${STYLE.icon} A brilliant cut cyan-blue diamond gem with sharp facets, white highlights and a small star glint (premium currency).`);
   add('icon/menu_gacha.png', `${STYLE.icon} A glowing rock cracked open with rainbow light bursting out and a small cyan diamond in front (gacha button).`);
   add('icon/menu_bag.png', `${STYLE.icon} A rugged leather explorer backpack with buckles, a glowing gold-cracked fossil rock peeking out of the top (inventory).`);
+  // ---------- 強さの★（★1〜★5。1つの★の絵を ゲームが 数だけ ならべる）----------
+  const GSTAR = 'A single five-pointed star icon that shows a creature\'s rarity in a mobile RPG, seen straight from the front. Premium, cool and expensive-looking like top gacha games: thick beveled 3D edges, faceted gem or metal surfaces, sharp bright highlights, a bold dark outline so it reads on any background. It must look good tiny (shown at about 20px, five in a row), so keep the shape clean and bold. Square 512x512, the star fills about 85% of the image, centered, fully transparent background, no text, no numbers, no other objects.';
+  const GS = {
+    1: 'Rarity 1 (common): a polished brushed-steel / silver star with a simple bevel, cool gray tones, a small white glint. Plain but solid and clean.',
+    2: 'Rarity 2 (uncommon): a faceted emerald-green gem star set in a thin silver rim, green inner glow, one sharp sparkle.',
+    3: 'Rarity 3 (rare): a faceted sapphire-blue crystal star set in a gold rim, bright blue inner glow, two sharp sparkles.',
+    4: 'Rarity 4 (legendary): a heavy shining gold star with deep engraved bevels and a glowing ruby-red gem in the center, warm golden aura, strong sparkles.',
+    5: 'Rarity 5 (mythic, the top rarity): a prism crystal star that shines with a full rainbow gradient (red, gold, green, cyan, violet) inside, set in an ornate gold rim with tiny wing-like points, a radiant white-gold glow and star sparkles around it. The most dazzling of the five.',
+  };
+  for (const [g, v] of Object.entries(GS)) add(`icon/gstar_${g}.png`, `${GSTAR} ${v} All five rarity stars must share the exact same star shape and size so they look like a set; only material, color and decoration change.`);
   add('ui/levelup_star.png', `${STYLE.fx} A burst of golden light with a big shining five-pointed star in the center and small stars flying outward (power-up effect).`);
 };
