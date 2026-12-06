@@ -476,7 +476,7 @@
     if (u > 0) {
       ctx.save(); ctx.translate(TW / 2, TH - 60 + (1 - u) * 60); ctx.globalAlpha = u;
       ctx.font = '900 76px "M PLUS Rounded 1c", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const txt = R.shown + 'pt';
+      const txt = R.shown + '点';
       ctx.lineWidth = 10; ctx.strokeStyle = '#3a2a5a'; ctx.strokeText(txt, 0, 0);
       const g2 = ctx.createLinearGradient(0, -30, 0, 30); g2.addColorStop(0, '#ffffff'); g2.addColorStop(1, '#c8d4ff');
       ctx.fillStyle = g2; ctx.fillText(txt, 0, 0);
@@ -622,8 +622,9 @@
     const sp = DATA.species(s.spId), m = s.result.m;
     const c = Art.fossilCanvas(s.spId, s.part, 200); c.className = 'resFossil' + (s.result.fail ? ' broken' : '');
     box.append(c, Game.el('div', 'resName', `${Game.stars(sp.grade || sp.rare)} <small class="resGrade">${['', 'ふつう', 'ちょっとレア', 'レア', '伝説', '神話級'][sp.grade || sp.rare]}</small><br>${sp.name}の${DATA.PARTS[s.part].name}`),
-      Game.el('div', 'resScore', `${s.result.label} ${m.score}pt`),
-      Game.el('div', 'resSub', `出てきた: ${Math.round(m.exposed * 100)}%　化石の状態: ${Math.round(m.health * 100)}%`), Game.el('div', 'resSub', `成功ライン: ${s.pass}点`));
+      Game.el('div', 'resScore', `${s.result.label} ${m.score}点 <small>／ 成功は ${s.pass}点から</small>`),
+      // 点数は「出てきた」と「化石の元気」（上の メーターと 同じ ことば）で きまる
+      Game.el('div', 'resSub', `出てきた ${Math.round(m.exposed * 100)}%・化石の元気 ${Math.round(m.health * 100)}%　→　${m.score}点`), Game.el('div', 'resSub resHint', '100点まんてん。傷が あると 点が 大きく へるよ'));
     for (const t of s.msgs) box.append(Game.el('p', 'resMsg', t));
     const ok = Game.el('button', 'big', 'OK'); box.append(ok);
     box.classList.add('on');
