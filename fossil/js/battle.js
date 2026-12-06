@@ -25,6 +25,7 @@
     Game.show('battle');
     render();
     log(`${opts.enemy.name} が しょうぶをしかけてきた！`);
+    B.auto = !!Game.S.autoBattle && !(window.Tut && Game.S.meta && !Game.S.meta.flags.tutBattle); autoUI(); if (B.auto) autoRun();
     if (window.Tut && Game.S.meta && !Game.S.meta.flags.tutBattle) Tut.battle(); // はじめてのバトルだけ 説明
   }
 
@@ -231,21 +232,44 @@
     autoFront(side); render();
   }
 
-  function aiPick(u) {
-    const foes = B.me.filter(alive);
+  function aiPick(u, mine = 'foe') {
+    const them = mine === 'foe' ? 'me' : 'foe';
+    const foes = B[them].filter(alive);
     if (!foes.length) return null;
-    const allies = B.foe.filter(alive);
-    const opts = u.moves.map(mid => DATA.MOVES[mid]).map((m, k) => ({ m, mid: u.moves[k] })).filter(o => o.m.st <= B.st.foe);
+    const allies = B[mine].filter(alive);
+    const opts = u.moves.map(mid => DATA.MOVES[mid]).map((m, k) => ({ m, mid: u.moves[k] })).filter(o => o.m.st <= B.st[mine]);
     const hurt = allies.filter(a => a.hp < a.max * 0.5).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
     const heal = opts.find(o => o.m.kind === 'heal');
     if (hurt && heal && Math.random() < 0.7) return { mid: heal.mid, target: hurt };
-    const target = alive(B.me[0]) && Math.random() < 0.65 ? B.me[0] : foes[Math.floor(Math.random() * foes.length)];
+    const target = mine === 'me'
+      ? foes.slice().sort((a, b) => mult(u.el, b.el) - mult(u.el, a.el) || a.hp - b.hp)[0] // オート：相性が よくて HPの 少ない 相手
+      : alive(B.me[0]) && Math.random() < 0.65 ? B.me[0] : foes[Math.floor(Math.random() * foes.length)];
     const atk = opts.filter(o => o.m.kind === 'atk').map(o => ({ ...o, v: o.m.pow * (o.m.all ? 1.6 : 1) * mult(o.m.el || u.el, target.el) * (0.8 + Math.random() * 0.4) })).sort((a, b) => b.v - a.v);
     const other = opts.filter(o => o.m.kind === 'burn' || o.m.kind === 'stun' || o.m.kind === 'guard');
     if (other.length && Math.random() < 0.2) { const o = other[0]; return { mid: o.mid, target: o.m.kind === 'guard' ? null : target }; }
     // ST を少しためる（大技のため）
     if (atk.length > 1 && atk[0].m.st >= 6 && Math.random() < 0.3) return { mid: atk[atk.length - 1].mid, target };
     return atk[0] ? { mid: atk[0].mid, target } : null;
+  }
+
+  // オート：行動できる なかまが 順番に 技を つかって、終わったら ターン終了
+  function autoUI() { const b = document.getElementById('autoBtn'); if (b) { b.classList.toggle('on', !!(B && B.auto)); b.innerHTML = B && B.auto ? '■ オート中' : '▶ オート'; } }
+  async function autoRun() {
+    if (!B || !B.auto || B.autoing) return;
+    const me = B; me.autoing = true;
+    try {
+      while (B === me && B.auto) {
+        await Game.sleep(400);
+        if (B !== me || !B.auto) break;
+        if (B.busy) continue;
+        B.swapMode = false; B.move = null;
+        const u = B.me.find(x => alive(x) && !x.acted && !x.stun);
+        if (!u) { await endTurn(); continue; }
+        const plan = aiPick(u, 'me');
+        if (!plan) { u.acted = true; continue; }
+        B.sel = u; await act(u, plan.mid, plan.target);
+      }
+    } finally { me.autoing = false; }
   }
 
   async function checkEnd() {
@@ -278,6 +302,11 @@
   function init() {
     document.getElementById('swapBtn').onclick = swapStart;
     document.getElementById('endBtn').onclick = endTurn;
+    document.getElementById('autoBtn').onclick = () => {
+      if (!B) return;
+      B.auto = !B.auto; Game.S.autoBattle = B.auto; Game.save(); Sfx.play('tap'); autoUI();
+      if (B.auto) { log('オートで たたかうよ！（もう一度 おすと 止まる）'); autoRun(); }
+    };
     document.getElementById('runBtn').onclick = async () => {
       if (!B || B.busy) return;
       if (B.opts.boss) { Game.toast('ボスからは にげられない！'); return; }

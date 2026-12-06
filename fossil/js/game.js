@@ -146,6 +146,20 @@
         o.start(t); o.stop(t + P[3] + 0.02);
       } catch (e) {}
     },
+    // 時計の チク・タク（短い 金属っぽい カチッ）。urgent は のこり10秒の 強い音
+    clock(tock, urgent) {
+      try {
+        const ac = getAC(), t = ac.currentTime;
+        if (!Sfx._nz) { const n = ac.sampleRate * 0.03, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 6); Sfx._nz = b; }
+        const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+        src.buffer = Sfx._nz; bp.type = 'bandpass'; bp.frequency.value = tock ? 2300 : 3400; bp.Q.value = 6;
+        g.gain.value = urgent ? 0.9 : 0.55; src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(t);
+        // カチッの 芯（木と 金属の 中間の 短い音）
+        const o = ac.createOscillator(), g2 = ac.createGain(); o.type = 'sine'; o.frequency.value = tock ? 1250 : 1900;
+        g2.gain.setValueAtTime(urgent ? 0.12 : 0.06, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.025);
+        o.connect(g2); g2.connect(ac.destination); o.start(t); o.stop(t + 0.04);
+      } catch (e) {}
+    },
     // 音を1つ（ガチャの 演出などで 重ねて使う）
     tone(f, dur = 0.15, type = 'triangle', vol = 0.12, delay = 0, f2) {
       try {

@@ -342,6 +342,16 @@
       const s = p.big ? 3 : 1.6; ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
     }
     ctx.globalAlpha = 1;
+    // のこり10秒：まわりが 赤く ドクドク光って、大きな 数字が 出る
+    if (st.phase === 'play' && st.left <= 10 && st.left > 0) {
+      const beat = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * Math.PI * 4);
+      const vg = ctx.createRadialGradient(TW / 2, TH / 2, TH * 0.22, TW / 2, TH / 2, TW * 0.58);
+      vg.addColorStop(0, 'rgba(255,0,0,0)'); vg.addColorStop(1, `rgba(255,20,10,${0.42 + beat * 0.38})`);
+      ctx.fillStyle = vg; ctx.fillRect(0, 0, TW, TH);
+      const n = Math.ceil(st.left), k = Math.min(1.4, st.pop || 0), fs = 92 * (1 + k * 0.3);
+      ctx.save(); ctx.globalAlpha = 0.8 + Math.min(0.2, k * 0.2); ctx.font = `900 ${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 10; ctx.strokeStyle = '#fff'; ctx.strokeText(n, TW / 2, 105); ctx.fillStyle = n <= 3 ? '#e0101a' : '#ff5a1f'; ctx.fillText(n, TW / 2, 105); ctx.restore();
+    }
     // ドリルの赤い十字線
     const cur = artImg('fx/drill_cursor');
     if (st.down && st.tool === 'drill' && st.phase === 'play' && cur) {
@@ -522,7 +532,17 @@
       if (after !== before && after >= 1) Sfx.play('tap');
       if (st.count <= 0) { st.phase = 'play'; st.fade = 1; Sfx.play('found'); say(`${'★'.repeat(st.rare)}の化石ッピ。${st.rare >= 3 ? 'もろくて むずかしいッピ！ ' : ''}${st.pass}点いじょうで 成功ッピ！`, true); }
     } else if (st.phase === 'play') {
+      const lb = st.left;
       if (!(window.Tut && Tut.hold)) st.left -= dt; // チュートリアルの説明中は 時間をとめる
+      // 時計の 音：ふだんは 1秒ごとに チク・タク。のこり10秒からは 0.5秒ごとに 強く＋1秒ごとに ピッ
+      const urg = st.left <= 10;
+      const step = urg ? 0.5 : 1;
+      if (st.left > 0 && Math.ceil(lb / step) !== Math.ceil(st.left / step)) {
+        st.tk = !st.tk; Sfx.clock(st.tk, urg);
+        if (urg && Math.ceil(lb) !== Math.ceil(st.left)) { const n = Math.ceil(st.left); Sfx.tone(n <= 3 ? 1320 : 990, n <= 3 ? 0.16 : 0.1, 'square', n <= 3 ? 0.09 : 0.06); st.pop = 1; }
+      }
+      if (lb > 10 && st.left <= 10) { say('のこり10秒ッピ！ いそぐッピ！', true); Sfx.tone(880, 0.12, 'square', 0.1); Sfx.tone(1320, 0.18, 'square', 0.1, 0.13); st.pop = 1.4; }
+      st.pop = Math.max(0, (st.pop || 0) - dt * 2.2);
       if (st.down && st.tool === 'drill') { drill(st.down[0], st.down[1], dt); if (Math.random() < 0.35) Sfx.play('drill'); }
       st.xray = Math.max(0, st.xray - dt);
       if (st.xrayCool > 0) { st.xrayCool -= dt; if (st.xrayCool <= 0) document.getElementById('xrayBtn').disabled = false; }
