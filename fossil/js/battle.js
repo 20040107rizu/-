@@ -11,12 +11,13 @@
     return { id, sp, lv, star: star || 0, shiny: !!shiny, side, max: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd, el: sp.el, moves: Game.movesOf(id, nParts), guard: false, burn: 0, stun: false, acted: false };
   }
 
+  const HEAL_MAX = 5; // 回復の技は 1回の バトルで チーム ぜんぶで 5回まで（ずっと 終わらないのを ふせぐ）
   function start(opts, onEnd) {
     const S = Game.S;
     const mine = S.team.slice(0, 3).map(id => makeUnit(id, S.dex[id].lv, 'me', Game.ownedParts(id).length, undefined, S.dex[id].star || 0, S.dex[id].shiny && S.dex[id].useShiny !== false));
     const foe = opts.enemy.team.map(([id, lv, star, shiny]) => makeUnit(id, lv, 'foe', Math.min(4, 1 + Math.floor(lv / 5)), [opts.friend ? 85 : 55 + Math.min(40, lv * 3)], star || 0, shiny));
     // まん中(0)・左(1)・右(2)
-    B = { me: mine, foe, st: { me: 3, foe: 3 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
+    B = { me: mine, foe, heals: { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 3, foe: 3 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
     document.getElementById('battle').style.backgroundImage = '';
     Art.when('bg/' + opts.area, bg => document.getElementById('battle').style.backgroundImage = `url(${bg.src})`);
     document.getElementById('battle').dataset.area = opts.area;
@@ -60,8 +61,8 @@
       else u.moves.forEach(mid => {
         const m = DATA.MOVES[mid];
         const el = m.el || u.el;
-        const b = Game.el('button', `move el-${el}${B.move === mid ? ' on' : ''}`, `<b>${Art.icon('el_' + el)}${m.name}</b><small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : { heal: '回復' + (m.all ? '・全体' : ''), guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}　ST${m.st}</small>`);
-        b.disabled = m.st > B.st.me;
+        const b = Game.el('button', `move el-${el}${B.move === mid ? ' on' : ''}`, `<b>${Art.icon('el_' + el)}${m.name}</b><small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : { heal: `回復${m.all ? '・全体' : ''} のこり${B.heals.me}回`, guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}　ST${m.st}</small>`);
+        b.disabled = m.st > B.st.me || (m.kind === 'heal' && B.heals.me <= 0);
         b.onclick = () => chooseMove(u, mid);
         box.append(b);
       });
@@ -87,6 +88,7 @@
     if (u.stun) { log(`${u.sp.name} は まひしていて 動けない！`); return; }
     const m = DATA.MOVES[mid];
     if (m.st > B.st.me) return;
+    if (m.kind === 'heal' && B.heals.me <= 0) { log('回復の技は もう つかえない！（1回の バトルで 5回まで）'); return; }
     if (m.kind === 'guard' || m.all) return act(u, mid, null);
     B.move = mid; render();
     log(m.kind === 'heal' ? '回復するなかまを えらんでね' : 'こうげきする相手を えらんでね');
@@ -113,8 +115,9 @@
     const m = DATA.MOVES[mid];
     const side = user.side, other = side === 'me' ? 'foe' : 'me';
     B.st[side] -= m.st; user.acted = true; user.guard = false;
+    if (m.kind === 'heal') B.heals[side] = Math.max(0, B.heals[side] - 1);
     if (side === 'me' && m.st >= 6 && window.Meta) Meta.bump('bigmove');
-    log(`${user.sp.name} の ${m.name}！`);
+    log(`${user.sp.name} の ${m.name}！${m.kind === 'heal' ? `（回復 のこり${B.heals[side]}回）` : ''}`);
     render();
     const uc = document.querySelector(`#${side}Row .unit[data-idx="${posOf(user)}"]`); if (uc) uc.classList.add('lunge');
     await Game.sleep(350);
@@ -237,7 +240,7 @@
     const foes = B[them].filter(alive);
     if (!foes.length) return null;
     const allies = B[mine].filter(alive);
-    const opts = u.moves.map(mid => DATA.MOVES[mid]).map((m, k) => ({ m, mid: u.moves[k] })).filter(o => o.m.st <= B.st[mine]);
+    const opts = u.moves.map(mid => DATA.MOVES[mid]).map((m, k) => ({ m, mid: u.moves[k] })).filter(o => o.m.st <= B.st[mine] && (o.m.kind !== 'heal' || B.heals[mine] > 0));
     const hurt = allies.filter(a => a.hp < a.max * 0.5).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
     const heal = opts.find(o => o.m.kind === 'heal');
     if (hurt && heal && Math.random() < 0.7) return { mid: heal.mid, target: hurt };
