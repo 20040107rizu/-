@@ -89,14 +89,14 @@
       const open = i === 0 || Game.S.cleared[DATA.AREAS[i - 1].id];
       const b = Game.el('button', 'area' + (open ? '' : ' locked'), `<b>${a.name}</b><small>${open ? (Game.S.cleared[a.id] ? '✔ クリア' : 'ボス: ' + a.boss.name) : '🔒 前のエリアのボスをたおそう'}</small>`);
       b.style.background = `linear-gradient(135deg, ${a.color}, ${a.ground})`;
-      const ic = Art.img('bg/' + a.id); if (ic) b.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${ic.src})`;
+      Art.when('bg/' + a.id, ic => b.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${ic.src})`);
       b.onclick = () => { if (!open) { Game.toast('まだ行けない！'); return; } if (!Game.S.team.length) { Game.toast('なかまがいないよ'); return; } Sfx.play('tap'); Explore.start(a.id); if (!Game.S.meta.flags.tutExplore) Tut.explore(); };
       box.append(b);
     });
     // ホネドロ団のアジト（塔）
     const tw = Game.el('button', 'area tower' + (Ext.towerOpen() ? '' : ' locked'), `<b>🏯 ホネドロ団のアジト</b><small>${Ext.towerOpen() ? `1階ずつ 強くなる塔。さいこう ${Ext.X().tower.best}階` : '🔒 ささやきの森の ボスを たおそう'}</small>`);
     tw.style.background = 'linear-gradient(135deg, #4a2a5a, #1a1020)';
-    const twb = Art.img('bg/tower'); if (twb) tw.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${twb.src})`;
+    Art.when('bg/tower', twb => tw.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${twb.src})`);
     tw.onclick = () => { if (!Ext.towerOpen()) { Game.toast('まだ行けない！'); return; } Sfx.play('tap'); Ext.tower(); };
     box.append(tw);
     Game.show('areas');

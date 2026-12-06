@@ -172,8 +172,8 @@
 
   // ---------- ガチャ画面 ----------
   function open() {
-    Art.need(GACHA_ART);
-    const sc = $('gacha'), bg = Art.img('gacha/bg'); if (bg) sc.style.backgroundImage = `url(${bg.src})`;
+    if (GACHA_ART.some(k => !Art.img(k))) Art.need(GACHA_ART).then(() => { if ($('gacha').classList.contains('on')) render(); });
+    const sc = $('gacha'); Art.when('gacha/bg', bg => sc.style.backgroundImage = `url(${bg.src})`);
     render(); Game.show('gacha');
   }
   function render() {
@@ -199,7 +199,7 @@
     if ((S().gems || 0) < cost) { Sfx.play('bad'); Game.toast('ダイヤが たりない！ 「ダイヤの 集め方」を 見てね'); return; }
     const res = pull(n); if (!res) return;
     updateHead(); render();
-    await play(res);
+    await Art.need(GACHA_ART); await play(res);
     render(); updateHead();
     if (window.Meta) Meta.check();
   }

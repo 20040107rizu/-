@@ -186,7 +186,7 @@
   async function profile(goTab) {
     if (goTab) tab = goTab;
     check(); Game.show('profile');
-    const bg = Art.img('bg/profile'); if (bg) $('profile').style.backgroundImage = `url(${bg.src})`;
+    Art.when('bg/profile', bg => $('profile').style.backgroundImage = `url(${bg.src})`);
     await drawCard($('myCard'), cardData());
     renderTab();
   }
@@ -292,7 +292,7 @@
   let board = 'revived', rows = null;
   async function ranking() {
     Game.show('ranking');
-    const bg = Art.img('bg/ranking'); if (bg) $('ranking').style.backgroundImage = `url(${bg.src})`;
+    Art.when('bg/ranking', bg => $('ranking').style.backgroundImage = `url(${bg.src})`);
     const box = $('rankList');
     if (!RANK_URL().startsWith('https://')) { box.innerHTML = '<p class="hint">ランキングは じゅんび中です。もうすぐ 友だちと競争できるよ！</p>'; renderBoards(); return; }
     flag('rank');

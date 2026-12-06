@@ -210,7 +210,7 @@
   const floorReward = f => ({ gold: 40 + f * 15, ufrag: f % 5 === 0 ? 2 : 0, gems: f % 5 === 0 ? 20 : 0, charm: f % 25 === 0 ? 1 : 0 });
   function tower() {
     const x = X(), f = x.tower.best + 1, T = floorTeam(f), rw = floorReward(f);
-    const bg = Art.img('bg/tower'); if (bg) $('tower').style.backgroundImage = `url(${bg.src})`;
+    Art.when('bg/tower', bg => $('tower').style.backgroundImage = `url(${bg.src})`);
     const box = $('towerBody'); box.innerHTML = '';
     box.append(Game.el('div', 'tFloor', `<small>いま ちょうせんする階</small><b>${f}<span>階</span></b><small>さいこう記録 ${x.tower.best}階</small>`));
     const guard = Art.img(T.keeper ? 'chara/tower_keeper' : 'chara/tower_guard') || Art.img('chara/rival');

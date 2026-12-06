@@ -159,7 +159,8 @@
 
   function loop(now) {
     if (!st) return;
-    if (!document.getElementById('explore').classList.contains('on')) { if (st) requestAnimationFrame(loop); return; }
+    // ほかの 画面の あいだは 毎フレーム 描かない（かるく する）。もどったら また 動く
+    if (!document.getElementById('explore').classList.contains('on')) { setTimeout(() => requestAnimationFrame(loop), 250); return; }
     const dtm = now - st.last;
     if (st.path.length && dtm > 150 && !st.busy) {
       st.last = now;

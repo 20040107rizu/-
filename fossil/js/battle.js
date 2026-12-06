@@ -17,8 +17,8 @@
     const foe = opts.enemy.team.map(([id, lv, star, shiny]) => makeUnit(id, lv, 'foe', Math.min(4, 1 + Math.floor(lv / 5)), [opts.friend ? 85 : 55 + Math.min(40, lv * 3)], star || 0, shiny));
     // まん中(0)・左(1)・右(2)
     B = { me: mine, foe, st: { me: 3, foe: 3 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
-    const bg = Art.img('bg/' + opts.area);
-    document.getElementById('battle').style.backgroundImage = bg ? `url(${bg.src})` : '';
+    document.getElementById('battle').style.backgroundImage = '';
+    Art.when('bg/' + opts.area, bg => document.getElementById('battle').style.backgroundImage = `url(${bg.src})`);
     document.getElementById('battle').dataset.area = opts.area;
     document.getElementById('foeName').textContent = opts.enemy.name;
     B.sel = mine.find(alive) || null;

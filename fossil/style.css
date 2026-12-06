@@ -480,8 +480,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .gemBox { background: #000a; padding: 4px 10px; border-radius: 20px; color: #9ff3ff; white-space: nowrap; }
 .goldBox { cursor: pointer; }
 .menu #goMission, .menu #goTower, .menu #goProfile, .menu #goRank, .menu #goGacha, .menu #goBag { grid-column: span 2; }
-.menu .gachaBtn { background: linear-gradient(135deg, #7a2cff, #ff3ca8 55%, #ffb32c); color: #fff; font-weight: 900; text-shadow: 0 1px 2px #000; box-shadow: 0 0 14px #ff5adf88; animation: gpulse 1.6s infinite alternate; }
-@keyframes gpulse { to { box-shadow: 0 0 26px #ffd23fcc; } }
+.menu .gachaBtn { background: linear-gradient(135deg, #7a2cff, #ff3ca8 55%, #ffb32c); color: #fff; font-weight: 900; text-shadow: 0 1px 2px #000; box-shadow: 0 0 18px #ff7adfaa; }
 #gacha { background: radial-gradient(ellipse at 50% 30%, #3a1466, #0b0618 70%); background-size: cover; color: #fff; }
 #gachaBody { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .gLogo { width: min(80vw, 420px); }
