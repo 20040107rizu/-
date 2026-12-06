@@ -577,7 +577,7 @@
       const box = document.getElementById('revive');
       const src = Art.myURL(id);
       const ban = Art.img('ui/revive_banner');
-      box.innerHTML = `<div class="rvFlash"></div><div class="rvBanner">${ban ? `<img src="${ban.src}" alt="ふっかつ！">` : 'ふっかつ！'}</div><img class="rvBody" src="${src}" alt=""><div class="rvName">${DATA.species(id).name}</div>`;
+      box.innerHTML = `<div class="rvFlash"></div><div class="rvBanner">${ban ? `<img src="${ban.src}" alt="ふっかつ！">` : 'ふっかつ！'}</div><img class="rvBody" src="${src}" alt=""><div class="rvName">${Game.stars(DATA.species(id).grade || DATA.species(id).rare)}<br>${DATA.species(id).name}</div>`;
       // 黒い画面で ためずに、すぐ ピカッと光って 色つきで登場＋「ふっかつ！」
       box.className = 'on s3 s4';
       Sfx.play('win');
@@ -590,9 +590,9 @@
     box.innerHTML = '';
     const sp = DATA.species(s.spId), m = s.result.m;
     const c = Art.fossilCanvas(s.spId, s.part, 200); c.className = 'resFossil' + (s.result.fail ? ' broken' : '');
-    box.append(c, Game.el('div', 'resName', `${sp.name}の${DATA.PARTS[s.part].name}`),
+    box.append(c, Game.el('div', 'resName', `${Game.stars(sp.grade || sp.rare)} <small class="resGrade">${['', 'ふつう', 'ちょっとレア', 'レア', '伝説', '神話級'][sp.grade || sp.rare]}</small><br>${sp.name}の${DATA.PARTS[s.part].name}`),
       Game.el('div', 'resScore', `${s.result.label} ${m.score}pt`),
-      Game.el('div', 'resSub', `出てきた: ${Math.round(m.exposed * 100)}%　化石の状態: ${Math.round(m.health * 100)}%`), Game.el('div', 'resSub', `成功ライン: ${s.pass}点（${'★'.repeat(s.rare)}）`));
+      Game.el('div', 'resSub', `出てきた: ${Math.round(m.exposed * 100)}%　化石の状態: ${Math.round(m.health * 100)}%`), Game.el('div', 'resSub', `成功ライン: ${s.pass}点`));
     for (const t of s.msgs) box.append(Game.el('p', 'resMsg', t));
     const ok = Game.el('button', 'big', 'OK'); box.append(ok);
     box.classList.add('on');

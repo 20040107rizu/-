@@ -531,3 +531,5 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .menu button:not(.big) { font-size: .74em; padding-left: 2px; padding-right: 2px; letter-spacing: -.03em; overflow: hidden; }
 .menu button:not(.big) .ic img { width: 1.1em; height: 1.1em; }
 .menu #goProfile { font-size: .66em; }
+.resName .gstar { font-size: .9em; } .resName .resGrade { font-size: .6em; opacity: .9; }
+.rvName .gstar { font-size: 1.3em; filter: drop-shadow(0 0 2px #000) drop-shadow(0 2px 0 #7a4a08); }

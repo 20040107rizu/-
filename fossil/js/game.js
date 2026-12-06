@@ -35,9 +35,9 @@
     if (old == null) {
       d.parts[part] = score;
       if (part === 'head') {
-        msgs.push(`${sp.name} が ふっかつした！`);
+        msgs.push(`★${sp.grade || sp.rare} ${sp.name} が ふっかつした！`);
         if (S.team.length < 3 && !S.team.includes(id)) { S.team.push(id); msgs.push('なかまのチームに 入った。'); }
-      } else if (d.parts.head == null) msgs.push(`${sp.name} の${DATA.PARTS[part].name}の化石を 手に入れた。頭の化石を見つけると ふっかつする！`);
+      } else if (d.parts.head == null) msgs.push(`★${sp.grade || sp.rare} ${sp.name} の${DATA.PARTS[part].name}の化石を 手に入れた。頭の化石を見つけると ふっかつする！`);
       else {
         const before = movesOf(id, ownedParts(id).length - 1), after = movesOf(id, ownedParts(id).length);
         msgs.push(`${sp.name} の${DATA.PARTS[part].name}がそろった！ 少し強くなった。` + (after.length > before.length ? `新しい技「${DATA.MOVES[after[after.length - 1]].name}」を おぼえた！` : ''));
