@@ -110,7 +110,7 @@
       { sel: '#cleanCanvas', text: 'まずは ハンマー！ 岩を 何回かタップして、外がわから わっていくッピ。', wait: () => st().hits.hammer >= 4 },
       { sel: '#xrayBtn', text: 'X線を おすと、岩の中の化石が すけて見えるッピ。おしてみて！', wait: () => st().xray > 0 || st().xrayCool > 0 },
       { sel: '.cleanTools .tool[data-tool=drill]', text: '化石の近くは ドリルで ていねいに。ドリルを えらぶッピ！', wait: () => st().tool === 'drill' },
-      { sel: '#cleanCanvas', text: '指で おさえたまま 動かすと けずれるッピ。右上のルーペに 手元が大きく見えるッピ。', wait: () => Clean._measure().exposed >= 0.2 },
+      { sel: '#cleanCanvas', text: '指で おさえたまま 動かすと けずれるッピ。下に出るルーペに 手元が大きく見えるッピ。', wait: () => Clean._measure().exposed >= 0.2 },
       { text: 'いい感じッピ！ あとは 時間内に 化石を ぜんぶ出すッピ。点数が「成功ライン」より低いと 化石がこわれちゃうから 気をつけて！' },
     ]);
     Tut.hold = false;
