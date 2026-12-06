@@ -140,7 +140,8 @@ module.exports = (add, STYLE, STRETCH) => {
   };
   for (const [id, v] of Object.entries(EVC)) add(`chara/${id}.png`, `${PERSON} ${v} ${COOL} ${KEEP}`);
   // 作り直す 衣装（もう絵が あっても、まだの絵の ページに 出す）
-  module.exports.REDO = new Set([...Object.keys(AV), ...Object.keys(GEMS), ...Object.keys(EVC)].map(id => `chara/${id}.png`));
+  // 例: new Set([...Object.keys(AV), ...Object.keys(GEMS), ...Object.keys(EVC)].map(id => `chara/${id}.png`))（46枚の作り直しは 2026-12 に入れた）
+  module.exports.REDO = new Set();
   const EVBG = {
     ev_valentine: 'A sweet chocolate shop: shelves of heart-shaped chocolates, pink ribbons, floating hearts and soft warm light.',
     ev_spring: 'A road lined with cherry trees in full bloom, pink petals falling, blue spring sky.',
