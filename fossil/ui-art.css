@@ -87,3 +87,10 @@ html[class*="a-icon-el_"] .el { background: none; padding: 0; }
 .a-ui-btn_tool .tabs button { border: 12px solid transparent; border-image: var(--a-ui-btn_tool) 56 fill / 12px stretch; white-space: nowrap; background: none; box-shadow: none; padding: 2px 0; font-size: .85em; }
 .a-ui-btn_tool_on .tabs button.on { border-image: var(--a-ui-btn_tool_on) 56 fill / 12px stretch; }
 .a-ui-btn_sub .titleRow, .a-ui-btn_sub .look, .a-ui-btn_sub .rankRow { border: 3px solid #2a1c10; border-image: none; padding: 6px 8px; }
+
+/* バトルの 下の ボタン：ふちを 細くして 文字を まん中に（4つ ならぶので） */
+html #battle .bBtns button { border-width: 12px; border-image-width: 12px; padding: 0 1px; display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; overflow: visible; }
+html #battle .bBtns button .ic, html #battle .bBtns button img { flex: none; }
+html.a-ui-btn_sub #battle #autoBtn.on { background: none; filter: hue-rotate(75deg) saturate(1.3) brightness(1.1) drop-shadow(0 0 6px #3fd07a); }
+html #battle .bBtns button { font-size: .78em; letter-spacing: -.04em; }
+html #battle .bBtns button .ic { width: 1.1em; height: 1.1em; font-size: 1em; margin: 0; }
