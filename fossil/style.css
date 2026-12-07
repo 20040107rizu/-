@@ -616,6 +616,8 @@ html:not(.a-ui-btn_sub) #autoBtn.on.x2 { background: linear-gradient(#ffb02a, #e
 #raidHud b { color: #ffe066; }
 /* オンライン：入口・対戦・交換 */
 .onlineItem b { font-size: 1.1em; }
+.onlineItem.hasIc { grid-template-columns: 84px 1fr auto; min-height: 96px; }
+.onlineItem.hasIc .shopIc { width: 84px; height: 84px; }
 .vsBox { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
 .vsBox > i { font-style: normal; font-weight: 900; font-size: 1.4em; color: #ff5a3a; text-shadow: 0 2px 0 #000; }
 .vsSide { flex: 1; background: #2a1c10; border: 2px solid #5a3a1a; border-radius: 12px; padding: 6px; }
