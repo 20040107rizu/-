@@ -81,6 +81,9 @@
   }
   function pvpEnd() { const was = !!B; B = null; document.getElementById('battle').classList.remove('fast'); return was; }
 
+  // オートの さくせん（恐竜ごと。カードの 右上を タップで 切りかえ）
+  const TACS = [['auto', '🤖', 'おまかせ'], ['atk', '⚔️', 'ガンガン こうげき'], ['safe', '💚', 'いのち だいじに'], ['tech', '🌀', 'わざで しかける']];
+  const tacOf = u => { const d = u.side === 'me' && Game.S.dex[u.id]; return (d && d.tac) || 'auto'; };
   function card(u, idx) {
     const c = Game.el('div', `unit p${idx} ${u.side}${u.giant ? ' giant' : ''}${alive(u) ? '' : ' ko'}${B.sel === u ? ' sel' : ''}${u.acted && u.side === 'me' ? ' acted' : ''}`);
     const im = Game.el('img'); im.src = u.shiny ? Art.shinyURL(u.id) : Art.creatureURL(u.id); im.draggable = false;
@@ -90,6 +93,16 @@
       Game.el('div', 'hpbar', `<i style="width:${hpPct}%" class="${hpPct < 30 ? 'low' : ''}"></i>`),
       Game.el('div', 'hptext', `${Math.max(0, u.hp)}/${u.max}${u.guard ? ' 🛡' : ''}${u.burn ? ' 🔥' : ''}${u.stun ? ' 💫' : ''}`));
     c.dataset.side = u.side; c.dataset.idx = idx;
+    if (u.side === 'me' && Game.S.dex[u.id] && alive(u)) {
+      const t = TACS.find(x => x[0] === tacOf(u)) || TACS[0];
+      const tb = Game.el('button', 'tacBtn' + (t[0] === 'auto' ? '' : ' set'), `${t[1]}<small>${t[2]}</small>`);
+      tb.onclick = e => {
+        e.stopPropagation();
+        const n = TACS[(TACS.indexOf(t) + 1) % TACS.length]; Game.S.dex[u.id].tac = n[0]; Game.save();
+        Sfx.play('tap'); Game.toast(`${u.sp.name}の さくせん：${n[1]} ${n[2]}`); render();
+      };
+      c.append(tb);
+    }
     c.onclick = () => tapUnit(u);
     return c;
   }
@@ -340,13 +353,22 @@
     if (!foes.length) return null;
     const allies = B[mine].filter(alive);
     const opts = u.moves.map(mid => DATA.MOVES[mid]).map((m, k) => ({ m, mid: u.moves[k] })).filter(o => o.m.st <= B.st[mine] && (o.m.kind !== 'heal' || B.heals[mine] > 0));
-    const hurt = allies.filter(a => a.hp < a.max * 0.5).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
+    const tac = mine === 'me' ? tacOf(u) : 'auto';
+    const hurt = allies.filter(a => a.hp < a.max * (tac === 'safe' ? 0.7 : 0.5)).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
     const heal = opts.find(o => o.m.kind === 'heal');
-    if (hurt && heal && Math.random() < 0.7) return { mid: heal.mid, target: hurt };
+    if (tac !== 'atk' && hurt && heal && (tac === 'safe' || Math.random() < 0.7)) return { mid: heal.mid, target: hurt };
+    const guard = opts.find(o => o.m.kind === 'guard');
+    if (tac === 'safe' && guard && !u.guard && u.hp < u.max * 0.5) return { mid: guard.mid, target: null };
     const target = mine === 'me'
       ? foes.slice().sort((a, b) => mult(u.el, b.el) - mult(u.el, a.el) || a.hp - b.hp)[0] // オート：相性が よくて HPの 少ない 相手
       : alive(B.me[0]) && Math.random() < 0.65 ? B.me[0] : foes[Math.floor(Math.random() * foes.length)];
     const atk = opts.filter(o => o.m.kind === 'atk').map(o => ({ ...o, v: o.m.pow * (o.m.all ? 1.6 : 1) * mult(o.m.el || u.el, target.el) * (0.8 + Math.random() * 0.4) })).sort((a, b) => b.v - a.v);
+    if (tac === 'atk') return atk[0] ? { mid: atk[0].mid, target } : null; // ガンガン：いちばん 強い こうげきだけ
+    if (tac === 'tech') { // わざ：やけど・まひを まだ かかっていない 相手に
+      const t2 = foes.find(f => !f.burn && !f.stun) || target;
+      const sp = opts.find(o => (o.m.kind === 'stun' && !t2.stun && !t2.giant) || (o.m.kind === 'burn' && !t2.burn));
+      if (sp) return { mid: sp.mid, target: t2 };
+    }
     const other = opts.filter(o => o.m.kind === 'burn' || o.m.kind === 'stun' || o.m.kind === 'guard');
     if (other.length && Math.random() < 0.2) { const o = other[0]; return { mid: o.mid, target: o.m.kind === 'guard' ? null : target }; }
     // ST を少しためる（大技のため）

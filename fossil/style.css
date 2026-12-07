@@ -659,3 +659,7 @@ html:not(.a-ui-btn_sub) #autoBtn.on.x2 { background: linear-gradient(#ffb02a, #e
 .cgrid.small .ccard img { width: 100%; height: 56px; object-fit: contain; }
 .cgrid.small .cname { font-size: .68em; }
 .cgrid.small .ccard.notMine { box-shadow: 0 0 0 2px #ffe06688; }
+/* オートの さくせん（じぶんの 恐竜の 右上。タップで 切りかえ） */
+.unit .tacBtn { position: absolute; top: 3px; right: 3px; z-index: 3; width: 28px; height: 28px; min-width: 0; margin: 0; padding: 0; border-radius: 50%; font-size: 15px; line-height: 1; background: rgba(30, 20, 10, .8); border: 2px solid #c8a060; color: #fff; box-shadow: none; display: flex; align-items: center; justify-content: center; }
+.unit .tacBtn small { display: none; }
+.unit .tacBtn.set { background: rgba(50, 110, 50, .95); border-color: #ffe066; }
