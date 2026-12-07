@@ -303,7 +303,7 @@
       const d = cardData();
       if (!rankOK(d)) return; // ちゃんと遊んでいる人だけ（発掘に2回以上 行って、2体以上 ふっかつ）
       // 友だちバトル用に チーム（id・Lv・限界突破・色ちがい）も送る
-      const team = JSON.stringify([...Game.S.team.slice(0, 3).map(id => { const x = Game.S.dex[id]; return [id, x.lv, x.star || 0, x.shiny && x.useShiny !== false ? 1 : 0]; }), ownedPack()]);
+      const team = teamStr();
       const body = JSON.stringify({ playerId: d.id, name: d.name, title: d.title || '', avatar: d.avatar, cardBg: d.cardBg, frame: d.frame, partner: d.partner || '', partnerShiny: d.partnerShiny ? 1 : 0, revived: d.revived, great: d.great, wins: d.wins, titles: d.titles, best: d.best, digs: digsOf(P().st), tower: d.tower, shiny: d.shiny, team, version: VERSION });
       // text/plain で送ると、ブラウザの事前確認（CORS）が要らない
       fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {});
@@ -327,7 +327,7 @@
     try { const r = await fetch(RANK_URL()); const j = await r.json(); rows = (j.rows || []).filter(x => x && x.playerId); }
     catch (e) { box.innerHTML = '<p class="hint">ランキングを よみこめなかった。電波のいい所で もう一度ひらいてね</p>'; return; }
     // 自分の行は いまの記録でうわがき（送ったばかりで まだ反映されていなくても正しく出す）
-    const me = cardData(); rows = rows.filter(x => x.playerId !== me.id); if (P().name) rows.push({ playerId: me.id, ...me, digs: digsOf(P().st), title: me.title || '' });
+    const me = cardData(); rows = rows.filter(x => x.playerId !== me.id); if (P().name) rows.push({ playerId: me.id, ...me, digs: digsOf(P().st), title: me.title || '', team: teamStr() });
     renderRank();
   }
   function renderBoards() {
@@ -358,6 +358,7 @@
   const spIds = () => DATA.SPECIES.map(s => s.id).sort();
   const listSig = ids => { let h = 0; for (const c of ids.join(',')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36).slice(-4); };
   const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  function teamStr() { return JSON.stringify([...Game.S.team.slice(0, 3).filter(id => Game.S.dex[id]).map(id => { const x = Game.S.dex[id]; return [id, x.lv, x.star || 0, x.shiny && x.useShiny !== false ? 1 : 0]; }), ownedPack()]); }
   function ownedPack() {
     const ids = spIds(); let out = '';
     for (let i = 0; i < ids.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) if (ids[i + j] && Game.isRevived(ids[i + j])) v |= 1 << j; out += B64[v]; }
