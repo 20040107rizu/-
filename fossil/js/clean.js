@@ -241,6 +241,7 @@
 
   function drill(x, y, dt) {
     const R = drillR();
+    const soft = [1, 1, 0.8, 0.65, 0.5, 0.4][Math.min(5, Game.S.up.drill || 1)]; // Lv が 上がるほど 化石が 傷つきにくい
     for (const c of st.cells) {
       const d = Math.hypot(c.x - x, c.y - y); if (d > R) continue;
       const w = d < HR * 1.1 ? 1 : 0.5;
@@ -250,7 +251,7 @@
           c.acc -= 1; c.depth--; st.dirty = true;
           for (let i = 0; i < 6; i++) st.dust.push({ x: c.x, y: c.y, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.7) * 100, life: 0.6 + Math.random() * 0.6, max: 1.2 });
         }
-      } else if (c.cov > 0) damage(c, dt * w * 0.35);
+      } else if (c.cov > 0 && d < HR * 1.1) damage(c, dt * 0.35 * soft); // 化石を 傷つけるのは ドリルの 先っぽだけ（太くしても まわりは 傷つけない）
     }
     for (let i = 0; i < 3; i++) st.dust.push({ x: x + (Math.random() - 0.5) * 6, y: y + (Math.random() - 0.5) * 6, vx: (Math.random() - 0.5) * 140, vy: (Math.random() - 0.8) * 110, life: 0.5 + Math.random() * 0.7, max: 1.2 });
     st.hits.drill += dt;

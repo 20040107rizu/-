@@ -6,7 +6,7 @@
   // 道具。lv() は いまの Lv（1〜5）。price[n] は Lv n に 上げる ねだん
   const TOOLS = [
     { id: 'drill', name: 'ドリル', ic: '🪛', lv: () => S().up.drill || 1, set: n => S().up.drill = n,
-      price: [0, 0, 300, 1500, 4000, 9000], text: n => `ドリルが 太くなる（Lv${n}）` },
+      price: [0, 0, 300, 1500, 4000, 9000], text: n => `ドリルが 太くなって、化石も 傷つきにくくなる（Lv${n}）` },
     { id: 'hammer', name: 'ハンマー', ic: '🔨', lv: () => S().up.hammer || 1, set: n => S().up.hammer = n,
       price: [0, 0, 300, 1500, 4000, 9000], text: n => `化石が 傷つきにくくなる（Lv${n}）` },
     { id: 'time', name: 'クリーニング時間', ic: '⏱', lv: () => (S().up.time || 0) + 1, set: n => S().up.time = n - 1,
