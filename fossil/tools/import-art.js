@@ -33,6 +33,9 @@ const META_RULE = key =>
   /^scene\//.test(key) ? [1080, 'keep'] :
   /^icon\/gstar_\d$/.test(key) ? [96, 'center'] :
   /^book\//.test(key) ? [192, 'center'] :
+  key === 'ui/vs' ? [512, 'center'] :
+  key === 'fx/raid_aura' ? [768, 'center'] :
+  key === 'bg/online' ? [1080, 'keep'] :
   /^icon\/tool_/.test(key) ? [192, 'center'] :
   key === 'gacha/bg' ? [1080, 'keep'] :
   /^gacha\/(logo|rays)$/.test(key) ? [768, 'center'] :

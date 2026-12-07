@@ -230,6 +230,7 @@ for (const s of DATA.SPECIES) add(`creature_shiny/${s.id}.png`, `${STYLE.creatur
 const META = require('../js/titles.js');
 const MP = require('./meta-prompts.js'); MP(add, STYLE, STRETCH);
 require('./shop-prompts.js')(add, STYLE);
+require('./online-prompts.js')(add, STYLE);
 const REDO = MP.REDO || new Set();
 const GSTARF = f => /^icon\/gstar_\d\.png$/.test(f);
 const GACHA = f => f.startsWith('gacha/') || ['icon/diamond.png', 'icon/menu_gacha.png', 'icon/menu_bag.png'].includes(f);
@@ -267,9 +268,11 @@ const isGsp = f => { const m = f.match(/^(creature|fossil|creature_shiny)\/([a-z
 for (const o of order) { const t = o[1]; o[1] = f => !isGsp(f) && t(f); }
 order.push(['16. 強さの★（★1〜★5。1つの★を ゲームが 数だけ ならべる。5枚とも 同じ形で）', f => GSTARF(f)]);
 for (const o of order.slice(0, -1)) { const t = o[1]; o[1] = f => !GSTARF(f) && t(f); }
-const SHOPF = f => /^(book\/|icon\/tool_)/.test(f);
+const ONLF = f => ['icon/menu_online.png', 'icon/online_raid.png', 'icon/online_vs.png', 'icon/online_trade.png', 'bg/online.png', 'ui/vs.png', 'fx/raid_aura.png'].includes(f);
+const SHOPF = f => /^(book\/|icon\/tool_)/.test(f) || ONLF(f);
 for (const o of order) { const t = o[1]; o[1] = f => !SHOPF(f) && t(f); }
 order.push(['15. ガチャ限定の恐竜 30体（まず creature の絵 → 化石 → 色ちがいは 元の絵を いっしょに 見せて）', f => isGsp(f)]);
+order.push(['18. オンライン（入口の アイコン・へやの 背景・VS・巨大ボスの オーラ）', f => ONLF(f)]);
 order.push(['17. ショップ（道具の アイコン 4枚・技伝授本。本は 1つの 技に 1冊。まず 1冊 作って 形を きめてから、のこりは その本を 見せて 表紙だけ かえてもらう）', f => SHOPF(f)]);
 if (MISSING) { const i12 = order.findIndex(o => o[0].startsWith('12.')), i13 = order.findIndex(o => o[0].startsWith('13.')); if (i12 >= 0 && i13 > i12) order.splice(i12, 0, order.splice(i13, 1)[0]); }
 const used = new Set();

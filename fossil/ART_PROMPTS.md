@@ -1,6 +1,6 @@
 # 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 920 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 927 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -4321,6 +4321,43 @@ Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-c
 ### `creature_shiny/g_pharaosaur.png`
 ```
 Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. This is the rare "shiny" color version of the creature in the attached image creature/g_pharaosaur.png (attach it). Keep EXACTLY the same creature, pose, shape, size and design; change only the colors to a shimmering rainbow-iridescent pearl palette. Add 3 or 4 tiny sparkles near the body.
+```
+
+## 18. オンライン（入口の アイコン・へやの 背景・VS・巨大ボスの オーラ）
+
+### `icon/menu_online.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. Menu button icon for online play: a small glowing blue globe with a friendly dinosaur head peeking from each side and tiny signal waves, like friends connecting from far away.
+```
+
+### `icon/online_raid.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. Co-op raid icon: three small brave dinosaurs standing side by side, seen from behind, facing a HUGE dark silhouette of a giant dinosaur with glowing red eyes; a little sparkle of courage above the small ones.
+```
+
+### `icon/online_vs.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. One-on-one battle icon: two dinosaur heads facing each other nose to nose (one red-orange, one blue), with a bright yellow lightning spark between them.
+```
+
+### `icon/online_trade.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. Trade icon: two hands from opposite sides each holding a glowing cracked fossil rock (one blue light, one gold light), with two curved arrows circling between them (exchange).
+```
+
+### `bg/online.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: an evening plaza in front of the island museum where explorers meet: a tall brass radio tower with glowing antenna lights, colorful paper lanterns, a big round stone meeting table with a map, stars appearing in a purple-blue sky. Calm and readable so menus and text can sit on top; keep the middle area simple.
+```
+
+### `ui/vs.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, playful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The letters "VS" only (Latin letters, no Japanese): huge, heavy and slanted, metallic gold-and-red with a thick dark outline, crackling lightning and small sparks around them. Square 1024x1024.
+```
+
+### `fx/raid_aura.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A menacing boss aura that sits BEHIND a giant creature: a wide ring of dark red and purple energy flames swirling outward, with small rocks and embers floating, empty and transparent in the center (the creature is drawn there). Fully transparent background, only the aura.
 ```
 
 ## 17. ショップ（道具の アイコン 4枚・技伝授本。本は 1つの 技に 1冊。まず 1冊 作って 形を きめてから、のこりは その本を 見せて 表紙だけ かえてもらう）

@@ -6,6 +6,7 @@
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PREFIX = 'kaseki-hakkutai-';
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  window.ONLINE_ART = ['icon/menu_online', 'icon/online_raid', 'icon/online_vs', 'icon/online_trade', 'bg/online', 'ui/vs', 'fx/raid_aura'];
   let C = null; // いまの へや { kind, host, code, peer, conn, other, ... }
 
   function lib() {
@@ -13,8 +14,9 @@
     return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'lib/peerjs.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('lib')); document.head.append(sc); });
   }
   const peerOpts = () => Object.assign({ debug: 0 }, (window.CONFIG && CONFIG.PEER) || {});
-  function panel() { const box = $('extBox'); box.innerHTML = ''; box.classList.add('on'); box.scrollTop = 0; return box; }
-  const close = () => $('extBox').classList.remove('on');
+  // オンラインの 画面は 背景の 絵（bg/online）を しく
+  function panel() { const box = $('extBox'); box.innerHTML = ''; box.classList.add('on', 'onlinePanel'); box.scrollTop = 0; const bg = Art.img('bg/online'); box.style.backgroundImage = bg ? `linear-gradient(#0008, #000a), url(${bg.src})` : ''; return box; }
+  const close = () => { const box = $('extBox'); box.classList.remove('on', 'onlinePanel'); box.style.backgroundImage = ''; };
   const back = (box, label, fn) => { const b = Game.el('button', 'small topClose', label); b.onclick = () => { Sfx.play('tap'); fn(); }; box.append(b); };
   const myName = () => (Meta.ensure().name || 'たいいん').slice(0, 8);
   const send = m => { try { C && C.conn && C.conn.open && C.conn.send(m); } catch (e) {} };
@@ -27,11 +29,11 @@
     box.append(Game.el('h3', '', '🌐 オンライン'));
     box.append(Game.el('p', 'raidNote', '友だちと 同じ <b>4けたの 番号</b>で つながって あそぼう！<br><small>1人が「へやを つくる」→ 出てきた 番号を 友だちに 教えてね</small>'));
     const items = [
-      ['🤝 みんなで 協力バトル', '巨大な 恐竜に 4人まで みんなで いどむ', () => window.Raid && Raid.open()],
-      ['⚔ 対戦', '友だちの チームと 1対1で しょうぶ', () => room('vs')],
-      ['🔁 交換', 'もちものの 化石の石を 友だちと こうかん', () => room('trade')],
+      ['🤝', 'みんなで 協力バトル', '巨大な 恐竜に 4人まで みんなで いどむ', 'online_raid', () => window.Raid && Raid.open()],
+      ['⚔', '対戦', '友だちの チームと 1対1で しょうぶ', 'online_vs', () => room('vs')],
+      ['🔁', '交換', 'もちものの 化石の石を 友だちと こうかん', 'online_trade', () => room('trade')],
     ];
-    for (const [t, d, fn] of items) { const b = Game.el('button', 'shopItem onlineItem', `<b>${t}</b><small>${d}</small><span>▶</span>`); b.onclick = fn; box.append(b); }
+    for (const [e, t, d, ic, fn] of items) { const im = Art.img('icon/' + ic); const b = Game.el('button', 'shopItem onlineItem' + (im ? ' hasIc' : ''), `${im ? `<img class="shopIc" src="${im.src}" alt="">` : ''}<b>${im ? '' : e + ' '}${t}</b><small>${d}</small><span>▶</span>`); b.onclick = fn; box.append(b); }
   }
 
   // ---------- 2人の へや（対戦・交換）----------
@@ -110,7 +112,8 @@
     const box = panel(); back(box, '← ぬける', () => { const k = C.kind; leave(); room(k); });
     box.append(Game.el('h3', '', `⚔ 対戦 <b class="raidCode">${C.code}</b>`));
     const side = (name, team) => `<div class="vsSide"><b>${esc(name)}</b><div>${team.map(t => `<img src="${t[3] ? Art.shinyURL(t[0]) : Art.creatureURL(t[0])}" alt=""><small>Lv${t[1]}</small>`).join('')}</div></div>`;
-    box.append(Game.el('div', 'vsBox', side(myName(), myTeam()) + '<i>VS</i>' + side(C.other.name, C.other.team)));
+    const vs = Art.img('ui/vs');
+    box.append(Game.el('div', 'vsBox', side(myName(), myTeam()) + (vs ? `<img class="vsImg" src="${vs.src}" alt="VS">` : '<i>VS</i>') + side(C.other.name, C.other.team)));
     if (C.host) { const go = Game.el('button', 'big', '⚔ しょうぶ！'); go.onclick = () => vsStart(); box.append(go); }
     else box.append(Game.el('p', 'raidNote', 'ホストが 始めるのを まってね'));
   }
@@ -178,7 +181,8 @@
     box.append(Game.el('h3', '', `🔁 ${esc(C.other.name)} と 交換`));
     const row = Game.el('div', 'tradeRow');
     const slot = (title, it, ok) => `<div class="tradeSlot${ok ? ' ok' : ''}"><small>${title}</small>${it ? itemHTML(it) : '<i>まだ えらんでいない</i>'}${ok ? '<em>OK!</em>' : ''}</div>`;
-    row.innerHTML = slot('きみが 出す', C.mine, C.myOk) + '<span>⇄</span>' + slot(`${esc(C.other.name)} が 出す`, C.theirs, C.theirOk);
+    const ti = Art.img('icon/online_trade');
+    row.innerHTML = slot('きみが 出す', C.mine, C.myOk) + (ti ? `<img class="tradeIc" src="${ti.src}" alt="">` : '<span>⇄</span>') + slot(`${esc(C.other.name)} が 出す`, C.theirs, C.theirOk);
     box.append(row);
     const ok = Game.el('button', 'big' + (C.myOk ? ' on' : ''), C.myOk ? '✅ OK（もう一度 おすと やめる）' : '👍 これで OK');
     ok.disabled = !C.mine || !C.theirs;
