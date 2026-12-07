@@ -362,5 +362,5 @@
     $('compBtn').onclick = () => { Sfx.play('tap'); comp(); };
   }
 
-  window.Ext = { missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
+  window.Ext = { eventRewards: rewardsOf, missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
 })();

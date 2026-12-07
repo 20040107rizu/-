@@ -205,6 +205,7 @@
         box.append(row);
       }
     } else {
+      box.append(Game.el('p', 'hint', 'タップで 着がえる・<b>長押しで 手に入れ方</b>'));
       const sect = (name, list, cur, set, img) => {
         box.append(Game.el('h3', '', name));
         const grid = Game.el('div', 'lookGrid');
@@ -214,6 +215,7 @@
           const src = img(it);
           b.innerHTML = `${src ? `<img src="${src}" alt="">` : `<i class="sw" style="background:${it.swatch}"></i>`}<small>${ok ? it.name : it.own ? '🎉 イベント' : '🔒 ' + (META.title(it.need) || {}).name}</small>`;
           b.onclick = () => { if (!ok) { Game.toast(it.own ? 'イベントの ごほうびで 手に入る' : `称号「${(META.title(it.need) || {}).name}」で 使えるようになる`); return; } set(it.id); m.flags.dressup = m.flags.dressup || Date.now(); Game.save(); Sfx.play('tap'); check(); sync(); profile(); };
+          if (window.Col && !it.mate) Col.longPress(b, () => lookInfo(it, ok, src));
           grid.append(b);
         }
         box.append(grid);
@@ -222,7 +224,7 @@
       gemSect(box, m);
       sect('カードの背景', META.CARD_BGS.map(b => ({ ...b, swatch: `linear-gradient(${b.color[0]},${b.color[1]})` })), m.cardBg, v => m.cardBg = v, it => (Art.img('card/bg_' + it.id) || {}).src);
       sect('カードの枠', META.FRAMES.map(f => ({ ...f, swatch: f.color })), m.frame, v => m.frame = v, it => (Art.img('card/frame_' + it.id) || {}).src);
-      const mates = DATA.SPECIES.filter(s => Game.isRevived(s.id)).map(s => ({ id: s.id, name: s.name, need: null }));
+      const mates = DATA.SPECIES.filter(s => Game.isRevived(s.id)).map(s => ({ id: s.id, name: s.name, need: null, mate: true }));
       if (mates.length) sect('いっしょに写る なかま', mates, m.partner || Game.S.team[0], v => m.partner = v, it => Art.creatureURL(it.id));
     }
   }
@@ -244,9 +246,32 @@
         Game.S.gold -= it.price; m.owned[it.id] = Date.now(); m.avatar = it.id; Game.save(); Sfx.play('found');
         Game.toast(`${it.name} を 手に入れた！`); check(); sync(); profile();
       };
+      if (window.Col) Col.longPress(b, () => lookInfo(it, ok, Art.img(it.key).src));
       grid.append(b);
     }
     box.append(grid);
+  }
+  // 着せかえを 長押し：どうやって 手に入れたか（持っていないものは 手に入れ方）
+  const day = t => { const d = new Date(t); return isFinite(d) ? `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日` : ''; };
+  function lookHow(it, ok) {
+    const m = P();
+    if (it.price) return ok ? [`キラキラ衣装を ${it.price}G で 買った`, m.owned[it.id]] : [`${it.price}G で 買える`];
+    if (it.own) {
+      const ev = DATA.EVENT_THEMES.find(e => e.theme === it.event) || {};
+      const r = ev.theme && window.Ext && Ext.eventRewards ? Ext.eventRewards(ev).find(x => x.look === it.own) : null;
+      const how = `イベント「${ev.name || 'イベント'}」で${r ? ` ${r.pts}ポイント あつめて` : ''} もらった`;
+      return ok ? [how, m.owned[it.own]] : [how.replace('もらった', 'もらえる')];
+    }
+    if (!it.need) return ok ? ['はじめから 持っている'] : [''];
+    const t = META.title(it.need) || {};
+    const how = `称号「${t.name || it.need}」${t.desc ? `（${t.desc}）` : ''}`;
+    return ok ? [how + 'を とって 手に入れた', m.titles[it.need] || m.flags[it.need]] : [how + 'を とると 手に入る'];
+  }
+  function lookInfo(it, ok, src) {
+    const [how, when] = lookHow(it, ok);
+    const o = Game.el('div', 'lookInfo', `<div class="lookInfoBox">${src ? `<img src="${src}" alt="">` : it.swatch ? `<i class="sw" style="background:${it.swatch}"></i>` : ''}<b>${esc(it.name)}</b><p>${ok ? '✅ ' : '🔒 '}${esc(how)}</p>${ok && when ? `<small>${day(when)} に 手に入れた</small>` : ''}<button class="small">とじる</button></div>`);
+    o.onclick = e => { if (e.target === o || e.target.tagName === 'BUTTON') o.remove(); };
+    document.body.append(o); Sfx.play('tap');
   }
   function rename() {
     const v = prompt('名前（8文字まで）', P().name || '');

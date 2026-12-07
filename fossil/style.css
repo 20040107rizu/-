@@ -642,3 +642,11 @@ html:not(.a-ui-btn_sub) #autoBtn.on.x2 { background: linear-gradient(#ffb02a, #e
 #battle .unit.giant { position: relative; overflow: visible; }
 #battle .unit.giant img.raidAura { position: absolute; inset: -12%; width: 124% !important; height: 124%; object-fit: contain; z-index: 0; pointer-events: none; opacity: .9; flex: none; }
 #battle .unit.giant > :not(.raidAura) { position: relative; z-index: 1; }
+/* 着せかえを 長押し：手に入れ方 */
+.lookInfo { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.lookInfoBox { background: #3a2412; border: 3px solid #e8b04a; border-radius: 16px; padding: 16px; max-width: 320px; width: 100%; text-align: center; color: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.lookInfoBox img { width: 160px; height: 160px; object-fit: contain; display: block; margin: 0 auto 6px; }
+.lookInfoBox .sw { display: block; width: 120px; height: 80px; margin: 0 auto 8px; border-radius: 10px; }
+.lookInfoBox b { font-size: 1.2em; color: #ffe066; }
+.lookInfoBox p { margin: 10px 0 6px; line-height: 1.5; }
+.lookInfoBox small { display: block; opacity: .8; margin-bottom: 10px; }
