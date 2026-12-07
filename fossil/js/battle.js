@@ -206,7 +206,8 @@
       if (Math.random() < 0.7 && !target.giant) { target.stun = true; render(); await hitFx(target, 'まひ', ''); } else { log('しかし 効かなかった！'); await wait(500); }
     }
     if (!B) return; // 協力バトルが 外から おわった
-    for (const s of ['me', 'foe']) for (const u of B[s]) if (u.hp <= 0 && !u.koShown) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(500); }
+    for (const s of ['me', 'foe']) for (const u of (B ? B[s] : [])) if (B && u.hp <= 0 && !u.koShown) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(500); }
+    if (!B) return;
     autoFront('me'); autoFront('foe');
     render();
   }
@@ -280,6 +281,7 @@
       await doMove(u, plan.mid, plan.target);
       if (await checkEnd()) return;
     }
+    if (!B) return;
     await tickStatus('foe');
     if (!B) return;
     if (await checkEnd()) return;
@@ -320,6 +322,7 @@
   }
 
   async function tickStatus(side) {
+    if (!B) return;
     for (const u of B[side]) if (alive(u) && u.burn > 0) {
       u.burn--; const d = u.giant ? Math.max(1, Math.round(u.atk * 1.2)) : Math.max(1, Math.round(u.max * 0.08)); u.hp = Math.max(0, u.hp - d);
       if (u.giant && B.opts.raid) B.opts.raid.hit(d, 'やけど');
