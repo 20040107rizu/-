@@ -63,6 +63,7 @@
   // ---------- 演出 ----------
   // 1: 石が 落ちてくる → 2: ふるえて 光る（★が高いと 色が 変わる「昇格」） → タップで わる → 3: 光の柱・はじける → 4: 中身
   function play(res) {
+    Art.ready(res.map(r => Art.creatureURL(r.sp)), 60000); // 中身の 絵を 先に 読んでおく
     return new Promise(done => {
       const top = Math.max(...res.map(r => r.grade));
       const box = $('gachaFx'); box.innerHTML = ''; box.className = 'on g' + top;
@@ -91,7 +92,7 @@
       }
       box.onclick = e => { if (e.target === skip) return; if (phase === 'wait') tapCrack(); else if (phase === 'crack' && performance.now() - tPh > 600) finish(); };
       skip.onclick = () => finish();
-      function finish() { if (ended) return; ended = true; box.className = ''; box.innerHTML = ''; reveal(res).then(done); }
+      function finish() { if (ended) return; ended = true; box.className = ''; box.innerHTML = ''; Art.ready(res.map(r => Art.creatureURL(r.sp)), 3000).then(() => reveal(res)).then(done); }
       function frame(now) {
         if (ended) return;
         const t = (now - t0) / 1000, sh = shake * U * 2.2;

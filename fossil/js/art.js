@@ -215,5 +215,11 @@
 
   // 絵が まだなら 読んでから fn(img) をよぶ（あとから 読む 背景用）
   function when(k, fn) { const im = img(k); if (im) return fn(im); if (!have || have.has(k)) need([k]).then(() => { const i2 = img(k); if (i2) fn(i2); }); }
-  window.Art = { load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, fossilCanvas, charaURL, allKeys, rng, hash };
+  const readyP = {}, readyIm = {};
+  function ready(urls, ms = 4000) {
+    const list = [].concat(urls).filter(Boolean).map(u => readyP[u] || (readyP[u] = new Promise(r => { const im = readyIm[u] = new Image(); im.onload = () => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(r); im.onerror = () => { delete readyP[u]; r(); }; im.src = u; })));
+    return Promise.race([Promise.all(list), new Promise(r => setTimeout(r, ms))]);
+  }
+  const readyEl = u => { const im = readyIm[u]; return im && im.complete && im.naturalWidth ? im : null; };
+  window.Art = { ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, fossilCanvas, charaURL, allKeys, rng, hash };
 })();

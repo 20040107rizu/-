@@ -106,6 +106,7 @@
     return Art.need([`fossil/${spId}`, ...rk]).then(() => start0(spId, part, area, onDone));
   }
   function start0(spId, part, area, onDone) {
+    if (part === 'head') Art.ready(Art.myURL(spId)); // ふっかつの 絵を 先に 読んでおく
     const up = Game.S.up;
     const r = Art.rng(Art.hash(spId + part + Date.now()));
     const pal = PALETTE[area] || PALETTE.forest;
@@ -605,12 +606,14 @@
 
   // ふっかつの演出：ピカッ → 色つきで登場＋「ふっかつ！」
   function revive(id) {
-    return new Promise(res => {
+    return new Promise(async res => {
       const box = document.getElementById('revive');
       const src = Art.myURL(id);
+      await Art.ready(src); // 絵が 読みこめてから 出す
       const ban = Art.img('ui/revive_banner');
       box.innerHTML = `<div class="rvFlash"></div><div class="rvBanner">${ban ? `<img src="${ban.src}" alt="ふっかつ！">` : 'ふっかつ！'}</div><img class="rvBody" src="${src}" alt=""><div class="rvName">${Game.stars(DATA.species(id).grade || DATA.species(id).rare)}<br>${DATA.species(id).name}</div>`;
       // 黒い画面で ためずに、すぐ ピカッと光って 色つきで登場＋「ふっかつ！」
+      const el = Art.readyEl(src); if (el) { el.className = 'rvBody'; el.alt = ''; box.querySelector('.rvBody').replaceWith(el); } // 読みこみずみの 絵を そのまま使う
       box.className = 'on s3 s4';
       Sfx.play('win');
       setTimeout(() => { box.onclick = () => { box.className = ''; box.innerHTML = ''; box.onclick = null; res(); }; }, 900);
