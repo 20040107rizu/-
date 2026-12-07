@@ -651,3 +651,11 @@ html:not(.a-ui-btn_sub) #autoBtn.on.x2 { background: linear-gradient(#ffb02a, #e
 .lookInfoBox p { margin: 10px 0 6px; line-height: 1.5; }
 .lookInfoBox small { display: block; opacity: .8; margin-bottom: 10px; }
 .tradeSlot .tSp.big, .tradeItem .tSp.big { width: 72px; height: 72px; margin-top: 0; }
+/* 友だちの もっている恐竜 */
+#detBox .dexHead { margin: 10px 0 4px; font-weight: 900; }
+#detBox .dexHead small { opacity: .8; margin-left: 4px; }
+.cgrid.small { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cgrid.small .ccard { padding: 4px 2px; }
+.cgrid.small .ccard img { width: 100%; height: 56px; object-fit: contain; }
+.cgrid.small .cname { font-size: .68em; }
+.cgrid.small .ccard.notMine { box-shadow: 0 0 0 2px #ffe06688; }

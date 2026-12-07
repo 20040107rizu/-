@@ -303,7 +303,7 @@
       const d = cardData();
       if (!rankOK(d)) return; // ちゃんと遊んでいる人だけ（発掘に2回以上 行って、2体以上 ふっかつ）
       // 友だちバトル用に チーム（id・Lv・限界突破・色ちがい）も送る
-      const team = JSON.stringify(Game.S.team.slice(0, 3).map(id => { const x = Game.S.dex[id]; return [id, x.lv, x.star || 0, x.shiny && x.useShiny !== false ? 1 : 0]; }));
+      const team = JSON.stringify([...Game.S.team.slice(0, 3).map(id => { const x = Game.S.dex[id]; return [id, x.lv, x.star || 0, x.shiny && x.useShiny !== false ? 1 : 0]; }), ownedPack()]);
       const body = JSON.stringify({ playerId: d.id, name: d.name, title: d.title || '', avatar: d.avatar, cardBg: d.cardBg, frame: d.frame, partner: d.partner || '', partnerShiny: d.partnerShiny ? 1 : 0, revived: d.revived, great: d.great, wins: d.wins, titles: d.titles, best: d.best, digs: digsOf(P().st), tower: d.tower, shiny: d.shiny, team, version: VERSION });
       // text/plain で送ると、ブラウザの事前確認（CORS）が要らない
       fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }).catch(() => {});
@@ -354,6 +354,23 @@
       box.append(row);
     });
   }
+  // もっている恐竜を 短い文字に（恐竜の id の 順で 1体 1ビット）。['#o', 文字, 恐竜リストの しるし]
+  const spIds = () => DATA.SPECIES.map(s => s.id).sort();
+  const listSig = ids => { let h = 0; for (const c of ids.join(',')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36).slice(-4); };
+  const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  function ownedPack() {
+    const ids = spIds(); let out = '';
+    for (let i = 0; i < ids.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) if (ids[i + j] && Game.isRevived(ids[i + j])) v |= 1 << j; out += B64[v]; }
+    return ['#o', out, listSig(ids)];
+  }
+  function ownedUnpack(team) {
+    const o = Array.isArray(team) && team.find(x => Array.isArray(x) && x[0] === '#o');
+    if (!o) return null;
+    const ids = spIds(); if (o[2] !== listSig(ids)) return 'old';
+    const s = String(o[1] || ''), got = [];
+    for (let i = 0; i < ids.length; i++) { const v = B64.indexOf(s[(i / 6) | 0]); if (v >= 0 && (v >> (i % 6)) & 1) got.push(ids[i]); }
+    return got;
+  }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   async function showCard(r) {
     Sfx.play('tap');
@@ -362,6 +379,11 @@
     const n = k => Number(r[k]) || 0;
     // 友だちのチームと バトル（自分いがい）
     let team = null; try { team = JSON.parse(r.team || 'null'); } catch (e) {}
+    if (window.Col) {
+      const ob = Game.el('button', 'big', `🦖 ${esc(String(r.name || '').slice(0, 8))} の 恐竜を 見る`);
+      ob.onclick = e => { e.stopPropagation(); box.classList.remove('on'); Col.friendTeam(r); };
+      box.insertBefore(ob, box.lastChild);
+    }
     if (Array.isArray(team) && team.length && r.playerId !== P().id && window.Ext) {
       const fb = Game.el('button', 'big', `⚔ ${esc(String(r.name || '').slice(0, 8))} の チームと たたかう`);
       fb.onclick = e => { e.stopPropagation(); box.classList.remove('on'); Ext.friendBattle(r, team); };
@@ -422,5 +444,5 @@
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
   }
 
-  window.Meta = { init, ensure, bump, flag, onClean, onBattle, check, sync, profile, ranking, settings, transferIn, plateEl, drawCard, cardData, exportCode, importCode };
+  window.Meta = { ownedUnpack, ownedPack, init, ensure, bump, flag, onClean, onBattle, check, sync, profile, ranking, settings, transferIn, plateEl, drawCard, cardData, exportCode, importCode };
 })();

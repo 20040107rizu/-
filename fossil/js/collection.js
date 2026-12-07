@@ -175,6 +175,8 @@
   function friendTeam(r) {
     let team = [];
     try { team = typeof r.team === 'string' ? JSON.parse(r.team || '[]') : (r.team || []); } catch (e) {}
+    if (!Array.isArray(team)) team = [];
+    const team0 = team;
     team = team.filter(x => Array.isArray(x) && sp(x[0]));
     const box = $('detBox'); box.innerHTML = '';
     const top = Game.el('button', 'small topClose', '← もどる'); top.onclick = () => box.classList.remove('on'); box.append(top);
@@ -191,6 +193,24 @@
       g.append(c);
     }
     box.append(g, Game.el('p', 'hint', 'タップ・長押しで くわしく見る'));
+    const own = window.Meta && Meta.ownedUnpack(team0);
+    if (Array.isArray(own)) {
+      const set = new Set(own), all = DATA.SPECIES.filter(s => !s.hidden);
+      box.append(Game.el('h3', '', `もっている 恐竜 ${own.length}/${all.length}体`));
+      for (let gr = 5; gr >= 1; gr--) {
+        const list = all.filter(s => (s.grade || s.rare) === gr && set.has(s.id)); if (!list.length) continue;
+        box.append(Game.el('div', 'dexHead', `${Game.stars(gr)} <small>${list.length}体</small>`));
+        const og = Game.el('div', 'cgrid small');
+        for (const s of list) {
+          const c = Game.el('div', 'ccard g' + gr + (Game.isRevived(s.id) ? '' : ' notMine'));
+          const im = Game.el('img'); im.src = Art.creatureURL(s.id); c.append(im, Game.el('div', 'cname', s.name));
+          c.onclick = () => { Sfx.play('tap'); Game.toast(Game.isRevived(s.id) ? `${s.name}（きみも もっている）` : `${s.name}（きみは まだ もっていない）`); };
+          og.append(c);
+        }
+        box.append(og);
+      }
+    } else if (own === 'old') box.append(Game.el('p', 'hint', 'もっている恐竜は、あいてが ゲームを ひらきなおすと 見られるよ'));
+    else box.append(Game.el('p', 'hint', 'もっている恐竜は、あいてが 次に ゲームを ひらくと 見られるよ'));
     const close = Game.el('button', '', 'とじる'); close.onclick = () => box.classList.remove('on'); box.append(close);
     box.classList.add('on');
   }
