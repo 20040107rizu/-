@@ -650,3 +650,4 @@ html:not(.a-ui-btn_sub) #autoBtn.on.x2 { background: linear-gradient(#ffb02a, #e
 .lookInfoBox b { font-size: 1.2em; color: #ffe066; }
 .lookInfoBox p { margin: 10px 0 6px; line-height: 1.5; }
 .lookInfoBox small { display: block; opacity: .8; margin-bottom: 10px; }
+.tradeSlot .tSp.big, .tradeItem .tSp.big { width: 72px; height: 72px; margin-top: 0; }

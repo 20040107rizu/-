@@ -31,7 +31,7 @@
     const items = [
       ['🤝', 'みんなで 協力バトル', '巨大な 恐竜に 4人まで みんなで いどむ', 'online_raid', () => window.Raid && Raid.open()],
       ['⚔', '対戦', '友だちの チームと 1対1で しょうぶ', 'online_vs', () => room('vs')],
-      ['🔁', '交換', 'もちものの 化石の石を 友だちと こうかん', 'online_trade', () => room('trade')],
+      ['🔁', '交換', 'なかまの 恐竜を 友だちと こうかん', 'online_trade', () => room('trade')],
     ];
     for (const [e, t, d, ic, fn] of items) { const im = Art.img('icon/' + ic); const b = Game.el('button', 'shopItem onlineItem' + (im ? ' hasIc' : ''), `${im ? `<img class="shopIc" src="${im.src}" alt="">` : ''}<b>${im ? '' : e + ' '}${t}</b><small>${d}</small><span>▶</span>`); b.onclick = fn; box.append(b); }
   }
@@ -43,7 +43,7 @@
     if (kind === 'vs' && !S().team.length) { Game.toast('なかまが いないよ'); return; }
     const box = panel(); back(box, '← もどる', hub);
     box.append(Game.el('h3', '', KIND[kind]));
-    box.append(Game.el('p', 'raidNote', kind === 'vs' ? '友だちと 1対1の バトル！ おたがい 3体の チームで たたかう。<br><small>勝つと 300G＋💎20（1日 5回まで）</small>' : 'もちものの 化石の石を 1こずつ 出しあって こうかんする。<br><small>2人とも「OK」を おすと こうかん</small>'));
+    box.append(Game.el('p', 'raidNote', kind === 'vs' ? '友だちと 1対1の バトル！ おたがい 3体の チームで たたかう。<br><small>勝つと 300G＋💎20（1日 5回まで）</small>' : 'なかまの 恐竜を 1体ずつ 出しあって こうかんする。<br><small>2人とも「OK」を おすと こうかん。わたした恐竜は いなくなる（頭いがいの 骨は のこる）。もう いる恐竜を もらうと 凸+1</small>'));
     const mk = Game.el('button', 'big', '🏠 へやを つくる'); mk.onclick = () => create(kind); box.append(mk);
     const row = Game.el('div', 'raidJoin');
     const inp = Object.assign(Game.el('input'), { type: 'tel', inputMode: 'numeric', maxLength: 4, placeholder: '0000', id: 'onCode' });
@@ -170,13 +170,23 @@
     Main.museum();
   }
 
-  // ---------- 交換 ----------
-  const stoneSrc = g => (Art.img('gacha/stone_' + g) || {}).src || '';
-  const itemHTML = it => { const sp = DATA.species(it.sp); return `<img class="tStone" src="${stoneSrc(it.grade)}" alt=""><img class="tSp" src="${Art.creatureURL(it.sp)}" alt=""><b>${sp ? esc(sp.name) : '?'}</b><small>${Game.stars(it.grade)} ${DATA.PARTS[it.part] ? DATA.PARTS[it.part].name : ''}の化石</small>`; };
-  const cleanItem = it => it && DATA.species(it.sp) && DATA.PARTS[it.part] && it.grade >= 1 && it.grade <= 5 ? { sp: it.sp, part: it.part, grade: it.grade | 0, shiny: it.shiny ? 1 : 0 } : null;
+  // ---------- 交換（恐竜を 1体ずつ 出しあう） ----------
+  // わたした恐竜は 頭の化石ごと 相手へ（のこりの 骨は 手もとに のこる）。もらった恐竜を もう持っていたら 凸+1
+  const dinoImg = it => it.shiny ? Art.shinyURL(it.sp) : Art.creatureURL(it.sp);
+  const itemHTML = it => { const sp = DATA.species(it.sp); return `<img class="tSp big" src="${dinoImg(it)}" alt=""><b>${sp ? esc(sp.name) : '?'}</b><small>${Game.stars(sp ? sp.grade || sp.rare : 1)} Lv${it.lv}${it.star ? ' 凸' + it.star : ''}</small>`; };
+  const clampN = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v) || 0)));
+  const cleanItem = it => {
+    if (!it || !DATA.species(it.sp)) return null;
+    const parts = {}; for (const p of DATA.PART_ORDER) if (it.parts && it.parts[p] != null) parts[p] = clampN(it.parts[p], 0, 100);
+    if (parts.head == null) return null;
+    const book = it.book && window.Shop && Shop.BOOKS.some(b => b[0] === it.book) ? it.book : null;
+    return { sp: it.sp, lv: clampN(it.lv, 1, 50), star: clampN(it.star, 0, 5), shiny: it.shiny ? 1 : 0, parts, book };
+  };
+  const myDino = id => { const d = S().dex[id]; return d ? { sp: id, lv: d.lv, star: d.star || 0, shiny: d.shiny ? 1 : 0, parts: d.parts, book: d.book || null } : null; };
+  const myRevived = () => Object.keys(S().dex).filter(Game.isRevived);
   function trade() {
     if (!C) return;
-    C.mine = C.mine && S().items.find(i => i.uid === C.mine.uid) ? C.mine : null;
+    if (C.mine && !Game.isRevived(C.mine.sp)) C.mine = null;
     const box = panel(); back(box, '← ぬける', () => { const k = C.kind; leave(); room(k); });
     box.append(Game.el('h3', '', `🔁 ${esc(C.other.name)} と 交換`));
     const row = Game.el('div', 'tradeRow');
@@ -184,19 +194,24 @@
     const ti = Art.img('icon/online_trade');
     row.innerHTML = slot('きみが 出す', C.mine, C.myOk) + (ti ? `<img class="tradeIc" src="${ti.src}" alt="">` : '<span>⇄</span>') + slot(`${esc(C.other.name)} が 出す`, C.theirs, C.theirOk);
     box.append(row);
+    if (C.theirs && S().dex[C.theirs.sp] && Game.isRevived(C.theirs.sp)) box.append(Game.el('p', 'raidNote', `<small>${esc(DATA.species(C.theirs.sp).name)}は もう いるので、もらうと 凸+1 に なる</small>`));
     const ok = Game.el('button', 'big' + (C.myOk ? ' on' : ''), C.myOk ? '✅ OK（もう一度 おすと やめる）' : '👍 これで OK');
     ok.disabled = !C.mine || !C.theirs;
-    ok.onclick = () => { Sfx.play('tap'); C.myOk = !C.myOk; send({ t: 'ok', v: C.myOk }); trade(); maybeSwap(); };
+    ok.onclick = () => {
+      Sfx.play('tap');
+      if (!C.myOk && !confirm(`${DATA.species(C.mine.sp).name}（Lv${C.mine.lv}）を わたして、${DATA.species(C.theirs.sp).name} を もらう？\nわたした恐竜は いなくなるよ（頭いがいの 骨は のこる）`)) return;
+      C.myOk = !C.myOk; send({ t: 'ok', v: C.myOk }); trade(); maybeSwap();
+    };
     box.append(ok);
-    box.append(Game.el('p', 'raidNote', '<small>出す 石を えらんでね（えらびなおすと OK は とりけし）</small>'));
-    const items = S().items.slice().sort((a, b) => b.grade - a.grade);
-    if (!items.length) box.append(Game.el('p', 'raidNote', 'もちものに 石が ない…（ガチャや ショップの 日替わりで 手に入る）'));
+    box.append(Game.el('p', 'raidNote', '<small>出す 恐竜を えらんでね（えらびなおすと OK は とりけし）</small>'));
+    const ids = myRevived();
+    if (ids.length < 2) { box.append(Game.el('p', 'raidNote', 'なかまが 2体いじょう いると 交換できるよ')); return; }
     const list = Game.el('div', 'tradeList');
-    for (const it of items) {
-      const b = Game.el('button', 'tradeItem' + (C.mine && C.mine.uid === it.uid ? ' picked' : ''), itemHTML(it));
+    ids.map(myDino).sort((a, b) => { const A = DATA.species(a.sp), B = DATA.species(b.sp); return (B.grade || B.rare) - (A.grade || A.rare) || b.lv - a.lv; }).forEach(it => {
+      const b = Game.el('button', 'tradeItem' + (C.mine && C.mine.sp === it.sp ? ' picked' : ''), itemHTML(it));
       b.onclick = () => { Sfx.play('tap'); C.mine = it; C.myOk = false; C.theirOk = false; send({ t: 'offer', item: cleanItem(it) }); trade(); };
       list.append(b);
-    }
+    });
     box.append(list);
   }
   function tradeData(m) {
@@ -207,21 +222,40 @@
   // ホストが 2人とも OK を 見て 交換を きめる
   function maybeSwap() {
     if (!C || !C.host || !C.myOk || !C.theirOk || !C.mine || !C.theirs) return;
-    const give = cleanItem(C.mine), get = C.theirs;
+    const give = cleanItem(myDino(C.mine.sp)), get = C.theirs;
     send({ t: 'swap', give });
     doSwap(get);
   }
   function doSwap(get) {
-    if (!C || !get || !C.mine) return;
-    const i = S().items.findIndex(x => x.uid === C.mine.uid); if (i < 0) return;
-    const gave = DATA.species(C.mine.sp);
-    S().items.splice(i, 1);
-    S().items.push(Object.assign({ uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: Date.now() }, get));
-    S().trades = (S().trades || 0) + 1;
+    if (!C || !get || !C.mine || !Game.isRevived(C.mine.sp)) return;
+    const S_ = S(), gid = C.mine.sp, gave = DATA.species(gid);
+    // わたす：頭の化石と 育てた ぶんが 相手へ。のこりの 骨は 手もとに
+    const g = S_.dex[gid];
+    delete g.parts.head; g.lv = 1; g.exp = 0; g.star = 0; delete g.shiny; delete g.useShiny; delete g.book;
+    S_.team = S_.team.filter(x => x !== gid);
+    if (!S_.team.length) S_.team = myRevived().slice(0, 1);
+    if (S_.meta && S_.meta.partner === gid) S_.meta.partner = null;
+    // もらう
+    const sp = DATA.species(get.sp), d = S_.dex[get.sp];
+    let msg;
+    if (d && Game.isRevived(get.sp)) {
+      if ((d.star || 0) < 5) d.star = (d.star || 0) + 1; else d.frag = (d.frag || 0) + 10;
+      d.lv = Math.max(d.lv, get.lv); if (get.shiny && !d.shiny) { d.shiny = Date.now(); d.useShiny = true; }
+      if (!d.book && get.book) d.book = get.book;
+      for (const p in get.parts) d.parts[p] = Math.max(d.parts[p] || 0, get.parts[p]);
+      msg = `${sp.name} が ${d.star >= 5 ? '凸MAX' : '凸' + d.star} に なった！`;
+    } else {
+      const nd = S_.dex[get.sp] = d || { parts: {}, lv: 1, exp: 0 };
+      for (const p in get.parts) nd.parts[p] = Math.max(nd.parts[p] || 0, get.parts[p]);
+      nd.lv = get.lv; nd.exp = 0; nd.star = get.star; if (get.shiny) { nd.shiny = Date.now(); nd.useShiny = true; } if (get.book) nd.book = get.book;
+      if (S_.team.length < 3) S_.team.push(get.sp);
+      msg = `${sp.name} が なかまに なった！`;
+    }
+    S_.trades = (S_.trades || 0) + 1;
     Game.save(); Sfx.play('win');
-    Game.toast(`${gave ? gave.name : ''} の 石と ${DATA.species(get.sp).name} の 石を こうかんした！`);
+    Game.toast(`${gave.name} を わたして ${sp.name} を もらった！ ${msg}`);
     C.mine = null; C.theirs = null; C.myOk = false; C.theirOk = false;
-    if (window.Gacha) Gacha.updateHead(); if (window.Meta) Meta.check();
+    if (window.Meta) { Meta.check(); Meta.sync(); }
     trade();
   }
 
