@@ -404,9 +404,9 @@
       Sfx.play('win');
       const gold = Math.round(B.foe.reduce((a, u) => a + u.lv * 15, 0) * (B.opts.boss ? 3 : 1) * (window.Ext ? Ext.goldMul() : 1));
       const exp = B.foe.reduce((a, u) => a + 10 + u.lv * 8, 0) * (B.opts.boss ? 2 : 1);
-      Game.S.gold += gold; Game.save();
+      const gm = B.opts.boss ? 20 : 3; Game.S.gold += gold; Game.S.gems = (Game.S.gems || 0) + gm; Game.save();
       if (window.Meta) Meta.onBattle({ win: true, boss: !!B.opts.boss, gold, ko: B.foe.length, lost: B.me.some(u => !alive(u)), alive: B.me.filter(alive).length, turns: B.turn });
-      const lines = [`しょうぶに 勝った！ ${gold}G 手に入れた。`, `なかまは それぞれ ${exp} けいけんちを もらった。`];
+      const lines = [`しょうぶに 勝った！ ${gold}G と 💎${gm} 手に入れた。`, `なかまは それぞれ ${exp} けいけんちを もらった。`];
       for (const u of B.me) { const nl = Game.giveExp(u.id, exp); if (nl) lines.push(`${u.sp.name} は Lv${nl} に 上がった！`); }
       B = null;
       await Game.talk(lines);

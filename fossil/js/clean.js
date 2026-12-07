@@ -588,7 +588,7 @@
       st.msgs = [`化石が こわれてしまった… 何も手に入らなかった。（この化石は ${st.pass}点いじょうで 成功）`];
     }
     const had = Game.S.dex[st.spId] && Game.S.dex[st.spId].parts[st.part] != null, spc = DATA.species(st.spId);
-    if (!fail) st.msgs = Game.addPart(st.spId, st.part, m.score);
+    if (!fail) { st.msgs = Game.addPart(st.spId, st.part, m.score); const gm = m.score >= 90 ? 10 : 5; Game.S.gems = (Game.S.gems || 0) + gm; st.msgs.push(`💎ダイヤ ${gm}こ もらった${gm > 5 ? '（大成功ボーナス）' : ''}`); }
     if (window.Meta) Meta.onClean({ score: m.score, fail, rare: st.rare, el: spc.el, area: st.area, newPart: !fail && !had, newRevive: !fail && !had && st.part === 'head', eventSp: spc.home === 'event', left: st.left, hammer: st.hits.hammer, drill: st.hits.drill, xray: st.xrayUsed || 0, health: m.health });
     Sfx.play(fail ? 'bad' : m.score >= 70 ? 'win' : 'found');
     say(fail ? 'こわれちゃったッピ… つぎは もっと ていねいに いくッピ…' : m.score >= 90 ? 'すごいッピ！ 大成功ッピ〜♪' : m.score >= 70 ? 'やったッピ！' : 'ギリギリ 成功ッピ！', true);

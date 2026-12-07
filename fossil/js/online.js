@@ -43,7 +43,7 @@
     if (kind === 'vs' && !S().team.length) { Game.toast('なかまが いないよ'); return; }
     const box = panel(); back(box, '← もどる', hub);
     box.append(Game.el('h3', '', KIND[kind]));
-    box.append(Game.el('p', 'raidNote', kind === 'vs' ? '友だちと 1対1の バトル！ おたがい 3体の チームで たたかう。<br><small>勝つと 300G＋💎5（1日 5回まで）</small>' : 'もちものの 化石の石を 1こずつ 出しあって こうかんする。<br><small>2人とも「OK」を おすと こうかん</small>'));
+    box.append(Game.el('p', 'raidNote', kind === 'vs' ? '友だちと 1対1の バトル！ おたがい 3体の チームで たたかう。<br><small>勝つと 300G＋💎20（1日 5回まで）</small>' : 'もちものの 化石の石を 1こずつ 出しあって こうかんする。<br><small>2人とも「OK」を おすと こうかん</small>'));
     const mk = Game.el('button', 'big', '🏠 へやを つくる'); mk.onclick = () => create(kind); box.append(mk);
     const row = Game.el('div', 'raidJoin');
     const inp = Object.assign(Game.el('input'), { type: 'tel', inputMode: 'numeric', maxLength: 4, placeholder: '0000', id: 'onCode' });
@@ -159,7 +159,7 @@
     if (why) lines.push(why);
     if (win) {
       Sfx.play('win'); x.wins++;
-      if (x.n < 5) { x.n++; S().gold += 300; S().gems = (S().gems || 0) + 5; lines.push(`${esc(C.other ? C.other.name : '')} に 勝った！ 300G と 💎5 を もらった`); }
+      if (x.n < 5) { x.n++; S().gold += 300; S().gems = (S().gems || 0) + 20; lines.push(`${esc(C.other ? C.other.name : '')} に 勝った！ 300G と 💎20 を もらった`); }
       else { S().gold += 100; lines.push('勝った！（きょうの ごほうびは おわり。100G）'); }
     } else { Sfx.play('bad'); S().gold += 100; lines.push('まけた… でも いい しょうぶ だった！ 100G'); }
     lines.push(`対戦 せいせき：${x.wins}勝 / ${x.games}戦`);

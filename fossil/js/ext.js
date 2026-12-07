@@ -112,7 +112,7 @@
   function badge() { const b = $('goMission'); if (b) b.classList.toggle('dot', claimable()); }
 
   // ログインボーナス（7日で ひとまわり）
-  const LOGIN = [{ gold: 100, gems: 20 }, { ufrag: 1, gems: 20 }, { gold: 200, gems: 30 }, { ufrag: 2, gems: 30 }, { gold: 300, gems: 50 }, { ufrag: 3, gems: 50 }, { gold: 1000, ufrag: 5, gems: 150 }];
+  const LOGIN = [{ gold: 100, gems: 50 }, { ufrag: 1, gems: 50 }, { gold: 200, gems: 80 }, { ufrag: 2, gems: 80 }, { gold: 300, gems: 100 }, { ufrag: 3, gems: 100 }, { gold: 1000, ufrag: 5, gems: 300 }];
   const loginReady = () => X().login.last !== dayKey();
   // 長いリストの 上にも 「もどる」を 出す（スクロールしても 上に のこる）
   function topClose(box) { const b = Game.el('button', 'small topClose', '← もどる'); b.onclick = () => { Sfx.play('tap'); box.classList.remove('on'); }; box.append(b); box.scrollTop = 0; }
@@ -156,16 +156,16 @@
     box.append(Game.el('p', 'hint', `毎日 0時に かわるよ。🧩万能かけら ${x.ufrag}こ（どのなかまの 限界突破にも 使える）`));
     for (const m of d.list) {
       const p = POOL[m.i], done = m.have >= p.n;
-      const row = Game.el('div', 'mRow' + (m.claimed ? ' claimed' : done ? ' done' : ''), `<div><b>${p.t}</b><small>${m.have}/${p.n}　ごほうび ${p.g}G・🧩1・💎5</small><i class="mbar"><i style="width:${m.have / p.n * 100}%"></i></i></div>`);
+      const row = Game.el('div', 'mRow' + (m.claimed ? ' claimed' : done ? ' done' : ''), `<div><b>${p.t}</b><small>${m.have}/${p.n}　ごほうび ${p.g}G・🧩1・💎15</small><i class="mbar"><i style="width:${m.have / p.n * 100}%"></i></i></div>`);
       const b = Game.el('button', done && !m.claimed ? 'big' : 'small', m.claimed ? '受けとった' : done ? '受けとる' : 'ちょうせん中');
       b.disabled = !done || m.claimed;
-      b.onclick = () => { m.claimed = true; give({ gold: p.g, ufrag: 1, gems: 5 }); bump('missions'); addPts(20); Sfx.play('found'); Game.toast(`${p.g}G・万能かけら1こ・ダイヤ5こ を もらった`); Meta.check(); missions(); badge(); };
+      b.onclick = () => { m.claimed = true; give({ gold: p.g, ufrag: 1, gems: 15 }); bump('missions'); addPts(20); Sfx.play('found'); Game.toast(`${p.g}G・万能かけら1こ・ダイヤ15こ を もらった`); Meta.check(); missions(); badge(); };
       row.append(b); box.append(row);
     }
     const all = d.list.every(m => m.claimed);
     const bb = Game.el('button', all && !d.bonus ? 'big' : 'small', d.bonus ? 'ぜんぶクリアの ごほうび 受けとった' : '3つ ぜんぶクリアで 300G・🧩2・💎30');
     bb.disabled = !all || d.bonus;
-    bb.onclick = () => { d.bonus = true; give({ gold: 300, ufrag: 2, gems: 30 }); bump('dailyAll'); Sfx.play('win'); Meta.check(); missions(); badge(); };
+    bb.onclick = () => { d.bonus = true; give({ gold: 300, ufrag: 2, gems: 50 }); bump('dailyAll'); Sfx.play('win'); Meta.check(); missions(); badge(); };
     box.append(bb);
     const ev = active();
     if (ev) { const e = Game.el('button', 'evBtn', `🎉 ${ev.name}（${evState(ev).pts}pt）`); e.onclick = () => { box.classList.remove('on'); eventPanel(); }; box.append(e); }

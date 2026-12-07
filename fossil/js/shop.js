@@ -50,7 +50,7 @@
       out.push({ id: 'frag', name: `${sp.name}の かけら ×3`, text: '限界突破に 使える', price: 600 + (sp.grade || sp.rare) * 400, buy: () => { const d = S().dex[id]; d.frag = (d.frag || 0) + 3; return `${sp.name}の かけらを 3こ 手に入れた！（いま ${d.frag}こ）`; } });
     }
     // ダイヤ
-    out.push({ id: 'gems', name: '💎 ダイヤ 30こ', text: 'ガチャに 使える', price: 4000, buy: () => { S().gems = (S().gems || 0) + 30; return 'ダイヤを 30こ 手に入れた！'; } });
+    out.push({ id: 'gems', name: '💎 ダイヤ 100こ', text: 'ガチャに 使える', price: 3000, buy: () => { S().gems = (S().gems || 0) + 100; return 'ダイヤを 100こ 手に入れた！'; } });
     return out;
   }
 

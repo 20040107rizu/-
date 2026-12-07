@@ -198,13 +198,13 @@
       if (x.n < 3) {
         x.n++;
         const st = Gacha.roll(3); S().items.push(st);
-        S().gems = (S().gems || 0) + 20 + (mvp ? 10 : 0); S().gold += 1000;
-        lines.push('巨大ボスを みんなで たおした！', `ごほうび：💎${20 + (mvp ? 10 : 0)}・1000G・★${st.grade}の 化石の石（もちものに 入れた）`);
+        S().gems = (S().gems || 0) + 50 + (mvp ? 20 : 0); S().gold += 1000;
+        lines.push('巨大ボスを みんなで たおした！', `ごほうび：💎${50 + (mvp ? 20 : 0)}・1000G・★${st.grade}の 化石の石（もちものに 入れた）`);
       } else { S().gold += 300; lines.push('巨大ボスを みんなで たおした！', 'きょうの ごほうびは もう もらったので 300G'); }
       for (const id of S().team.slice(0, 3)) { const nl = Game.giveExp(id, 200); if (nl) lines.push(`${DATA.species(id).name} は Lv${nl} に 上がった！`); }
     } else { Sfx.play('bad'); S().gold += 200; lines.push('時間ぎれ… ボスに にげられた。', 'さんかしょう 200G'); }
     lines.push('みんなの ダメージ：' + ms.map((y, i) => `${i === 0 && y.dmg > 0 ? '👑' : ''}${y.name} ${y.dmg}`).join('・'));
-    if (mvp) lines.push('いちばん ダメージを あたえた！ MVP ボーナス 💎+10');
+    if (mvp) lines.push('いちばん ダメージを あたえた！ MVP ボーナス 💎+20');
     Game.save(); if (window.Gacha) Gacha.updateHead();
     leave();
     await Game.talk(lines);
