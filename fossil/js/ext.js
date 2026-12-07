@@ -352,7 +352,32 @@
     }
     const tb = $('goTower'); if (tb) tb.classList.toggle('locked', !towerOpen());
     badge();
-    setTimeout(loginBonus, 400);
+    setTimeout(async () => { await gemFix(); loginBonus(); }, 400);
+  }
+  // ダイヤの量を ふやした（12/7）とき、それまでの 記録から もらえなかった ぶんを 1回だけ わたす
+  const OLD_LOGIN = [20, 20, 30, 30, 50, 50, 150];
+  function gemFixCalc() {
+    const st = Game.S.meta.st, x = X(), S = Game.S;
+    const ok = Math.max(0, (st.cleans || 0) - (st.fails || 0)), great = st.great || 0;
+    const wins = st.wins || 0, boss = Object.keys(S.cleared || {}).length;
+    let login = 0; for (let i = 0; i < (x.login.n || 0); i++) login += LOGIN[i % 7].gems - OLD_LOGIN[i % 7];
+    const rows = [
+      ['クリーニング成功', ok, ok * 5], ['大成功ボーナス', great, great * 5], ['バトル勝利', wins, wins * 3], ['ボスに 勝った', boss, boss * 17],
+      ['ログインボーナス', x.login.n || 0, login], ['毎日ミッション', st.missions || 0, (st.missions || 0) * 10], ['ミッション ぜんぶ', st.dailyAll || 0, (st.dailyAll || 0) * 20],
+      ['協力バトル', (S.raid && S.raid.wins) || 0, ((S.raid && S.raid.wins) || 0) * 30], ['友だち対戦', (S.pvp && S.pvp.wins) || 0, ((S.pvp && S.pvp.wins) || 0) * 15],
+    ].filter(r => r[2] > 0);
+    return { rows, total: rows.reduce((a, r) => a + r[2], 0) };
+  }
+  async function gemFix() {
+    const f = Game.S.meta.flags;
+    if (f.gemFix1 || !Game.S.intro || !f.tutorial || !$('museum').classList.contains('on')) return;
+    const { rows, total } = gemFixCalc();
+    f.gemFix1 = Date.now();
+    Game.S.gems = (Game.S.gems || 0) + total; Game.save();
+    const gm = $('gems'); if (gm) gm.textContent = Game.S.gems;
+    if (!total) return;
+    Sfx.play('win');
+    await Game.talk(['💎 ダイヤを もらえる量が ふえたよ！', `今までの 記録から 計算して、ふえた ぶんの 💎${total}こ を とどけたよ。`, ...rows.reduce((L, r, i) => { const t = `${r[0]} ${r[1]}回→💎${r[2]}`; if (i % 2) L[L.length - 1] += '・' + t; else L.push(t); return L; }, [])]);
   }
 
   async function init() {
@@ -362,5 +387,5 @@
     $('compBtn').onclick = () => { Sfx.play('tap'); comp(); };
   }
 
-  window.Ext = { eventRewards: rewardsOf, missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
+  window.Ext = { gemFixCalc, eventRewards: rewardsOf, missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
 })();
