@@ -13,7 +13,7 @@
 
   // ---------- イベント（events.json。なければ この中の一覧） ----------
   // 毎年の イベント（data.js の EVENT_THEMES）。events.json で 日にちを かえたり（同じ id）、とめたり（off: true）、たしたりできる
-  const rewardsOf = t => [{ pts: 100, gold: 500, gems: 50 }, { pts: 300, ufrag: 5, gems: 50 }, { pts: 600, title: t.title[0] }, { pts: 1000, look: t.look[0] }, { pts: 1500, look: 'bg_' + t.bg[0] }, { pts: 2500, charm: 1, gems: 100 }, { pts: 3000, look: t.look2[0] }, { pts: 4000, ufrag: 20, gems: 200 }];
+  const rewardsOf = t => [{ pts: 100, gold: 500, gems: 50 }, { pts: 300, ufrag: 5, gems: 50 }, { pts: 600, title: t.title[0] }, { pts: 1000, look: t.look[0] }, { pts: 1500, look: 'bg_' + t.bg[0] }, { pts: 2500, charm: 1, gems: 100 }, { pts: 3000, look: t.look2[0] }, { pts: 4000, ufrag: 20, gems: 200 }, { pts: 5000, gold: 3000, gems: 150 }, { pts: 6000, ufrag: 15, gems: 200 }, { pts: 7000, charm: 1, gems: 250 }, { pts: 8000, gold: 5000, ufrag: 20 }, { pts: 9000, ufrag: 25, gems: 300 }, { pts: 10000, gems: 3000 }];
   function fill(e) {
     const t = DATA.EVENT_THEMES.find(x => x.theme === e.theme);
     if (!t) return e;
@@ -301,7 +301,7 @@
     box.append(Game.el('p', 'evPts', `いまの ポイント <b>${s.pts}</b>pt <small>（クリーニング10・大成功+10・限定キャラ+30・バトル5・アジト10・ミッション20）</small>`));
     for (const r of ev.rewards) {
       const done = s.pts >= r.pts, got = !!s.got[r.pts];
-      const name = (r.gems ? '💎' + r.gems + ' ' : '') + (r.gold ? r.gold + 'G' : r.ufrag ? '🧩万能かけら ' + r.ufrag : r.charm ? 'キラキラのお守り' : r.title ? '称号「' + ((META.title(r.title) || {}).name || '') + '」' : r.look ? '限定 着せかえ「' + (([...META.AVATARS, ...META.CARD_BGS].find(a => a.own === r.look) || {}).name || '') + '」' : '');
+      const name = [r.gems && '💎' + r.gems, r.gold && r.gold + 'G', r.ufrag && '🧩万能かけら ' + r.ufrag, r.charm && 'キラキラのお守り', r.title && '称号「' + ((META.title(r.title) || {}).name || '') + '」', r.look && '限定 着せかえ「' + (([...META.AVATARS, ...META.CARD_BGS].find(a => a.own === r.look) || {}).name || '') + '」'].filter(Boolean).join('・');
       const row = Game.el('div', 'mRow' + (got ? ' claimed' : done ? ' done' : ''), `<div><b>${r.pts}pt</b><small>${name}</small></div>`);
       const b = Game.el('button', done && !got ? 'big' : 'small', got ? '受けとった' : done ? '受けとる' : 'あと' + (r.pts - s.pts));
       b.disabled = !done || got;
