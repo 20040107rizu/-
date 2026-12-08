@@ -66,7 +66,9 @@
     Art.ready(res.map(r => Art.creatureURL(r.sp)), 60000); // 中身の 絵を 先に 読んでおく
     return new Promise(done => {
       const top = Math.max(...res.map(r => r.grade));
-      const box = $('gachaFx'); box.innerHTML = ''; box.className = 'on g' + top;
+      // どんでん返し：★5の ときに ときどき、★4の まま わらせて、そのあと ★5に 昇格する
+      const twist = top === 5 && Math.random() < 0.4;
+      const box = $('gachaFx'); box.innerHTML = ''; box.className = 'on g' + (twist ? 4 : top);
       const cv = Game.el('canvas'); box.append(cv);
       const tip = Game.el('div', 'gfxTip', ''); box.append(tip);
       const skip = Game.el('button', 'small gfxSkip', 'スキップ ≫'); box.append(skip);
@@ -75,7 +77,8 @@
       // 昇格：さいしょは 低い色で 光って、とちゅうで 上がる（★4以上は かならず、★3は ときどき）
       const steps = [Math.min(top, top >= 4 ? 1 : top === 3 && Math.random() < 0.5 ? 2 : top)];
       if (top >= 4) { steps.push(3); if (top === 5) steps.push(4); }
-      if (steps[steps.length - 1] !== top) steps.push(top);
+      if (steps[steps.length - 1] !== top && !twist) steps.push(top);
+      let twisted = false;
       const stoneIm = new Image(); stoneIm.src = stoneURL(1);
       const raysIm = Art.img('gacha/rays'), bgIm = Art.img('gacha/bg');
       let t0 = performance.now(), phase = 'drop', tPh = 0, lvl = 0, cracked = false, parts = [], shake = 0, flash = 0, banner = 0, ended = false;
@@ -86,6 +89,11 @@
       tip.textContent = '';
       function tapCrack() {
         if (phase !== 'wait') return;
+        if (twist && !twisted) { // ★4で わったと 思ったら…
+          twisted = true; phase = 'twist'; tPh = performance.now(); shake = 1; flash = 0.7; tip.textContent = '';
+          burst(4, 50); notes(4); if (navigator.vibrate) navigator.vibrate(60);
+          return;
+        }
         phase = 'crack'; tPh = performance.now(); shake = 1; flash = 1; cracked = true; tip.textContent = '';
         burst(top, 40 + top * 30); notes(top); if (navigator.vibrate) navigator.vibrate(top >= 4 ? [60, 40, 120] : 40);
         if (top === 5) { banner = 1; setTimeout(() => { flash = 1; burst(5, 120); Sfx.tone(1568, 0.6, 'square', 0.06); }, 700); }
@@ -110,9 +118,21 @@
           shake = Math.max(shake, 0.15 + 0.1 * lvl);
           if (e > per * steps.length) { phase = 'wait'; tip.textContent = top >= 4 ? 'タップで わる！！' : 'タップで わる！'; }
         }
-        if (phase === 'wait') shake = Math.max(shake, 0.25 + 0.12 * top);
+        // どんでん返し：いったん しずまって → ゴゴゴ… → ★5に 昇格
+        if (phase === 'twist') {
+          const e = (now - tPh) / 1000;
+          if (e > 0.9 && e < 2.2) { shake = Math.max(shake, (e - 0.9) * 1.2); if (!tip.textContent) { tip.textContent = '……！？'; Sfx.tone(90, 1.3, 'sawtooth', 0.09, 0, 180); } }
+          if (e > 2.2 && steps[lvl] !== 5) {
+            steps.push(5); lvl = steps.length - 1; flash = 1; shake = 1.4; box.className = 'on g5';
+            burst(5, 90); Sfx.tone(523, 0.3, 'square', 0.08); Sfx.tone(784, 0.3, 'square', 0.08, 0.1); Sfx.tone(1047, 0.6, 'square', 0.08, 0.2, 2093);
+            if (navigator.vibrate) navigator.vibrate([80, 40, 80, 40, 200]);
+            tip.textContent = 'ま、まさかの 昇格！？';
+          }
+          if (e > 3.4) { phase = 'wait'; tip.textContent = 'タップで わる！！！'; }
+        }
+        if (phase === 'wait') shake = Math.max(shake, 0.25 + 0.12 * steps[lvl]);
         // 光の柱
-        const glowA = phase === 'drop' ? 0 : cracked ? 1 : 0.35 + 0.15 * lvl;
+        const glowA = phase === 'drop' ? 0 : cracked ? 1 : phase === 'twist' && steps[lvl] !== 5 ? 0.15 : 0.35 + 0.15 * lvl;
         if (glowA) {
           x.save(); x.translate(cx, cy); x.rotate(t * (cracked ? 0.8 : 0.3));
           const nR = cracked ? 18 : 10, L = Math.max(W, H);
