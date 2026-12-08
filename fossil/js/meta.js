@@ -360,16 +360,17 @@
   const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   function teamStr() { return JSON.stringify([...Game.S.team.slice(0, 3).filter(id => Game.S.dex[id]).map(id => { const x = Game.S.dex[id]; return [id, x.lv, x.star || 0, x.shiny && x.useShiny !== false ? 1 : 0]; }), ownedPack()]); }
   function ownedPack() {
-    const ids = spIds(); let out = '';
-    for (let i = 0; i < ids.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) if (ids[i + j] && Game.isRevived(ids[i + j])) v |= 1 << j; out += B64[v]; }
-    return ['#o', out, listSig(ids)];
+    const ids = spIds();
+    const bits = ok => { let out = ''; for (let i = 0; i < ids.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) if (ids[i + j] && ok(ids[i + j])) v |= 1 << j; out += B64[v]; } return out; };
+    // 4つめ：色ちがいを もっている 恐竜
+    return ['#o', bits(Game.isRevived), listSig(ids), bits(id => Game.isRevived(id) && !!Game.S.dex[id].shiny)];
   }
   function ownedUnpack(team) {
     const o = Array.isArray(team) && team.find(x => Array.isArray(x) && x[0] === '#o');
     if (!o) return null;
     const ids = spIds(); if (o[2] !== listSig(ids)) return 'old';
-    const s = String(o[1] || ''), got = [];
-    for (let i = 0; i < ids.length; i++) { const v = B64.indexOf(s[(i / 6) | 0]); if (v >= 0 && (v >> (i % 6)) & 1) got.push(ids[i]); }
+    const read = s => { s = String(s || ''); const got = []; for (let i = 0; i < ids.length; i++) { const v = B64.indexOf(s[(i / 6) | 0]); if (v >= 0 && (v >> (i % 6)) & 1) got.push(ids[i]); } return got; };
+    const got = read(o[1]); got.shiny = read(o[3]);
     return got;
   }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

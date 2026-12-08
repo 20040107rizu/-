@@ -195,7 +195,7 @@
     box.append(g, Game.el('p', 'hint', 'タップ・長押しで くわしく見る'));
     const own = window.Meta && Meta.ownedUnpack(team0);
     if (Array.isArray(own)) {
-      const set = new Set(own), all = DATA.SPECIES.filter(s => !s.hidden);
+      const set = new Set(own), shiny = new Set(own.shiny || []), all = DATA.SPECIES.filter(s => !s.hidden);
       box.append(Game.el('h3', '', `もっている 恐竜 ${own.length}/${all.length}体`));
       for (let gr = 5; gr >= 1; gr--) {
         const list = all.filter(s => (s.grade || s.rare) === gr && set.has(s.id)); if (!list.length) continue;
@@ -203,8 +203,9 @@
         const og = Game.el('div', 'cgrid small');
         for (const s of list) {
           const c = Game.el('div', 'ccard g' + gr + (Game.isRevived(s.id) ? '' : ' notMine'));
-          const im = Game.el('img'); im.src = Art.creatureURL(s.id); c.append(im, Game.el('div', 'cname', s.name));
-          c.onclick = () => { Sfx.play('tap'); Game.toast(Game.isRevived(s.id) ? `${s.name}（きみも もっている）` : `${s.name}（きみは まだ もっていない）`); };
+          const sh = shiny.has(s.id);
+          const im = Game.el('img'); im.src = sh ? Art.shinyURL(s.id) : Art.creatureURL(s.id); c.append(im, Game.el('div', 'cname', s.name + (sh ? '✨' : '')));
+          c.onclick = () => { Sfx.play('tap'); Game.toast(`${s.name}${sh ? '（色ちがい✨）' : ''}${Game.isRevived(s.id) ? '・きみも もっている' : '・きみは まだ もっていない'}`); };
           og.append(c);
         }
         box.append(og);
