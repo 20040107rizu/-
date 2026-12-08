@@ -171,6 +171,17 @@
       const [mc, mg] = cv(TW, TH); mg.drawImage(lump[0], 0, 0, TW, TH);
       st.mask = mc; st.lump = lump[0];
     }
+    // ズーム：岩の まわりだけを 台いっぱいに 大きく うつす（指で ほりやすく）
+    {
+      const on = cells.filter(c => c.init > 0 || c.cov > 0), M = HR * 1.6;
+      if (on.length) {
+        let x0 = Math.min(...on.map(c => c.x)) - M, x1 = Math.max(...on.map(c => c.x)) + M, y0 = Math.min(...on.map(c => c.y)) - M, y1 = Math.max(...on.map(c => c.y)) + M;
+        const z = Math.max(1, Math.min(1.7, TW / (x1 - x0), TH / (y1 - y0)));
+        const vw = TW / z, vh = TH / z, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        st.view = { z, ox: Math.max(0, Math.min(TW - vw, cx - vw / 2)), oy: Math.max(0, Math.min(TH - vh, cy - vh / 2)) };
+      }
+    }
+    if (!st.view) st.view = { z: 1, ox: 0, oy: 0 };
     st.fossilW = cells.reduce((a, c) => a + c.cov, 0) || 1;
     st.fossilLayers = cells.reduce((a, c) => a + (c.cov ? c.init : 0), 0) || 1;
     setTool('hammer');
@@ -318,9 +329,11 @@
     st.dmgDirty = false;
   }
 
+  const worldT = ctx => { const V = st.view, k = SC * V.z; ctx.setTransform(k, 0, 0, k, -V.ox * k, -V.oy * k); };
   function drawTray(ctx, dt) {
     ctx.setTransform(SC, 0, 0, SC, 0, 0);
     ctx.clearRect(0, 0, TW, TH);
+    worldT(ctx);
     ctx.drawImage(st.bg, 0, 0, TW, TH);
     if (st.phase === 'count') ctx.globalAlpha = st.fade;
     else ctx.drawImage(st.dmgC, 0, 0, TW, TH); // カウント中は化石を見せない
@@ -354,7 +367,8 @@
       const s = p.big ? 3 : 1.6; ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
     }
     ctx.globalAlpha = 1;
-    // のこり10秒：まわりが 赤く ドクドク光って、大きな 数字が 出る
+    // のこり10秒：まわりが 赤く ドクドク光って、大きな 数字が 出る（ここから 画面の 座標）
+    ctx.setTransform(SC, 0, 0, SC, 0, 0);
     if (st.phase === 'play' && st.left <= 10 && st.left > 0) {
       const beat = 0.5 + 0.5 * Math.sin(performance.now() / 1000 * Math.PI * 4);
       const vg = ctx.createRadialGradient(TW / 2, TH / 2, TH * 0.22, TW / 2, TH / 2, TW * 0.58);
@@ -364,7 +378,8 @@
       ctx.save(); ctx.globalAlpha = 0.8 + Math.min(0.2, k * 0.2); ctx.font = `900 ${fs}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = 10; ctx.strokeStyle = '#fff'; ctx.strokeText(n, TW / 2, 105); ctx.fillStyle = n <= 3 ? '#e0101a' : '#ff5a1f'; ctx.fillText(n, TW / 2, 105); ctx.restore();
     }
-    // ドリルの赤い十字線
+    // ドリルの赤い十字線（岩の 座標）
+    worldT(ctx);
     const cur = artImg('fx/drill_cursor');
     if (st.down && st.tool === 'drill' && st.phase === 'play' && cur) {
       const R = drillR() * 2.2; ctx.drawImage(cur, st.down[0] - R, st.down[1] - R, R * 2, R * 2);
@@ -375,6 +390,7 @@
       ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(st.down[0], st.down[1], drillR(), 0, 7); ctx.stroke();
       drawLoupe(ctx, st.down[0], st.down[1]);
     } else hideLoupe();
+    ctx.setTransform(SC, 0, 0, SC, 0, 0);
     // カウントダウン
     if (st.phase === 'count') {
       const n = Math.ceil(st.count - 0.2);
@@ -433,7 +449,8 @@
     const fr = artImg('ui/loupe'), L = fr && lensOf(fr);
     const R = L ? L.r * N : N / 2 - 5, cx = L ? L.x * N : N / 2, cy = L ? L.y * N : N / 2;
     const cssPerUnit = main.getBoundingClientRect().width / TW || 1;
-    const sr = R / (LOUPE_ZOOM * cssPerUnit); // 台の上の 何ドット分を うつすか
+    const sr = R / (LOUPE_ZOOM * cssPerUnit); // 台の上の 何ドット分を うつすか（画面の 座標で）
+    const V = st.view; x = (x - V.ox) * V.z; y = (y - V.oy) * V.z;
     g.save();
     g.beginPath(); g.arc(cx, cy, R + (L ? 1.5 : 0), 0, 7); g.clip();
     g.fillStyle = '#4d6282'; g.fillRect(0, 0, N, N);
@@ -636,7 +653,7 @@
   }
 
   // ---------- 入力 ----------
-  function pos(e) { const c = document.getElementById('cleanCanvas'), b = c.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * TW, (e.clientY - b.top) / b.height * TH]; }
+  function pos(e) { const c = document.getElementById('cleanCanvas'), b = c.getBoundingClientRect(), V = st.view; return [V.ox + (e.clientX - b.left) / b.width * TW / V.z, V.oy + (e.clientY - b.top) / b.height * TH / V.z]; }
   function onDown(e) {
     if (!st) return;
     e.preventDefault();
