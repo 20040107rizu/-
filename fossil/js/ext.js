@@ -403,6 +403,8 @@
 
   async function init() {
     X(); await loadEvents();
+    // アプリに もどってきたときも プレゼントを 見る
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && $('museum').classList.contains('on')) setTimeout(gifts, 800); });
     $('goMission').onclick = () => { Sfx.play('tap'); missions(); };
     $('goTower').onclick = () => { if (!towerOpen()) { Game.toast('ささやきの森の ボスを たおすと 行けるようになる'); return; } Sfx.play('tap'); tower(); };
     $('compBtn').onclick = () => { Sfx.play('tap'); comp(); };
