@@ -352,7 +352,7 @@
     }
     const tb = $('goTower'); if (tb) tb.classList.toggle('locked', !towerOpen());
     badge();
-    setTimeout(async () => { await gemFix(); loginBonus(); }, 400);
+    setTimeout(async () => { await gemFix(); await gifts(); loginBonus(); }, 400);
   }
   // ダイヤの量を ふやした（12/7）とき、それまでの 記録から もらえなかった ぶんを 1回だけ わたす
   const OLD_LOGIN = [20, 20, 30, 30, 50, 50, 150];
@@ -367,6 +367,27 @@
       ['協力バトル', (S.raid && S.raid.wins) || 0, ((S.raid && S.raid.wins) || 0) * 30], ['友だち対戦', (S.pvp && S.pvp.wins) || 0, ((S.pvp && S.pvp.wins) || 0) * 15],
     ].filter(r => r[2] > 0);
     return { rows, total: rows.reduce((a, r) => a + r[2], 0) };
+  }
+  // プレゼント：gifts.json に 書いたものを、その人が 次に 博物館に きたとき 1回だけ わたす
+  // [{ id, to: 'all' か プレイヤーIDの 配列, msg, items: { gems, gold, ufrag, charm } }]
+  let giftBusy = false;
+  async function gifts() {
+    if (giftBusy || !Game.S.intro || !Game.S.meta.flags.tutorial) return;
+    giftBusy = true;
+    try {
+      const r = await fetch('gifts.json', { cache: 'no-cache' }); if (!r.ok) return;
+      const list = await r.json(); if (!Array.isArray(list)) return;
+      const f = Game.S.meta.flags, me = Game.S.meta.id;
+      for (const g of list) {
+        if (!g || !g.id || f['gift_' + g.id] || !$('museum').classList.contains('on')) continue;
+        if (!(g.to === 'all' || (Array.isArray(g.to) && g.to.includes(me)))) continue;
+        const it = g.items || {}, n = k => Math.max(0, Math.min(100000, Number(it[k]) || 0));
+        f['gift_' + g.id] = Date.now();
+        const got = give({ gems: n('gems'), gold: n('gold'), ufrag: n('ufrag'), charm: Math.min(5, n('charm')) });
+        Sfx.play('win');
+        await Game.talk(['🎁 プレゼントが とどいたよ！', String(g.msg || '').slice(0, 80), `${got} を うけとった！`].filter(Boolean));
+      }
+    } catch (e) {} finally { giftBusy = false; }
   }
   async function gemFix() {
     const f = Game.S.meta.flags;
