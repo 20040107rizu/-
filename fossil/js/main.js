@@ -83,14 +83,26 @@
     $('profTip').textContent = tips[Math.floor(Math.random() * tips.length)];
   }
 
+  let hardMode = false;
   function areas() {
     const box = $('areaList'); box.innerHTML = '';
+    const S = Game.S, anyClear = DATA.AREAS.some(a => S.cleared[a.id]);
+    if (!anyClear) hardMode = false;
+    // ハードモード：クリアした エリアを、強い あいて・めずらしい化石で もう一度
+    let hb = $('hardToggle');
+    if (!hb) { hb = Game.el('button', 'hardToggle'); hb.id = 'hardToggle'; box.parentNode.insertBefore(hb, box); }
+    hb.style.display = anyClear ? '' : 'none';
+    hb.classList.toggle('on', hardMode);
+    hb.innerHTML = hardMode ? '🔥 ハードモード ON<small>あいてが とても強い・★3〜5の化石が 出やすい・ダイヤ・イベントpt 2ばい</small>' : '🔥 ハードモード OFF<small>クリアした エリアを もっと むずかしく あそべる</small>';
+    hb.onclick = () => { hardMode = !hardMode; Sfx.play('tap'); areas(); };
+    $('areas').classList.toggle('hard', hardMode);
     DATA.AREAS.forEach((a, i) => {
-      const open = i === 0 || Game.S.cleared[DATA.AREAS[i - 1].id];
-      const b = Game.el('button', 'area' + (open ? '' : ' locked'), `<b>${a.name}</b><small>${open ? (Game.S.cleared[a.id] ? '✔ クリア' : 'ボス: ' + a.boss.name) : '🔒 前のエリアのボスをたおそう'}</small>`);
+      const open = hardMode ? !!S.cleared[a.id] : i === 0 || S.cleared[DATA.AREAS[i - 1].id];
+      const info = hardMode ? (open ? ((S.hardCleared || {})[a.id] ? '🔥 ハードクリア' : '🔥 ボス: 真・' + a.boss.name) : '🔒 ふつうで クリアしよう') : open ? (S.cleared[a.id] ? '✔ クリア' : 'ボス: ' + a.boss.name) : '🔒 前のエリアのボスをたおそう';
+      const b = Game.el('button', 'area' + (open ? '' : ' locked'), `<b>${a.name}</b><small>${info}</small>`);
       b.style.background = `linear-gradient(135deg, ${a.color}, ${a.ground})`;
       Art.when('bg/' + a.id, ic => b.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${ic.src})`);
-      b.onclick = () => { if (!open) { Game.toast('まだ行けない！'); return; } if (!Game.S.team.length) { Game.toast('なかまがいないよ'); return; } Sfx.play('tap'); Explore.start(a.id); if (!Game.S.meta.flags.tutExplore) Tut.explore(); };
+      b.onclick = () => { if (!open) { Game.toast('まだ行けない！'); return; } if (!Game.S.team.length) { Game.toast('なかまがいないよ'); return; } Sfx.play('tap'); Explore.start(a.id, hardMode); if (!Game.S.meta.flags.tutExplore) Tut.explore(); };
       box.append(b);
     });
     // ホネドロ団のアジト（塔）
@@ -98,7 +110,7 @@
     tw.style.background = 'linear-gradient(135deg, #4a2a5a, #1a1020)';
     Art.when('bg/tower', twb => tw.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${twb.src})`);
     tw.onclick = () => { if (!Ext.towerOpen()) { Game.toast('まだ行けない！'); return; } Sfx.play('tap'); Ext.tower(); };
-    box.append(tw);
+    if (!hardMode) box.append(tw);
     Game.show('areas');
   }
 

@@ -189,7 +189,7 @@
     if (r.win !== true) return;
     progress('win');
     if (r.boss) progress('boss');
-    addPts(5 + (r.boss ? 15 : 0));
+    addPts((5 + (r.boss ? 15 : 0)) * (r.hard ? 2 : 1));
   }
 
   // ---------- ホネドロ団のアジト（塔） ----------

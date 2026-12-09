@@ -663,3 +663,8 @@ html:not(.a-ui-btn_sub) #autoBtn.on.x2 { background: linear-gradient(#ffb02a, #e
 .unit .tacBtn { position: absolute; top: 3px; right: 3px; z-index: 3; width: 28px; height: 28px; min-width: 0; margin: 0; padding: 0; border-radius: 50%; font-size: 15px; line-height: 1; background: rgba(30, 20, 10, .8); border: 2px solid #c8a060; color: #fff; box-shadow: none; display: flex; align-items: center; justify-content: center; }
 .unit .tacBtn small { display: none; }
 .unit .tacBtn.set { background: rgba(50, 110, 50, .95); border-color: #ffe066; }
+/* ハードモードの きりかえ */
+.hardToggle { margin: 0 0 8px; padding: 8px 12px; border-radius: 14px; background: linear-gradient(135deg, #5a3a2a, #2a1a12); color: #ffe2c8; border: 3px solid #ffffff44; font-weight: bold; text-align: left; }
+.hardToggle small { display: block; font-size: .72em; font-weight: normal; opacity: .9; }
+#areas .hardToggle.on { background: linear-gradient(135deg, #d8401a, #6a0a0a) !important; border-image: none !important; color: #fff !important; border: 3px solid #ffb36a !important; border-radius: 14px; box-shadow: 0 0 14px #ff5a1a88; }
+#areas.hard #areaList .area:not(.locked) { border-color: #ff7a3acc !important; box-shadow: 0 4px 0 #0008, inset 0 0 18px #ff3a0a66; }

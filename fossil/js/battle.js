@@ -214,7 +214,9 @@
     } else if (m.kind === 'guard') {
       user.guard = true; Sfx.play('heal'); render(); await hitFx(user, 'ぼうぎょ', 'heal', 'fx/guard');
     } else if (m.kind === 'burn') {
-      target.burn = 3; Sfx.play('hit'); render(); await hitFx(target, 'やけど', '');
+      // やけど中は かけなおせない。やけどの 強さは かけた恐竜の Lv で きまる
+      if (target.burn > 0) { log(`${target.sp.name} は もう やけどしている！`); await wait(500); }
+      else { target.burn = 3; target.burnLv = user.lv; Sfx.play('hit'); render(); await hitFx(target, 'やけど', ''); }
     } else if (m.kind === 'stun') {
       if (Math.random() < 0.7 && !target.giant) { target.stun = true; render(); await hitFx(target, 'まひ', ''); } else { log('しかし 効かなかった！'); await wait(500); }
     }
@@ -337,7 +339,9 @@
   async function tickStatus(side) {
     if (!B) return;
     for (const u of B[side]) if (alive(u) && u.burn > 0) {
-      u.burn--; const d = u.giant ? Math.max(1, Math.round(u.atk * 1.2)) : Math.max(1, Math.round(u.max * 0.08)); u.hp = Math.max(0, u.hp - d);
+      // 1ターン 最大HPの 5%（ボスは 半分）。相手の Lv が 高いほど 効きにくい
+      u.burn--; const lvK = Math.max(0.35, Math.min(1, (u.burnLv || u.lv) / u.lv)), bossK = B.opts.boss && u.side === 'foe' ? 0.5 : 1;
+      const d = u.giant ? Math.max(1, Math.round(u.atk * 1.2)) : Math.max(1, Math.round(u.max * 0.05 * lvK * bossK)); u.hp = Math.max(0, u.hp - d);
       if (u.giant && B.opts.raid) B.opts.raid.hit(d, 'やけど');
       log(`${u.sp.name} は やけどのダメージ！`); render(); await hitFx(u, d, '');
       if (!B) return;
@@ -369,7 +373,7 @@
       const sp = opts.find(o => (o.m.kind === 'stun' && !t2.stun && !t2.giant) || (o.m.kind === 'burn' && !t2.burn));
       if (sp) return { mid: sp.mid, target: t2 };
     }
-    const other = opts.filter(o => o.m.kind === 'burn' || o.m.kind === 'stun' || o.m.kind === 'guard');
+    const other = opts.filter(o => (o.m.kind === 'burn' && !target.burn) || (o.m.kind === 'stun' && !target.stun) || o.m.kind === 'guard');
     if (other.length && Math.random() < 0.2) { const o = other[0]; return { mid: o.mid, target: o.m.kind === 'guard' ? null : target }; }
     // ST を少しためる（大技のため）
     if (atk.length > 1 && atk[0].m.st >= 6 && Math.random() < 0.3) return { mid: atk[atk.length - 1].mid, target };
@@ -424,10 +428,10 @@
     const end = B.onEnd;
     if (win) {
       Sfx.play('win');
-      const gold = Math.round(B.foe.reduce((a, u) => a + u.lv * 15, 0) * (B.opts.boss ? 3 : 1) * (window.Ext ? Ext.goldMul() : 1));
+      const gold = Math.round(B.foe.reduce((a, u) => a + u.lv * 15, 0) * (B.opts.boss ? 3 : 1) * (B.opts.hard ? 1.5 : 1) * (window.Ext ? Ext.goldMul() : 1));
       const exp = B.foe.reduce((a, u) => a + 10 + u.lv * 8, 0) * (B.opts.boss ? 2 : 1);
-      const gm = B.opts.boss ? 20 : 3; Game.S.gold += gold; Game.S.gems = (Game.S.gems || 0) + gm; Game.save();
-      if (window.Meta) Meta.onBattle({ win: true, boss: !!B.opts.boss, gold, ko: B.foe.length, lost: B.me.some(u => !alive(u)), alive: B.me.filter(alive).length, turns: B.turn });
+      const gm = (B.opts.boss ? 20 : 3) * (B.opts.hard ? 2 : 1); Game.S.gold += gold; Game.S.gems = (Game.S.gems || 0) + gm; Game.save();
+      if (window.Meta) Meta.onBattle({ win: true, boss: !!B.opts.boss, hard: !!B.opts.hard, gold, ko: B.foe.length, lost: B.me.some(u => !alive(u)), alive: B.me.filter(alive).length, turns: B.turn });
       const lines = [`しょうぶに 勝った！ ${gold}G と 💎${gm} 手に入れた。`, `なかまは それぞれ ${exp} けいけんちを もらった。`];
       for (const u of B.me) { const nl = Game.giveExp(u.id, exp); if (nl) lines.push(`${u.sp.name} は Lv${nl} に 上がった！`); }
       B = null;
@@ -472,5 +476,5 @@
   }
   function raidEnd() { const r = B && B.opts.raid; B = null; document.getElementById('battle').classList.remove('raid', 'fast'); return !!r; }
   const isRaid = () => !!(B && B.opts.raid);
-  window.Battle = { start, init, raidHp, raidEnd, isRaid, startGuest, guestSync, guestTurn, pvpEnd, _win: () => { if (B) { B.foe.forEach(u => u.hp = 0); checkEnd(); } } };
+  window.Battle = { start, init, raidHp, raidEnd, isRaid, startGuest, guestSync, guestTurn, pvpEnd, _B: () => B, _win: () => { if (B) { B.foe.forEach(u => u.hp = 0); checkEnd(); } } };
 })();
