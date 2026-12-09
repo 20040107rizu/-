@@ -253,7 +253,7 @@ const order0 = [
 ];
 // MISSING=1 のときは まだ ゲームに入っていない絵だけ（MISSING_PROMPTS.md / .html）
 const MISSING = !!process.env.MISSING;
-if (MISSING) { let have = []; try { have = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'art', 'list.json'), 'utf8')); } catch (e) {} const H = new Set(have.map(k => k + '.png')); const keep = out.filter(o => !H.has(o.file) || REDO.has(o.file)); out.length = 0; out.push(...keep); }
+if (MISSING) { let have = []; try { have = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'art', 'list.json'), 'utf8')); } catch (e) {} const H = new Set(have.map(k => k + '.png')); const keep = out.filter(o => (!H.has(o.file) || REDO.has(o.file)) && !(o.file.startsWith('creature_shiny/') && !H.has(o.file.replace('creature_shiny/', 'creature/')))); out.length = 0; out.push(...keep); }
 const OUT_MD = MISSING ? 'MISSING_PROMPTS.md' : 'ART_PROMPTS.md', OUT_HTML = MISSING ? 'MISSING_PROMPTS.html' : 'PROMPTS.html';
 const NEW_AREAS = ['desert', 'cave', 'sky'], NEW_SP = new Set(DATA.SPECIES.filter(x => NEW_AREAS.includes(x.home) || x.home === 'event').map(x => x.id));
 const isNew = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9]+)\.png$/); if (m) return NEW_SP.has(m[2]); return NEW_AREAS.some(a => f.includes(`/${a}_`) || f === `bg/${a}.png` || f === `chara/boss_${a}.png`); };
