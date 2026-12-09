@@ -370,6 +370,42 @@
     SPECIES.push({ id, name, el, rare: 4, grade: g, gacha: true, role, kind, home: 'gacha', look, text, base: R.base.map((v, i) => Math.round(v * (i === 3 ? 1.05 : k * 1.08))), moves });
   }
 
+  // ---- 新しいエリア（みどりの大湿原・いんせきクレーター）。図鑑の 番号が ずれないよう いちばん うしろに 足す ----
+  const MORE2 = [
+    // みどりの大湿原
+    ['tenonto', 'コケテノント', 'leaf', 1, 'サポート', 'dino', 'swamp', 'a tenontosaurus, a medium plant-eating dinosaur with a very long thick tail, moss-green skin with soft mossy patches on its back', 'しっぽが とても長い。せなかに コケが はえている。'],
+    ['champso', 'ホソハナチャンプソ', 'water', 1, 'スピード', 'croc', 'swamp', 'a champsosaurus, a slim gharial-like reptile with a very long thin snout, olive-green skin with dark bands', '細長い はなで 小魚を すばやく つかまえる。'],
+    ['gerrothorax', 'ヒラベッタゲロト', 'water', 1, 'タンク', 'croc', 'swamp', 'a gerrothorax, a flat wide-headed amphibian with frilly pink external gills and eyes on top of its head, mud-green skin', 'ぬまの そこで ぺったり まちぶせする。'],
+    ['proganochelys', 'トゲコウラプロガノ', 'leaf', 1, 'タンク', 'croc', 'swamp', 'a proganochelys, an early turtle with a spiky-edged shell, a small spiked tail club and a lily pad stuck on top of its shell', 'さいしょの カメの なかま。こうらの トゲで みを まもる。'],
+    ['deinosuchus', 'ヌマヌシデイノス', 'water', 2, 'アタッカー', 'croc', 'swamp', 'a deinosuchus, a huge alligator-like crocodile with a broad snout, dark green armored back with bumpy scutes', 'ぬまで いちばん こわい 大ワニ。かむ力が とても強い。'],
+    ['nothosaur', 'ミズカキノトサウル', 'water', 2, 'スピード', 'marine', 'swamp', 'a nothosaurus, a slim long-necked swimming reptile with webbed feet and needle-like teeth, swamp-teal skin', 'みずかきの 足で 水の中を すいすい 泳ぐ。'],
+    ['muttaburra', 'ハナコブムッタ', 'leaf', 2, 'サポート', 'dino', 'swamp', 'a muttaburrasaurus, a plant-eater with a big round hollow bump on its nose, green skin with reed-like stripes', 'はなの コブで 「ブォー」と 大きな 音を ならす。'],
+    ['scutosaur', 'ゴツゴツスクトサウ', 'none', 2, 'タンク', 'croc', 'swamp', 'a scutosaurus, a stocky armored plant-eating reptile with a bony knobby head and bumpy plates, mossy green-brown', 'ゴツゴツの よろいで どんな こうげきも へっちゃら。'],
+    ['ichthyovenator', 'ナミホカケイクチオ', 'water', 3, 'スピード', 'dino', 'swamp', 'an ichthyovenator, a spinosaurid with a wavy two-part sail on its back, a long crocodile-like snout, aqua-blue and green scales', 'なみうつ 帆を もつ 魚とりの 名人。'],
+    ['pentacera', 'イツツノペンタケラ', 'leaf', 3, 'タンク', 'dino', 'swamp', 'a pentaceratops, a horned dinosaur with five horns and a huge tall frill decorated with moss and little swamp flowers', '5本の ツノと 大きな えりかざりを もつ。'],
+    ['lotusnushi', 'ハスノヌシサウルス', 'leaf', 4, 'タンク', 'dino', 'swamp', 'a colossal sauropod wading through a swamp with a whole lotus pond and reeds growing on its back, fireflies glowing around it, wise calm eyes', 'せなかに 池を のせて歩く 湿原の 伝説の ヌシ。'],
+    ['mistserpent', 'キリノオロチ', 'water', 4, 'アタッカー', 'snake', 'swamp', 'a gigantic ancient water snake whose long body fades into glowing white mist, pale jade scales with silver patterns and glowing eyes', 'きりの 中から あらわれる 伝説の 大ヘビ。'],
+    // いんせきクレーター
+    ['didelpho', 'チビディデルフォ', 'none', 1, 'スピード', 'mammal', 'crater', 'a didelphodon, a small opossum-like early mammal with strong jaws, gray-brown fur and a long tail', '小さいけれど アゴの 力は とても強い。'],
+    ['thescelo', 'ハイイロテスケロ', 'leaf', 1, 'サポート', 'dino', 'crater', 'a thescelosaurus, a small plant-eating dinosaur with a long tail and a beak, ash-gray skin with leafy green stripes', 'はいの 中から 新しい 芽を さがす。'],
+    ['acheroraptor', 'ヒノコアケロ', 'fire', 1, 'スピード', 'dino', 'crater', 'an acheroraptor, a small feathered raptor with dark ash-gray feathers tipped with ember orange', '羽の 先が 火の粉のように 光る。'],
+    ['basilemys', 'イワコウラバシレ', 'none', 1, 'タンク', 'croc', 'crater', 'a basilemys, a big low prehistoric turtle with a heavy domed shell covered in small rocks and pebbles', 'いわみたいな こうらで じっと 身を まもる。'],
+    ['torosaurus', 'オオエリトロサウ', 'none', 2, 'アタッカー', 'dino', 'crater', 'a torosaurus, a horned dinosaur with an enormous frill with two big holes, ember-red frill edge and gray skin', 'とても大きな えりかざりで あいてを おどかす。'],
+    ['dakotaraptor', 'モエガラダコタ', 'fire', 2, 'アタッカー', 'dino', 'crater', 'a dakotaraptor, a large feathered raptor with big sickle claws, charcoal feathers with glowing orange edges', 'もえる ような 羽の 大型ラプトル。'],
+    ['alamosaur', 'ハイカブリアラモ', 'none', 2, 'サポート', 'dino', 'crater', 'an alamosaurus, a long-necked sauropod dusted with gray volcanic ash, pale blue-gray skin', '長い首で とおくの 空を 見はっている。'],
+    ['denversaur', 'トゲカタデンバー', 'fire', 2, 'タンク', 'dino', 'crater', 'a denversaurus, a wide armored nodosaur with big shoulder spikes, ash-gray armor with glowing ember cracks', 'かたの 大きな トゲと ひびわれた よろい。'],
+    ['nanotyranno', 'ホシクズナノティラ', 'fire', 3, 'スピード', 'dino', 'crater', 'a nanotyrannus, a slim fast young tyrannosaur with dark scales speckled with tiny glowing star-like dots', '星くずの もようを もつ すばやい ティラノ。'],
+    ['zuul', 'トゲオズール', 'none', 3, 'タンク', 'dino', 'crater', 'a zuul, an armored ankylosaur with a long spiked tail club and a horned face, dark rocky armor speckled with shiny meteorite metal', 'いんせきの 金属が まざった よろいを もつ。'],
+    ['meteorex', 'メテオレックス', 'fire', 4, 'アタッカー', 'dino', 'crater', 'a mighty tyrannosaurus whose back glows with burning meteor-like rocks, scales like cooled crater stone with glowing orange cracks, a trail of shooting stars', '空から ふってきた 星の 力を もつ 伝説の 王。'],
+    ['starfallcera', 'ホシフリトリケラ', 'none', 4, 'タンク', 'dino', 'crater', 'a majestic triceratops with a frill made of shining star-metal like a meteorite, silver-blue skin with tiny starry sparkles, calm brave eyes', 'ながれ星の 夜に うまれた 伝説の トリケラトプス。'],
+  ];
+  for (const [id, name, el, rare, role, kind, home, look, text] of MORE2) {
+    const R = ROLE[role], k = 1 + 0.08 * (rare - 1);
+    const moves = R.moves.map(m => m === 'bite' || m === 'tackle' ? (kind === 'flyer' || kind === 'bird' ? 'peck' : m) : EL_MOVES[el][m]);
+    if (rare >= 4) moves[3] = EL_MOVES[el].ult;
+    SPECIES.push({ id, name, el, rare, role, kind, home, look, text, base: R.base.map((v, i) => Math.round(v * (i === 3 ? 1 : k))), moves });
+  }
+
   // エリア: table=[キャラid, 出やすさ], rivals=見回りの敵, boss=エリアのボス
   const AREAS = [
     { id: 'forest', name: 'ささやきの森', color: '#3f7a3a', ground: '#6b9a4a', block: '#2e5a2a', rock: '#8a7552',
@@ -400,11 +436,21 @@
       table: [],
       rivals: [{ name: 'ホネドロ団の幹部', team: [['nyctosaurus', 33], ['argentavis', 34], ['tapejara', 33]] }, { name: 'ホネドロ団の幹部', team: [['mamenchi', 34], ['yutyrannus', 34], ['windconfu', 33]] }],
       boss: { name: 'ホネドロ団 総帥・ゼノス', team: [['hatzego', 37], ['yutyrannus', 38], ['argentavis', 37]] } },
+    { id: 'swamp', name: 'みどりの大湿原', color: '#3f7a4a', ground: '#7a9a5a', block: '#2f5a3a', rock: '#6a7a5a',
+      intro: 'ゼノス「ふっ…わたしを たおしても ムダだ。ホネドロ団には まだ 影の幹部と 黒幕が いる…！」',
+      table: [],
+      rivals: [{ name: 'ホネドロ団の残党', team: [['deinosuchus', 40], ['muttaburra', 40], ['champso', 41]] }, { name: 'ホネドロ団の残党', team: [['nothosaur', 41], ['scutosaur', 40], ['tenonto', 41]] }],
+      boss: { name: 'ホネドロ団 影の幹部・ミドロ', team: [['pentacera', 43], ['ichthyovenator', 44], ['deinosuchus', 43]] } },
+    { id: 'crater', name: 'いんせきクレーター', color: '#5a3a3a', ground: '#8a7a6a', block: '#3a2a2a', rock: '#7a6a5a',
+      intro: 'ミドロ「く…黒幕さまが いんせきクレーターで まっている。あの方には 勝てまい…！」',
+      table: [],
+      rivals: [{ name: 'ホネドロ団の親衛隊', team: [['dakotaraptor', 46], ['torosaurus', 46], ['alamosaur', 47]] }, { name: 'ホネドロ団の親衛隊', team: [['denversaur', 47], ['nanotyranno', 46], ['acheroraptor', 47]] }],
+      boss: { name: 'ホネドロ団 黒幕・メテオラ', team: [['zuul', 49], ['nanotyranno', 50], ['dakotaraptor', 49]] } },
   ];
 
   // 掘れるキャラはエリアごとに自動で決める（レア度が高いほど出にくい）
   // 強さの星（★1〜★5）。★4（伝説）のうち 後半のエリアと イベントの 伝説は ★5（神話級）
-  const LATE = ['glacier', 'desert', 'cave', 'sky', 'event'];
+  const LATE = ['glacier', 'desert', 'cave', 'sky', 'swamp', 'crater', 'event'];
   for (const s of SPECIES) {
     if (!s.gacha) s.grade = s.rare >= 4 ? (LATE.includes(s.home) ? 5 : 4) : s.rare;
     if (s.grade === 5 && !s.boosted) { s.base = s.base.map((v, i) => i === 3 ? v : Math.round(v * 1.08)); s.boosted = 1; }

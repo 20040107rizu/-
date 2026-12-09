@@ -29,7 +29,7 @@
     const teamEl = team.length === 3 && team.every(t => t.el === team[0].el) ? team[0].el : null;
     m.goldMax = Math.max(m.goldMax || 0, S.gold);
     return {
-      st: m.st, flags: m.flags, cleared: S.cleared, revived: rev.length,
+      st: m.st, flags: m.flags, cleared: S.cleared, hardCleared: S.hardCleared || {}, revived: rev.length,
       revLegend: rev.filter(s => s.rare >= 4 && s.home !== 'event' && !s.gacha).length, allLegend: sp.filter(s => s.rare >= 4 && s.home !== 'event' && !s.gacha).length,
       evTitles: DATA.EVENT_THEMES.filter(e => m.flags[e.title[0]]).length, evRev: rev.filter(s => s.home === 'event').length, revEl, allEl,
       full: Object.values(S.dex).filter(d => DATA.PART_ORDER.every(p => d.parts[p] != null)).length,

@@ -131,7 +131,7 @@
         } else if (npc.boss) {
           Game.S.cleared[st.area.id] = true; Game.S.gems = (Game.S.gems || 0) + 100; Game.save();
           const idx = DATA.AREAS.indexOf(st.area), nx = DATA.AREAS[idx + 1];
-          await Game.talk([`${npc.rival.name}「く、くやしい…おぼえてろ！」`, nx ? `新しいエリア「${nx.name}」に 行けるようになった！` : 'ホネドロ団をたおした！ すべてのエリアをクリア！ おめでとう！', 'はじめて ボスに 勝った ごほうび：💎ダイヤ 100こ！'], who);
+          await Game.talk([`${npc.rival.name}「く、くやしい…おぼえてろ！」`, ...(nx && nx.intro ? [nx.intro] : []), nx ? `新しいエリア「${nx.name}」に 行けるようになった！` : 'ホネドロ団の 黒幕を たおした！ すべてのエリアをクリア！ おめでとう！ ハードモードにも ちょうせんしてみよう！', 'はじめて ボスに 勝った ごほうび：💎ダイヤ 100こ！'], who);
         }
       } else if (win === false) { leave(); return; }
       st.busy = false;

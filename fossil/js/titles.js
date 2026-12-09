@@ -54,6 +54,11 @@
   add('area_cave', '洞くつの守り手', 2, 'area', 'やみの大洞くつのボスを たおした', M => !!M.cleared.cave);
   add('area_sky', '天空の守り手', 3, 'area', '天空の島のボスを たおした', M => !!M.cleared.sky);
   add('area_all7', '伝説の探検隊', 3, 'area', '7つのエリアを ぜんぶ クリアした', M => ['forest', 'coast', 'volcano', 'glacier', 'desert', 'cave', 'sky'].every(a => M.cleared[a]));
+  add('area_swamp', '湿原の守り手', 3, 'area', 'みどりの大湿原のボスを たおした', M => !!M.cleared.swamp);
+  add('area_crater', '星の守り手', 3, 'area', 'いんせきクレーターのボスを たおした', M => !!M.cleared.crater);
+  add('area_all9', 'ホネドロ団の天敵', 3, 'area', '9つのエリアを ぜんぶ クリアした', M => D.AREAS.every(a => M.cleared[a.id]));
+  add('hard1', 'ハードの挑戦者', 1, 'area', 'ハードモードの ボスを はじめて たおした', M => Object.keys(M.hardCleared || {}).length >= 1);
+  add('hard_all', '真の探検隊長', 3, 'area', 'ハードモードで 9つのエリアを ぜんぶ クリアした', M => D.AREAS.every(a => (M.hardCleared || {})[a.id]));
   // バトル
   [[1, 'はじめての勝利', 0], [10, 'バトルなれ', 0], [30, 'バトル好き', 1], [50, '歴戦の隊員', 1], [100, 'バトルマスター', 2], [200, '無敵の隊長', 3]]
     .forEach(([n, name, t]) => add('win' + n, name, t, 'battle', `バトルに${n}回 勝った`, cnt('wins', n)));

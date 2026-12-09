@@ -77,6 +77,8 @@ const BOSS_LOOK = {
   desert: 'an executive of a gang of fossil thieves, a sly young woman in a sand-colored desert explorer outfit with a purple scarf and bone-shaped earrings, holding a golden digging staff, playful villain smile',
   cave: 'an executive of a gang of fossil thieves, a quiet tall young man in a dark hooded cloak with a glowing purple crystal lantern and a bone-shaped mask pushed up, cool pose (kid-friendly)',
   sky: 'the supreme leader of a gang of fossil thieves, a dramatic older man with a long white beard, a flying-captain coat in purple and gold, aviator goggles, a cape blowing in the wind, a staff topped with a fake golden dinosaur skull, theatrical villain laugh (not scary, kid-friendly)',
+  swamp: 'a shadow executive of a gang of fossil thieves, a gloomy-cool young man in a moss-green hooded raincoat and tall rubber boots, a bone-shaped mask hanging around his neck, holding a long reed-like digging pole, a small frog sitting on his shoulder, sly smirk (kid-friendly, not scary)',
+  crater: 'the true mastermind of a gang of fossil thieves, an elegant mysterious woman in a long dark-purple coat with a starry lining and a silver meteor-shaped brooch, silver hair, holding a staff topped with a glowing meteorite fragment, confident fearless smile (kid-friendly, not scary)',
 };
 
 const out = [];
@@ -106,6 +108,8 @@ const AREA_LOOK = {
   desert: { ground: 'warm golden desert sand with small ripples and pebbles', block: 'a big sandstone block from ancient ruins with carved patterns, filling the tile', rock: 'orange-tan desert sandstone with thin layers', bg: 'a sunny desert with dunes and ancient stone ruins half buried in sand, a small oasis with palm trees, a dig site with ropes and stakes' },
   cave: { ground: 'dark purple-gray cave floor with small glowing blue mushrooms and pebbles', block: 'a cluster of big glowing purple and blue crystals on dark rock, filling the tile', rock: 'dark slate-purple cave rock with tiny glowing crystal specks', bg: 'a huge mysterious cave with glowing crystals, an underground lake shining blue, stalactites, lanterns at a dig site' },
   sky: { ground: 'soft bright green grass on a floating island with tiny white flowers', block: 'a fluffy white cloud bank sitting on the grass, filling the tile', rock: 'pale cream-white sky-island stone with light green moss streaks', bg: 'floating islands in a bright blue sky with clouds below, waterfalls falling off the edges, an ancient wind-temple, a dig site with flags' },
+  swamp: { ground: 'soft damp moss-green ground with small puddles, tiny ferns and a few lily pads', block: 'a clump of tall reeds and a small dark-green swamp pool with lily pads, filling the tile', rock: 'dark olive-green mudstone with thin layers and tiny plant fossil imprints', bg: 'a huge misty green swamp with giant ancient ferns, horsetail plants and big lily pads, fireflies glowing, a wooden boardwalk leading to a dig site (calm and mysterious, not scary)' },
+  crater: { ground: 'dark gray-brown crater ground with fine ash, small cracks and a few shiny metal pebbles', block: 'a big black-and-silver meteorite rock with a faint orange glow in its cracks, filling the tile', rock: 'dark brown-gray crater rock with shiny silver meteorite specks and thin orange veins', bg: 'a gigantic meteor crater at dusk, a huge glowing meteorite half buried in the middle, layered crater walls, shooting stars in the purple-orange sky, a dig site with lanterns at the rim (epic and adventurous, not scary)' },
 };
 for (const a of DATA.AREAS) {
   const L = AREA_LOOK[a.id];
@@ -273,6 +277,10 @@ const SHOPF = f => /^(book\/|icon\/tool_)/.test(f) || ONLF(f);
 for (const o of order) { const t = o[1]; o[1] = f => !SHOPF(f) && t(f); }
 order.push(['15. ガチャ限定の恐竜 30体（まず creature の絵 → 化石 → 色ちがいは 元の絵を いっしょに 見せて）', f => isGsp(f)]);
 order.push(['18. オンライン（入口の アイコン・へやの 背景・VS・巨大ボスの オーラ）', f => ONLF(f)]);
+const NEW2 = ['swamp', 'crater'], NEW2_SP = new Set(DATA.SPECIES.filter(x => NEW2.includes(x.home)).map(x => x.id));
+const isNew2 = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9_]+)\.png$/); if (m) return NEW2_SP.has(m[2]); return NEW2.some(a => f.includes(`/${a}_`) || f === `bg/${a}.png` || f === `chara/boss_${a}.png`); };
+for (const o of order) { const t = o[1]; o[1] = f => !isNew2(f) && t(f); }
+order.push(['19. 新しいエリア2つ（みどりの大湿原・いんせきクレーター）：ボス2人 → 景色（背景・地面・岩）→ 恐竜 → 化石。色ちがいは あとで', f => isNew2(f)]);
 order.push(['17. ショップ（道具の アイコン 4枚・技伝授本。本は 1つの 技に 1冊。まず 1冊 作って 形を きめてから、のこりは その本を 見せて 表紙だけ かえてもらう）', f => SHOPF(f)]);
 if (MISSING) { const i12 = order.findIndex(o => o[0].startsWith('12.')), i13 = order.findIndex(o => o[0].startsWith('13.')); if (i12 >= 0 && i13 > i12) order.splice(i12, 0, order.splice(i13, 1)[0]); }
 const used = new Set();
