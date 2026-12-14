@@ -242,6 +242,13 @@
         const c = Game.trainCost(d.lv), b = Game.el('button', S.gold >= c ? 'big' : '', `💪 とっくん（${c}G）<small>経験値 +${Math.ceil(Game.expNext(d.lv) * 0.5)}</small>`);
         b.onclick = () => { const r = Game.train(id); if (r === false) { Sfx.play('bad'); Game.toast('Gが たりない（Gの ため方は 博物館の Gを タップ）'); return; } Sfx.play('win'); if (typeof r === 'number') Game.toast(`${s.name} は Lv${r} に 上がった！`); else Game.toast('経験値が ふえた！'); Meta.check(); refresh(id); };
         acts.append(b);
+        // 限界まで とっくん：G が つづく かぎり（または Lv上限まで）まとめて
+        const sim = trainMax(id, true);
+        if (sim.n > 1) {
+          const bm = Game.el('button', 'big trainMax', `⚡ 限界まで とっくん（${sim.cost}G）<small>${sim.n}回 → Lv${sim.lv}${sim.lv >= Game.MAX_LV ? '（MAX）' : ''}</small>`);
+          bm.onclick = () => { const r = trainMax(id); Sfx.play('win'); Game.toast(r.lv > r.from ? `${s.name} は Lv${r.from} → Lv${r.lv} に 上がった！（${r.cost}G）` : `経験値が ふえた！（${r.cost}G）`, 2400); Meta.check(); refresh(id); };
+          acts.append(bm);
+        }
       }
       const lb = Ext.lbInfo(id);
       if (!lb.max) { const b = Game.el('button', lb.frag + lb.uf >= lb.cost ? 'big' : '', `限界突破 → ${lb.star + 1 >= 5 ? '凸MAX' : '凸' + (lb.star + 1)}<small>🧩 ${lb.frag}＋万能${lb.uf} / ${lb.cost}</small>`); b.onclick = () => { if (Ext.limitBreak(id)) refresh(id); }; acts.append(b); }
@@ -251,7 +258,21 @@
     const close = Game.el('button', '', 'とじる'); close.onclick = () => { Sfx.play('tap'); box.classList.remove('on'); }; box.append(close);
     box.classList.add('on'); box.scrollTop = 0;
   }
-  function refresh(id) { detail(id); const g = $('gold'); if (g) g.textContent = Game.S.gold; if ($('team').classList.contains('on')) { const y = window.scrollY; team(); window.scrollTo(0, y); } }
+  // とっくんを G が たりる かぎり くりかえす。dry=true なら ためしに 計算だけ
+  function trainMax(id, dry) {
+    const S = Game.S, d = S.dex[id];
+    const from = d.lv;
+    let n = 0, cost = 0;
+    if (dry) { // 本物を かえないで 計算
+      let lv = d.lv, exp = d.exp, g = S.gold;
+      while (lv < Game.MAX_LV && g >= Game.trainCost(lv)) { const c = Game.trainCost(lv); g -= c; cost += c; n++; exp += Math.ceil(Game.expNext(lv) * 0.5); while (lv < Game.MAX_LV && exp >= Game.expNext(lv)) { exp -= Game.expNext(lv); lv++; } }
+      return { n, cost, lv, from };
+    }
+    while (d.lv < Game.MAX_LV && S.gold >= Game.trainCost(d.lv)) { const c = Game.trainCost(d.lv); if (Game.train(id) === false) break; cost += c; n++; }
+    return { n, cost, lv: d.lv, from };
+  }
+  function refresh(id) { const box = $('detBox'), y = box.scrollTop; detail(id); box.scrollTop = y; // とっくんしても 画面が 上に もどらない（れんだ できる）
+ const g = $('gold'); if (g) g.textContent = Game.S.gold; if ($('team').classList.contains('on')) { const y = window.scrollY; team(); window.scrollTo(0, y); } }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- 友だちの チーム（ランキングで 長押し） ----------
