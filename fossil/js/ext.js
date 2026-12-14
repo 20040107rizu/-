@@ -189,7 +189,7 @@
     if (r.win !== true) return;
     progress('win');
     if (r.boss) progress('boss');
-    addPts((5 + (r.boss ? 15 : 0)) * (r.hard ? 2 : 1));
+    addPts((5 + (r.boss ? 15 : 0)) * (r.ultra ? 4 : r.hard ? 2 : 1));
   }
 
   // ---------- ホネドロ団のアジト（塔） ----------
@@ -197,7 +197,7 @@
   function floorTeam(f) {
     const r = Art.rng(Art.hash('tower' + f));
     const maxR = Math.min(4, 1 + Math.floor(f / 12)), pool = DATA.SPECIES.filter(s => s.home !== 'event' && !s.gacha && s.rare <= maxR);
-    const keeper = f % 10 === 0, lv = Math.min(60, Math.round(3 + f * 0.75)) + (keeper ? 3 : 0);
+    const keeper = f % 10 === 0, lv = Math.min(99, Math.round(3 + f * 0.75)) + (keeper ? 3 : 0);
     const team = [];
     while (team.length < 3) {
       const s = pool[Math.floor(r() * pool.length)];
@@ -314,7 +314,7 @@
 
   // ---------- 友だちバトル ----------
   function friendBattle(r, team) {
-    const t = team.filter(x => Array.isArray(x) && sp(x[0])).slice(0, 3).map(([id, lv, star, sh]) => [id, Math.max(1, Math.min(60, Number(lv) || 1)), Math.max(0, Math.min(5, Number(star) || 0)), sh ? 1 : 0]);
+    const t = team.filter(x => Array.isArray(x) && sp(x[0])).slice(0, 3).map(([id, lv, star, sh]) => [id, Math.max(1, Math.min(99, Number(lv) || 1)), Math.max(0, Math.min(5, Number(star) || 0)), sh ? 1 : 0]);
     if (!t.length) { Game.toast('チームが 見つからない'); return; }
     if (!Game.S.team.length) { Game.toast('なかまが いないよ'); return; }
     const name = String(r.name || 'ともだち').slice(0, 8);

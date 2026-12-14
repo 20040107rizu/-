@@ -1,9 +1,9 @@
 // バトル: 3体ずつ。まん中(前)が主役、左右(後ろ)はダメージを受けにくいが与えるダメージも少ない
-// スタミナ(ST)はチームで共通。毎ターン +3（最大12）。1体1回ずつ行動できる
+// スタミナ(ST)はチームで共通。毎ターン +5（最大15）。1体1回ずつ行動できる
 (function () {
   let B = null;
   const POS_ATK = [1, 0.6, 0.6], POS_DEF = [1, 0.7, 0.7];
-  const ST_GAIN = 3, ST_MAX = 12;
+  const ST_GAIN = 5, ST_MAX = 15;
 
   function makeUnit(id, lv, side, nParts, scores, star, shiny) {
     const s = Game.stats(id, lv, scores, star);
@@ -21,9 +21,10 @@
     // オンライン対戦（ホスト）：あいての 技は あいてから もらった ものを つかう
     if (opts.pvp) opts.enemy.team.forEach((t, i) => { const mv = Array.isArray(t[4]) && t[4].filter(k => DATA.MOVES[k] && !String(k).startsWith('__')).slice(0, 5); if (mv && mv.length && foe[i]) foe[i].moves = mv; });
     // 協力バトル：まん中に 巨大ボス 1体。HP は みんなで 共通（opts.raid が 管理）
+    if (opts.ultra) for (const f of foe) { f.max = f.hp = Math.round(f.max * 1.3); f.atk = Math.round(f.atk * 1.2); f.def = Math.round(f.def * 1.1); } // ウルトラハード
     if (opts.raid) { const g = foe[0]; g.max = opts.raid.max; g.hp = opts.raid.hp; g.atk = Math.round(g.atk * 1.25); g.giant = true; foe.length = 1; }
     // まん中(0)・左(1)・右(2)
-    B = { me: mine, foe, heals: { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 3, foe: 3 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
+    B = { me: mine, foe, heals: { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 5, foe: 5 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
     document.getElementById('battle').style.backgroundImage = '';
     Art.when('bg/' + opts.area, bg => document.getElementById('battle').style.backgroundImage = `url(${bg.src})`);
     document.getElementById('battle').dataset.area = opts.area;
@@ -173,6 +174,8 @@
     await wait(450);
   }
 
+  // HPは レベルで ふえるので、ダメージも こうげきする 側の レベルで ふやす（高レベルの バトルが 長くならないように）
+  const lvK = u => Math.pow(1 + 0.09 * (u.lv - 1), 0.85);
   async function doMove(user, mid, target) {
     const m = DATA.MOVES[mid];
     const side = user.side, other = side === 'me' ? 'foe' : 'me';
@@ -193,7 +196,7 @@
         const el = m.el || user.el;
         const em = mult(el, t.el);
         const crit = Math.random() < 0.06;
-        let d = m.pow * (user.atk / t.def) * 0.55 * em * POS_ATK[posOf(user)] * POS_DEF[posOf(t)] * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1);
+        let d = m.pow * (user.atk / t.def) * 0.55 * em * POS_ATK[posOf(user)] * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1);
         d = Math.max(1, Math.round(d));
         t.hp = Math.max(0, t.hp - d);
         if (t.giant && B.opts.raid) B.opts.raid.hit(d, m.name); // 協力：ボスへの ダメージを みんなに
@@ -280,7 +283,7 @@
     if (!B) return;
     if (await checkEnd()) return;
     // 敵のターン
-    B.st.foe = Math.min(ST_MAX, B.st.foe + (B.turn === 1 ? 0 : ST_GAIN));
+    B.st.foe = Math.min(ST_MAX, B.st.foe + (B.turn === 1 ? 0 : ST_GAIN + (B.opts.ultra ? 1 : 0)));
     log(`${B.opts.enemy.name} のターン`);
     await wait(600);
     if (!B) return;
@@ -356,28 +359,54 @@
     const foes = B[them].filter(alive);
     if (!foes.length) return null;
     const allies = B[mine].filter(alive);
-    const opts = u.moves.map(mid => DATA.MOVES[mid]).map((m, k) => ({ m, mid: u.moves[k] })).filter(o => o.m.st <= B.st[mine] && (o.m.kind !== 'heal' || B.heals[mine] > 0));
+    const smart = mine === 'me' || B.opts.ultra || B.opts.boss; // かしこく たたかう（オート・ボス・ウルトラ）
+    const stNow = B.st[mine];
+    const usable = m => m.kind !== 'heal' || B.heals[mine] > 0;
+    const all = u.moves.map(mid => ({ m: DATA.MOVES[mid], mid })).filter(o => o.m && usable(o.m));
+    const opts = all.filter(o => o.m.st <= stNow);
     const tac = mine === 'me' ? tacOf(u) : 'auto';
-    const hurt = allies.filter(a => a.hp < a.max * (tac === 'safe' ? 0.7 : 0.5)).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
-    const heal = opts.find(o => o.m.kind === 'heal');
-    if (tac !== 'atk' && hurt && heal && (tac === 'safe' || Math.random() < 0.7)) return { mid: heal.mid, target: hurt };
+    // --- 回復：あぶない なかまを 先に。2体いじょう へっていたら 全体回復 ---
+    const line = tac === 'safe' ? 0.7 : tac === 'atk' ? 0 : 0.5;
+    const hurtList = allies.filter(a => a.hp < a.max * line).sort((a, b) => a.hp / a.max - b.hp / b.max);
+    const heals = opts.filter(o => o.m.kind === 'heal');
+    if (hurtList.length && heals.length) {
+      if (smart || Math.random() < 0.7) {
+        const many = allies.filter(a => a.hp < a.max * 0.65).length >= 2;
+        const h = (many && heals.find(o => o.m.all)) || heals.find(o => !o.m.all) || heals[0];
+        return { mid: h.mid, target: hurtList[0] };
+      }
+    }
     const guard = opts.find(o => o.m.kind === 'guard');
-    if (tac === 'safe' && guard && !u.guard && u.hp < u.max * 0.5) return { mid: guard.mid, target: null };
-    const target = mine === 'me'
-      ? foes.slice().sort((a, b) => mult(u.el, b.el) - mult(u.el, a.el) || a.hp - b.hp)[0] // オート：相性が よくて HPの 少ない 相手
+    if (tac === 'safe' && guard && !u.guard && u.hp < u.max * 0.4 && !heals.length) return { mid: guard.mid, target: null };
+    const target = mine === 'me' || smart
+      ? foes.slice().sort((a, b) => mult(u.el, b.el) - mult(u.el, a.el) || a.hp - b.hp)[0] // 相性が よくて HPの 少ない 相手
       : alive(B.me[0]) && Math.random() < 0.65 ? B.me[0] : foes[Math.floor(Math.random() * foes.length)];
-    const atk = opts.filter(o => o.m.kind === 'atk').map(o => ({ ...o, v: o.m.pow * (o.m.all ? 1.6 : 1) * mult(o.m.el || u.el, target.el) * (0.8 + Math.random() * 0.4) })).sort((a, b) => b.v - a.v);
-    if (tac === 'atk') return atk[0] ? { mid: atk[0].mid, target } : null; // ガンガン：いちばん 強い こうげきだけ
+    const val = (o, t) => o.m.pow * (o.m.all && foes.length > 1 ? 1.5 * Math.min(3, foes.length) / 2 : 1) * mult(o.m.el || u.el, t.el) * (smart ? 1 : 0.8 + Math.random() * 0.4);
+    const atkAll = all.filter(o => o.m.kind === 'atk').map(o => ({ ...o, v: val(o, target) })).sort((a, b) => b.v - a.v);
+    // --- ST の やりくり：いちばん 強い 一撃を うてる なかまに ST を のこす ---
+    let budget = stNow;
+    if (smart) {
+      const bestOf = a => a.moves.map(mid => DATA.MOVES[mid]).filter(m => m && m.kind === 'atk').sort((x, y) => y.pow - x.pow)[0];
+      const ready = allies.filter(a => !a.acted && !a.stun);
+      const ace = ready.map(a => ({ a, m: bestOf(a) })).filter(x => x.m).sort((x, y) => y.m.pow * POS_ATK[posOf(y.a)] - x.m.pow * POS_ATK[posOf(x.a)])[0];
+      if (ace && ace.a !== u) budget = ace.m.st <= stNow ? stNow - ace.m.st : Math.max(0, stNow - Math.max(0, ace.m.st - ST_GAIN)); // エースの 分を のこす
+      else if (ace && ace.a === u && ace.m.st > stNow && ace.m.st <= stNow + ST_GAIN) { // 次の ターンに 大技が うてるなら いまは ためる
+        const now = atkAll.find(o => o.m.st <= stNow);
+        if (!now || now.m.pow < ace.m.pow * 0.6) budget = Math.min(stNow, Math.max(0, stNow + ST_GAIN - ace.m.st));
+      }
+    }
+    const atk = atkAll.filter(o => o.m.st <= budget);
+    const cheap = atkAll.filter(o => o.m.st <= stNow).sort((a, b) => a.m.st - b.m.st || b.v - a.v)[0];
+    if (tac === 'atk') return (atkAll.find(o => o.m.st <= stNow) || cheap) ? { mid: (atkAll.find(o => o.m.st <= stNow) || cheap).mid, target } : null; // ガンガン：いま うてる いちばん 強い こうげき
     if (tac === 'tech') { // わざ：やけど・まひを まだ かかっていない 相手に
       const t2 = foes.find(f => !f.burn && !f.stun) || target;
-      const sp = opts.find(o => (o.m.kind === 'stun' && !t2.stun && !t2.giant) || (o.m.kind === 'burn' && !t2.burn));
+      const sp = opts.find(o => o.m.st <= budget && ((o.m.kind === 'stun' && !t2.stun && !t2.giant) || (o.m.kind === 'burn' && !t2.burn)));
       if (sp) return { mid: sp.mid, target: t2 };
     }
-    const other = opts.filter(o => (o.m.kind === 'burn' && !target.burn) || (o.m.kind === 'stun' && !target.stun) || o.m.kind === 'guard');
-    if (other.length && Math.random() < 0.2) { const o = other[0]; return { mid: o.mid, target: o.m.kind === 'guard' ? null : target }; }
-    // ST を少しためる（大技のため）
-    if (atk.length > 1 && atk[0].m.st >= 6 && Math.random() < 0.3) return { mid: atk[atk.length - 1].mid, target };
-    return atk[0] ? { mid: atk[0].mid, target } : null;
+    const other = opts.filter(o => o.m.st <= budget && ((o.m.kind === 'burn' && !target.burn) || (o.m.kind === 'stun' && !target.stun && !target.giant)));
+    if (other.length && Math.random() < (smart ? 0.15 : 0.2)) return { mid: other[0].mid, target };
+    const pick = atk[0] || cheap;
+    return pick ? { mid: pick.mid, target } : null;
   }
 
   // オート：行動できる なかまが 順番に 技を つかって、終わったら ターン終了
@@ -396,7 +425,10 @@
         if (B !== me || !B.auto) break;
         if (B.busy) continue;
         B.swapMode = false; B.move = null;
-        const u = B.me.find(x => alive(x) && !x.acted && !x.stun);
+        const ready = B.me.filter(x => alive(x) && !x.acted && !x.stun);
+        // あぶない なかまが いたら 回復できる なかまから 先に うごく
+        const danger = B.me.some(x => alive(x) && x.hp < x.max * 0.4) && B.heals.me > 0;
+        const u = (danger && ready.find(x => x.moves.some(mid => DATA.MOVES[mid] && DATA.MOVES[mid].kind === 'heal' && DATA.MOVES[mid].st <= B.st.me))) || ready[0];
         if (!u) { await endTurn(); continue; }
         const plan = aiPick(u, 'me');
         if (!plan) { u.acted = true; continue; }
@@ -428,10 +460,10 @@
     const end = B.onEnd;
     if (win) {
       Sfx.play('win');
-      const gold = Math.round(B.foe.reduce((a, u) => a + u.lv * 15, 0) * (B.opts.boss ? 3 : 1) * (B.opts.hard ? 1.5 : 1) * (window.Ext ? Ext.goldMul() : 1));
-      const exp = B.foe.reduce((a, u) => a + 10 + u.lv * 8, 0) * (B.opts.boss ? 2 : 1);
-      const gm = (B.opts.boss ? 20 : 3) * (B.opts.hard ? 2 : 1); Game.S.gold += gold; Game.S.gems = (Game.S.gems || 0) + gm; Game.save();
-      if (window.Meta) Meta.onBattle({ win: true, boss: !!B.opts.boss, hard: !!B.opts.hard, gold, ko: B.foe.length, lost: B.me.some(u => !alive(u)), alive: B.me.filter(alive).length, turns: B.turn });
+      const gold = Math.round(B.foe.reduce((a, u) => a + u.lv * 15, 0) * (B.opts.boss ? 3 : 1) * (B.opts.ultra ? 3 : B.opts.hard ? 1.5 : 1) * (window.Ext ? Ext.goldMul() : 1));
+      const exp = Math.round(B.foe.reduce((a, u) => a + 10 + u.lv * 8, 0) * (B.opts.boss ? 2 : 1) * (B.opts.ultra ? 3 : B.opts.hard ? 1.5 : 1));
+      const gm = (B.opts.boss ? 20 : 3) * (B.opts.ultra ? 4 : B.opts.hard ? 2 : 1); Game.S.gold += gold; Game.S.gems = (Game.S.gems || 0) + gm; Game.save();
+      if (window.Meta) Meta.onBattle({ win: true, boss: !!B.opts.boss, hard: !!B.opts.hard, ultra: !!B.opts.ultra, gold, ko: B.foe.length, lost: B.me.some(u => !alive(u)), alive: B.me.filter(alive).length, turns: B.turn });
       const lines = [`しょうぶに 勝った！ ${gold}G と 💎${gm} 手に入れた。`, `なかまは それぞれ ${exp} けいけんちを もらった。`];
       for (const u of B.me) { const nl = Game.giveExp(u.id, exp); if (nl) lines.push(`${u.sp.name} は Lv${nl} に 上がった！`); }
       B = null;

@@ -58,6 +58,8 @@
   add('area_crater', '星の守り手', 3, 'area', 'いんせきクレーターのボスを たおした', M => !!M.cleared.crater);
   add('area_all9', 'ホネドロ団の天敵', 3, 'area', '9つのエリアを ぜんぶ クリアした', M => D.AREAS.every(a => M.cleared[a.id]));
   add('hard1', 'ハードの挑戦者', 1, 'area', 'ハードモードの ボスを はじめて たおした', M => Object.keys(M.hardCleared || {}).length >= 1);
+  add('ultra1', 'ウルトラの挑戦者', 2, 'area', 'ウルトラハードの ボスを はじめて たおした', M => Object.keys(M.ultraCleared || {}).length >= 1);
+  add('ultra_all', '伝説を超えた隊長', 3, 'area', 'ウルトラハードで 9つのエリアを ぜんぶ クリアした', M => D.AREAS.every(a => (M.ultraCleared || {})[a.id]));
   add('hard_all', '真の探検隊長', 3, 'area', 'ハードモードで 9つのエリアを ぜんぶ クリアした', M => D.AREAS.every(a => (M.hardCleared || {})[a.id]));
   // バトル
   [[1, 'はじめての勝利', 0], [10, 'バトルなれ', 0], [30, 'バトル好き', 1], [50, '歴戦の隊員', 1], [100, 'バトルマスター', 2], [200, '無敵の隊長', 3]]
@@ -69,7 +71,7 @@
   add('bigmove', '大技使い', 0, 'battle', 'ST6いじょうの 大技を使った', cnt('bigmove', 1));
   add('lose1', '負けて強くなる', 0, 'battle', 'バトルに 負けた', cnt('loses', 1));
   // レベル
-  [[10, '育て屋さん', 0], [20, 'きたえ上手', 1], [30, 'トレーナー', 2], [50, '最強のなかま', 3]]
+  [[10, '育て屋さん', 0], [20, 'きたえ上手', 1], [30, 'トレーナー', 2], [50, '最強のなかま', 3], [70, '限界をこえし者', 3], [99, 'レベルの頂点', 3]]
     .forEach(([n, name, t]) => add('lv' + n, name, t, 'level', `なかまを Lv${n}まで 育てた`, M => M.maxLv >= n));
   // チーム
   for (const [e, w] of EL) add('team_' + e, `${w}のチーム`, 0, 'team', `${{ fire: '火', leaf: '草', water: '水', none: '無' }[e]}の3体で チームを組んだ`, M => M.teamEl === e);

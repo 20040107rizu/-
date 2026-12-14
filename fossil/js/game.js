@@ -8,6 +8,7 @@
 
   // ---------- キャラの強さ ----------
   const expNext = lv => 30 + lv * lv * 12;
+  const MAX_LV = 99; // レベルの 上限
   function ownedParts(id) { const d = S.dex[id]; return d ? DATA.PART_ORDER.filter(p => d.parts[p] != null) : []; }
   function isRevived(id) { const d = S.dex[id]; return !!(d && d.parts.head != null); }
   // quality: クリーニングの点数の平均で 0.8〜1.2 倍。部位が1つ増えるごとに +6%
@@ -72,14 +73,14 @@
   // Gで とっくん：いまの レベルの 半分くらいの 経験値
   const trainCost = lv => 40 + lv * 30;
   function train(id) {
-    const d = S.dex[id]; if (!d || d.lv >= 50) return null;
+    const d = S.dex[id]; if (!d || d.lv >= MAX_LV) return null;
     const c = trainCost(d.lv); if (S.gold < c) return false;
     S.gold -= c; return giveExp(id, Math.ceil(expNext(d.lv) * 0.5)) || true;
   }
   function giveExp(id, n) {
     const d = S.dex[id]; if (!d) return null;
     d.exp += n; let up = false;
-    while (d.exp >= expNext(d.lv) && d.lv < 50) { d.exp -= expNext(d.lv); d.lv++; up = true; }
+    while (d.exp >= expNext(d.lv) && d.lv < MAX_LV) { d.exp -= expNext(d.lv); d.lv++; up = true; }
     save();
     return up ? d.lv : null;
   }
@@ -175,6 +176,6 @@
     },
   };
 
-  window.Game = { get S() { return S; }, save, reset() { S = fresh(); save(); }, load(d) { S = Object.assign(fresh(), d); save(); }, hasSave: () => !!localStorage.getItem(KEY), stats, allMoves, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, totsu, stars, train, trainCost, show, toast, talk, el, sleep };
+  window.Game = { get S() { return S; }, save, reset() { S = fresh(); save(); }, load(d) { S = Object.assign(fresh(), d); save(); }, hasSave: () => !!localStorage.getItem(KEY), stats, allMoves, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, MAX_LV, totsu, stars, train, trainCost, show, toast, talk, el, sleep };
   window.Sfx = Sfx;
 })();

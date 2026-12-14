@@ -34,23 +34,24 @@
     const take = () => { for (let k = 0; k < 200; k++) { const i = free[Math.floor(r() * free.length)]; if (!used.has(i)) { used.add(i); return i; } } return null; };
     const spots = [];
     for (let k = 0; k < 6; k++) { const i = take(); if (i != null) { const sp = pickWeighted(hardTable(window.Ext ? Ext.table(area) : area.table, hard), r); let part = pickWeighted([['head', 4], ['body', 2], ['tail', 2], ['legs', 2]], r); if (DATA.species(sp).gacha) { const m = Ext.missingParts(sp); part = m.length ? m[Math.floor(r() * m.length)] : 'body'; } spots.push({ i, sp, part }); } }
-    const npcs = area.rivals.map((rv, k) => ({ i: take(), rival: hard ? hardRival(rv) : rv, key: k % 2 && Art.img('chara/rival2') ? 'chara/rival2' : 'chara/rival', k }));
-    if (hard || !Game.S.cleared[area.id]) npcs.push({ i: 1 * W + 4, rival: hard ? hardRival(area.boss, true) : area.boss, key: 'chara/boss_' + area.id, boss: true });
+    const npcs = area.rivals.map((rv, k) => ({ i: take(), rival: hard ? hardRival(rv, false, hard) : rv, key: k % 2 && Art.img('chara/rival2') ? 'chara/rival2' : 'chara/rival', k }));
+    if (hard || !Game.S.cleared[area.id]) npcs.push({ i: 1 * W + 4, rival: hard ? hardRival(area.boss, true, hard) : area.boss, key: 'chara/boss_' + area.id, boss: true });
     return { block, spots, npcs: npcs.filter(n => n.i != null) };
   }
 
   // ハードモード：クリアした エリアを もう一度。あいては ずっと 強く、めずらしい化石が 出やすい
-  const hardLv = lv => Math.min(60, Math.round(lv * 1.15) + 14);
-  const hardRival = (rv, boss) => ({ ...rv, name: (boss ? '真・' : '') + rv.name, team: rv.team.map(([id, lv, star, shiny]) => [id, hardLv(lv) + (boss ? 2 : 0), Math.max(star || 0, boss ? 2 : 1), shiny]) });
-  const hardTable = (t, hard) => hard ? t.map(([id, w]) => { const rr = (DATA.species(id) || {}).rare || 1; return [id, w * (rr >= 4 ? 3 : rr === 3 ? 2.5 : rr === 2 ? 1.3 : 0.7)]; }) : t;
+  // hard: 0=ふつう 1=ハード 2=ウルトラハード（ハードを クリアした エリアだけ）
+  const hardLv = (lv, h) => h === 2 ? Math.min(99, Math.round(lv * 1.4) + 38) : Math.min(99, Math.round(lv * 1.15) + 14);
+  const hardRival = (rv, boss, h) => ({ ...rv, name: (boss ? (h === 2 ? '極・' : '真・') : '') + rv.name, team: rv.team.map(([id, lv, star, shiny]) => [id, Math.min(99, hardLv(lv, h) + (boss ? 2 : 0)), Math.max(star || 0, h === 2 ? (boss ? 5 : 4) : boss ? 2 : 1), shiny]) });
+  const hardTable = (t, hard) => hard ? t.map(([id, w]) => { const rr = (DATA.species(id) || {}).rare || 1; return [id, w * (hard === 2 ? (rr >= 4 ? 6 : rr === 3 ? 4 : rr === 2 ? 1 : 0.3) : (rr >= 4 ? 3 : rr === 3 ? 2.5 : rr === 2 ? 1.3 : 0.7))]; }) : t;
 
   function start(areaId, hard) {
     const area = DATA.AREAS.find(a => a.id === areaId);
-    hard = !!(hard && Game.S.cleared[areaId]);
+    hard = hard === 2 && (Game.S.hardCleared || {})[areaId] ? 2 : hard && Game.S.cleared[areaId] ? 1 : 0;
     if (window.Meta) Meta.bump('explores');
     const m = gen(area, hard);
     st = { area, hard, ...m, px: 4, py: H - 2, dx: 4, dy: H - 2, path: [], dug: [], busy: false, ping: 0, sig: 0, last: performance.now() };
-    document.getElementById('exploreName').textContent = area.name + (hard ? ' 🔥ハード' : '');
+    document.getElementById('exploreName').textContent = area.name + (hard === 2 ? ' 💀ウルトラ' : hard ? ' 🔥ハード' : '');
     document.getElementById('explore').style.backgroundImage = '';
     Art.when('bg/' + area.id, bg => document.getElementById('explore').style.backgroundImage = `linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url(${bg.src})`);
     Game.show('explore');
@@ -118,11 +119,17 @@
     st.busy = true; st.path = [];
     const who = { key: npc.key, color: npc.boss ? '#7a2a8a' : '#5a5a7a' };
     await Game.talk(npc.boss ? [`${npc.rival.name}「ここの化石は ホネドロ団がいただく！」`, 'バトルだ！'] : [`${npc.rival.name}「化石をよこせ！ 勝負だ！」`], who);
-    Battle.start({ enemy: npc.rival, area: st.area.id, boss: npc.boss, hard: st.hard }, async (win) => {
+    Battle.start({ enemy: npc.rival, area: st.area.id, boss: npc.boss, hard: st.hard === 1, ultra: st.hard === 2 }, async (win) => {
       Game.show('explore');
       if (win) {
         st.npcs = st.npcs.filter(n => n !== npc);
-        if (npc.boss && st.hard) {
+        if (npc.boss && st.hard === 2) {
+          const S = Game.S; S.ultraCleared = S.ultraCleared || {};
+          const first = !S.ultraCleared[st.area.id]; S.ultraCleared[st.area.id] = true;
+          if (first) { S.gems = (S.gems || 0) + 1000; S.gold += 30000; }
+          Game.save();
+          await Game.talk([`${npc.rival.name}「まさか…この 力の わたしを こえるとは…！」`, first ? `ウルトラハードの ${st.area.name}を はじめて クリア！ ごほうび：💎ダイヤ 1000こ と 30000G！` : 'ウルトラハードの ボスに また 勝った！'], who);
+        } else if (npc.boss && st.hard) {
           const S = Game.S; S.hardCleared = S.hardCleared || {};
           const first = !S.hardCleared[st.area.id]; S.hardCleared[st.area.id] = true;
           if (first) { S.gems = (S.gems || 0) + 300; S.gold += 5000; }

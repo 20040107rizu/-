@@ -180,7 +180,7 @@
     const parts = {}; for (const p of DATA.PART_ORDER) if (it.parts && it.parts[p] != null) parts[p] = clampN(it.parts[p], 0, 100);
     if (parts.head == null) return null;
     const book = it.book && window.Shop && Shop.BOOKS.some(b => b[0] === it.book) ? it.book : null;
-    return { sp: it.sp, lv: clampN(it.lv, 1, 50), star: clampN(it.star, 0, 5), shiny: it.shiny ? 1 : 0, parts, book };
+    return { sp: it.sp, lv: clampN(it.lv, 1, 99), star: clampN(it.star, 0, 5), shiny: it.shiny ? 1 : 0, parts, book };
   };
   const myDino = id => { const d = S().dex[id]; return d ? { sp: id, lv: d.lv, star: d.star || 0, shiny: d.shiny ? 1 : 0, parts: d.parts, book: d.book || null } : null; };
   const myRevived = () => Object.keys(S().dex).filter(Game.isRevived);

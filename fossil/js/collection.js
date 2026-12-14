@@ -155,7 +155,7 @@
     if (!fr) {
       const acts = Game.el('div', 'detActs');
       // とっくん（G）
-      if (d.lv < 50) {
+      if (d.lv < Game.MAX_LV) {
         const c = Game.trainCost(d.lv), b = Game.el('button', S.gold >= c ? 'big' : '', `💪 とっくん（${c}G）<small>経験値 +${Math.ceil(Game.expNext(d.lv) * 0.5)}</small>`);
         b.onclick = () => { const r = Game.train(id); if (r === false) { Sfx.play('bad'); Game.toast('Gが たりない（Gの ため方は 博物館の Gを タップ）'); return; } Sfx.play('win'); if (typeof r === 'number') Game.toast(`${s.name} は Lv${r} に 上がった！`); else Game.toast('経験値が ふえた！'); Meta.check(); refresh(id); };
         acts.append(b);

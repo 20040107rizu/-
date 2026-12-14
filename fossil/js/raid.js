@@ -137,8 +137,8 @@
     if (!R || !R.host || R.started) return;
     Sfx.play('tap');
     // ボスの 強さ：人数と みんなの レベルで きまる
-    let max = 0; for (const x of R.members) max += 900 + avgLv(x.team) * 260;
-    const lv = Math.min(60, Math.round(Math.max(...R.members.map(x => avgLv(x.team)))) + 6);
+    let max = 0; for (const x of R.members) { const L = avgLv(x.team); max += (900 + L * 260) * 1.35 * Math.pow(1 + 0.09 * (L - 1), 0.85); } // バトルの ダメージが レベルで ふえた 分
+    const lv = Math.min(99, Math.round(Math.max(...R.members.map(x => avgLv(x.team)))) + 6);
     R.max = Math.round(max); R.hp = R.max; R.lv = lv; R.endsAt = Date.now() + TIME * 1000;
     for (const x of R.members) x.dmg = 0;
     const m = { t: 'start', boss: R.boss, max: R.max, lv, left: TIME, members: pub() };
