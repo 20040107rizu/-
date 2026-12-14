@@ -235,6 +235,7 @@ const META = require('../js/titles.js');
 const MP = require('./meta-prompts.js'); MP(add, STYLE, STRETCH);
 require('./shop-prompts.js')(add, STYLE);
 require('./online-prompts.js')(add, STYLE);
+require('./battle-prompts.js')(add, STYLE);
 const REDO = MP.REDO || new Set();
 const GSTARF = f => /^icon\/gstar_\d\.png$/.test(f);
 const GACHA = f => f.startsWith('gacha/') || ['icon/diamond.png', 'icon/menu_gacha.png', 'icon/menu_bag.png'].includes(f);
@@ -276,6 +277,9 @@ const ONLF = f => ['icon/menu_online.png', 'icon/online_raid.png', 'icon/online_
 const SHOPF = f => /^(book\/|icon\/tool_)/.test(f) || ONLF(f);
 for (const o of order) { const t = o[1]; o[1] = f => !SHOPF(f) && t(f); }
 order.push(['15. ガチャ限定の恐竜 30体（まず creature の絵 → 化石 → 色ちがいは 元の絵を いっしょに 見せて）', f => isGsp(f)]);
+const BTLF = f => /^fx\/(cutin|ult)_/.test(f);
+for (const o of order) { const t = o[1]; o[1] = f => !BTLF(f) && t(f); }
+order.push(['20. 大技の 演出（カットインの 背景5枚・当たった ときの 大爆発5枚。火・草・水・無・ガチャ限定の 金）', f => BTLF(f)]);
 order.push(['18. オンライン（入口の アイコン・へやの 背景・VS・巨大ボスの オーラ）', f => ONLF(f)]);
 const NEW2 = ['swamp', 'crater'], NEW2_SP = new Set(DATA.SPECIES.filter(x => NEW2.includes(x.home)).map(x => x.id));
 const isNew2 = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9_]+)\.png$/); if (m) return NEW2_SP.has(m[2]); return NEW2.some(a => f.includes(`/${a}_`) || f === `bg/${a}.png` || f === `chara/boss_${a}.png`); };

@@ -177,6 +177,35 @@
 
   // HPは レベルで ふえるので、ダメージも こうげきする 側の レベルで ふやす（高レベルの バトルが 長くならないように）
   const lvK = u => Math.pow(1 + 0.09 * (u.lv - 1), 0.85);
+  // 大技（ST6いじょう）の カットイン。絵（fx/cutin_<属性>・fx/ult_<属性>）が あれば それを 使う。ガチャ限定の 必殺技は 金色
+  window.BATTLE_ART = ['fire', 'leaf', 'water', 'none', 'gold'].flatMap(e => ['fx/cutin_' + e, 'fx/ult_' + e]);
+  async function cutIn(user, m, mid) {
+    const bt = document.getElementById('battle'); if (!bt) return;
+    const gold = String(mid).startsWith('sig_'), el = gold ? 'gold' : (m.el || user.el || 'none');
+    const ov = Game.el('div', `cutin ci-${el} ${user.side === 'foe' ? 'ci-foe' : ''}`);
+    const band = Game.el('div', 'ciBand'), bandArt = Art.img('fx/cutin_' + el);
+    if (bandArt) band.style.backgroundImage = `url(${bandArt.src})`; else band.classList.add('noArt');
+    const im = Game.el('img', 'ciMon'); im.src = user.side === 'me' ? Art.myURL(user.id) : (user.shiny ? Art.shinyURL(user.id) : Art.creatureURL(user.id)); im.alt = '';
+    band.append(im, Game.el('div', 'ciText' + (m.name.length > 9 ? ' long' : m.name.length > 6 ? ' mid' : ''), `<small>${user.sp.name} の</small><b>${m.name}</b>`));
+    ov.append(band); bt.append(ov);
+    if (window.Sfx && Sfx.tone) { Sfx.tone(180, 0.35, 'sawtooth', 0.07, 0, 900); Sfx.tone(520, 0.5, 'triangle', 0.06, 0.25, 1040); }
+    if (navigator.vibrate && user.side === 'me') navigator.vibrate(40);
+    await wait(gold ? 1500 : user.side === 'foe' ? 900 : 1150);
+    ov.classList.add('out'); await wait(220); ov.remove();
+  }
+  async function ultFx(targets, m, mid, user) {
+    const gold = String(mid).startsWith('sig_'), el = gold ? 'gold' : (m.el || user.el || 'none');
+    const bt = document.getElementById('battle'); bt.classList.remove('quake'); void bt.offsetWidth; bt.classList.add('quake');
+    const art = Art.img('fx/ult_' + el);
+    for (const t of targets) {
+      const row = document.getElementById(t.side + 'Row'), c = row && row.querySelector(`.unit[data-idx="${posOf(t)}"]`); if (!c) continue;
+      const e = Game.el(art ? 'img' : 'div', `ultFx uf-${el}`); if (art) e.src = art.src;
+      e.style.left = (c.offsetLeft + c.offsetWidth / 2) + 'px'; e.style.top = (c.offsetTop + c.offsetHeight / 2) + 'px';
+      row.append(e); setTimeout(() => e.remove(), 900);
+    }
+    const fl = Game.el('div', 'ultFlash uf-' + el); bt.append(fl); setTimeout(() => fl.remove(), 500);
+  }
+
   async function doMove(user, mid, target) {
     const m = DATA.MOVES[mid];
     const side = user.side, other = side === 'me' ? 'foe' : 'me';
@@ -185,12 +214,15 @@
     if (side === 'me' && m.st >= 6 && window.Meta) Meta.bump('bigmove');
     log(`${user.sp.name} の ${m.name}！${m.kind === 'heal' ? `（回復 のこり${B.heals[side]}回）` : ''}`);
     render();
+    const big = m.kind === 'atk' && m.st >= 6;
+    if (big) { await cutIn(user, m, mid); if (!B) return; }
     const uc = document.querySelector(`#${side}Row .unit[data-idx="${posOf(user)}"]`); if (uc) uc.classList.add('lunge');
     await wait(350);
     if (!B) return;
     if (m.kind === 'atk') {
       const targets = m.all ? B[other].filter(alive) : [target];
       Sfx.play('hit');
+      if (big) ultFx(targets, m, mid, user);
       const fx = [];
       const notes = [];
       for (const t of targets) {

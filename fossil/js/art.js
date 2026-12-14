@@ -15,6 +15,7 @@
     if (window.META) keys.push(...META.META_ART.filter(k => !k.startsWith('scene/'))); // プロフィール・ランキングの絵（オープニングの絵は使うときに読む）
     if (window.GACHA_ART) keys.push(...GACHA_ART);
     if (window.ONLINE_ART) keys.push(...ONLINE_ART);
+    if (window.BATTLE_ART) keys.push(...BATTLE_ART); // 大技の カットイン
     for (let g = 1; g <= 5; g++) keys.push('icon/gstar_' + g); // 強さの★
     keys.push('rock/legend_1', 'rock/legend_2', 'rock/legend_inner1', 'rock/legend_inner2'); // レジェンドの化石が入った特別な岩
     return keys;

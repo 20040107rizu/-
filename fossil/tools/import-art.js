@@ -35,6 +35,8 @@ const META_RULE = key =>
   /^book\//.test(key) ? [192, 'center'] :
   key === 'ui/vs' ? [512, 'center'] :
   key === 'fx/raid_aura' ? [768, 'center'] :
+  /^fx\/cutin_/.test(key) ? [1280, 'keep'] :
+  /^fx\/ult_/.test(key) ? [512, 'center'] :
   key === 'bg/online' ? [1080, 'keep'] :
   /^icon\/tool_/.test(key) ? [192, 'center'] :
   key === 'gacha/bg' ? [1080, 'keep'] :

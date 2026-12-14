@@ -1,6 +1,6 @@
 # 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 24 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 34 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -139,5 +139,57 @@ Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-c
 ### `creature_shiny/starfallcera.png`
 ```
 Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. This is the rare "shiny" color version of the creature in the attached image creature/starfallcera.png (attach it). Keep EXACTLY the same creature, pose, shape, size and design; change only the colors to a shimmering rainbow-iridescent pearl palette. Add 3 or 4 tiny sparkles near the body.
+```
+
+## 20. 大技の 演出（カットインの 背景5枚・当たった ときの 大爆発5枚。火・草・水・無・ガチャ限定の 金）
+
+### `fx/cutin_fire.png`
+```
+Game visual effect background for a kids' fossil-digging adventure RPG, bright cel-shaded anime style with bold clean shapes. A dramatic "special move cut-in" BACKGROUND BAND: strong diagonal speed lines rushing from left to right, energy streaks and a bright glow in the middle, themed FIRE: roaring orange-red flames, embers and heat shimmer, colors from deep red to bright yellow-orange. It is only the background behind a creature (the game puts the creature and the move name on top), so NO creatures, NO characters, NO text, NO letters. Keep the left third and the right half a little calmer and brighter so a creature and big letters stay readable. Wide image 1536x1024, fills the whole image edge to edge (no transparency).
+```
+
+### `fx/ult_fire.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A HUGE special-move impact explosion seen from the front: a round burst with a bright white core, strong radiating rays and flying particles, themed FIRE: roaring orange-red flames, embers and heat shimmer, colors from deep red to bright yellow-orange. Powerful and exciting but not scary, no smoke skull shapes. The burst fills about 80% of the image.
+```
+
+### `fx/cutin_leaf.png`
+```
+Game visual effect background for a kids' fossil-digging adventure RPG, bright cel-shaded anime style with bold clean shapes. A dramatic "special move cut-in" BACKGROUND BAND: strong diagonal speed lines rushing from left to right, energy streaks and a bright glow in the middle, themed NATURE: swirling bright green leaves, glowing vines and light green energy, colors from deep green to lime. It is only the background behind a creature (the game puts the creature and the move name on top), so NO creatures, NO characters, NO text, NO letters. Keep the left third and the right half a little calmer and brighter so a creature and big letters stay readable. Wide image 1536x1024, fills the whole image edge to edge (no transparency).
+```
+
+### `fx/ult_leaf.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A HUGE special-move impact explosion seen from the front: a round burst with a bright white core, strong radiating rays and flying particles, themed NATURE: swirling bright green leaves, glowing vines and light green energy, colors from deep green to lime. Powerful and exciting but not scary, no smoke skull shapes. The burst fills about 80% of the image.
+```
+
+### `fx/cutin_water.png`
+```
+Game visual effect background for a kids' fossil-digging adventure RPG, bright cel-shaded anime style with bold clean shapes. A dramatic "special move cut-in" BACKGROUND BAND: strong diagonal speed lines rushing from left to right, energy streaks and a bright glow in the middle, themed WATER: crashing waves, splashes and bubbles with blue energy light, colors from deep blue to aqua. It is only the background behind a creature (the game puts the creature and the move name on top), so NO creatures, NO characters, NO text, NO letters. Keep the left third and the right half a little calmer and brighter so a creature and big letters stay readable. Wide image 1536x1024, fills the whole image edge to edge (no transparency).
+```
+
+### `fx/ult_water.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A HUGE special-move impact explosion seen from the front: a round burst with a bright white core, strong radiating rays and flying particles, themed WATER: crashing waves, splashes and bubbles with blue energy light, colors from deep blue to aqua. Powerful and exciting but not scary, no smoke skull shapes. The burst fills about 80% of the image.
+```
+
+### `fx/cutin_none.png`
+```
+Game visual effect background for a kids' fossil-digging adventure RPG, bright cel-shaded anime style with bold clean shapes. A dramatic "special move cut-in" BACKGROUND BAND: strong diagonal speed lines rushing from left to right, energy streaks and a bright glow in the middle, themed EARTH/POWER: flying rock chunks, dust clouds and cream-white shock energy, colors from warm brown to cream. It is only the background behind a creature (the game puts the creature and the move name on top), so NO creatures, NO characters, NO text, NO letters. Keep the left third and the right half a little calmer and brighter so a creature and big letters stay readable. Wide image 1536x1024, fills the whole image edge to edge (no transparency).
+```
+
+### `fx/ult_none.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A HUGE special-move impact explosion seen from the front: a round burst with a bright white core, strong radiating rays and flying particles, themed EARTH/POWER: flying rock chunks, dust clouds and cream-white shock energy, colors from warm brown to cream. Powerful and exciting but not scary, no smoke skull shapes. The burst fills about 80% of the image.
+```
+
+### `fx/cutin_gold.png`
+```
+Game visual effect background for a kids' fossil-digging adventure RPG, bright cel-shaded anime style with bold clean shapes. A dramatic "special move cut-in" BACKGROUND BAND: strong diagonal speed lines rushing from left to right, energy streaks and a bright glow in the middle, themed LEGENDARY GOLD: radiant golden light, sparkling stars, golden rays and tiny diamond glints, colors from amber to white-gold, the most luxurious and special version. It is only the background behind a creature (the game puts the creature and the move name on top), so NO creatures, NO characters, NO text, NO letters. Keep the left third and the right half a little calmer and brighter so a creature and big letters stay readable. Wide image 1536x1024, fills the whole image edge to edge (no transparency).
+```
+
+### `fx/ult_gold.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. A HUGE special-move impact explosion seen from the front: a round burst with a bright white core, strong radiating rays and flying particles, themed LEGENDARY GOLD: radiant golden light, sparkling stars, golden rays and tiny diamond glints, colors from amber to white-gold, the most luxurious and special version. Powerful and exciting but not scary, no smoke skull shapes. The burst fills about 80% of the image.
 ```
 

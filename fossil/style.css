@@ -715,3 +715,43 @@ html:not(.a-ui-btn_sub) #autoBtn.on.x2 { background: linear-gradient(#ffb02a, #e
 .prepBar { display: flex; flex-direction: column; gap: 6px; position: sticky; bottom: -30px; padding: 8px 0; background: linear-gradient(transparent, rgba(14, 10, 24, .97) 30%); }
 .prepBar button { margin: 0; }
 #meRow, #foeRow { position: relative; }
+/* ---------- 大技の カットイン ---------- */
+.cutin { position: absolute; inset: 0; z-index: 40; pointer-events: none; display: flex; align-items: center; background: radial-gradient(ellipse at center, #0000 0%, #000c 75%); animation: ciIn .18s ease-out; --c1: #fff; --c2: #888; }
+.cutin.out { animation: ciOut .22s forwards; }
+.ci-fire { --c1: #ffb03a; --c2: #d8240a; } .ci-leaf { --c1: #a8ff5a; --c2: #1a8a2a; } .ci-water { --c1: #7ae0ff; --c2: #1a50d8; } .ci-none { --c1: #f0e0c0; --c2: #6a5a4a; } .ci-gold { --c1: #fff3a0; --c2: #d89a10; }
+.ciBand { position: relative; width: 140%; margin-left: -20%; height: 42%; transform: skewY(-8deg); background-size: cover; background-position: center; animation: ciBand .35s cubic-bezier(.2, 1.4, .4, 1) both; box-shadow: 0 0 0 4px #fff, 0 0 30px var(--c1); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.ciBand.noArt { background: repeating-linear-gradient(100deg, #fff4 0 2px, #0000 2px 26px), linear-gradient(90deg, var(--c2), var(--c1) 50%, var(--c2)); background-size: 300% 100%, 100% 100%; animation: ciBand .35s cubic-bezier(.2, 1.4, .4, 1) both, ciLines .4s linear infinite; }
+.ci-foe .ciBand { transform: skewY(8deg); }
+.ciMon { position: absolute; left: 22%; height: 130%; transform: skewY(8deg); filter: drop-shadow(0 0 12px #fff) drop-shadow(0 6px 8px #000a); animation: ciMon 1.4s cubic-bezier(.1, .9, .3, 1) both; }
+.ci-foe .ciMon { left: auto; right: 22%; transform: skewY(-8deg) scaleX(-1); animation-name: ciMonFoe; }
+.ciText { position: absolute; right: 22%; text-align: right; transform: skewY(8deg); color: #fff; animation: ciText .5s .12s cubic-bezier(.2, 1.6, .4, 1) both; }
+.ci-foe .ciText { right: auto; left: 22%; text-align: left; transform: skewY(-8deg); }
+.ciText small { display: block; font-size: .9em; font-weight: 900; -webkit-text-stroke: 4px #000; paint-order: stroke fill; }
+.ciText b { display: block; font-size: 2.1em; font-weight: 900; line-height: 1.05; color: var(--c1); -webkit-text-stroke: 7px #1a0800; paint-order: stroke fill; text-shadow: 0 0 14px var(--c1); }
+.ci-gold .ciText b { font-size: 2.4em; background: linear-gradient(#fff, #ffe066 40%, #d08a10); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 3px #000) drop-shadow(0 0 14px #ffd04a); }
+.ci-gold .ciBand { box-shadow: 0 0 0 4px #ffe066, 0 0 40px #ffd04a, 0 0 80px #fff8; }
+@keyframes ciIn { from { opacity: 0; } }
+@keyframes ciOut { to { opacity: 0; filter: brightness(3); } }
+@keyframes ciBand { from { transform: skewY(-8deg) translateX(-110%); } }
+@keyframes ciLines { to { background-position: -100% 0, 0 0; } }
+@keyframes ciMon { 0% { transform: skewY(8deg) translateX(-60vw) scale(.8); } 30% { transform: skewY(8deg) translateX(0) scale(1.08); } 100% { transform: skewY(8deg) translateX(6vw) scale(1.12); } }
+@keyframes ciMonFoe { 0% { transform: skewY(-8deg) scaleX(-1) translateX(-60vw) scale(.8); } 30% { transform: skewY(-8deg) scaleX(-1) translateX(0) scale(1.08); } 100% { transform: skewY(-8deg) scaleX(-1) translateX(6vw) scale(1.12); } }
+@keyframes ciText { from { opacity: 0; transform: skewY(8deg) scale(2.2); } }
+.ci-foe .ciText { animation-name: ciTextFoe; } @keyframes ciTextFoe { from { opacity: 0; transform: skewY(-8deg) scale(2.2); } }
+/* 当たった ときの 大きな 爆発と 画面の ゆれ */
+.ultFx { position: absolute; width: 190px; height: 190px; margin: -95px 0 0 -95px; z-index: 6; pointer-events: none; animation: ultBoom .85s ease-out forwards; object-fit: contain; }
+div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--u1, #fff) 30%, var(--u2, #888) 55%, #0000 70%); }
+.uf-fire { --u1: #ffd03a; --u2: #ff3a0a; } .uf-leaf { --u1: #c8ff5a; --u2: #2aa83a; } .uf-water { --u1: #aef0ff; --u2: #1a6aff; } .uf-none { --u1: #fff0c8; --u2: #a08060; } .uf-gold { --u1: #fff6a0; --u2: #ffb01a; }
+@keyframes ultBoom { 0% { transform: scale(.2); opacity: 1; } 40% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+.ultFlash { position: absolute; inset: 0; z-index: 39; pointer-events: none; background: var(--u1, #fff); mix-blend-mode: screen; animation: ultFlash .45s forwards; }
+@keyframes ultFlash { from { opacity: .85; } to { opacity: 0; } }
+#battle.quake { animation: quake .45s; }
+@keyframes quake { 10%, 50%, 90% { transform: translate(-6px, 3px); } 30%, 70% { transform: translate(6px, -3px); } }
+#battle { overflow: hidden; position: relative; }
+.ciMon { left: 2%; height: 112%; max-width: 48%; object-fit: contain; }
+.ci-foe .ciMon { left: auto; right: 2%; }
+.ciText { right: 4%; max-width: 54%; }
+.ci-foe .ciText { left: 4%; }
+.ciText b { word-break: keep-all; overflow-wrap: anywhere; }
+.ciText.mid b { font-size: 1.7em; } .ci-gold .ciText.mid b { font-size: 1.9em; }
+.ciText.long b { font-size: 1.35em; } .ci-gold .ciText.long b { font-size: 1.5em; }
