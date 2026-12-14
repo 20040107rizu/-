@@ -194,18 +194,19 @@
 
   // ---------- ホネドロ団のアジト（塔） ----------
   const towerOpen = () => !!Game.S.cleared.forest;
+  const TOWER_K = 1.76; // ★5 Lv99 凸MAX 3体で 半分くらい 勝てる 強さ
   function floorTeam(f) {
     const r = Art.rng(Art.hash('tower' + f));
     const maxR = Math.min(4, 1 + Math.floor(f / 12)), pool = DATA.SPECIES.filter(s => s.home !== 'event' && !s.gacha && s.rare <= maxR);
-    const keeper = f % 10 === 0, lv = Math.min(99, Math.round(f <= 60 ? 3 + f * 0.75 : 48 + (f - 60) * 1.5) + (keeper ? 3 : 0)); // 60階から ぐんと 上がる（94階で Lv99）
+    const keeper = f % 10 === 0, lv = Math.min(99, Math.round(f <= 60 ? 3 + f * 0.75 : 48 + (f - 60) * 5.1) + (keeper ? 3 : 0)); // 60階から ぐんと 上がり 70階で Lv99
     const team = [];
     while (team.length < 3) {
       const s = pool[Math.floor(r() * pool.length)];
       if (team.some(t => t[0] === s.id)) continue;
-      team.push([s.id, Math.max(1, lv - (team.length ? Math.floor(r() * 3) : 0)), Math.min(5, Math.floor(f / 15))]);
+      team.push([s.id, Math.max(1, lv - (team.length ? Math.floor(r() * 3) : 0)), f >= 70 ? 5 : Math.min(5, Math.floor(f / 15))]);
     }
     if (keeper) { const big = DATA.SPECIES.filter(s => s.home !== 'event' && !s.gacha && s.rare === Math.min(4, maxR + 1)); if (big.length) team[0][0] = big[Math.floor(r() * big.length)].id; }
-    const k = f > 94 ? 1 + 0.03 * (f - 94) : 1; // Lv99 より 上の 階は つよさの 倍率で
+    const k = f >= 70 ? TOWER_K * (1 + 0.01 * (f - 70)) * (keeper ? 1.05 : 1) : 1; // 70階から ウルトラハードの かべエリアくらい むずかしく（上ほど 少しずつ 強く）
     return { name: keeper ? `アジトの番人（${f}階）` : `ホネドロ団の見はり（${f}階）`, team, keeper, k };
   }
   const floorReward = f => ({ gold: 40 + f * 15, ufrag: f % 5 === 0 ? 2 : 0, gems: f % 5 === 0 ? 20 : 0, charm: f % 25 === 0 ? 1 : 0 });
@@ -413,5 +414,5 @@
     $('compBtn').onclick = () => { Sfx.play('tap'); comp(); };
   }
 
-  window.Ext = { gemFixCalc, eventRewards: rewardsOf, missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
+  window.Ext = { _floor: f => floorTeam(f), gemFixCalc, eventRewards: rewardsOf, missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
 })();
