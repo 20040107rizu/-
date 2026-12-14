@@ -197,7 +197,7 @@
   function floorTeam(f) {
     const r = Art.rng(Art.hash('tower' + f));
     const maxR = Math.min(4, 1 + Math.floor(f / 12)), pool = DATA.SPECIES.filter(s => s.home !== 'event' && !s.gacha && s.rare <= maxR);
-    const keeper = f % 10 === 0, lv = Math.min(99, Math.round(3 + f * 0.75)) + (keeper ? 3 : 0);
+    const keeper = f % 10 === 0, lv = Math.min(99, Math.round(f <= 60 ? 3 + f * 0.75 : 48 + (f - 60) * 1.5) + (keeper ? 3 : 0)); // 60階から ぐんと 上がる（94階で Lv99）
     const team = [];
     while (team.length < 3) {
       const s = pool[Math.floor(r() * pool.length)];
@@ -205,7 +205,8 @@
       team.push([s.id, Math.max(1, lv - (team.length ? Math.floor(r() * 3) : 0)), Math.min(5, Math.floor(f / 15))]);
     }
     if (keeper) { const big = DATA.SPECIES.filter(s => s.home !== 'event' && !s.gacha && s.rare === Math.min(4, maxR + 1)); if (big.length) team[0][0] = big[Math.floor(r() * big.length)].id; }
-    return { name: keeper ? `アジトの番人（${f}階）` : `ホネドロ団の見はり（${f}階）`, team, keeper };
+    const k = f > 94 ? 1 + 0.03 * (f - 94) : 1; // Lv99 より 上の 階は つよさの 倍率で
+    return { name: keeper ? `アジトの番人（${f}階）` : `ホネドロ団の見はり（${f}階）`, team, keeper, k };
   }
   const floorReward = f => ({ gold: 40 + f * 15, ufrag: f % 5 === 0 ? 2 : 0, gems: f % 5 === 0 ? 20 : 0, charm: f % 25 === 0 ? 1 : 0 });
   function tower() {
@@ -224,7 +225,7 @@
       if (!Game.S.team.length) { Game.toast('なかまが いないよ'); return; }
       Sfx.play('tap');
       if (!(await Col.prep({ name: T.name, team: T.team }))) return;
-      Battle.start({ enemy: { name: T.name, team: T.team }, area: 'tower', boss: T.keeper, tower: true }, async win => {
+      Battle.start({ enemy: { name: T.name, team: T.team }, area: 'tower', boss: T.keeper, tower: true, towerK: T.k }, async win => {
         if (win) {
           x.tower.best = f; const got = give(rw); progress('tower'); addPts(10);
           Game.save(); Meta.check(); Meta.sync();

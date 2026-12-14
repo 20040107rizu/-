@@ -1,8 +1,8 @@
-// バトル: 3体ずつ。まん中(前)が主役、左右(後ろ)はダメージを受けにくいが与えるダメージも少ない
+// バトル: 3体ずつ。与えるダメージは どの場所でも 同じ。まん中(前)は ねらわれやすく、左右(後ろ)は ダメージを受けにくい
 // スタミナ(ST)はチームで共通。毎ターン +7（最大21）。1体1回ずつ行動できる
 (function () {
   let B = null;
-  const POS_ATK = [1, 0.6, 0.6], POS_DEF = [1, 0.7, 0.7];
+  const ATK_K = 0.75, POS_DEF = [1, 0.7, 0.7]; // 与える ダメージは 場所で かわらない（前の まん中1・左右0.6 と ならした 強さ）
   const ST_GAIN = 7, ST_MAX = 21;
 
   function makeUnit(id, lv, side, nParts, scores, star, shiny) {
@@ -23,7 +23,8 @@
     // オンライン対戦（ホスト）：あいての 技は あいてから もらった ものを つかう
     if (opts.pvp) opts.enemy.team.forEach((t, i) => { const mv = Array.isArray(t[4]) && t[4].filter(k => DATA.MOVES[k] && !String(k).startsWith('__')).slice(0, 5); if (mv && mv.length && foe[i]) foe[i].moves = mv; });
     // 協力バトル：まん中に 巨大ボス 1体。HP は みんなで 共通（opts.raid が 管理）
-    if (opts.ultra) { const k = opts.wall ? (WALL_K[opts.boss ? 'boss' : 'rival'][opts.ultra - 7] || 1.5) : 1 + 0.05 * (opts.ultra - 1); for (const f of foe) { f.max = f.hp = Math.round(f.max * 1.2 * k); f.atk = Math.round(f.atk * 1.15 * k); f.def = Math.round(f.def * 1.1 * k); } } // ウルトラハード（うしろの エリアほど 強い）
+    if (opts.towerK > 1) for (const f of foe) { f.max = f.hp = Math.round(f.max * opts.towerK); f.atk = Math.round(f.atk * opts.towerK); f.def = Math.round(f.def * opts.towerK); } // アジトの 上の 階
+    if (opts.ultra) { const k = opts.wall ? (window.__wallK || WALL_K[opts.boss ? 'boss' : 'rival'][opts.ultra - 7] || 1.5) : 1 + 0.05 * (opts.ultra - 1); for (const f of foe) { f.max = f.hp = Math.round(f.max * 1.2 * k); f.atk = Math.round(f.atk * 1.15 * k); f.def = Math.round(f.def * 1.1 * k); } } // ウルトラハード（うしろの エリアほど 強い）
     if (opts.raid) { const g = foe[0]; g.max = opts.raid.max; g.hp = opts.raid.hp; g.atk = Math.round(g.atk * 1.25); g.giant = true; foe.length = 1; }
     // まん中(0)・左(1)・右(2)
     B = { me: mine, foe, heals: { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 7, foe: 7 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
@@ -234,7 +235,7 @@
         const em = mult(el, t.el);
         const crit = Math.random() < 0.06;
         const wallCut = t.side === 'foe' && B.opts.wall && em <= 1; // 属性のかべ：弱点いがいは あまり 効かない
-        let d = m.pow * (user.atk / t.def) * 0.55 * em * POS_ATK[posOf(user)] * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1) * (wallCut ? 0.3 : 1);
+        let d = m.pow * (user.atk / t.def) * 0.55 * em * ATK_K * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1) * (wallCut ? 0.3 : 1);
         d = Math.max(1, Math.round(d));
         t.hp = Math.max(0, t.hp - d);
         if (t.giant && B.opts.raid) B.opts.raid.hit(d, m.name); // 協力：ボスへの ダメージを みんなに
@@ -426,9 +427,11 @@
     // --- ST の やりくり：いちばん 強い 一撃を うてる なかまに ST を のこす ---
     let budget = stNow;
     if (smart) {
-      const bestOf = a => a.moves.map(mid => DATA.MOVES[mid]).filter(m => m && m.kind === 'atk').sort((x, y) => y.pow - x.pow)[0];
-      // エース＝いちばん 強い 大技を もつ なかま（もう うごいた 子も ふくめる：次の ターンの 分も のこすため）
-      const ace = allies.filter(a => !a.stun || a === u).map(a => ({ a, m: bestOf(a) })).filter(x => x.m && x.m.st >= 6).sort((x, y) => y.m.pow * POS_ATK[posOf(y.a)] - x.m.pow * POS_ATK[posOf(x.a)])[0];
+      // 大技で あたえられそうな ダメージ（威力・こうげき力・相性・レベル）
+      const est = (a, m) => m.pow * a.atk * mult(m.el || a.el, target.el) * lvK(a);
+      const bestOf = a => a.moves.map(mid => DATA.MOVES[mid]).filter(m => m && m.kind === 'atk').sort((x, y) => est(a, y) - est(a, x))[0];
+      // エース＝いま いちばん ダメージを 出せそうな 大技を もつ なかま（もう うごいた 子も ふくめる：次の ターンの 分も のこすため）
+      const ace = allies.filter(a => !a.stun || a === u).map(a => ({ a, m: bestOf(a) })).filter(x => x.m && x.m.st >= 6).map(x => ({ ...x, v: est(x.a, x.m) })).sort((x, y) => y.v - x.v)[0];
       const next = ace ? Math.max(0, ace.m.st - ST_GAIN) : 0; // 次の ターンに 大技を うつのに のこしておく ST
       if (ace && ace.a !== u) budget = !ace.a.acted && ace.m.st <= stNow ? stNow - ace.m.st : Math.max(0, stNow - next); // エースの 分を のこす
       else if (ace && ace.a === u && ace.m.st > stNow && ace.m.st <= stNow + ST_GAIN) { // 次の ターンに 大技が うてるなら いまは ためる

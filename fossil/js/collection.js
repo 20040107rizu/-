@@ -122,7 +122,7 @@
     box.append(tabs);
     const keepY = () => { const y = window.scrollY; team(); window.scrollTo(0, y); };
     if (t === 'form') {
-      $('teamOrder').innerHTML = '<small>バトルに 出る 3体を えらぼう。まん中は 強いけれど よく ねらわれる。<b>長押しで くわしく</b></small>';
+      $('teamOrder').innerHTML = '<small>バトルに 出る 3体を えらぼう。まん中は よく ねらわれる。左右は ダメージを うけにくい。<b>長押しで くわしく</b></small>';
       formation(box, keepY);
     } else {
       const fr = Ext.X().frag || {};
