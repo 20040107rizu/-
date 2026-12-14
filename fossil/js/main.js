@@ -87,20 +87,20 @@
   function areas() {
     const box = $('areaList'); box.innerHTML = '';
     const S = Game.S, anyClear = DATA.AREAS.some(a => S.cleared[a.id]);
-    const anyHard = DATA.AREAS.some(a => (S.hardCleared || {})[a.id]);
+    const anyHard = Explore.ultraOpen(DATA.AREAS[0].id); // ウルトラは ハードを ぜんぶ クリアしてから
     if (!anyClear) hardMode = 0; if (hardMode === 2 && !anyHard) hardMode = 0;
     // ハードモード：クリアした エリアを、強い あいて・めずらしい化石で もう一度
     let hb = $('hardToggle');
     if (!hb) { hb = Game.el('button', 'hardToggle'); hb.id = 'hardToggle'; box.parentNode.insertBefore(hb, box); }
     hb.style.display = anyClear ? '' : 'none';
     hb.classList.toggle('on', hardMode === 1); hb.classList.toggle('ultra', hardMode === 2);
-    hb.innerHTML = hardMode === 2 ? '💀 ウルトラハード<small>あいては Lv90こえも・とても かしこい。★4〜5の化石が よく出る。ダイヤ4ばい（タップで もどす）</small>'
+    hb.innerHTML = hardMode === 2 ? '💀 ウルトラハード<small>Lv70いじょうの チームで ちょうせん！ あいては Lv75〜99・とても かしこい。★4〜5の化石が よく出る。ダイヤ4ばい（タップで もどす）</small>'
       : hardMode ? `🔥 ハードモード ON<small>あいてが とても強い・★3〜5の化石が 出やすい・ダイヤ・イベントpt 2ばい${anyHard ? '（タップで ウルトラへ）' : ''}</small>` : '🔥 ハードモード OFF<small>クリアした エリアを もっと むずかしく あそべる</small>';
     hb.onclick = () => { hardMode = hardMode === 0 ? 1 : hardMode === 1 && anyHard ? 2 : 0; Sfx.play('tap'); areas(); };
     $('areas').classList.toggle('hard', hardMode === 1); $('areas').classList.toggle('ultra', hardMode === 2);
     DATA.AREAS.forEach((a, i) => {
-      const open = hardMode === 2 ? !!(S.hardCleared || {})[a.id] : hardMode ? !!S.cleared[a.id] : i === 0 || S.cleared[DATA.AREAS[i - 1].id];
-      const info = hardMode === 2 ? (open ? ((S.ultraCleared || {})[a.id] ? '💀 ウルトラクリア' : '💀 ボス: 極・' + a.boss.name) : '🔒 ハードで クリアしよう') : hardMode ? (open ? ((S.hardCleared || {})[a.id] ? '🔥 ハードクリア' : '🔥 ボス: 真・' + a.boss.name) : '🔒 ふつうで クリアしよう') : open ? (S.cleared[a.id] ? '✔ クリア' : 'ボス: ' + a.boss.name) : '🔒 前のエリアのボスをたおそう';
+      const open = hardMode === 2 ? Explore.ultraOpen(a.id) : hardMode ? !!S.cleared[a.id] : i === 0 || S.cleared[DATA.AREAS[i - 1].id];
+      const info = hardMode === 2 ? (open ? ((S.ultraCleared || {})[a.id] ? '💀 ウルトラクリア' : '💀 ボス: 極・' + a.boss.name) : i === 0 ? '🔒 ハードを ぜんぶ クリアしよう' : '🔒 前のエリアを ウルトラで クリアしよう') : hardMode ? (open ? ((S.hardCleared || {})[a.id] ? '🔥 ハードクリア' : '🔥 ボス: 真・' + a.boss.name) : '🔒 ふつうで クリアしよう') : open ? (S.cleared[a.id] ? '✔ クリア' : 'ボス: ' + a.boss.name) : '🔒 前のエリアのボスをたおそう';
       const b = Game.el('button', 'area' + (open ? '' : ' locked'), `<b>${a.name}</b><small>${info}</small>`);
       b.style.background = `linear-gradient(135deg, ${a.color}, ${a.ground})`;
       Art.when('bg/' + a.id, ic => b.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${ic.src})`);

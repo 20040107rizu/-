@@ -21,7 +21,7 @@
     // オンライン対戦（ホスト）：あいての 技は あいてから もらった ものを つかう
     if (opts.pvp) opts.enemy.team.forEach((t, i) => { const mv = Array.isArray(t[4]) && t[4].filter(k => DATA.MOVES[k] && !String(k).startsWith('__')).slice(0, 5); if (mv && mv.length && foe[i]) foe[i].moves = mv; });
     // 協力バトル：まん中に 巨大ボス 1体。HP は みんなで 共通（opts.raid が 管理）
-    if (opts.ultra) for (const f of foe) { f.max = f.hp = Math.round(f.max * 1.3); f.atk = Math.round(f.atk * 1.2); f.def = Math.round(f.def * 1.1); } // ウルトラハード
+    if (opts.ultra) { const k = 1 + 0.05 * (opts.ultra - 1); for (const f of foe) { f.max = f.hp = Math.round(f.max * 1.2 * k); f.atk = Math.round(f.atk * 1.15 * k); f.def = Math.round(f.def * 1.1 * k); } } // ウルトラハード（うしろの エリアほど 強い）
     if (opts.raid) { const g = foe[0]; g.max = opts.raid.max; g.hp = opts.raid.hp; g.atk = Math.round(g.atk * 1.25); g.giant = true; foe.length = 1; }
     // まん中(0)・左(1)・右(2)
     B = { me: mine, foe, heals: { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 5, foe: 5 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
@@ -169,7 +169,8 @@
     if (!c) return;
     const fxi = fxKey && (Art.img(fxKey) || Art.img('fx/hit'));
     if (fxi) { const e = Game.el('img', 'fxImg'); e.src = fxi.src; c.append(e); }
-    const f = Game.el('div', 'pop ' + (cls || ''), text); c.append(f);
+    // 数字は カードの 外（列の 上）に 出す：たおれて 暗くなった カードでも 見えるように
+    const f = Game.el('div', 'pop ' + (cls || '') + ' on' + u.side, text); f.style.left = (c.offsetLeft + c.offsetWidth / 2) + 'px'; f.style.top = (c.offsetTop + c.offsetHeight * 0.2) + 'px'; side.append(f); setTimeout(() => f.remove(), 1400);
     c.classList.add(cls === 'heal' ? 'glow' : 'shake');
     await wait(450);
   }
@@ -204,7 +205,7 @@
         if (em > 1) notes.push('こうかばつぐん！'); else if (em < 1) notes.push('いまひとつ…');
         if (crit) notes.push('きゅうしょに当たった！');
         render();
-        fx.push(hitFx(t, d, em > 1 ? 'big' : '', el === 'none' ? 'fx/hit' : 'fx/hit_' + el));
+        fx.push(hitFx(t, d + (crit ? '!' : ''), 'dmg' + (em > 1 ? ' big' : em < 1 ? ' weak' : '') + (crit ? ' crit' : ''), el === 'none' ? 'fx/hit' : 'fx/hit_' + el));
       }
       await Promise.all(fx);
       if (notes.length) { log([...new Set(notes)].join(' ')); await wait(500); }
@@ -346,7 +347,7 @@
       u.burn--; const lvK = Math.max(0.35, Math.min(1, (u.burnLv || u.lv) / u.lv)), bossK = B.opts.boss && u.side === 'foe' ? 0.5 : 1;
       const d = u.giant ? Math.max(1, Math.round(u.atk * 1.2)) : Math.max(1, Math.round(u.max * 0.05 * lvK * bossK)); u.hp = Math.max(0, u.hp - d);
       if (u.giant && B.opts.raid) B.opts.raid.hit(d, 'やけど');
-      log(`${u.sp.name} は やけどのダメージ！`); render(); await hitFx(u, d, '');
+      log(`${u.sp.name} は やけどのダメージ！`); render(); await hitFx(u, d, 'dmg burnD');
       if (!B) return;
       if (u.hp <= 0) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(400); }
     }

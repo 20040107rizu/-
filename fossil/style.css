@@ -670,3 +670,48 @@ html:not(.a-ui-btn_sub) #autoBtn.on.x2 { background: linear-gradient(#ffb02a, #e
 #areas.hard #areaList .area:not(.locked) { border-color: #ff7a3acc !important; box-shadow: 0 4px 0 #0008, inset 0 0 18px #ff3a0a66; }
 #areas .hardToggle.ultra { background: linear-gradient(135deg, #5a1a8a, #12001e) !important; border-image: none !important; color: #fff !important; border: 3px solid #e08aff !important; border-radius: 14px; box-shadow: 0 0 16px #b44aff99; }
 #areas.ultra #areaList .area:not(.locked) { border-color: #d07aff !important; box-shadow: 0 4px 0 #0008, inset 0 0 20px #9a2aff77; }
+/* バトルの ダメージ数字：大きく・ふちどり・すこし長く 見せる */
+.pop.dmg { top: 18%; font-size: 2.3em; font-weight: 900; letter-spacing: .02em; color: #fff; -webkit-text-stroke: 6px #1a0a00; paint-order: stroke fill; text-shadow: 0 3px 0 #000, 0 0 10px #000a; animation: dmgPop 1.2s forwards; z-index: 5; white-space: nowrap; }
+.pop.dmg.onme { color: #ff6a5a; }
+.pop.dmg.big { color: #ffe23a; font-size: 2.8em; }
+.pop.dmg.big::after { content: 'ばつぐん！'; display: block; font-size: .38em; text-align: center; color: #fff; -webkit-text-stroke: 4px #b83a00; }
+.pop.dmg.weak { color: #b8c4d0; font-size: 1.9em; }
+.pop.dmg.crit { color: #ff9a1a; font-size: 3em; }
+.pop.dmg.burnD { color: #ff8a3a; font-size: 1.9em; }
+.pop.heal { font-size: 2em; font-weight: 900; -webkit-text-stroke: 5px #063a10; paint-order: stroke fill; animation: dmgPop 1.2s forwards; z-index: 5; }
+@keyframes dmgPop { 0% { transform: translate(-50%, 14px) scale(.4); opacity: 0; } 18% { transform: translate(-50%, -14px) scale(1.35); opacity: 1; } 32% { transform: translate(-50%, -6px) scale(1); } 75% { transform: translate(-50%, -12px) scale(1); opacity: 1; } 100% { transform: translate(-50%, -34px) scale(.95); opacity: 0; } }
+/* ---------- なかま：へんせい・きょうか ---------- */
+.teamTabs { display: flex; gap: 8px; margin: 4px 0 10px; }
+.teamTabs .tabBtn { flex: 1; margin: 0; padding: 10px 4px; font-size: 1.05em; font-weight: 900; border-radius: 14px; background: #3a2412 !important; border-image: none !important; border: 3px solid #6a4020 !important; color: #f3e3c8 !important; }
+.teamTabs .tabBtn.on { background: linear-gradient(#ffcf5a, #f08a1a) !important; border-color: #fff3c0 !important; color: #3a1a00 !important; box-shadow: 0 3px 0 #0008; }
+.formRow { display: flex; gap: 6px; align-items: flex-end; justify-content: center; margin: 2px 0 6px; }
+.formSlot { position: relative; flex: 1; max-width: 140px; min-height: 150px; border-radius: 14px; background: linear-gradient(#3a2a4a, #1a1424); border: 3px solid #ffffff44; padding: 18px 4px 6px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; color: #fff; cursor: pointer; box-shadow: 0 4px 0 #0008; }
+.formSlot.center { min-height: 176px; border-color: #ffd36a; background: linear-gradient(#5a3a1a, #2a1408); }
+.formSlot.sel { border-color: #5affd0 !important; box-shadow: 0 0 0 3px #5affd088, 0 0 18px #5affd0aa; animation: slotPulse 1s infinite alternate; }
+@keyframes slotPulse { to { transform: translateY(-3px); } }
+.formSlot img { width: 100%; max-height: 96px; object-fit: contain; filter: drop-shadow(0 4px 5px #000a); }
+.formSlot b { font-size: .8em; line-height: 1.2; margin-top: 2px; text-shadow: 0 1px 2px #000; }
+.formSlot .fsLv { font-size: .75em; opacity: .9; }
+.formSlot .fsLv .ic, .formSlot .fsLv img { width: 1.1em; height: 1.1em; vertical-align: -2px; filter: none; }
+.formSlot .fsPos { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); font-size: .7em; font-weight: 900; background: #000a; padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+.formSlot.empty .fsAdd { font-size: 2.4em; opacity: .6; margin: auto 0; }
+.formTools { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 6px; }
+.formTools .hint { color: #fff3d6; text-shadow: 0 1px 2px #000; }
+.ccard .powBadges { position: absolute; top: 2px; right: 2px; display: flex; gap: 2px; }
+.ccard .pb { font-style: normal; font-size: .72em; font-weight: 900; background: #1a8a3a; color: #fff; border-radius: 99px; padding: 1px 5px; border: 2px solid #fff; }
+.ccard .pb.lb { background: #b04aff; }
+.powMoney { font-weight: 900; font-size: 1.1em; }
+/* バトル前の じゅんび */
+#prepBox { z-index: 35; justify-content: flex-start; background: rgba(14, 10, 24, .97); gap: 8px; padding: 18px 12px 30px; }
+#prepBox > * { max-width: 440px; width: 100%; box-sizing: border-box; }
+#prepBox .prepTitle { margin: 0; color: #ffd36a; text-shadow: 0 2px 0 #000; }
+#prepBox .prepMine { margin: 8px 0 0; color: #5affd0; }
+.prepFoes { display: flex; gap: 6px; justify-content: center; }
+.prepFoe { flex: 1; max-width: 130px; background: linear-gradient(#4a1a1a, #1a0808); border: 3px solid #ff6a5a88; border-radius: 12px; padding: 4px; display: flex; flex-direction: column; align-items: center; color: #fff; }
+.prepFoe img { width: 100%; max-height: 80px; object-fit: contain; transform: scaleX(-1); }
+.prepFoe b { font-size: .78em; }
+.prepFoe small { font-size: .72em; }
+.prepFoe small img, .prepFoe small .ic { width: 1.1em; height: 1.1em; max-height: none; transform: none; vertical-align: -2px; }
+.prepBar { display: flex; flex-direction: column; gap: 6px; position: sticky; bottom: -30px; padding: 8px 0; background: linear-gradient(transparent, rgba(14, 10, 24, .97) 30%); }
+.prepBar button { margin: 0; }
+#meRow, #foeRow { position: relative; }

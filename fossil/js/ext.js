@@ -220,9 +220,10 @@
     box.append(Game.el('p', 'tName', T.name), foes);
     box.append(Game.el('p', 'hint', `クリアの ごほうび: ${rw.gold}G${rw.ufrag ? '・🧩万能かけら' + rw.ufrag : ''}${rw.gems ? '・💎ダイヤ' + rw.gems : ''}${rw.charm ? '・キラキラのお守り' : ''}　/ 10階ごとに 強い番人が まっているぞ`));
     const go = Game.el('button', 'big', `${f}階に ちょうせん！`);
-    go.onclick = () => {
+    go.onclick = async () => {
       if (!Game.S.team.length) { Game.toast('なかまが いないよ'); return; }
       Sfx.play('tap');
+      if (!(await Col.prep({ name: T.name, team: T.team }))) return;
       Battle.start({ enemy: { name: T.name, team: T.team }, area: 'tower', boss: T.keeper, tower: true }, async win => {
         if (win) {
           x.tower.best = f; const got = give(rw); progress('tower'); addPts(10);
@@ -313,11 +314,12 @@
   }
 
   // ---------- 友だちバトル ----------
-  function friendBattle(r, team) {
+  async function friendBattle(r, team) {
     const t = team.filter(x => Array.isArray(x) && sp(x[0])).slice(0, 3).map(([id, lv, star, sh]) => [id, Math.max(1, Math.min(99, Number(lv) || 1)), Math.max(0, Math.min(5, Number(star) || 0)), sh ? 1 : 0]);
     if (!t.length) { Game.toast('チームが 見つからない'); return; }
     if (!Game.S.team.length) { Game.toast('なかまが いないよ'); return; }
     const name = String(r.name || 'ともだち').slice(0, 8);
+    if (!(await Col.prep({ name: `${name} の チーム`, team: t }))) return;
     Battle.start({ enemy: { name: `${name} の チーム`, team: t }, area: 'coast', friend: true }, async win => {
       progress('friend');
       if (win) {

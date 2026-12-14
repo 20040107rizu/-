@@ -61,28 +61,111 @@
     }
   }
 
-  // ---------- なかま ----------
-  function team() {
-    const S = Game.S, box = $('teamList'); box.innerHTML = '';
-    const ids = DATA.SPECIES.filter(s => Game.isRevived(s.id)).map(s => s.id);
-    box.append(sortBar('team', team));
-    if (!ids.length) box.append(Game.el('p', 'hint', 'まだ なかまがいない'));
-    grouped(box, sorted(ids, state.team.sort), state.team.sort, id => {
-      const d = S.dex[id], c = card(id, d, true), i = S.team.indexOf(id);
-      if (i >= 0) { c.classList.add('in'); c.append(Game.el('span', 'tmark', i === 0 ? 'まん中' : 'チーム')); }
+  // ---------- なかま：へんせい（チームを 組む）と きょうか（とっくん・限界突破） ----------
+  const SLOT_ORDER = [1, 0, 2]; // 画面では 左・まん中・右（S.team の 0 が まん中）
+  const SLOT_NAME = ['まん中', '左', '右'];
+  const power = id => { const st = Game.stats(id, Game.S.dex[id].lv); return Math.round(st.hp * 0.5 + st.atk * 3 + st.def * 2 + st.spd); };
+  // へんせいの 部品（なかま画面・バトル前の じゅんび で つかう）
+  function formation(box, redraw, o = {}) {
+    const S = Game.S, ids = DATA.SPECIES.filter(s => Game.isRevived(s.id)).map(s => s.id);
+    if (state.slot != null && state.slot > S.team.length) state.slot = null;
+    const row = Game.el('div', 'formRow');
+    for (const i of SLOT_ORDER) {
+      const id = S.team[i], d = id && S.dex[id];
+      const c = Game.el('div', 'formSlot' + (i === 0 ? ' center' : '') + (state.slot === i ? ' sel' : '') + (id ? ' g' + sp(id).grade : ' empty'));
+      c.append(Game.el('small', 'fsPos', SLOT_NAME[i]));
+      if (id) {
+        const im = Game.el('img'); im.src = Art.myURL(id); im.draggable = false; c.append(im);
+        c.append(Game.el('b', '', sp(id).name), Game.el('span', 'fsLv', `Lv${d.lv} ${Art.icon('el_' + sp(id).el, '')}`));
+      } else c.append(Game.el('b', 'fsAdd', '＋'), Game.el('span', 'fsLv', 'あき'));
       c.onclick = () => {
         Sfx.play('tap');
-        const k = S.team.indexOf(id);
-        if (k >= 0) { if (S.team.length > 1) S.team.splice(k, 1); else Game.toast('1体は チームに入れておこう'); }
-        else if (S.team.length < 3) S.team.push(id); else Game.toast('チームは3体まで。先にだれかを外そう');
-        // えらび直しても 見ていた 場所の まま（いちばん上に もどらない）
-        const y = window.scrollY; Game.save(); team(); window.scrollTo(0, y);
+        if (state.slot === i && id) { if (S.team.length > 1) { S.team.splice(i, 1); state.slot = null; Game.save(); } else Game.toast('1体は チームに 入れておこう'); }
+        else state.slot = i;
+        redraw();
       };
-      longPress(c, () => detail(id));
+      row.append(c);
+    }
+    box.append(row);
+    const tools = Game.el('div', 'formTools');
+    const best = Game.el('button', 'small', '✨ おすすめへんせい');
+    best.onclick = () => { Sfx.play('tap'); const top = ids.slice().sort((a, b) => power(b) - power(a)).slice(0, 3); const hp = id => Game.stats(id, S.dex[id].lv).hp; top.sort((a, b) => hp(b) - hp(a)); S.team = top; state.slot = null; Game.save(); redraw(); }; // いちばん タフな 子を まん中に
+    tools.append(best);
+    tools.append(Game.el('small', 'hint', state.slot != null ? `「${SLOT_NAME[state.slot]}」に 入れる 恐竜を 下から えらんでね（もう一度 わくを タップで 外す）` : 'わくを タップ → 下の 恐竜を タップで 入れかえ'));
+    box.append(tools);
+    box.append(sortBar('team', redraw));
+    grouped(box, sorted(ids, state.team.sort), state.team.sort, id => {
+      const d = S.dex[id], c = card(id, d, true), k = S.team.indexOf(id);
+      if (k >= 0) { c.classList.add('in'); c.append(Game.el('span', 'tmark', SLOT_NAME[k])); }
+      c.onclick = () => {
+        Sfx.play('tap');
+        const k2 = S.team.indexOf(id);
+        if (state.slot != null) {
+          const i = Math.min(state.slot, S.team.length);
+          if (k2 >= 0) { if (i < S.team.length) { [S.team[k2], S.team[i]] = [S.team[i], S.team[k2]]; } }
+          else if (i < S.team.length) S.team[i] = id; else S.team.push(id);
+          state.slot = null;
+        } else if (k2 >= 0) { if (S.team.length > 1) S.team.splice(k2, 1); else Game.toast('1体は チームに 入れておこう'); }
+        else if (S.team.length < 3) S.team.push(id); else { Game.toast('先に 上の わくを タップして、どこに 入れるか えらんでね'); }
+        Game.save(); redraw();
+      };
+      if (!o.noDetail) longPress(c, () => detail(id));
       return c;
     });
-    $('teamOrder').innerHTML = 'チーム：' + (S.team.map((id, i) => `${i === 0 ? '<b>' : ''}${sp(id).name}${i === 0 ? '（まん中）</b>' : ''}`).join(' / ') || 'なし') + '<br><small>タップで チームに 入れる・外す／<b>長押しで くわしく見る</b>（とっくん・限界突破も ここ）</small>';
+  }
+  function team(tab) {
+    const S = Game.S, box = $('teamList'); box.innerHTML = '';
+    if (tab) state.team.tab = tab;
+    const t = state.team.tab || 'form';
+    const tabs = Game.el('div', 'teamTabs');
+    for (const [k, name] of [['form', '🛡 へんせい'], ['power', '💪 きょうか']]) { const b = Game.el('button', 'tabBtn' + (t === k ? ' on' : ''), name); b.onclick = () => { Sfx.play('tap'); state.team.tab = k; team(); }; tabs.append(b); }
+    box.append(tabs);
+    const keepY = () => { const y = window.scrollY; team(); window.scrollTo(0, y); };
+    if (t === 'form') {
+      $('teamOrder').innerHTML = '<small>バトルに 出る 3体を えらぼう。まん中は 強いけれど よく ねらわれる。<b>長押しで くわしく</b></small>';
+      formation(box, keepY);
+    } else {
+      const fr = Ext.X().frag || {};
+      $('teamOrder').innerHTML = `<span class="powMoney">💰 ${S.gold}G　🧩 万能かけら ${Ext.X().ufrag || 0}</span><br><small>タップで <b>とっくん（G で レベルアップ）・限界突破（かけら）</b></small>`;
+      const ids = DATA.SPECIES.filter(s => Game.isRevived(s.id)).map(s => s.id);
+      box.append(sortBar('team', keepY));
+      const make = id => {
+        const d = S.dex[id], c = card(id, d, true), lb = Ext.lbInfo(id);
+        const canTrain = d.lv < Game.MAX_LV && S.gold >= Game.trainCost(d.lv), canLb = !lb.max && lb.frag + lb.uf >= lb.cost;
+        if (S.team.includes(id)) c.classList.add('in');
+        c.append(Game.el('span', 'powBadges', (canTrain ? '<i class="pb tr">💪</i>' : '') + (canLb ? '<i class="pb lb">凸</i>' : '')));
+        c.onclick = () => { Sfx.play('tap'); detail(id); };
+        return c;
+      };
+      const mine = S.team.filter(id => ids.includes(id));
+      if (mine.length) { box.append(Game.el('h3', 'gradeHead', 'チームの なかま')); const g = Game.el('div', 'cgrid'); mine.forEach(id => g.append(make(id))); box.append(g); }
+      box.append(Game.el('h3', 'gradeHead', 'ぜんぶの なかま <small>💪=とっくん できる・凸=限界突破 できる</small>'));
+      grouped(box, sorted(ids, state.team.sort), state.team.sort, make);
+    }
     Game.show('team');
+  }
+  // バトルの 前の じゅんび：あいてを 見て、へんせいを かえられる。たたかうなら true
+  function prep(enemy, o = {}) {
+    return new Promise(res => {
+      let box = $('prepBox'); if (!box) { box = Game.el('div', 'panel'); box.id = 'prepBox'; document.body.append(box); }
+      const draw = () => {
+        const y = box.scrollTop; box.innerHTML = '';
+        box.append(Game.el('h3', 'prepTitle', `⚔️ ${esc(enemy.name)}`));
+        const er = Game.el('div', 'prepFoes');
+        for (const [id, lv, star] of enemy.team) { const c = Game.el('div', 'prepFoe g' + sp(id).grade); const im = Game.el('img'); im.src = Art.creatureURL(id); c.append(im, Game.el('b', '', sp(id).name), Game.el('small', '', `Lv${lv} ${Art.icon('el_' + sp(id).el, DATA.ELEMENTS[sp(id).el].name)}${star ? ' 凸' + star : ''}`)); er.append(c); }
+        box.append(er);
+        if (o.note) box.append(Game.el('p', 'hint', o.note));
+        box.append(Game.el('h3', 'prepMine', 'きみの チーム'));
+        formation(box, draw, { noDetail: true });
+        const bar = Game.el('div', 'prepBar');
+        const go = Game.el('button', 'big', '⚔️ この チームで たたかう'); go.onclick = () => { Sfx.play('tap'); box.classList.remove('on'); state.slot = null; res(true); };
+        bar.append(go);
+        if (!o.must) { const no = Game.el('button', '', 'やめる'); no.onclick = () => { Sfx.play('tap'); box.classList.remove('on'); state.slot = null; res(false); }; bar.append(no); }
+        box.append(bar);
+        box.scrollTop = y;
+      };
+      state.slot = null; draw(); box.classList.add('on'); box.scrollTop = 0;
+    });
   }
 
   // 小さな カード（なかま・図鑑 共通）
@@ -216,5 +299,5 @@
     box.classList.add('on');
   }
 
-  window.Col = { team, dex, detail, friendTeam, longPress, bones };
+  window.Col = { team, dex, detail, friendTeam, longPress, bones, prep };
 })();
