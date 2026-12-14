@@ -14,6 +14,8 @@
   // オート×2 の ときは 待ち時間を 半分に（2倍速）
   const wait = ms => Game.sleep(B && B.auto === 2 ? ms / 2 : ms);
   const HEAL_MAX = 5; // 回復の技は 1回の バトルで チーム ぜんぶで 5回まで（ずっと 終わらないのを ふせぐ）
+  // 属性のかべの エリア（天空・湿原・クレーター）の 強さ：Lv99・凸MAXの 弱点チームで ぎりぎり 勝てるくらい
+  const WALL_K = { rival: [1.55, 1.8, 1.6], boss: [1.2, 1.2, 1.2] }; // かべエリア（空・沼・火口）の 強さ（★5弱点3体で ギリ勝てるくらい）
   function start(opts, onEnd) {
     const S = Game.S;
     const mine = S.team.slice(0, 3).map(id => makeUnit(id, S.dex[id].lv, 'me', Game.ownedParts(id).length, undefined, S.dex[id].star || 0, S.dex[id].shiny && S.dex[id].useShiny !== false));
@@ -21,7 +23,7 @@
     // オンライン対戦（ホスト）：あいての 技は あいてから もらった ものを つかう
     if (opts.pvp) opts.enemy.team.forEach((t, i) => { const mv = Array.isArray(t[4]) && t[4].filter(k => DATA.MOVES[k] && !String(k).startsWith('__')).slice(0, 5); if (mv && mv.length && foe[i]) foe[i].moves = mv; });
     // 協力バトル：まん中に 巨大ボス 1体。HP は みんなで 共通（opts.raid が 管理）
-    if (opts.ultra) { const k = opts.wall ? 1 + 0.12 * (opts.ultra - 7) : 1 + 0.05 * (opts.ultra - 1); for (const f of foe) { f.max = f.hp = Math.round(f.max * 1.2 * k); f.atk = Math.round(f.atk * 1.15 * k); f.def = Math.round(f.def * 1.1 * k); } } // ウルトラハード（うしろの エリアほど 強い）
+    if (opts.ultra) { const k = opts.wall ? (window.__wallK || WALL_K[opts.boss ? 'boss' : 'rival'][opts.ultra - 7] || 1.5) : 1 + 0.05 * (opts.ultra - 1); for (const f of foe) { f.max = f.hp = Math.round(f.max * 1.2 * k); f.atk = Math.round(f.atk * 1.15 * k); f.def = Math.round(f.def * 1.1 * k); } } // ウルトラハード（うしろの エリアほど 強い）
     if (opts.raid) { const g = foe[0]; g.max = opts.raid.max; g.hp = opts.raid.hp; g.atk = Math.round(g.atk * 1.25); g.giant = true; foe.length = 1; }
     // まん中(0)・左(1)・右(2)
     B = { me: mine, foe, heals: { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 7, foe: 7 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
