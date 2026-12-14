@@ -163,6 +163,8 @@
     return 1;
   }
 
+  // カードの 位置（バトル画面の 中での 座標）。数字や 爆発は バトル画面に 直接 のせる（カードが 書きなおされても 消えない）
+  function posIn(c, fy) { const b = document.getElementById('battle').getBoundingClientRect(), r = c.getBoundingClientRect(); return { x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height * fy }; }
   async function hitFx(u, text, cls, fxKey) {
     const side = document.getElementById(u.side + 'Row');
     const c = side.querySelector(`.unit[data-idx="${posOf(u)}"]`);
@@ -170,7 +172,7 @@
     const fxi = fxKey && (Art.img(fxKey) || Art.img('fx/hit'));
     if (fxi) { const e = Game.el('img', 'fxImg'); e.src = fxi.src; c.append(e); }
     // 数字は カードの 外（列の 上）に 出す：たおれて 暗くなった カードでも 見えるように
-    const f = Game.el('div', 'pop ' + (cls || '') + ' on' + u.side, text); f.style.left = (c.offsetLeft + c.offsetWidth / 2) + 'px'; f.style.top = (c.offsetTop + c.offsetHeight * 0.2) + 'px'; side.append(f); setTimeout(() => f.remove(), 1400);
+    const f = Game.el('div', 'pop ' + (cls || '') + ' on' + u.side, text); const pp = posIn(c, 0.2); f.style.left = pp.x + 'px'; f.style.top = pp.y + 'px'; document.getElementById('battle').append(f); setTimeout(() => f.remove(), 1400);
     c.classList.add(cls === 'heal' ? 'glow' : 'shake');
     await wait(450);
   }
@@ -200,8 +202,8 @@
     for (const t of targets) {
       const row = document.getElementById(t.side + 'Row'), c = row && row.querySelector(`.unit[data-idx="${posOf(t)}"]`); if (!c) continue;
       const e = Game.el(art ? 'img' : 'div', `ultFx uf-${el}`); if (art) e.src = art.src;
-      e.style.left = (c.offsetLeft + c.offsetWidth / 2) + 'px'; e.style.top = (c.offsetTop + c.offsetHeight / 2) + 'px';
-      row.append(e); setTimeout(() => e.remove(), 900);
+      const p = posIn(c, 0.5); e.style.left = p.x + 'px'; e.style.top = p.y + 'px';
+      bt.append(e); setTimeout(() => e.remove(), 900);
     }
     const fl = Game.el('div', 'ultFlash uf-' + el); bt.append(fl); setTimeout(() => fl.remove(), 500);
   }

@@ -755,3 +755,4 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 .ciText b { word-break: keep-all; overflow-wrap: anywhere; }
 .ciText.mid b { font-size: 1.7em; } .ci-gold .ciText.mid b { font-size: 1.9em; }
 .ciText.long b { font-size: 1.35em; } .ci-gold .ciText.long b { font-size: 1.5em; }
+#battle > .pop { z-index: 12; } #battle > .ultFx { z-index: 11; }
