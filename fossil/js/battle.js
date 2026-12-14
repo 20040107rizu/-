@@ -21,7 +21,7 @@
     // オンライン対戦（ホスト）：あいての 技は あいてから もらった ものを つかう
     if (opts.pvp) opts.enemy.team.forEach((t, i) => { const mv = Array.isArray(t[4]) && t[4].filter(k => DATA.MOVES[k] && !String(k).startsWith('__')).slice(0, 5); if (mv && mv.length && foe[i]) foe[i].moves = mv; });
     // 協力バトル：まん中に 巨大ボス 1体。HP は みんなで 共通（opts.raid が 管理）
-    if (opts.ultra) { const k = 1 + 0.05 * (opts.ultra - 1); for (const f of foe) { f.max = f.hp = Math.round(f.max * 1.2 * k); f.atk = Math.round(f.atk * 1.15 * k); f.def = Math.round(f.def * 1.1 * k); } } // ウルトラハード（うしろの エリアほど 強い）
+    if (opts.ultra) { const k = opts.wall ? 1 + 0.12 * (opts.ultra - 7) : 1 + 0.05 * (opts.ultra - 1); for (const f of foe) { f.max = f.hp = Math.round(f.max * 1.2 * k); f.atk = Math.round(f.atk * 1.15 * k); f.def = Math.round(f.def * 1.1 * k); } } // ウルトラハード（うしろの エリアほど 強い）
     if (opts.raid) { const g = foe[0]; g.max = opts.raid.max; g.hp = opts.raid.hp; g.atk = Math.round(g.atk * 1.25); g.giant = true; foe.length = 1; }
     // まん中(0)・左(1)・右(2)
     B = { me: mine, foe, heals: { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 7, foe: 7 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
@@ -231,12 +231,13 @@
         const el = m.el || user.el;
         const em = mult(el, t.el);
         const crit = Math.random() < 0.06;
-        let d = m.pow * (user.atk / t.def) * 0.55 * em * POS_ATK[posOf(user)] * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1);
+        const wallCut = t.side === 'foe' && B.opts.wall && em <= 1; // 属性のかべ：弱点いがいは あまり 効かない
+        let d = m.pow * (user.atk / t.def) * 0.55 * em * POS_ATK[posOf(user)] * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1) * (wallCut ? 0.3 : 1);
         d = Math.max(1, Math.round(d));
         t.hp = Math.max(0, t.hp - d);
         if (t.giant && B.opts.raid) B.opts.raid.hit(d, m.name); // 協力：ボスへの ダメージを みんなに
         if (m.stun && Math.random() < m.stun && !t.giant) t.stun = true;
-        if (em > 1) notes.push('こうかばつぐん！'); else if (em < 1) notes.push('いまひとつ…');
+        if (wallCut) notes.push('属性のかべで ふせがれた…'); else if (em > 1) notes.push('こうかばつぐん！'); else if (em < 1) notes.push('いまひとつ…');
         if (crit) notes.push('きゅうしょに当たった！');
         render();
         fx.push(hitFx(t, d + (crit ? '!' : ''), 'dmg' + (em > 1 ? ' big' : em < 1 ? ' weak' : '') + (crit ? ' crit' : ''), el === 'none' ? 'fx/hit' : 'fx/hit_' + el));
@@ -376,6 +377,8 @@
 
   async function tickStatus(side) {
     if (!B) return;
+    // 属性のかべの ボス：HPが 半分を きると いかって こうげき アップ（1回だけ）
+    if (side === 'foe' && B.opts.wall && B.opts.boss) for (const u of B.foe) if (alive(u) && !u.rage && u.hp < u.max * 0.5) { u.rage = true; u.atk = Math.round(u.atk * 1.3); u.spd = Math.round(u.spd * 1.2); log(`${u.sp.name} は いかって パワーアップした！`); render(); await hitFx(u, 'いかり!', 'dmg crit'); if (!B) return; }
     for (const u of B[side]) if (alive(u) && u.burn > 0) {
       // 1ターン 最大HPの 5%（ボスは 半分）。相手の Lv が 高いほど 効きにくい
       u.burn--; const lvK = Math.max(0.35, Math.min(1, (u.burnLv || u.lv) / u.lv)), bossK = B.opts.boss && u.side === 'foe' ? 0.5 : 1;

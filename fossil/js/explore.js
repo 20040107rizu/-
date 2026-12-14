@@ -48,7 +48,18 @@
   const ultraOpen = id => { const S = Game.S, i = DATA.AREAS.findIndex(a => a.id === id); return i === 0 ? DATA.AREAS.every(a => (S.hardCleared || {})[a.id]) : !!(S.ultraCleared || {})[DATA.AREAS[i - 1].id]; };
   // ウルトラは かならず 3体。たりない分は その エリアの 強い 恐竜で うめる
   const fill3 = (team, area, h, boss) => { if (h !== 2) return team; const ok = x => boss ? x.grade >= 3 : x.grade === 3; const keep = team.filter(t => ok(DATA.species(t[0]))); const pool = DATA.SPECIES.filter(x => x.home === area.id && ok(x) && !keep.some(t => t[0] === x.id)).sort((x, y) => y.grade - x.grade); const out = keep.slice(); for (const x of pool) { if (out.length >= 3) break; out.push([x.id, team[0][1]]); } return out.length ? out : team; };
-  const hardRival = (rv, boss, h, area) => ({ ...rv, name: (boss ? (h === 2 ? '極・' : '真・') : '') + rv.name, team: fill3(rv.team, area, h, boss).map(([id, lv, star, shiny]) => [id, Math.min(99, hardLv(lv, h, area) + (boss ? 2 : 0)), Math.max(star || 0, h === 2 ? (boss ? 3 : 2) : boss ? 2 : 1), shiny]) });
+  // ウルトラの 最後の 3エリア：1つの 属性で そろえた チームが「属性のかべ」を はる。弱点の 属性で こうげきしないと ほとんど 効かない
+  const WALL = { sky: 'leaf', swamp: 'water', crater: 'fire' };
+  const weakOf = el => Object.keys(DATA.ELEMENTS).find(k => DATA.ELEMENTS[k].beats === el);
+  const wallTeam = (area, boss) => {
+    const el = WALL[area.id], pool = DATA.SPECIES.filter(x => x.el === el && !x.gacha && x.home !== 'event' && x.grade >= (boss ? 4 : 3));
+    const r = Art.rng(Art.hash(area.id + (boss ? 'B' : 'R') + Math.floor(Date.now() / 864e5)));
+    const sortd = pool.sort((a, b) => (b.home === area.id) - (a.home === area.id) || r() - 0.5), pick = [];
+    for (const x of sortd) { if (pick.length >= 3) break; if (x.role === 'タンク' && pick.some(y => y.role === 'タンク')) continue; pick.push(x); } // タンクは 1体まで
+    for (const x of sortd) { if (pick.length >= 3) break; if (!pick.includes(x)) pick.push(x); }
+    return pick.map(x => [x.id, 99, boss ? 5 : 4]);
+  };
+  const hardRival = (rv, boss, h, area) => h === 2 && WALL[area.id] ? { ...rv, name: (boss ? '極・' : '') + rv.name, team: wallTeam(area, boss), wall: WALL[area.id], weak: weakOf(WALL[area.id]) } : ({ ...rv, name: (boss ? (h === 2 ? '極・' : '真・') : '') + rv.name, team: fill3(rv.team, area, h, boss).map(([id, lv, star, shiny]) => [id, Math.min(99, hardLv(lv, h, area) + (boss ? 2 : 0)), Math.max(star || 0, h === 2 ? (boss ? 3 : 2) : boss ? 2 : 1), shiny]) });
   const hardTable = (t, hard) => hard ? t.map(([id, w]) => { const rr = (DATA.species(id) || {}).rare || 1; return [id, w * (hard === 2 ? (rr >= 4 ? 6 : rr === 3 ? 4 : rr === 2 ? 1 : 0.3) : (rr >= 4 ? 3 : rr === 3 ? 2.5 : rr === 2 ? 1.3 : 0.7))]; }) : t;
 
   function start(areaId, hard) {
@@ -126,8 +137,9 @@
     const who = { key: npc.key, color: npc.boss ? '#7a2a8a' : '#5a5a7a' };
     await Game.talk(npc.boss ? [`${npc.rival.name}「ここの化石は ホネドロ団がいただく！」`, 'バトルだ！'] : [`${npc.rival.name}「化石をよこせ！ 勝負だ！」`], who);
     // バトルの 前に チームを 見直せる（ボスからは にげられない）
-    if (!(await Col.prep(npc.rival, { must: npc.boss }))) { st.busy = false; return; }
-    Battle.start({ enemy: npc.rival, area: st.area.id, boss: npc.boss, hard: st.hard === 1, ultra: st.hard === 2 ? 1 + DATA.AREAS.indexOf(st.area) : 0 }, async (win) => {
+    const wl = npc.rival.wall, note = wl ? `🛡 属性のかべ！ ${DATA.ELEMENTS[wl].name}タイプで そろえた チーム。${DATA.ELEMENTS[npc.rival.weak].name}タイプの こうげき しか よく 効かない！${npc.boss ? '　HPが 半分を きると いかって 強くなる。まひ・やけど・ぼうぎょを つかおう' : ''}` : '';
+    if (!(await Col.prep(npc.rival, { must: npc.boss, note }))) { st.busy = false; return; }
+    Battle.start({ enemy: npc.rival, area: st.area.id, boss: npc.boss, wall: npc.rival.wall, hard: st.hard === 1, ultra: st.hard === 2 ? 1 + DATA.AREAS.indexOf(st.area) : 0 }, async (win) => {
       Game.show('explore');
       if (win) {
         st.npcs = st.npcs.filter(n => n !== npc);
