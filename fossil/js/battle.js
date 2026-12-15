@@ -161,6 +161,8 @@
     log(m.kind === 'heal' ? '回復するなかまを えらんでね' : 'こうげきする相手を えらんでね');
   }
 
+  // 相性＋属性のかべ（かべエリアでは 弱点いがいは 0.3倍）。オートの 計算用
+  const effM = (el, t) => { const e = mult(el, t.el); return e * (t.side === 'foe' && B.opts.wall && e <= 1 ? 0.3 : 1); };
   function mult(atkEl, defEl) {
     if (DATA.ELEMENTS[atkEl].beats === defEl) return 1.5;
     if (DATA.ELEMENTS[defEl].beats === atkEl) return 0.7;
@@ -424,13 +426,13 @@
     const target = mine === 'me' || smart
       ? foes.slice().sort((a, b) => mult(u.el, b.el) - mult(u.el, a.el) || a.hp - b.hp)[0] // 相性が よくて HPの 少ない 相手
       : alive(B.me[0]) && Math.random() < 0.65 ? B.me[0] : foes[Math.floor(Math.random() * foes.length)];
-    const val = (o, t) => o.m.pow * (o.m.all && foes.length > 1 ? 1.5 * Math.min(3, foes.length) / 2 : 1) * mult(o.m.el || u.el, t.el) * (smart ? 1 : 0.8 + Math.random() * 0.4);
+    const val = (o, t) => o.m.pow * (o.m.all && foes.length > 1 ? 1.5 * Math.min(3, foes.length) / 2 : 1) * effM(o.m.el || u.el, t) * (smart ? 1 : 0.8 + Math.random() * 0.4);
     const atkAll = all.filter(o => o.m.kind === 'atk').map(o => ({ ...o, v: val(o, target) })).sort((a, b) => b.v - a.v);
     // --- ST の やりくり：いちばん 強い 一撃を うてる なかまに ST を のこす ---
     let budget = stNow;
     if (smart) {
       // 大技で あたえられそうな ダメージ（威力・こうげき力・相性・レベル）
-      const est = (a, m) => m.pow * a.atk * mult(m.el || a.el, target.el) * lvK(a);
+      const est = (a, m) => m.pow * a.atk * effM(m.el || a.el, target) * lvK(a);
       const bestOf = a => a.moves.map(mid => DATA.MOVES[mid]).filter(m => m && m.kind === 'atk').sort((x, y) => est(a, y) - est(a, x))[0];
       // エース＝いま いちばん ダメージを 出せそうな 大技を もつ なかま（もう うごいた 子も ふくめる：次の ターンの 分も のこすため）
       const ace = allies.filter(a => !a.stun || a === u).map(a => ({ a, m: bestOf(a) })).filter(x => x.m && x.m.st >= 6).map(x => ({ ...x, v: est(x.a, x.m) })).sort((x, y) => y.v - x.v).filter((x, i, l) => x.v >= l[0].v * 0.85) // ほぼ 同じくらい 強い 子が いたら…
