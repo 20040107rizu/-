@@ -4,6 +4,7 @@
   let B = null;
   const ATK_K = 0.75, POS_DEF = [1, 0.7, 0.7]; // 与える ダメージは 場所で かわらない（前の まん中1・左右0.6 と ならした 強さ）
   const ST_GAIN = 7, ST_MAX = 21;
+  const stGain = t => Math.min(12, ST_GAIN + Math.floor(((t || 1) - 1) / 3)); // ターンが すすむほど たまりやすい（3ターンごとに +1、さいだい 12）
 
   function makeUnit(id, lv, side, nParts, scores, star, shiny) {
     const s = Game.stats(id, lv, scores, star);
@@ -15,7 +16,7 @@
   const wait = ms => Game.sleep(B && B.auto === 2 ? ms / 2 : ms);
   const HEAL_MAX = 5; // 回復の技は 1回の バトルで チーム ぜんぶで 5回まで（ずっと 終わらないのを ふせぐ）
   // 属性のかべの エリア（天空・湿原・クレーター）の 強さ：Lv99・凸MAXの 弱点チームで ぎりぎり 勝てるくらい
-  const WALL_K = { rival: [1.475, 1.77, 1.70], boss: [1.235, 1.45, 1.52] }; // かべエリア（空・沼・火口）の 強さ（★5弱点3体で ギリ勝てるくらい）
+  const WALL_K = { rival: [1.45, 1.72, 1.65], boss: [1.26, 1.53, 1.46] }; // かべエリア（空・沼・火口）の 強さ（★5弱点3体で ギリ勝てるくらい）
   function start(opts, onEnd) {
     const S = Game.S;
     const mine = S.team.slice(0, 3).map(id => makeUnit(id, S.dex[id].lv, 'me', Game.ownedParts(id).length, undefined, S.dex[id].star || 0, S.dex[id].shiny && S.dex[id].useShiny !== false));
@@ -322,7 +323,7 @@
     if (!B) return;
     if (await checkEnd()) return;
     // 敵のターン
-    B.st.foe = Math.min(ST_MAX, B.st.foe + (B.turn === 1 ? 0 : ST_GAIN + (B.opts.ultra ? 1 : 0)));
+    B.st.foe = Math.min(ST_MAX, B.st.foe + (B.turn === 1 ? 0 : stGain(B.turn) + (B.opts.ultra ? 1 : 0)));
     log(`${B.opts.enemy.name} のターン`);
     await wait(600);
     if (!B) return;
@@ -344,12 +345,12 @@
     if (await checkEnd()) return;
     // こちらのターン
     B.turn++;
-    B.st.me = Math.min(ST_MAX, B.st.me + ST_GAIN);
+    B.st.me = Math.min(ST_MAX, B.st.me + stGain(B.turn));
     for (const u of B.foe) u.acted = false;
     for (const u of B.me) u.acted = false;
     B.swapped = false; B.busy = false;
     B.sel = B.me.find(u => alive(u) && !u.stun) || null;
-    log(`ターン ${B.turn}　スタミナ +${ST_GAIN}`);
+    log(`ターン ${B.turn}　スタミナ +${stGain(B.turn)}`);
     render();
   }
 
@@ -432,11 +433,11 @@
       const bestOf = a => a.moves.map(mid => DATA.MOVES[mid]).filter(m => m && m.kind === 'atk').sort((x, y) => est(a, y) - est(a, x))[0];
       // エース＝いま いちばん ダメージを 出せそうな 大技を もつ なかま（もう うごいた 子も ふくめる：次の ターンの 分も のこすため）
       const ace = allies.filter(a => !a.stun || a === u).map(a => ({ a, m: bestOf(a) })).filter(x => x.m && x.m.st >= 6).map(x => ({ ...x, v: est(x.a, x.m) })).sort((x, y) => y.v - x.v)[0];
-      const next = ace ? Math.max(0, ace.m.st - ST_GAIN) : 0; // 次の ターンに 大技を うつのに のこしておく ST
+      const next = ace ? Math.max(0, ace.m.st - stGain(B.turn + 1)) : 0; // 次の ターンに 大技を うつのに のこしておく ST
       if (ace && ace.a !== u) budget = !ace.a.acted && ace.m.st <= stNow ? stNow - ace.m.st : Math.max(0, stNow - next); // エースの 分を のこす
-      else if (ace && ace.a === u && ace.m.st > stNow && ace.m.st <= stNow + ST_GAIN) { // 次の ターンに 大技が うてるなら いまは ためる
+      else if (ace && ace.a === u && ace.m.st > stNow && ace.m.st <= stNow + stGain(B.turn + 1)) { // 次の ターンに 大技が うてるなら いまは ためる
         const now = atkAll.find(o => o.m.st <= stNow);
-        if (!now || now.m.pow < ace.m.pow * 0.6) budget = Math.min(stNow, Math.max(0, stNow + ST_GAIN - ace.m.st));
+        if (!now || now.m.pow < ace.m.pow * 0.6) budget = Math.min(stNow, Math.max(0, stNow + stGain(B.turn + 1) - ace.m.st));
       }
     }
     const atk = atkAll.filter(o => o.m.st <= budget);
