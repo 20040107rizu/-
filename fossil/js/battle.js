@@ -446,7 +446,7 @@
     }
     const atk = atkAll.filter(o => o.m.st <= budget);
     const cheap = atkAll.filter(o => o.m.st <= stNow).sort((a, b) => a.m.st - b.m.st || b.v - a.v)[0];
-    if (tac === 'atk') return (atkAll.find(o => o.m.st <= stNow) || cheap) ? { mid: (atkAll.find(o => o.m.st <= stNow) || cheap).mid, target } : null; // ガンガン：いま うてる いちばん 強い こうげき
+    if (tac === 'atk') { const g = atk[0] || cheap; return g ? { mid: g.mid, target } : null; } // ガンガン：かならず こうげき（STは チームで いちばん 効く 子に まわす）
     if (tac === 'tech') { // わざ：やけど・まひを まだ かかっていない 相手に
       const t2 = foes.find(f => !f.burn && !f.stun) || target;
       const sp = opts.find(o => o.m.st <= budget && ((o.m.kind === 'stun' && !t2.stun && !t2.giant) || (o.m.kind === 'burn' && !t2.burn)));
