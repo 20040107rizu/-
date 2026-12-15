@@ -221,6 +221,7 @@
     log(`${user.sp.name} の ${m.name}！${m.kind === 'heal' ? `（回復 のこり${B.heals[side]}回）` : ''}`);
     render();
     const big = m.kind === 'atk' && m.st >= 6;
+    if (big) user.lastBig = B.turn;
     if (big) { await cutIn(user, m, mid); if (!B) return; }
     const uc = document.querySelector(`#${side}Row .unit[data-idx="${posOf(user)}"]`); if (uc) uc.classList.add('lunge');
     await wait(350);
@@ -432,7 +433,8 @@
       const est = (a, m) => m.pow * a.atk * mult(m.el || a.el, target.el) * lvK(a);
       const bestOf = a => a.moves.map(mid => DATA.MOVES[mid]).filter(m => m && m.kind === 'atk').sort((x, y) => est(a, y) - est(a, x))[0];
       // エース＝いま いちばん ダメージを 出せそうな 大技を もつ なかま（もう うごいた 子も ふくめる：次の ターンの 分も のこすため）
-      const ace = allies.filter(a => !a.stun || a === u).map(a => ({ a, m: bestOf(a) })).filter(x => x.m && x.m.st >= 6).map(x => ({ ...x, v: est(x.a, x.m) })).sort((x, y) => y.v - x.v)[0];
+      const ace = allies.filter(a => !a.stun || a === u).map(a => ({ a, m: bestOf(a) })).filter(x => x.m && x.m.st >= 6).map(x => ({ ...x, v: est(x.a, x.m) })).sort((x, y) => y.v - x.v).filter((x, i, l) => x.v >= l[0].v * 0.85) // ほぼ 同じくらい 強い 子が いたら…
+        .sort((x, y) => (x.a.lastBig || 0) - (y.a.lastBig || 0) || y.v - x.v)[0]; // …さいきん 大技を うっていない 子に ゆずる（いつも 同じ 子に ならない）
       const next = ace ? Math.max(0, ace.m.st - stGain(B.turn + 1)) : 0; // 次の ターンに 大技を うつのに のこしておく ST
       if (ace && ace.a !== u) budget = !ace.a.acted && ace.m.st <= stNow ? stNow - ace.m.st : Math.max(0, stNow - next); // エースの 分を のこす
       else if (ace && ace.a === u && ace.m.st > stNow && ace.m.st <= stNow + stGain(B.turn + 1)) { // 次の ターンに 大技が うてるなら いまは ためる
