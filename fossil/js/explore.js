@@ -68,7 +68,7 @@
     if (window.Meta) Meta.bump('explores');
     const m = gen(area, hard);
     st = { area, hard, ...m, px: 4, py: H - 2, dx: 4, dy: H - 2, path: [], dug: [], busy: false, ping: 0, sig: 0, last: performance.now() };
-    document.getElementById('exploreName').textContent = area.name + (hard === 2 ? ' 💀ウルトラ' : hard ? ' 🔥ハード' : '');
+    document.getElementById('exploreName').innerHTML = area.name + (hard ? `<small class="mode">${hard === 2 ? '💀ウルトラ' : '🔥ハード'}</small>` : ''); // モードは 2行目（長い 名前でも はみださない）
     document.getElementById('explore').style.backgroundImage = '';
     Art.when('bg/' + area.id, bg => document.getElementById('explore').style.backgroundImage = `linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url(${bg.src})`);
     Game.show('explore');

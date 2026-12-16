@@ -53,6 +53,8 @@ header h2 { margin: 0; font-size: 1.2em; flex: 1; }
 #explore { background: #1d1611; display: none; }
 #explore.on { display: flex; flex-direction: column; align-items: center; }
 #explore header { width: 100%; }
+#explore header h2 { flex: 1 1 auto !important; min-width: 0; text-align: center; font-size: clamp(.85em, 4.6vw, 1.2em); line-height: 1.15; }
+#exploreName .mode { display: block; font-size: .72em; }
 #exploreCanvas { border: 3px solid #2a1c10; border-radius: 10px; touch-action: none; }
 .radar { display: flex; align-items: center; gap: 10px; margin: 8px 0; background: #000a; padding: 6px 14px; border-radius: 20px; }
 .bars { display: flex; gap: 3px; align-items: flex-end; height: 22px; }
