@@ -1,7 +1,7 @@
 // 進化・合体技の ノート・進化の 演出
 (function () {
   const $ = id => document.getElementById(id), sp = id => DATA.species(id);
-  const NEED = { stone: 3, gold: 10000, lv: 70 };
+  const NEED = { stone: 15, gold: 100000, lv: 99, score: 90 };
   window.POWER_ART = ['icon/evo_stone', 'icon/combo', 'tile/under_ground', 'tile/under_block', 'tile/under_dug', 'tile/stairs'];
   const stones = () => Ext.X().stone || 0;
   const stoneIcon = () => { const im = Art.img('icon/evo_stone'); return im ? `<img class="pIco" src="${im.src}" alt="">` : '🔮'; };
@@ -11,6 +11,7 @@
     const d = Game.S.dex[id];
     if ((d.star || 0) < 5) return '先に 限界突破で 凸MAXに しよう';
     if (d.lv < NEED.lv) return `Lv${NEED.lv}まで 育てよう`;
+    const low = DATA.PART_ORDER.filter(p => !(d.parts[p] >= NEED.score)); if (low.length) return `4つの 骨を ぜんぶ ${NEED.score}点いじょうに しよう（あと ${low.map(p => DATA.PARTS[p].name).join('・')}）`;
     if (stones() < NEED.stone) return `古代の石が たりない（${stones()}/${NEED.stone}）。発掘中に 見つかる「まぼろしの地層」や、チャレンジの 上級で 手に入る`;
     if (Game.S.gold < NEED.gold) return `Gが たりない（${NEED.gold}G）`;
     return '';
@@ -53,7 +54,7 @@
         box.append(r);
       }
     } else {
-      box.append(Game.el('p', 'hint', `凸MAX・Lv${NEED.lv}いじょうの 恐竜が、${stoneIcon()}古代の石 ${NEED.stone}こ と ${NEED.gold}Gで「古代の すがた」に 進化！ 強さが 大きく 上がって、新しい技も おぼえる。<br>もっている 古代の石：<b>${stones()}こ</b>`));
+      box.append(Game.el('p', 'hint', `とことん 育てた 恐竜だけが「古代の すがた」に 進化できる！<br><b>凸MAX・Lv${NEED.lv}・4つの骨が ぜんぶ ${NEED.score}点いじょう・${stoneIcon()}古代の石 ${NEED.stone}こ・${NEED.gold}G</b><br> 強さが 大きく 上がって、新しい技も おぼえる。<br>もっている 古代の石：<b>${stones()}こ</b>`));
       for (const id of Object.keys(DATA.EVO)) {
         const rev = Game.isRevived(id), e = isEvo(id), r = Game.el('button', 'pRow' + (e ? ' got' : ''));
         r.innerHTML = `${pic(id, rev)}<div><b>${e ? DATA.EVO[id].name : rev ? sp(id).name : '？？？'} ${Game.stars(sp(id).grade)}</b><small>${e ? '進化ずみ！' : rev ? why(id) || '進化できる！ タップしてね' : 'まだ ふっかつ していない'}</small></div>`;
