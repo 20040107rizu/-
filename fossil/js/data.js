@@ -5,7 +5,7 @@
     fire: { name: '火', color: '#ff6a3d', beats: 'leaf' },
     leaf: { name: '草', color: '#4cc25a', beats: 'water' },
     water: { name: '水', color: '#3d9bff', beats: 'fire' },
-    none: { name: '無', color: '#b9a37a', beats: null },
+    none: { name: '無', color: '#b9a37a', beats: 'none' },
   };
 
   // 部位: 頭を掘ると復活。ほかの部位は技が増えて少し強くなる
