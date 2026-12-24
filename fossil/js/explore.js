@@ -53,8 +53,9 @@
   const weakOf = el => Object.keys(DATA.ELEMENTS).find(k => DATA.ELEMENTS[k].beats === el);
   const wallTeam = (area, boss) => {
     const el = WALL[area.id], pool = DATA.SPECIES.filter(x => x.el === el && !x.gacha && x.home !== 'event' && x.grade >= (boss ? 4 : 3));
-    const r = Art.rng(Art.hash(area.id + (boss ? 'B' : 'R') + Math.floor(Date.now() / 864e5)));
-    const sortd = pool.sort((a, b) => (b.home === area.id) - (a.home === area.id) || r() - 0.5), pick = [];
+    // メンバーは 固定（日替わりだと 日によって むずかしさが 大きく 変わる）。どの スマホでも 同じ 並びに なる
+    const key = x => Art.hash(area.id + (boss ? 'B' : 'R') + x.id);
+    const sortd = pool.sort((a, b) => (b.home === area.id) - (a.home === area.id) || key(a) - key(b) || (a.id < b.id ? -1 : 1)), pick = [];
     for (const x of sortd) { if (pick.length >= 3) break; if (x.role === 'タンク' && pick.some(y => y.role === 'タンク')) continue; pick.push(x); } // タンクは 1体まで
     for (const x of sortd) { if (pick.length >= 3) break; if (!pick.includes(x)) pick.push(x); }
     return pick.map(x => [x.id, 99, boss ? 5 : 4]);

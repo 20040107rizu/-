@@ -16,7 +16,7 @@
   const wait = ms => Game.sleep(B && B.auto === 2 ? ms / 2 : ms);
   const HEAL_MAX = 5; // 回復の技は 1回の バトルで チーム ぜんぶで 5回まで（ずっと 終わらないのを ふせぐ）
   // 属性のかべの エリア（天空・湿原・クレーター）の 強さ：Lv99・凸MAXの 弱点チームで ぎりぎり 勝てるくらい
-  const WALL_K = { rival: [1.45, 1.72, 1.65], boss: [1.26, 1.53, 1.46] }; // かべエリア（空・沼・火口）の 強さ（★5弱点3体で ギリ勝てるくらい）
+  const WALL_K = { rival: [1.82, 1.53, 1.84], boss: [1.53, 1.245, 1.43] }; // かべエリア（空・沼・火口）の 強さ（★5弱点3体で ギリ勝てるくらい）
   function start(opts, onEnd) {
     const S = Game.S;
     const mine = S.team.slice(0, 3).map(id => makeUnit(id, S.dex[id].lv, 'me', Game.ownedParts(id).length, undefined, S.dex[id].star || 0, S.dex[id].shiny && S.dex[id].useShiny !== false));
@@ -127,7 +127,7 @@
       else u.moves.forEach(mid => {
         const m = DATA.MOVES[mid];
         const el = m.el || u.el;
-        const b = Game.el('button', `move el-${el}${B.move === mid ? ' on' : ''}`, `<b>${Art.icon('el_' + el)}${m.name}</b><small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : { heal: `回復${m.all ? '・全体' : ''} のこり${B.heals.me}回`, guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}　ST${m.st}</small>`);
+        const b = Game.el('button', `move el-${el}${B.move === mid ? ' on' : ''}`, `<b>${Art.icon('el_' + el)}${m.name}</b><small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : { heal: `回復${m.all ? '・全体' : ''} のこり${B.heals.me}回`, guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}${m.st >= 6 && (m.kind === 'burn' || m.kind === 'stun') ? '・全体' : ''}　ST${m.st}</small>`);
         b.disabled = m.st > B.st.me || (m.kind === 'heal' && B.heals.me <= 0);
         b.onclick = () => chooseMove(u, mid);
         box.append(b);
@@ -167,6 +167,25 @@
     if (DATA.ELEMENTS[atkEl].beats === defEl) return 1.5;
     if (DATA.ELEMENTS[defEl].beats === atkEl) return 0.7;
     return 1;
+  }
+
+  // 役割の しくみ
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const critP = (u, t) => 0.06 + clamp((u.spd / Math.max(1, t.spd) - 1.3) * 0.35, 0, 0.4);   // 相手より 1.3倍いじょう 速いほど きゅうしょ（さいだい +40%）
+  const dodgeP = (u, t) => clamp((t.spd / Math.max(1, u.spd) - 1.3) * 0.2, 0, 0.25);        // 相手より 1.3倍いじょう 速いほど よける（さいだい 25%）
+  const isWeak = t => t.stun === 2 || t.burn > 0; // まひ・やけどの 技（こうげきの おまけの まひは ふくまない）に かかっている：うける ダメージ 1.3倍
+  const weakK = t => isWeak(t) ? 1.3 : 1;
+  // とても 速い子（相手の 平均の 1.3倍いじょう）は ときどき 2回 うごける（1ターンに 1回まで。オンライン対戦では なし）
+  function extraTurn(u) {
+    if (!B || B.opts.pvp || B.opts.guest || !alive(u) || u.stun || u.extraT === B.turn) return false;
+    const o = B[u.side === 'me' ? 'foe' : 'me'].filter(alive); if (!o.length) return false;
+    if (u.spd < 1.3 * o.reduce((a, x) => a + x.spd, 0) / o.length || Math.random() >= 0.5) return false;
+    u.extraT = B.turn; B.st[u.side] = Math.min(ST_MAX, B.st[u.side] + 3); return true; // 2回目の 分の ST +3
+  }
+  // 回復の 量：さいだいHPの わりあい（Lvや 凸が 上がっても 役に立つ）。敵は 長びかないよう 前の 計算の まま
+  function healAmount(u, t, m) {
+    const old = m.pow * (0.6 + u.lv * 0.05) * (m.all ? 0.8 : 1) + t.max * 0.08;
+    return Math.round(u.side === 'foe' && !B.opts.pvp ? old : Math.max(old, t.max * (0.1 + m.pow * 0.0036) * (m.all ? 0.7 : 1)));
   }
 
   // カードの 位置（バトル画面の 中での 座標）。数字や 爆発は バトル画面に 直接 のせる（カードが 書きなおされても 消えない）
@@ -237,15 +256,17 @@
       for (const t of targets) {
         const el = m.el || user.el;
         const em = mult(el, t.el);
-        const crit = Math.random() < 0.06;
+        if (Math.random() < dodgeP(user, t)) { notes.push(`${t.sp.name} は すばやく よけた！`); fx.push(hitFx(t, 'ミス', 'dmg weak')); continue; }
+        const crit = Math.random() < critP(user, t), weakened = isWeak(t);
         const wallCut = t.side === 'foe' && B.opts.wall && em <= 1; // 属性のかべ：弱点いがいは あまり 効かない
-        let d = m.pow * (user.atk / t.def) * 0.55 * em * ATK_K * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1) * (wallCut ? 0.3 : 1);
+        let d = m.pow * (user.atk / t.def) * 0.55 * em * ATK_K * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1) * (wallCut ? 0.3 : 1) * weakK(t);
         d = Math.max(1, Math.round(d));
         t.hp = Math.max(0, t.hp - d);
         if (t.giant && B.opts.raid) B.opts.raid.hit(d, m.name); // 協力：ボスへの ダメージを みんなに
         if (m.stun && Math.random() < m.stun && !t.giant) t.stun = true;
         if (wallCut) notes.push('属性のかべで ふせがれた…'); else if (em > 1) notes.push('こうかばつぐん！'); else if (em < 1) notes.push('いまひとつ…');
         if (crit) notes.push('きゅうしょに当たった！');
+        if (weakened) notes.push('よわった ところを ねらった！');
         render();
         fx.push(hitFx(t, d + (crit ? '!' : ''), 'dmg' + (em > 1 ? ' big' : em < 1 ? ' weak' : '') + (crit ? ' crit' : ''), el === 'none' ? 'fx/hit' : 'fx/hit_' + el));
       }
@@ -255,16 +276,22 @@
       const targets = m.all ? B[side].filter(alive) : [target];
       Sfx.play('heal');
       const fx = [];
-      for (const t of targets) { const h = Math.round(m.pow * (0.6 + user.lv * 0.05) * (m.all ? 0.8 : 1) + t.max * 0.08); t.hp = Math.min(t.max, t.hp + h); render(); fx.push(hitFx(t, '+' + h, 'heal', 'fx/heal')); }
+      for (const t of targets) { const h = healAmount(user, t, m); t.stun = false; t.burn = 0; t.hp = Math.min(t.max, t.hp + h); render(); fx.push(hitFx(t, '+' + h, 'heal', 'fx/heal')); }
       await Promise.all(fx);
     } else if (m.kind === 'guard') {
       user.guard = true; Sfx.play('heal'); render(); await hitFx(user, 'ぼうぎょ', 'heal', 'fx/guard');
-    } else if (m.kind === 'burn') {
-      // やけど中は かけなおせない。やけどの 強さは かけた恐竜の Lv で きまる
-      if (target.burn > 0) { log(`${target.sp.name} は もう やけどしている！`); await wait(500); }
-      else { target.burn = 3; target.burnLv = user.lv; Sfx.play('hit'); render(); await hitFx(target, 'やけど', ''); }
-    } else if (m.kind === 'stun') {
-      if (Math.random() < 0.7 && !target.giant) { target.stun = true; render(); await hitFx(target, 'まひ', ''); } else { log('しかし 効かなかった！'); await wait(500); }
+    } else if (m.kind === 'burn' || m.kind === 'stun') {
+      // まひ・やけど。サポートの 大技（ST6いじょう）は 相手 ぜんぶに かかる
+      const burn = m.kind === 'burn', all = m.st >= 6, fx = []; let hit = 0;
+      Sfx.play('hit');
+      for (const t of all ? B[other].filter(alive) : [target]) {
+        // やけど中は かけなおせない。やけどの 強さは かけた恐竜の Lv で きまる
+        if (burn ? t.burn > 0 : t.giant || t.stun === 2 || Math.random() >= (all ? 0.85 : 0.7)) continue;
+        hit++; if (burn) { t.burn = 3; t.burnLv = user.lv; } else t.stun = 2;
+        render(); fx.push(hitFx(t, burn ? 'やけど' : 'まひ', ''));
+      }
+      await Promise.all(fx);
+      log(hit ? 'チャンス！ うける ダメージが 1.3倍！' : burn ? `${target.sp.name} は もう やけどしている！` : 'しかし 効かなかった！'); await wait(500);
     }
     if (!B) return; // 協力バトルが 外から おわった
     for (const s of ['me', 'foe']) for (const u of (B ? B[s] : [])) if (B && u.hp <= 0 && !u.koShown) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(500); }
@@ -293,6 +320,7 @@
     B.busy = true; B.move = null;
     await doMove(user, mid, target);
     if (!B) return;
+    if (B.foe.some(alive) && extraTurn(user)) { user.acted = false; log(`${user.sp.name} は すばやい！ もう1回 うごける！ スタミナ +3`); await wait(600); if (!B) return; }
     B.busy = false;
     if (await checkEnd()) return;
     // 次の行動できるなかまを自動でえらぶ
@@ -341,6 +369,10 @@
       if (!plan) continue;
       await doMove(u, plan.mid, plan.target);
       if (await checkEnd()) return;
+      if (extraTurn(u)) {
+        log(`${u.sp.name} は すばやい！ もう1回 うごく！ スタミナ +3`); await wait(600); if (!B) return;
+        const p2 = aiPick(u); if (p2) { await doMove(u, p2.mid, p2.target); if (await checkEnd()) return; }
+      }
     }
     if (!B) return;
     await tickStatus('foe');
@@ -412,7 +444,7 @@
     const tac = mine === 'me' ? tacOf(u) : 'auto';
     // --- 回復：あぶない なかまを 先に。2体いじょう へっていたら 全体回復 ---
     const line = tac === 'safe' ? 0.7 : tac === 'atk' ? 0 : 0.5;
-    const hurtList = allies.filter(a => a.hp < a.max * line).sort((a, b) => a.hp / a.max - b.hp / b.max);
+    const hurtList = allies.filter(a => a.hp < a.max * (a.stun && line ? 0.8 : line)).sort((a, b) => a.hp / a.max - b.hp / b.max);
     const heals = opts.filter(o => o.m.kind === 'heal');
     if (hurtList.length && heals.length) {
       if (smart || Math.random() < 0.7) {
@@ -424,12 +456,12 @@
     const guard = opts.find(o => o.m.kind === 'guard');
     if (tac === 'safe' && guard && !u.guard && u.hp < u.max * 0.4 && !heals.length) return { mid: guard.mid, target: null };
     const target = mine === 'me' || smart
-      ? foes.slice().sort((a, b) => mult(u.el, b.el) - mult(u.el, a.el) || a.hp - b.hp)[0] // 相性が よくて HPの 少ない 相手
+      ? foes.slice().sort((a, b) => mult(u.el, b.el) * weakK(b) - mult(u.el, a.el) * weakK(a) || a.hp - b.hp)[0] // 相性が よくて よわっていて HPの 少ない 相手
       : alive(B.me[0]) && Math.random() < 0.65 ? B.me[0] : foes[Math.floor(Math.random() * foes.length)];
     const val = (o, t) => o.m.pow * (o.m.all && foes.length > 1 ? 1.5 * Math.min(3, foes.length) / 2 : 1) * effM(o.m.el || u.el, t) * (smart ? 1 : 0.8 + Math.random() * 0.4);
     const atkAll = all.filter(o => o.m.kind === 'atk').map(o => ({ ...o, v: val(o, target) })).sort((a, b) => b.v - a.v);
     // --- ST の やりくり：いちばん 強い 一撃を うてる なかまに ST を のこす ---
-    let budget = stNow;
+    let budget = stNow, mark = target; // mark＝まひ・やけどを かける 相手（エースが ねらう 相手）
     if (smart) {
       // 大技で あたえられそうな ダメージ（威力・こうげき力・相性・レベル）
       const est = (a, m) => m.pow * a.atk * effM(m.el || a.el, target) * lvK(a);
@@ -437,6 +469,7 @@
       // エース＝いま いちばん ダメージを 出せそうな 大技を もつ なかま（もう うごいた 子も ふくめる：次の ターンの 分も のこすため）
       const ace = allies.filter(a => !a.stun || a === u).map(a => ({ a, m: bestOf(a) })).filter(x => x.m && x.m.st >= 6).map(x => ({ ...x, v: est(x.a, x.m) })).sort((x, y) => y.v - x.v).filter((x, i, l) => x.v >= l[0].v * 0.85) // ほぼ 同じくらい 強い 子が いたら…
         .sort((x, y) => (x.a.lastBig || 0) - (y.a.lastBig || 0) || y.v - x.v)[0]; // …さいきん 大技を うっていない 子に ゆずる（いつも 同じ 子に ならない）
+      if (ace) mark = foes.slice().sort((a, b) => mult(ace.a.el, b.el) - mult(ace.a.el, a.el) || a.hp - b.hp)[0];
       const next = ace ? Math.max(0, ace.m.st - stGain(B.turn + 1)) : 0; // 次の ターンに 大技を うつのに のこしておく ST
       if (ace && ace.a !== u) budget = !ace.a.acted && ace.m.st <= stNow ? stNow - ace.m.st : Math.max(0, stNow - next); // エースの 分を のこす
       else if (ace && ace.a === u && ace.m.st > stNow && ace.m.st <= stNow + stGain(B.turn + 1)) { // 次の ターンに 大技が うてるなら いまは ためる
@@ -451,6 +484,12 @@
       const t2 = foes.find(f => !f.burn && !f.stun) || target;
       const sp = opts.find(o => o.m.st <= budget && ((o.m.kind === 'stun' && !t2.stun && !t2.giant) || (o.m.kind === 'burn' && !t2.burn)));
       if (sp) return { mid: sp.mid, target: t2 };
+    }
+    // かしこい オート：まひ・やけどを 先に かけて チームの ダメージを 1.3倍に
+    if (smart && mine === 'me') {
+      const free = o => (o.m.kind === 'stun' || o.m.kind === 'burn') && !isWeak(mark) && !mark.stun && !(o.m.kind === 'stun' && mark.giant);
+      const sp = opts.slice().sort((a, b) => b.m.st - a.m.st).find(o => free(o) && o.m.st <= budget); // エースの 大技の STは のこす
+      if (sp && mark.hp > mark.max * 0.25) return { mid: sp.mid, target: mark };
     }
     const other = opts.filter(o => o.m.st <= budget && ((o.m.kind === 'burn' && !target.burn) || (o.m.kind === 'stun' && !target.stun && !target.giant)));
     if (other.length && Math.random() < (smart ? 0.15 : 0.2)) return { mid: other[0].mid, target };
@@ -477,7 +516,8 @@
         const ready = B.me.filter(x => alive(x) && !x.acted && !x.stun);
         // あぶない なかまが いたら 回復できる なかまから 先に うごく
         const danger = B.me.some(x => alive(x) && x.hp < x.max * 0.4) && B.heals.me > 0;
-        const u = (danger && ready.find(x => x.moves.some(mid => DATA.MOVES[mid] && DATA.MOVES[mid].kind === 'heal' && DATA.MOVES[mid].st <= B.st.me))) || ready[0];
+        const u = (danger && ready.find(x => x.moves.some(mid => DATA.MOVES[mid] && DATA.MOVES[mid].kind === 'heal' && DATA.MOVES[mid].st <= B.st.me)))
+          || ready.find(x => tacOf(x) !== 'atk' && x.moves.some(mid => DATA.MOVES[mid] && ['stun', 'burn'].includes(DATA.MOVES[mid].kind))) || ready[0]; // まひ・やけどの 子は 先に うごく
         if (!u) { await endTurn(); continue; }
         const plan = aiPick(u, 'me');
         if (!plan) { u.acted = true; continue; }

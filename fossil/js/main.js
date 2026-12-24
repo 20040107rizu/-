@@ -79,7 +79,7 @@
     for (const id of S.team) { const im = Game.el('img'); im.src = Art.myURL(id); team.append(im); }
     const revived = DATA.SPECIES.filter(s => Game.isRevived(s.id)).length;
     $('progress').textContent = `ふっかつ ${revived}/${DATA.SPECIES.length}　クリアしたエリア ${Object.keys(S.cleared).length}/${DATA.AREAS.length}`;
-    const tips = ['同じキャラの 胴・しっぽ・足の化石を見つけると、新しい技をおぼえるぞ。', '火は草に、草は水に、水は火に強いのじゃ。', 'まん中のなかまは たくさんこうげきされる。左右は守られておる。', 'スタミナ(ST)はチームでいっしょ。大技は ためてから使うのじゃ。', 'クリーニングの点数が高いほど、ふっかつしたなかまは強くなる。', '同じ化石をもっと高い点数で取り出すと、なかまが強くなるぞ。'];
+    const tips = ['同じキャラの 胴・しっぽ・足の化石を見つけると、新しい技をおぼえるぞ。', '火は草に、草は水に、水は火に強いのじゃ。', 'まん中のなかまは たくさんこうげきされる。左右は守られておる。', 'スタミナ(ST)はチームでいっしょ。大技は ためてから使うのじゃ。', 'クリーニングの点数が高いほど、ふっかつしたなかまは強くなる。', '同じ化石をもっと高い点数で取り出すと、なかまが強くなるぞ。', 'まひや やけどの 相手は、うける ダメージが 1.3倍じゃ。先に かけておくと よいぞ。', 'すばやい 恐竜は きゅうしょに 当てやすく、こうげきも よけやすいのじゃ。', '回復の技は、まひと やけども なおせるぞ。'];
     $('profTip').textContent = tips[Math.floor(Math.random() * tips.length)];
   }
 

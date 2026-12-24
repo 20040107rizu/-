@@ -224,6 +224,8 @@
     const im = Game.el('img', 'detImg'); im.src = shiny ? Art.shinyURL(id) : Art.creatureURL(id); box.append(im);
     box.append(Game.el('h3', 'detName', `<i class="el el-${s.el}">${Art.icon('el_' + s.el, DATA.ELEMENTS[s.el].name)}</i>${s.name}${shiny ? ' ✨' : ''}`));
     box.append(Game.el('div', 'detTags', `${Game.stars(s.grade)}<span class="lvTag">Lv ${lv}</span>${Game.totsu(star) || '<small class="totsu none">凸0</small>'}<span class="tag">${DATA.ELEMENTS[s.el].name}タイプ</span><span class="tag">${s.role}</span>`));
+    const ROLE_TXT = { 'アタッカー': 'こうげきが 高い。大技で 大ダメージ', 'タンク': 'HPと ぼうぎょが 高い。まん中で みんなを まもる', 'スピード': '速いほど きゅうしょに 当てやすく、こうげきを よけやすい。とても 速いと 2回 うごける ことも', 'サポート': 'まひ・やけどの 相手は うける ダメージ 1.3倍。先に かけて チームを たすける', 'ヒーラー': 'HPを わりあいで 回復。まひと やけども なおす' };
+    if (ROLE_TXT[s.role]) box.append(Game.el('p', 'hint', `<b>${s.role}</b>：${ROLE_TXT[s.role]}`));
     const max = { hp: 600, atk: 160, def: 140, spd: 60 };
     const row = (k, name, v) => `<div class="srow"><span>${name}</span><b>${v}</b><i class="sbar"><i style="width:${Math.min(100, v / max[k] * 100)}%"></i></i></div>`;
     box.append(Game.el('div', 'detStats', row('hp', 'たいりょく（HP）', st.hp) + row('atk', 'こうげき', st.atk) + row('def', 'ぼうぎょ', st.def) + row('spd', 'すばやさ', st.spd)));

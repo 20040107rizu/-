@@ -194,7 +194,7 @@
 
   // ---------- ホネドロ団のアジト（塔） ----------
   const towerOpen = () => !!Game.S.cleared.forest;
-  const TOWER_K = 1.76; // ★5 Lv99 凸MAX 3体で 半分くらい 勝てる 強さ
+  const TOWER_K = 1.64; // ★5 Lv99 凸MAX 3体で 半分くらい 勝てる 強さ
   function floorTeam(f) {
     const r = Art.rng(Art.hash('tower' + f));
     const maxR = Math.min(4, 1 + Math.floor(f / 12)), pool = DATA.SPECIES.filter(s => s.home !== 'event' && !s.gacha && s.rare <= maxR);
