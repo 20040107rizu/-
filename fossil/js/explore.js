@@ -34,9 +34,12 @@
     const take = () => { for (let k = 0; k < 200; k++) { const i = free[Math.floor(r() * free.length)]; if (!used.has(i)) { used.add(i); return i; } } return null; };
     const spots = [];
     for (let k = 0; k < 6; k++) { const i = take(); if (i != null) { const sp = pickWeighted(hardTable(window.Ext ? Ext.table(area) : area.table, hard), r); let part = pickWeighted([['head', 4], ['body', 2], ['tail', 2], ['legs', 2]], r); if (DATA.species(sp).gacha) { const m = Ext.missingParts(sp); part = m.length ? m[Math.floor(r() * m.length)] : 'body'; } spots.push({ i, sp, part }); } }
+    // ★5 かくてい：★5の 頭が 20回 出ていなければ、1つは かならず ★5の 頭（まだ ふっかつ していない子を 先に）
+    const sure = pityLeft(area.id) === 0 && spots.length > 0;
+    if (sure) { const s5 = star5(area), nw = s5.filter(id => !Game.isRevived(id)), from = nw.length ? nw : s5; Object.assign(spots[0], { sp: from[Math.floor(r() * from.length)], part: 'head' }); }
     const npcs = area.rivals.map((rv, k) => ({ i: take(), rival: hard ? hardRival(rv, false, hard, area) : rv, key: k % 2 && Art.img('chara/rival2') ? 'chara/rival2' : 'chara/rival', k }));
     if (hard || !Game.S.cleared[area.id]) npcs.push({ i: 1 * W + 4, rival: hard ? hardRival(area.boss, true, hard, area) : area.boss, key: 'chara/boss_' + area.id, boss: true });
-    return { block, spots, npcs: npcs.filter(n => n.i != null) };
+    return { block, spots, sure, npcs: npcs.filter(n => n.i != null) };
   }
 
   // ハードモード：クリアした エリアを もう一度。あいては ずっと 強く、めずらしい化石が 出やすい
@@ -63,6 +66,14 @@
   const hardRival = (rv, boss, h, area) => h === 2 && WALL[area.id] ? { ...rv, name: (boss ? '極・' : '') + rv.name, team: wallTeam(area, boss), wall: WALL[area.id], weak: weakOf(WALL[area.id]) } : ({ ...rv, name: (boss ? (h === 2 ? '極・' : '真・') : '') + rv.name, team: fill3(rv.team, area, h, boss).map(([id, lv, star, shiny]) => [id, Math.min(99, hardLv(lv, h, area) + (boss ? 2 : 0)), Math.max(star || 0, h === 2 ? (boss ? 3 : 2) : boss ? 2 : 1), shiny]) });
   const hardTable = (t, hard) => hard ? t.map(([id, w]) => { const rr = (DATA.species(id) || {}).rare || 1; return [id, w * (hard === 2 ? (rr >= 4 ? 6 : rr === 3 ? 4 : rr === 2 ? 1 : 0.3) : (rr >= 4 ? 3 : rr === 3 ? 2.5 : rr === 2 ? 1.3 : 0.7))]; }) : t;
 
+  // ★5 かくてい（エリアごと）。化石を 3つ いじょう 掘った たんけんを 1回と 数える。★5の 頭を 手に入れたら 0に もどる
+  const PITY = 20;
+  const star5 = area => area.table.map(t => t[0]).filter(id => DATA.species(id).grade === 5 && DATA.species(id).home === area.id);
+  const pityOf = () => { const x = Ext.X(); return (x.pity = x.pity || {}); };
+  const pityLeft = areaId => star5(DATA.AREAS.find(a => a.id === areaId)).length ? Math.max(0, PITY - (pityOf()[areaId] || 0)) : null; // ★5が いない エリアは null
+  function gotFossil(id, part) { const s = DATA.species(id); if (s.grade === 5 && part === 'head' && pityLeft2(s.home) != null) pityOf()[s.home] = 0; }
+  const pityLeft2 = home => DATA.AREAS.some(a => a.id === home) ? pityLeft(home) : null;
+
   function start(areaId, hard) {
     const area = DATA.AREAS.find(a => a.id === areaId);
     hard = hard === 2 && ultraOpen(areaId) ? 2 : hard && Game.S.cleared[areaId] ? 1 : 0;
@@ -76,6 +87,7 @@
     resize(); requestAnimationFrame(() => st && resize()); setTimeout(() => st && resize(), 400);
     updateSignal();
     requestAnimationFrame(loop);
+    if (st.sure) Game.toast('✨ どこかに ★5の 頭の化石が ねむっている！');
   }
 
   let ts = 40;
@@ -172,6 +184,7 @@
     if (!n || n.d !== 0) { Game.toast('ここには なにもないみたい…'); Sfx.play('bad'); return; }
     st.busy = true;
     st.spots = st.spots.filter(s => s !== n.s); st.dug.push(n.s.i);
+    if (st.dug.length === 3 && pityLeft(st.area.id) != null) { const p = pityOf(); p[st.area.id] = Math.min(PITY, (p[st.area.id] || 0) + 1); Game.save(); }
     Sfx.play('found');
     Game.toast('化石の入った岩を 見つけた！');
     setTimeout(() => Clean.start(n.s.sp, n.s.part, st.area.id, () => { Game.show('explore'); st.busy = false; updateSignal(); }), 700);
@@ -286,7 +299,7 @@
     if (window.visualViewport) visualViewport.addEventListener('resize', () => st && resize());
   }
 
-  window.Explore = { els: (areaId, h) => { // よく 出る 化石の 属性（多い じゅん。10%より 少ない ものは 出さない）
+  window.Explore = { pityLeft, gotFossil, els: (areaId, h) => { // よく 出る 化石の 属性（多い じゅん。10%より 少ない ものは 出さない）
     const n = {}; let sum = 0; for (const [id, w] of hardTable(DATA.AREAS.find(x => x.id === areaId).table, h)) { const e = DATA.species(id).el; n[e] = (n[e] || 0) + w; sum += w; }
     return Object.keys(n).filter(e => n[e] >= sum * 0.1).sort((x, y) => n[y] - n[x]); }, start, init, ultraOpen, _rival: (areaId, boss, h) => { const a = DATA.AREAS.find(x => x.id === areaId); return hardRival(boss ? a.boss : a.rivals[1], boss, h, a); }, _st: () => st };
 })();
