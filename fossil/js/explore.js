@@ -66,7 +66,7 @@
   const hardRival = (rv, boss, h, area) => h === 2 && WALL[area.id] ? { ...rv, name: (boss ? '極・' : '') + rv.name, team: wallTeam(area, boss), wall: WALL[area.id], weak: weakOf(WALL[area.id]) } : ({ ...rv, name: (boss ? (h === 2 ? '極・' : '真・') : '') + rv.name, team: fill3(rv.team, area, h, boss).map(([id, lv, star, shiny]) => [id, Math.min(99, hardLv(lv, h, area) + (boss ? 2 : 0)), Math.max(star || 0, h === 2 ? (boss ? 3 : 2) : boss ? 2 : 1), shiny]) });
   const hardTable = (t, hard) => hard ? t.map(([id, w]) => { const rr = (DATA.species(id) || {}).rare || 1; return [id, w * (hard === 2 ? (rr >= 4 ? 6 : rr === 3 ? 4 : rr === 2 ? 1 : 0.3) : (rr >= 4 ? 3 : rr === 3 ? 2.5 : rr === 2 ? 1.3 : 0.7))]; }) : t;
 
-  // ★5 かくてい（エリアごと）。化石を 3つ いじょう 掘った たんけんを 1回と 数える。★5の 頭を 手に入れたら 0に もどる
+  // ★5 かくてい（エリアごと・かくし要素なので 画面には 出さない）。化石を 3つ いじょう 掘った たんけんを 1回と 数える。★5の 頭を 手に入れたら 0に もどる
   const PITY = 20;
   const star5 = area => area.table.map(t => t[0]).filter(id => DATA.species(id).grade === 5 && DATA.species(id).home === area.id);
   const pityOf = () => { const x = Ext.X(); return (x.pity = x.pity || {}); };
@@ -87,7 +87,6 @@
     resize(); requestAnimationFrame(() => st && resize()); setTimeout(() => st && resize(), 400);
     updateSignal();
     requestAnimationFrame(loop);
-    if (st.sure) Game.toast('✨ どこかに ★5の 頭の化石が ねむっている！');
   }
 
   let ts = 40;

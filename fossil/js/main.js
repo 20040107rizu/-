@@ -101,7 +101,7 @@
     DATA.AREAS.forEach((a, i) => {
       const open = hardMode === 2 ? Explore.ultraOpen(a.id) : hardMode ? !!S.cleared[a.id] : i === 0 || S.cleared[DATA.AREAS[i - 1].id];
       const info = hardMode === 2 ? (open ? ((S.ultraCleared || {})[a.id] ? '💀 ウルトラクリア' : '💀 ボス: 極・' + a.boss.name) : i === 0 ? '🔒 ハードを ぜんぶ クリアしよう' : '🔒 前のエリアを ウルトラで クリアしよう') : hardMode ? (open ? ((S.hardCleared || {})[a.id] ? '🔥 ハードクリア' : '🔥 ボス: 真・' + a.boss.name) : '🔒 ふつうで クリアしよう') : open ? (S.cleared[a.id] ? '✔ クリア' : 'ボス: ' + a.boss.name) : '🔒 前のエリアのボスをたおそう';
-      const b = Game.el('button', 'area' + (open ? '' : ' locked'), `<span class="areaEls">化石 ${Explore.els(a.id, hardMode).map(e => `<i class="el el-${e}">${Art.icon('el_' + e, DATA.ELEMENTS[e].name)}</i>${DATA.ELEMENTS[e].name}`).join(' ')}</span>${open && Explore.pityLeft(a.id) != null ? `<span class="areaEls pity">${Explore.pityLeft(a.id) ? `★5かくていまで あと${Explore.pityLeft(a.id)}回` : '✨つぎ ★5かくてい！'}</span>` : ''}<b>${a.name}</b><small>${info}</small>`);
+      const b = Game.el('button', 'area' + (open ? '' : ' locked'), `<span class="areaEls">化石 ${Explore.els(a.id, hardMode).map(e => `<i class="el el-${e}">${Art.icon('el_' + e, DATA.ELEMENTS[e].name)}</i>${DATA.ELEMENTS[e].name}`).join(' ')}</span><b>${a.name}</b><small>${info}</small>`);
       b.style.background = `linear-gradient(135deg, ${a.color}, ${a.ground})`;
       Art.when('bg/' + a.id, ic => b.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${ic.src})`);
       b.onclick = () => { if (!open) { Game.toast('まだ行けない！'); return; } if (!Game.S.team.length) { Game.toast('なかまがいないよ'); return; } Sfx.play('tap'); Explore.start(a.id, hardMode); if (!Game.S.meta.flags.tutExplore) Tut.explore(); };

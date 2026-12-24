@@ -406,8 +406,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 #areaList .area small { font-size: .72em; line-height: 1.3; }
 #areaList .area { position: relative; }
 #areaList .areaEls { position: absolute; top: 5px; right: 6px; display: flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 10px; background: #000a; color: #fff; font-size: .7em; font-weight: bold; line-height: 1.5; white-space: nowrap; }
-#areaList .areaEls.pity { top: 25px; color: #ffe26a; font-size: .64em; }
-@media (max-height: 720px) { #areaList .area { padding-bottom: 4px; } #areaList .area b { font-size: .95em; line-height: 1.15; } #areaList .areaEls { top: 3px; line-height: 1.35; } #areaList .areaEls.pity { top: 20px; } }
+@media (max-height: 720px) { #areaList .area { padding-bottom: 4px; } #areaList .area b { font-size: .95em; line-height: 1.15; } #areaList .areaEls { top: 3px; line-height: 1.35; } }
 #areaList .areaEls .el { margin: 0 -1px 0 2px; }
 /* プロフィールの 称号・着せかえの リストは 背景と まざらないよう 暗い板の上に */
 #profBody { background: rgba(28, 16, 8, .9); border: 3px solid #6a4020; border-radius: 16px; padding: 10px; margin-top: 8px; color: #fff8ea; }
