@@ -286,5 +286,7 @@
     if (window.visualViewport) visualViewport.addEventListener('resize', () => st && resize());
   }
 
-  window.Explore = { start, init, ultraOpen, _rival: (areaId, boss, h) => { const a = DATA.AREAS.find(x => x.id === areaId); return hardRival(boss ? a.boss : a.rivals[1], boss, h, a); }, _st: () => st };
+  window.Explore = { els: (areaId, h) => { // よく 出る 化石の 属性（多い じゅん。10%より 少ない ものは 出さない）
+    const n = {}; let sum = 0; for (const [id, w] of hardTable(DATA.AREAS.find(x => x.id === areaId).table, h)) { const e = DATA.species(id).el; n[e] = (n[e] || 0) + w; sum += w; }
+    return Object.keys(n).filter(e => n[e] >= sum * 0.1).sort((x, y) => n[y] - n[x]); }, start, init, ultraOpen, _rival: (areaId, boss, h) => { const a = DATA.AREAS.find(x => x.id === areaId); return hardRival(boss ? a.boss : a.rivals[1], boss, h, a); }, _st: () => st };
 })();
