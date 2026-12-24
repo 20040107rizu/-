@@ -67,7 +67,7 @@
   const power = id => { const st = Game.stats(id, Game.S.dex[id].lv); return Math.round(st.hp * 0.5 + st.atk * 3 + st.def * 2 + st.spd); };
   // へんせいの 部品（なかま画面・バトル前の じゅんび で つかう）
   function formation(box, redraw, o = {}) {
-    const S = Game.S, ids = DATA.SPECIES.filter(s => Game.isRevived(s.id)).map(s => s.id);
+    const S = Game.S, ids = DATA.SPECIES.filter(s => Game.isRevived(s.id) && (!o.ok || o.ok(s.id))).map(s => s.id);
     if (state.slot != null && state.slot > S.team.length) state.slot = null;
     const row = Game.el('div', 'formRow');
     for (const i of SLOT_ORDER) {
@@ -76,7 +76,7 @@
       c.append(Game.el('small', 'fsPos', SLOT_NAME[i]));
       if (id) {
         const im = Game.el('img'); im.src = Art.myURL(id); im.draggable = false; c.append(im);
-        c.append(Game.el('b', '', sp(id).name), Game.el('span', 'fsLv', `Lv${d.lv} ${Art.icon('el_' + sp(id).el, '')}`));
+        c.append(Game.el('b', '', sp(id).name), Game.el('span', 'fsLv', `Lv${o.eq || d.lv} ${Art.icon('el_' + sp(id).el, '')}`));
       } else c.append(Game.el('b', 'fsAdd', '＋'), Game.el('span', 'fsLv', 'あき'));
       c.onclick = () => {
         Sfx.play('tap');
@@ -89,7 +89,7 @@
     box.append(row);
     const tools = Game.el('div', 'formTools');
     const best = Game.el('button', 'small', '✨ おすすめへんせい');
-    best.onclick = () => { Sfx.play('tap'); const top = ids.slice().sort((a, b) => power(b) - power(a)).slice(0, 3); const hp = id => Game.stats(id, S.dex[id].lv).hp; top.sort((a, b) => hp(b) - hp(a)); S.team = top; state.slot = null; Game.save(); redraw(); }; // いちばん タフな 子を まん中に
+    best.onclick = () => { Sfx.play('tap'); if (o.best) { S.team = []; S.team = o.best(); state.slot = null; Game.save(); redraw(); return; } const top = ids.slice().sort((a, b) => power(b) - power(a)).slice(0, 3); const hp = id => Game.stats(id, S.dex[id].lv).hp; top.sort((a, b) => hp(b) - hp(a)); S.team = top; state.slot = null; Game.save(); redraw(); }; // いちばん タフな 子を まん中に
     tools.append(best);
     tools.append(Game.el('small', 'hint', state.slot != null ? `「${SLOT_NAME[state.slot]}」に 入れる 恐竜を 下から えらんでね（もう一度 わくを タップで 外す）` : 'わくを タップ → 下の 恐竜を タップで 入れかえ'));
     box.append(tools);
@@ -156,9 +156,9 @@
         box.append(er);
         if (o.note) box.append(Game.el('p', 'hint', o.note));
         box.append(Game.el('h3', 'prepMine', 'きみの チーム'));
-        formation(box, draw, { noDetail: true });
+        formation(box, draw, { noDetail: true, ok: o.ok, best: o.best, eq: o.eq });
         const bar = Game.el('div', 'prepBar');
-        const go = Game.el('button', 'big', '⚔️ この チームで たたかう'); go.onclick = () => { Sfx.play('tap'); box.classList.remove('on'); state.slot = null; res(true); };
+        const go = Game.el('button', 'big', '⚔️ この チームで たたかう'); go.onclick = () => { if (o.teamOK && !o.teamOK(Game.S.team)) { Sfx.play('bad'); Game.toast(o.teamMsg || 'この チームでは いどめない'); return; } Sfx.play('tap'); box.classList.remove('on'); state.slot = null; res(true); };
         bar.append(go);
         if (!o.must) { const no = Game.el('button', '', 'やめる'); no.onclick = () => { Sfx.play('tap'); box.classList.remove('on'); state.slot = null; res(false); }; bar.append(no); }
         box.append(bar);

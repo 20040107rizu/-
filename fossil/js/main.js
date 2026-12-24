@@ -151,7 +151,8 @@
     Gacha.init();
     Clean.init(); Explore.init(); Battle.init();
     $('startBtn').onclick = begin;
-    $('goDig').onclick = areas;
+    $('goDig').onclick = areas; $('goWeekly').onclick = () => { Sfx.play('tap'); Weekly.show(); }; $('goRoom').onclick = () => { Sfx.play('tap'); Room.open(); };
+    $('roomBack').onclick = () => { Sfx.play('tap'); Meta.sync(); museum(); };
     $('goTeam').onclick = () => Col.team();
     $('goDex').onclick = () => Col.dex();
     $('goShop').onclick = shop;

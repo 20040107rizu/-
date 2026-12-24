@@ -21,7 +21,7 @@ const KIND_RULE = { button: [[384, 144], 'stretch'], panel: [[512, 512], 'stretc
 const CENTER_SIZE = { 'ui/btn_dig': 256, 'ui/dpad_arrow': 128, 'ui/result_rays': 512, 'ui/badge': 128, 'ui/loupe': 256, 'ui/timer_plate': 256, 'fx/revive_lines': 1024 };
 const RULES = {
   creature: [512, 'feet'], creature_shiny: [512, 'feet'], chara: [256, 'feet'], fossil: [384, 'center'], icon: [128, 'center'],
-  tile: [128, 'tile'], rock: [512, 'tile'], bg: [1080, 'keep'], ui: [800, 'keep'],
+  deco: [320, 'feet'], tile: [128, 'tile'], rock: [512, 'tile'], bg: [1080, 'keep'], ui: [800, 'keep'],
 };
 // 新しい機能（プロフィール・ランキング・オープニング）の絵
 const META_RULE = key =>

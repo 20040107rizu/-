@@ -358,7 +358,7 @@
   const spIds = () => DATA.SPECIES.map(s => s.id).sort();
   const listSig = ids => { let h = 0; for (const c of ids.join(',')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36).slice(-4); };
   const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
-  function teamStr() { return JSON.stringify([...Game.S.team.slice(0, 3).filter(id => Game.S.dex[id]).map(id => { const x = Game.S.dex[id]; return [id, x.lv, x.star || 0, x.shiny && x.useShiny !== false ? 1 : 0]; }), ownedPack()]); }
+  function teamStr() { return JSON.stringify([...Game.S.team.slice(0, 3).filter(id => Game.S.dex[id]).map(id => { const x = Game.S.dex[id]; return [id, x.lv, x.star || 0, x.shiny && x.useShiny !== false ? 1 : 0]; }), ownedPack(), ...[window.Room && Room.pack()].filter(Boolean)]); }
   function ownedPack() {
     const ids = spIds();
     const bits = ok => { let out = ''; for (let i = 0; i < ids.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) if (ids[i + j] && ok(ids[i + j])) v |= 1 << j; out += B64[v]; } return out; };
@@ -391,6 +391,7 @@
       fb.onclick = e => { e.stopPropagation(); box.classList.remove('on'); Ext.friendBattle(r, team); };
       box.insertBefore(fb, box.lastChild);
     }
+    if (window.Room && Room.parse(r)) { const rb = Game.el('button', '', `🏛 ${esc(String(r.name || '').slice(0, 8))} の 展示室を 見る`); rb.onclick = e => { e.stopPropagation(); box.classList.remove('on'); Sfx.play('tap'); Room.view(r); }; box.insertBefore(rb, box.lastChild); }
     await drawCard(c, { name: String(r.name || '').slice(0, 8), title: r.title, avatar: r.avatar, cardBg: r.cardBg, frame: r.frame, partner: DATA.species(r.partner) ? r.partner : null, partnerShiny: Number(r.partnerShiny) === 1, revived: n('revived'), great: n('great'), wins: n('wins'), titles: n('titles'), id: r.playerId });
   }
 

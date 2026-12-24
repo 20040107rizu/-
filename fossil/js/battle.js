@@ -19,16 +19,16 @@
   const WALL_K = { rival: [1.82, 1.53, 1.84], boss: [1.53, 1.245, 1.43] }; // かべエリア（空・沼・火口）の 強さ（★5弱点3体で ギリ勝てるくらい）
   function start(opts, onEnd) {
     const S = Game.S;
-    const mine = S.team.slice(0, 3).map(id => makeUnit(id, S.dex[id].lv, 'me', Game.ownedParts(id).length, undefined, S.dex[id].star || 0, S.dex[id].shiny && S.dex[id].useShiny !== false));
+    const mine = S.team.slice(0, 3).map(id => opts.eq ? makeUnit(id, opts.eq, 'me', Game.ownedParts(id).length, [85, 85, 85, 85], 0, S.dex[id].shiny && S.dex[id].useShiny !== false) : makeUnit(id, S.dex[id].lv, 'me', Game.ownedParts(id).length, undefined, S.dex[id].star || 0, S.dex[id].shiny && S.dex[id].useShiny !== false));
     const foe = opts.enemy.team.map(([id, lv, star, shiny]) => makeUnit(id, lv, 'foe', Math.min(4, 1 + Math.floor(lv / 5)), [opts.friend ? 85 : 55 + Math.min(40, lv * 3)], star || 0, shiny));
     // オンライン対戦（ホスト）：あいての 技は あいてから もらった ものを つかう
     if (opts.pvp) opts.enemy.team.forEach((t, i) => { const mv = Array.isArray(t[4]) && t[4].filter(k => DATA.MOVES[k] && !String(k).startsWith('__')).slice(0, 5); if (mv && mv.length && foe[i]) foe[i].moves = mv; });
     // 協力バトル：まん中に 巨大ボス 1体。HP は みんなで 共通（opts.raid が 管理）
-    if (opts.towerK > 1) for (const f of foe) { f.max = f.hp = Math.round(f.max * opts.towerK); f.atk = Math.round(f.atk * opts.towerK); f.def = Math.round(f.def * opts.towerK); } // アジトの 上の 階
+    if (opts.towerK > 1 || (opts.weekly && opts.towerK)) for (const f of foe) { f.max = f.hp = Math.round(f.max * opts.towerK); f.atk = Math.round(f.atk * opts.towerK); f.def = Math.round(f.def * opts.towerK); } // アジトの 上の 階
     if (opts.ultra) { const k = opts.wall ? (WALL_K[opts.boss ? 'boss' : 'rival'][opts.ultra - 7] || 1.5) : 1 + 0.05 * (opts.ultra - 1); for (const f of foe) { f.max = f.hp = Math.round(f.max * 1.2 * k); f.atk = Math.round(f.atk * 1.15 * k); f.def = Math.round(f.def * 1.1 * k); } } // ウルトラハード（うしろの エリアほど 強い）
     if (opts.raid) { const g = foe[0]; g.max = opts.raid.max; g.hp = opts.raid.hp; g.atk = Math.round(g.atk * 1.25); g.giant = true; foe.length = 1; }
     // まん中(0)・左(1)・右(2)
-    B = { me: mine, foe, heals: { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 7, foe: 7 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
+    B = { me: mine, foe, heals: opts.noHeal ? { me: 0, foe: 0 } : { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 7, foe: 7 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
     document.getElementById('battle').style.backgroundImage = '';
     Art.when('bg/' + opts.area, bg => document.getElementById('battle').style.backgroundImage = `url(${bg.src})`);
     document.getElementById('battle').dataset.area = opts.area;
@@ -378,6 +378,8 @@
     await tickStatus('foe');
     if (!B) return;
     if (await checkEnd()) return;
+    // ターンせいげん（週がわりチャレンジ）
+    if (B.opts.limit && B.turn >= B.opts.limit) { log(`${B.opts.limit}ターンが おわった… 時間ぎれ！`); await wait(900); if (!B) return; B.timeup = true; await checkEnd(); return; }
     // こちらのターン
     B.turn++;
     B.st.me = Math.min(ST_MAX, B.st.me + stGain(B.turn));
@@ -385,7 +387,7 @@
     for (const u of B.me) u.acted = false;
     B.swapped = false; B.busy = false;
     B.sel = B.me.find(u => alive(u) && !u.stun) || null;
-    log(`ターン ${B.turn}　スタミナ +${stGain(B.turn)}`);
+    log(`ターン ${B.turn}${B.opts.limit ? '/' + B.opts.limit : ''}　スタミナ +${stGain(B.turn)}`);
     render();
   }
 
@@ -528,7 +530,7 @@
 
   async function checkEnd() {
     if (!B) return true;
-    const win = !B.foe.some(alive), lose = !B.me.some(alive);
+    const win = !B.foe.some(alive), lose = !B.me.some(alive) || !!B.timeup;
     if (!win && !lose) return false;
     if (B.opts.pvp) { B.busy = true; render(); await wait(500); const p = B.opts.pvp; B = null; p.end(win); return true; }
     if (B.opts.raid) { // 協力：おわりは ホストが きめる。たおれたら 少し まって 復活
@@ -549,20 +551,22 @@
     const end = B.onEnd;
     if (win) {
       Sfx.play('win');
-      const gold = Math.round(B.foe.reduce((a, u) => a + u.lv * 15, 0) * (B.opts.boss ? 3 : 1) * (B.opts.ultra ? 3 : B.opts.hard ? 1.5 : 1) * (window.Ext ? Ext.goldMul() : 1));
-      const exp = Math.round(B.foe.reduce((a, u) => a + 10 + u.lv * 8, 0) * (B.opts.boss ? 2 : 1) * (B.opts.ultra ? 3 : B.opts.hard ? 1.5 : 1));
-      const gm = (B.opts.boss ? 20 : 3) * (B.opts.ultra ? 4 : B.opts.hard ? 2 : 1); Game.S.gold += gold; Game.S.gems = (Game.S.gems || 0) + gm; Game.save();
+      const pay = B.opts.weekly ? 0 : 1; // 週がわりチャレンジは はじめて 勝った ごほうびだけ（くりかえしで かせげないように）
+      const gold = pay * Math.round(B.foe.reduce((a, u) => a + u.lv * 15, 0) * (B.opts.boss ? 3 : 1) * (B.opts.ultra ? 3 : B.opts.hard ? 1.5 : 1) * (window.Ext ? Ext.goldMul() : 1));
+      const exp = pay * Math.round(B.foe.reduce((a, u) => a + 10 + u.lv * 8, 0) * (B.opts.boss ? 2 : 1) * (B.opts.ultra ? 3 : B.opts.hard ? 1.5 : 1));
+      const gm = pay * (B.opts.boss ? 20 : 3) * (B.opts.ultra ? 4 : B.opts.hard ? 2 : 1); Game.S.gold += gold; Game.S.gems = (Game.S.gems || 0) + gm; Game.save();
       if (window.Meta) Meta.onBattle({ win: true, boss: !!B.opts.boss, hard: !!B.opts.hard, ultra: !!B.opts.ultra, gold, ko: B.foe.length, lost: B.me.some(u => !alive(u)), alive: B.me.filter(alive).length, turns: B.turn });
-      const lines = [`しょうぶに 勝った！ ${gold}G と 💎${gm} 手に入れた。`, `なかまは それぞれ ${exp} けいけんちを もらった。`];
-      for (const u of B.me) { const nl = Game.giveExp(u.id, exp); if (nl) lines.push(`${u.sp.name} は Lv${nl} に 上がった！`); }
+      const lines = pay ? [`しょうぶに 勝った！ ${gold}G と 💎${gm} 手に入れた。`, `なかまは それぞれ ${exp} けいけんちを もらった。`] : ['しょうぶに 勝った！'];
+      if (pay) for (const u of B.me) { const nl = Game.giveExp(u.id, exp); if (nl) lines.push(`${u.sp.name} は Lv${nl} に 上がった！`); }
       B = null;
       await Game.talk(lines);
       end(true);
     } else {
       Sfx.play('bad');
+      const late = B.timeup;
       B = null;
       if (window.Meta) Meta.onBattle({ win: false });
-      await Game.talk(['なかまが みんな たおれてしまった…', '博物館に もどって ひとやすみしよう。']);
+      await Game.talk(late ? ['時間ぎれで 負けてしまった…', 'もっと いきおいよく せめてみよう！'] : ['なかまが みんな たおれてしまった…', '博物館に もどって ひとやすみしよう。']);
       end(false);
     }
     return true;

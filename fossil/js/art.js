@@ -15,6 +15,7 @@
     if (window.META) keys.push(...META.META_ART.filter(k => !k.startsWith('scene/'))); // プロフィール・ランキングの絵（オープニングの絵は使うときに読む）
     if (window.GACHA_ART) keys.push(...GACHA_ART);
     if (window.ONLINE_ART) keys.push(...ONLINE_ART);
+    if (window.ROOM_ART) { keys.push(...ROOM_ART, 'bg/weekly', ...Room.THEMES.map(t => 'bg/room_' + t.id), ...Room.ITEMS.map(i => 'deco/' + i.id)); }
     if (window.BATTLE_ART) keys.push(...BATTLE_ART); // 大技の カットイン
     for (let g = 1; g <= 5; g++) keys.push('icon/gstar_' + g); // 強さの★
     keys.push('rock/legend_1', 'rock/legend_2', 'rock/legend_inner1', 'rock/legend_inner2'); // レジェンドの化石が入った特別な岩
@@ -29,7 +30,7 @@
     // 恐竜の絵（360枚）は <img> で そのまま 読む（URL を わたす）。化石・オープニングは 使うときに 読む（need）。
     // 背景・カード・岩・ガチャの 大きい絵は ゲームが 始まってから うしろで 少しずつ 読む
     const UI = new Set(DATA.UI_ART.map(([k]) => k));
-    const lazy = k => /^(creature|creature_shiny|fossil|scene)\//.test(k);
+    const lazy = k => /^(creature|creature_shiny|fossil|scene|deco)\/|^bg\/(room_|weekly)/.test(k); // 展示室の 絵も 開いた ときに
     const order = ['bg/', 'gacha/', 'rock/', 'card/'];
     const later = k => /^(bg|card|rock|gacha)\//.test(k) && !UI.has(k) && k !== 'bg/title' && k !== 'bg/museum';
     await fetchKeys(keys.filter(k => !lazy(k) && !later(k)));

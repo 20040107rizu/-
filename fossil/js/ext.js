@@ -121,6 +121,7 @@
     if (r.gold) { const g = r.gold; Game.S.gold += g; out.push(`${g}G`); }
     if (r.gems) { Game.S.gems = (Game.S.gems || 0) + r.gems; out.push(`💎ダイヤ ${r.gems}こ`); }
     if (r.ufrag) { x.ufrag += r.ufrag; out.push(`万能かけら ${r.ufrag}こ`); }
+    if (r.medal) { x.medal = (x.medal || 0) + r.medal; out.push(`🏅チャレンジメダル ${r.medal}まい`); }
     if (r.charm) { x.charm = Math.min(5, x.charm + r.charm); out.push('キラキラのお守り（色ちがいが 少し出やすくなる）'); }
     if (r.title) { Game.S.meta.flags[r.title] = Date.now(); out.push(`称号「${(META.title(r.title) || {}).name}」`); }
     if (r.look) { Game.S.meta.owned[r.look] = Date.now(); const L = [...META.AVATARS, ...META.CARD_BGS.map(b => ({ ...b, own: b.own }))].find(a => a.own === r.look); out.push(`着せかえ「${L ? L.name : r.look}」`); }
@@ -355,7 +356,7 @@
       }
     }
     const tb = $('goTower'); if (tb) tb.classList.toggle('locked', !towerOpen());
-    badge();
+    badge(); if (window.Weekly) Weekly.badge();
     setTimeout(async () => { await gemFix(); await gifts(); loginBonus(); }, 400);
   }
   // ダイヤの量を ふやした（12/7）とき、それまでの 記録から もらえなかった ぶんを 1回だけ わたす
@@ -414,5 +415,5 @@
     $('compBtn').onclick = () => { Sfx.play('tap'); comp(); };
   }
 
-  window.Ext = { _floor: f => floorTeam(f), gemFixCalc, eventRewards: rewardsOf, missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
+  window.Ext = { give, _floor: f => floorTeam(f), gemFixCalc, eventRewards: rewardsOf, missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
 })();
