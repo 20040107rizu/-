@@ -121,6 +121,7 @@
     if (r.gold) { const g = r.gold; Game.S.gold += g; out.push(`${g}G`); }
     if (r.gems) { Game.S.gems = (Game.S.gems || 0) + r.gems; out.push(`💎ダイヤ ${r.gems}こ`); }
     if (r.ufrag) { x.ufrag += r.ufrag; out.push(`万能かけら ${r.ufrag}こ`); }
+    if (r.stone) { x.stone = (x.stone || 0) + r.stone; out.push(`🔮古代の石 ${r.stone}こ`); }
     if (r.medal) { x.medal = (x.medal || 0) + r.medal; out.push(`🏅チャレンジメダル ${r.medal}まい`); }
     if (r.charm) { x.charm = Math.min(5, x.charm + r.charm); out.push('キラキラのお守り（色ちがいが 少し出やすくなる）'); }
     if (r.title) { Game.S.meta.flags[r.title] = Date.now(); out.push(`称号「${(META.title(r.title) || {}).name}」`); }
@@ -318,7 +319,7 @@
 
   // ---------- 友だちバトル ----------
   async function friendBattle(r, team) {
-    const t = team.filter(x => Array.isArray(x) && sp(x[0])).slice(0, 3).map(([id, lv, star, sh]) => [id, Math.max(1, Math.min(99, Number(lv) || 1)), Math.max(0, Math.min(5, Number(star) || 0)), sh ? 1 : 0]);
+    const t = team.filter(x => Array.isArray(x) && sp(x[0])).slice(0, 3).map(([id, lv, star, sh]) => [id, Math.max(1, Math.min(99, Number(lv) || 1)), Math.max(0, Math.min(6, Number(star) || 0)), sh ? 1 : 0]);
     if (!t.length) { Game.toast('チームが 見つからない'); return; }
     if (!Game.S.team.length) { Game.toast('なかまが いないよ'); return; }
     const name = String(r.name || 'ともだち').slice(0, 8);

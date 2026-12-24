@@ -16,6 +16,7 @@
     if (window.GACHA_ART) keys.push(...GACHA_ART);
     if (window.ONLINE_ART) keys.push(...ONLINE_ART);
     if (window.ROOM_ART) { keys.push(...ROOM_ART, 'bg/weekly', ...Room.THEMES.map(t => 'bg/room_' + t.id), ...Room.ITEMS.map(i => 'deco/' + i.id)); }
+    if (window.POWER_ART) keys.push(...POWER_ART, 'bg/under', 'bg/evolve', ...Object.keys(DATA.EVO).map(k => 'creature_evo/' + k));
     if (window.BATTLE_ART) keys.push(...BATTLE_ART); // 大技の カットイン
     for (let g = 1; g <= 5; g++) keys.push('icon/gstar_' + g); // 強さの★
     keys.push('rock/legend_1', 'rock/legend_2', 'rock/legend_inner1', 'rock/legend_inner2'); // レジェンドの化石が入った特別な岩
@@ -30,7 +31,7 @@
     // 恐竜の絵（360枚）は <img> で そのまま 読む（URL を わたす）。化石・オープニングは 使うときに 読む（need）。
     // 背景・カード・岩・ガチャの 大きい絵は ゲームが 始まってから うしろで 少しずつ 読む
     const UI = new Set(DATA.UI_ART.map(([k]) => k));
-    const lazy = k => /^(creature|creature_shiny|fossil|scene|deco)\/|^bg\/(room_|weekly)/.test(k); // 展示室の 絵も 開いた ときに
+    const lazy = k => /^(creature|creature_shiny|fossil|scene|deco|creature_evo)\/|^bg\/(room_|weekly|under|evolve)/.test(k); // 展示室の 絵も 開いた ときに
     const order = ['bg/', 'gacha/', 'rock/', 'card/'];
     const later = k => /^(bg|card|rock|gacha)\//.test(k) && !UI.has(k) && k !== 'bg/title' && k !== 'bg/museum';
     await fetchKeys(keys.filter(k => !lazy(k) && !later(k)));
@@ -213,7 +214,18 @@
   }
   function shinyURL(id) { const k = 'su:' + id; if (cache[k]) return cache[k]; const f = fileURL('creature_shiny/' + id); if (f) return (cache[k] = f); const im = img('creature_shiny/' + id); return (cache[k] = im ? im.src : shinyCanvas(id).toDataURL()); }
   // じぶんの なかまの絵（色ちがいを もっていて 使う設定なら 色ちがい）
-  function myURL(id) { const d = window.Game && Game.S.dex[id]; return d && d.shiny && d.useShiny !== false ? shinyURL(id) : creatureURL(id); }
+  // 進化した すがた：creature_evo/<id> の絵。まだ ないときは もとの絵に 金色の オーラを つける
+  function evoURL(id) {
+    const k = 'eu:' + id; if (cache[k]) return cache[k];
+    const f = fileURL('creature_evo/' + id); if (f) return (cache[k] = f);
+    const im = img('creature/' + id); if (!im) { if (fileURL('creature/' + id)) fetchKeys(['creature/' + id], true); return creatureURL(id); }
+    const S = 384, c = canvas(S), g = c.getContext('2d'), w = S * 0.88, o = (S - w) / 2;
+    for (const [col, bl] of [['#ff9a1a', 26], ['#ffe27a', 12], ['#fff6c0', 5]]) { g.shadowColor = col; g.shadowBlur = bl; g.drawImage(im, o, o * 1.35, w, w); }
+    g.shadowBlur = 0; g.filter = 'saturate(1.25) contrast(1.08)'; g.drawImage(im, o, o * 1.35, w, w);
+    return (cache[k] = c.toDataURL());
+  }
+  const monURL = (id, shiny, star) => star >= 6 && DATA.EVO[id] ? evoURL(id) : shiny ? shinyURL(id) : creatureURL(id);
+  function myURL(id) { const d = window.Game && Game.S.dex[id]; if (d && d.star >= 6 && d.look !== 'old' && DATA.EVO[id]) return evoURL(id); return d && d.shiny && d.useShiny !== false ? shinyURL(id) : creatureURL(id); }
 
   // 絵が まだなら 読んでから fn(img) をよぶ（あとから 読む 背景用）
   function when(k, fn) { const im = img(k); if (im) return fn(im); if (!have || have.has(k)) need([k]).then(() => { const i2 = img(k); if (i2) fn(i2); }); }
@@ -223,5 +235,5 @@
     return Promise.race([Promise.all(list), new Promise(r => setTimeout(r, ms))]);
   }
   const readyEl = u => { const im = readyIm[u]; return im && im.complete && im.naturalWidth ? im : null; };
-  window.Art = { ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, fossilCanvas, charaURL, allKeys, rng, hash };
+  window.Art = { ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, evoURL, monURL, fossilCanvas, charaURL, allKeys, rng, hash };
 })();

@@ -106,12 +106,12 @@
   }
   function cleanTeam(t) {
     return (Array.isArray(t) ? t : []).filter(x => Array.isArray(x) && DATA.species(x[0])).slice(0, 3)
-      .map(([id, lv, st, sh, mv]) => [id, Math.max(1, Math.min(60, Number(lv) || 1)), Math.max(0, Math.min(5, Number(st) || 0)), sh ? 1 : 0, (Array.isArray(mv) ? mv : []).filter(k => DATA.MOVES[k]).slice(0, 5)]);
+      .map(([id, lv, st, sh, mv]) => [id, Math.max(1, Math.min(60, Number(lv) || 1)), Math.max(0, Math.min(6, Number(st) || 0)), sh ? 1 : 0, (Array.isArray(mv) ? mv : []).filter(k => DATA.MOVES[k]).slice(0, 5)]);
   }
   function vsLobby() {
     const box = panel(); back(box, '← ぬける', () => { const k = C.kind; leave(); room(k); });
     box.append(Game.el('h3', '', `⚔ 対戦 <b class="raidCode">${C.code}</b>`));
-    const side = (name, team) => `<div class="vsSide"><b>${esc(name)}</b><div>${team.map(t => `<img src="${t[3] ? Art.shinyURL(t[0]) : Art.creatureURL(t[0])}" alt=""><small>Lv${t[1]}</small>`).join('')}</div></div>`;
+    const side = (name, team) => `<div class="vsSide"><b>${esc(name)}</b><div>${team.map(t => `<img src="${Art.monURL(t[0], t[3], t[2])}" alt=""><small>Lv${t[1]}</small>`).join('')}</div></div>`;
     const vs = Art.img('ui/vs');
     box.append(Game.el('div', 'vsBox', side(myName(), myTeam()) + (vs ? `<img class="vsImg" src="${vs.src}" alt="VS">` : '<i>VS</i>') + side(C.other.name, C.other.team)));
     if (C.host) { const go = Game.el('button', 'big', '⚔ しょうぶ！'); go.onclick = () => vsStart(); box.append(go); }
@@ -204,7 +204,7 @@
     };
     box.append(ok);
     box.append(Game.el('p', 'raidNote', '<small>出す 恐竜を えらんでね（えらびなおすと OK は とりけし）</small>'));
-    const ids = myRevived();
+    const ids = myRevived().filter(id => !((S().dex[id].star || 0) >= 6)); // 進化した 恐竜は 交換に 出せない
     if (ids.length < 2) { box.append(Game.el('p', 'raidNote', 'なかまが 2体いじょう いると 交換できるよ')); return; }
     const list = Game.el('div', 'tradeList');
     ids.map(myDino).sort((a, b) => { const A = DATA.species(a.sp), B = DATA.species(b.sp); return (B.grade || B.rare) - (A.grade || A.rare) || b.lv - a.lv; }).forEach(it => {

@@ -237,6 +237,7 @@ require('./shop-prompts.js')(add, STYLE);
 require('./online-prompts.js')(add, STYLE);
 require('./battle-prompts.js')(add, STYLE);
 require('./room-prompts.js')(add, STYLE);
+require('./power-prompts.js')(add, STYLE, DATA);
 const REDO = MP.REDO || new Set();
 const GSTARF = f => /^icon\/gstar_\d\.png$/.test(f);
 const GACHA = f => f.startsWith('gacha/') || ['icon/diamond.png', 'icon/menu_gacha.png', 'icon/menu_bag.png'].includes(f);
@@ -282,6 +283,9 @@ const BTLF = f => /^fx\/(cutin|ult)_/.test(f);
 for (const o of order) { const t = o[1]; o[1] = f => !BTLF(f) && t(f); }
 order.push(['20. 大技の 演出（カットインの 背景5枚・当たった ときの 大爆発5枚。火・草・水・無・ガチャ限定の 金）', f => BTLF(f)]);
 order.push(['18. オンライン（入口の アイコン・へやの 背景・VS・巨大ボスの オーラ）', f => ONLF(f)]);
+const PWF = f => /^(creature_evo\/|tile\/under_)/.test(f) || ['bg/under.png', 'bg/evolve.png', 'tile/stairs.png', 'icon/evo_stone.png', 'icon/combo.png'].includes(f);
+for (const o of order) { const t = o[1]; o[1] = f => !PWF(f) && t(f); }
+order.push(['22. 進化・まぼろしの地層・合体技（アイコン2・背景2・地面4 → 進化した すがた12体。進化は 元の絵を いっしょに 見せて）', f => PWF(f)]);
 const ROOMF = f => /^(deco\/|bg\/room_|bg\/weekly)/.test(f) || ['chara/arena_master.png', 'icon/menu_weekly.png', 'icon/menu_room.png', 'icon/medal_challenge.png'].includes(f);
 for (const o of order) { const t = o[1]; o[1] = f => !ROOMF(f) && t(f); }
 order.push(['21. 週がわりチャレンジと 展示室（支配人・闘技場・アイコン → 部屋の 背景7枚 → かざり22こ）', f => ROOMF(f)]);

@@ -77,6 +77,14 @@
   add('wkall', 'どんな しばりも こわくない', 3, 'battle', '8しゅるいの しばりを ぜんぶ 上級で クリアした', M => !!M.flags.wkAll);
   add('room5', 'もようがえ好き', 1, 'star', '展示室の かざりや もようを 5つ 手に入れた', cnt('roomBuy', 5));
   add('room20', '名物館長', 2, 'star', '展示室の かざりや もようを 20こ 手に入れた', cnt('roomBuy', 20));
+  // まぼろしの地層・合体技・進化
+  add('under1', 'まぼろしの はっけん者', 1, 'dig', 'まぼろしの地層に はじめて 入った', cnt('under', 1));
+  add('under20', '地下の たんけん王', 2, 'dig', 'まぼろしの地層に 20回 入った', cnt('under', 20));
+  add('combo1', 'なかよしコンビ', 0, 'battle', '合体技を 1つ 見つけた', cnt('combos', 1));
+  add('combo10', 'コンビ研究家', 2, 'battle', '合体技を 10こ 見つけた', cnt('combos', 10));
+  add('comboall', '合体技マスター', 3, 'battle', `合体技を ${D.COMBOS.length}こ ぜんぶ 見つけた`, cnt('combos', D.COMBOS.length));
+  add('evo1', '古代の めざめ', 2, 'level', 'なかまを 進化させた', cnt('evo', 1));
+  add('evoall', '古代の王', 3, 'level', `${Object.keys(D.EVO).length}体 ぜんぶ 進化させた`, cnt('evo', Object.keys(D.EVO).length));
   // レベル
   [[10, '育て屋さん', 0], [20, 'きたえ上手', 1], [30, 'トレーナー', 2], [50, '最強のなかま', 3], [70, '限界をこえし者', 3], [99, 'レベルの頂点', 3]]
     .forEach(([n, name, t]) => add('lv' + n, name, t, 'level', `なかまを Lv${n}まで 育てた`, M => M.maxLv >= n));

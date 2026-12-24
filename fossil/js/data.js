@@ -465,6 +465,30 @@
   };
   AREAS.forEach((a, i) => { a.table = SPECIES.filter(s => s.home === a.id || s.home === 'all').map(s => [s.id, WEIGHT[s.grade][Math.min(i, 6)]]); });
 
+  // ---------- 進化（凸MAX の つぎ。star = 6 で あらわす） ----------
+  // [id, 進化した 名前, 進化の技]。★3〜5 の どれを 進化させても さいごは 同じくらい 強くなる（EVO_K）
+  const EVO_K = { 3: 1.36, 4: 1.23, 5: 1.14 };
+  const EVO = {};
+  for (const [id, name, move] of [
+    ['flarex', 'エンシェント・フレアレックス', 'げんしの ごうえん'], ['magmaspino', 'エンシェント・マグマスピノ', 'マグマオーバーロード'], ['meteorex', 'エンシェント・メテオレックス', 'りゅうせい ばくげき'],
+    ['wavemosa', 'エンシェント・ナミモササ', 'タイダルファング'], ['kronoking', 'エンシェント・クロノ', 'しんえんの だいかいてん'], ['leviathan', 'エンシェント・リヴァイア', 'かいおうの さばき'],
+    ['scythetheri', 'エンシェント・カマテリジノ', 'せかいじゅの 大がま'], ['verdantgiga', 'エンシェント・ギガノ', 'エメラルドクラッシュ'], ['skyargent', 'エンシェント・アルゼン', 'てんくうの 大ふみつけ'],
+    ['kibasmilo', 'エンシェント・スミロ', 'ひょうがの 大キバ'], ['terratitan', 'エンシェント・タイタン', 'たいりく プレス'], ['mysterysaur', 'エンシェント・ハテナ', 'せかいの なぞ'],
+  ]) { const s = SPECIES.find(x => x.id === id); EVO[id] = { name, move: 'evo_' + id }; MOVES['evo_' + id] = Object.assign({ name: move, pow: 118, st: 7, kind: 'atk' }, s.el !== 'none' ? { el: s.el } : {}); }
+
+  // ---------- 合体技：決まった 2体が チームに いると 1バトルに 1回だけ つかえる ----------
+  const COMBO_ST = 10;
+  const COMBOS = [
+    ['rival', 'flarex', 'greenceratops', 'ライバル・クラッシュ', 'fire', 0], ['steam', 'magmaspino', 'kronoking', 'スチーム・エクスプロージョン', 'water', 1], ['meteor', 'meteorex', 'starfallcera', 'ツイン・メテオ', 'fire', 0],
+    ['abyss', 'leviathan', 'shonisaurus', 'しんかいの 大うず', 'water', 1], ['wing', 'skyargent', 'pelagornis', '天空の つばさ', 'leaf', 1], ['quake', 'terratitan', 'jungletitan', '大地と森の 大しんどう', 'none', 1],
+    ['iceage', 'kibasmilo', 'tundramammo', 'ひょうがき ラッシュ', 'none', 0], ['dive', 'wavemosa', 'aquaptera', '海空 ツインダイブ', 'water', 0], ['blade', 'leafraptor', 'scythetheri', '千まいの 葉やいば', 'leaf', 0],
+    ['rocket', 'emberstego', 'volcanosaur', 'ふんか ロケット', 'fire', 1], ['riddle', 'mysterysaur', 'troodon', 'なぞなぞ ビーム', 'none', 0], ['raptor', 'utahraptor', 'dakotaraptor', 'ラプター・コンビネーション', 'none', 0],
+    ['flower', 'lotusnushi', 'fernpara', '花ふぶきの うた', 'leaf', 1], ['crunch', 'verdantgiga', 'carcharo', '巨竜の かみくだき', 'leaf', 0], ['sun', 'solrex', 'flarebird', 'たいようの フェニックス', 'fire', 1],
+    ['roll', 'supercroc', 'deinosuchus', 'ワニワニ・デスロール', 'water', 0], ['bind', 'titanoboa', 'deepmegalo', 'まきつき ロックバイト', 'none', 0], ['pharaoh', 'pharaotitan', 'sandstormdelta', 'ファラオの すなあらし', 'fire', 1],
+    ['fog', 'mistserpent', 'devilfrog', 'ぬまの おばけぎり', 'water', 1], ['hammer', 'clubankylo', 'ashpachy', 'いしあたま ハンマー', 'leaf', 0], ['rhino', 'giantrhino', 'woollyrhino', 'サイサイ とっしん', 'none', 0],
+    ['bubble', 'bubbleplesio', 'seaturtle', 'あわあわ パレード', 'water', 1], ['whirl', 'infernoquetz', 'nyctosaurus', 'ほのおの つむじ風', 'fire', 1], ['neck', 'tallbrachio', 'treediplo', 'ロングネック・ウィップ', 'leaf', 0],
+  ].map(([id, a, b, name, el, all]) => { MOVES['combo_' + id] = Object.assign({ name, pow: all ? 145 : 250, st: COMBO_ST, kind: 'atk', combo: [a, b] }, el !== 'none' ? { el } : {}, all ? { all: true } : {}); return { id, pair: [a, b], name, el, all: !!all, mid: 'combo_' + id }; });
+
   const SHOP = [
     { id: 'drill2', name: 'ドリル Lv2', price: 300, text: 'ドリルの太さが大きくなる' },
     { id: 'hammer2', name: 'ハンマー Lv2', price: 300, text: 'ハンマーで化石が傷つきにくくなる' },
@@ -555,7 +579,7 @@
   // その年の イベント（id: テーマ＋始まる年）
   const eventsOf = (y0, y1) => { const out = []; for (let y = y0; y <= y1; y++) for (const t of EVENT_THEMES) out.push({ id: t.theme + y, theme: t.theme, start: `${y}-${t.from}`, end: `${t.to < t.from ? y + 1 : y}-${t.to}` }); return out; };
 
-  const DATA = { ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, UI_ART, EVENT_THEMES, eventsOf };
+  const DATA = { ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, EVO, EVO_K, COMBOS, UI_ART, EVENT_THEMES, eventsOf };
   DATA.species = id => SPECIES.find(s => s.id === id);
   if (typeof module !== 'undefined') module.exports = DATA; else root.DATA = DATA;
 })(this);

@@ -93,6 +93,7 @@
     tools.append(best);
     tools.append(Game.el('small', 'hint', state.slot != null ? `「${SLOT_NAME[state.slot]}」に 入れる 恐竜を 下から えらんでね（もう一度 わくを タップで 外す）` : 'わくを タップ → 下の 恐竜を タップで 入れかえ'));
     box.append(tools);
+    const th = window.Power && Power.teamHint(S.team); if (th) box.append(Game.el('div', 'comboHint', th));
     box.append(sortBar('team', redraw));
     grouped(box, sorted(ids, state.team.sort), state.team.sort, id => {
       const d = S.dex[id], c = card(id, d, true), k = S.team.indexOf(id);
@@ -152,7 +153,7 @@
         const y = box.scrollTop; box.innerHTML = '';
         box.append(Game.el('h3', 'prepTitle', `⚔️ ${esc(enemy.name)}`));
         const er = Game.el('div', 'prepFoes');
-        for (const [id, lv, star] of enemy.team) { const c = Game.el('div', 'prepFoe g' + sp(id).grade); const im = Game.el('img'); im.src = Art.creatureURL(id); c.append(im, Game.el('b', '', sp(id).name), Game.el('small', '', `Lv${lv} ${Art.icon('el_' + sp(id).el, DATA.ELEMENTS[sp(id).el].name)}${star ? ' 凸' + star : ''}`)); er.append(c); }
+        for (const [id, lv, star] of enemy.team) { const c = Game.el('div', 'prepFoe g' + sp(id).grade); const im = Game.el('img'); im.src = Art.monURL(id, 0, star); c.append(im, Game.el('b', '', sp(id).name), Game.el('small', '', `Lv${lv} ${Art.icon('el_' + sp(id).el, DATA.ELEMENTS[sp(id).el].name)}${star ? Game.totsu(star) : ''}`)); er.append(c); }
         box.append(er);
         if (o.note) box.append(Game.el('p', 'hint', o.note));
         box.append(Game.el('h3', 'prepMine', 'きみの チーム'));
@@ -221,8 +222,8 @@
     box.innerHTML = '';
     const top = Game.el('button', 'small topClose', '← もどる'); top.onclick = () => { Sfx.play('tap'); box.classList.remove('on'); }; box.append(top);
     if (fr) box.append(Game.el('p', 'hint', `${esc(fr.name)} の なかま`));
-    const im = Game.el('img', 'detImg'); im.src = shiny ? Art.shinyURL(id) : Art.creatureURL(id); box.append(im);
-    box.append(Game.el('h3', 'detName', `<i class="el el-${s.el}">${Art.icon('el_' + s.el, DATA.ELEMENTS[s.el].name)}</i>${s.name}${shiny ? ' ✨' : ''}`));
+    const im = Game.el('img', 'detImg'); im.src = fr ? Art.monURL(id, shiny, star) : Art.myURL(id); box.append(im);
+    box.append(Game.el('h3', 'detName', `<i class="el el-${s.el}">${Art.icon('el_' + s.el, DATA.ELEMENTS[s.el].name)}</i>${star >= 6 && DATA.EVO[id] ? DATA.EVO[id].name : s.name}${shiny ? ' ✨' : ''}`));
     box.append(Game.el('div', 'detTags', `${Game.stars(s.grade)}<span class="lvTag">Lv ${lv}</span>${Game.totsu(star) || '<small class="totsu none">凸0</small>'}<span class="tag">${DATA.ELEMENTS[s.el].name}タイプ</span><span class="tag">${s.role}</span>`));
     const ROLE_TXT = { 'アタッカー': 'こうげきが 高い。大技で 大ダメージ', 'タンク': 'HPと ぼうぎょが 高い。まん中で みんなを まもる', 'スピード': '速いほど きゅうしょに 当てやすく、こうげきを よけやすい。とても 速いと 2回 うごける ことも', 'サポート': 'まひ・やけどの 相手は うける ダメージ 1.3倍。先に かけて チームを たすける', 'ヒーラー': 'HPを わりあいで 回復。まひと やけども なおす' };
     if (ROLE_TXT[s.role]) box.append(Game.el('p', 'hint', `<b>${s.role}</b>：${ROLE_TXT[s.role]}`));
@@ -234,7 +235,7 @@
       const parts = DATA.PART_ORDER.map(p => `<span class="${d.parts[p] != null ? 'got' : ''}">${DATA.PARTS[p].name}<b>${d.parts[p] != null ? d.parts[p] + '点' : 'まだ'}</b></span>`).join('');
       box.append(Game.el('div', 'detParts', `<small>集めた骨（${nParts}/4）。部位が そろうほど 強くなって 技が ふえる</small><div>${parts}</div>`));
     }
-    const mv = (fr ? Game.movesOf(id, nParts) : Game.allMoves(id, nParts)).map(m => DATA.MOVES[m]), bookM = !fr && d && d.book && DATA.MOVES[d.book];
+    const mv = (fr ? (star >= 6 ? Game.evoMoves(id, Game.movesOf(id, nParts)) : Game.movesOf(id, nParts)) : Game.allMoves(id, nParts)).map(m => DATA.MOVES[m]), bookM = !fr && d && d.book && DATA.MOVES[d.book];
     box.append(Game.el('div', 'detMoves', '<small>わざ</small>' + mv.map(m => `<span${m === bookM ? ' class="book"' : ''}>${m === bookM ? '📕' : ''}${m.name}<small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : { heal: '回復' + (m.all ? '・全体' : ''), guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}</small></span>`).join('')));
     box.append(Game.el('p', 'detText', s.text));
     if (!fr) {
@@ -254,6 +255,8 @@
       }
       const lb = Ext.lbInfo(id);
       if (!lb.max) { const b = Game.el('button', lb.frag + lb.uf >= lb.cost ? 'big' : '', `限界突破 → ${lb.star + 1 >= 5 ? '凸MAX' : '凸' + (lb.star + 1)}<small>🧩 ${lb.frag}＋万能${lb.uf} / ${lb.cost}</small>`); b.onclick = () => { if (Ext.limitBreak(id)) refresh(id); }; acts.append(b); }
+      if (DATA.EVO[id] && star < 6) { const w = Power.why(id), b = Game.el('button', w ? '' : 'big evoBtn', `🌟 進化 ${w ? '' : 'できる！'}<small>${w || `${Power.stoneIcon()}${Power.NEED.stone}こ・${Power.NEED.gold}G`}</small>`); b.onclick = async () => { if (await Power.evolve(id)) refresh(id); }; acts.append(b); }
+      if (star >= 6) { const b = Game.el('button', '', d.look === 'old' ? 'もとの すがた 中' : '🌟 進化の すがた 中'); b.onclick = () => { d.look = d.look === 'old' ? '' : 'old'; Game.save(); refresh(id); }; acts.append(b); }
       if (d.shiny) { const b = Game.el('button', '', d.useShiny !== false ? '✨ 色ちがいで 使う中' : 'ふつうの色で 使う中'); b.onclick = () => { d.useShiny = d.useShiny === false; Game.save(); Meta.sync(); refresh(id); }; acts.append(b); }
       box.append(acts);
     }
@@ -291,7 +294,7 @@
     const g = Game.el('div', 'cgrid');
     for (const [id, lv, star, sh] of team) {
       const c = Game.el('div', 'ccard g' + sp(id).grade);
-      const im = Game.el('img'); im.src = sh ? Art.shinyURL(id) : Art.creatureURL(id); c.append(im, Game.el('span', 'clv', `Lv<b>${lv}</b>`));
+      const im = Game.el('img'); im.src = Art.monURL(id, sh, star); c.append(im, Game.el('span', 'clv', `Lv<b>${lv}</b>`));
       if (star) c.insertAdjacentHTML('beforeend', `<span class="ctotsu">${Game.totsu(star)}</span>`);
       c.append(Game.el('div', 'cname', sp(id).name + (sh ? '✨' : '')), Game.el('div', 'cfoot', Game.stars(sp(id).grade)));
       const open = () => detail(id, { friend: { lv: Number(lv) || 1, star: Number(star) || 0, shiny: !!sh, name: r.name } });

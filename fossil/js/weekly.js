@@ -19,7 +19,7 @@
   const TIERS = [
     { name: '初級', lv: 45, r: { gold: 500, gems: 30, medal: 1 } },
     { name: '中級', lv: 52, r: { gold: 1000, gems: 60, ufrag: 2, medal: 2 } },
-    { name: '上級', lv: 60, r: { gold: 2000, gems: 100, ufrag: 3, medal: 3 } },
+    { name: '上級', lv: 60, r: { gold: 2000, gems: 100, ufrag: 3, medal: 3, stone: 1 } },
   ];
   const DAY = 864e5, BASE = Date.UTC(2026, 11, 21); // 2026/12/21（月）から 0週め
   const weekNo = (d = new Date()) => Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - BASE) / DAY / 7);
@@ -31,7 +31,7 @@
   const enemy = (R, t) => ({ name: `${TIERS[t].name}の ばんにん`, team: R.foe.map(id => [id, TIERS[t].lv, 0]) });
   const opts = (R, t, w) => ({ enemy: enemy(R, t), area: R.area, boss: true, weekly: true, eq: EQ, noHeal: !!R.noHeal, limit: R.turns || 0, towerK: R.k[t] });
   const pw = id => { const s = Game.stats(id, EQ, [85, 85, 85, 85], 0); return s.hp * 0.5 + s.atk * 3 + s.def * 2 + s.spd; };
-  const rtext = r => [r.gold && r.gold + 'G', r.gems && '💎' + r.gems, r.ufrag && '🧩' + r.ufrag, r.medal && '🏅' + r.medal].filter(Boolean).join('・');
+  const rtext = r => [r.gold && r.gold + 'G', r.gems && '💎' + r.gems, r.ufrag && '🧩' + r.ufrag, r.medal && '🏅' + r.medal, r.stone && '🔮' + r.stone].filter(Boolean).join('・');
 
   // チャレンジの あいだだけ チームを 入れかえる。とちゅうで アプリを とじても もとに もどす
   function restore() { const x = Ext.X(); if (x.wk && x.wk.bak) { Game.S.team = x.wk.bak.filter(id => Game.isRevived(id)); delete x.wk.bak; Game.save(); } }

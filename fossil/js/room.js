@@ -50,7 +50,7 @@
   function pack() {
     const x = Ext.X().room; if (!x || (!x.d.length && !x.touched)) return null;
     const ids = spIds();
-    const d = x.d.filter(e => Game.isRevived(e[0])).slice(0, MAX_D).map(([id, a, b, f]) => { const s = Game.S.dex[id], n = ids.indexOf(id) + (f ? 1024 : 0) + (s.shiny && s.useShiny !== false ? 2048 : 0); return B64[n >> 6] + B64[n & 63] + B64[a] + B64[b]; });
+    const d = x.d.filter(e => Game.isRevived(e[0])).slice(0, MAX_D).map(([id, a, b, f]) => { const s = Game.S.dex[id], n = ids.indexOf(id) + (s.star >= 6 && s.look !== 'old' ? 512 : 0) + (f ? 1024 : 0) + (s.shiny && s.useShiny !== false ? 2048 : 0); return B64[n >> 6] + B64[n & 63] + B64[a] + B64[b]; });
     const i = x.i.slice(0, MAX_I).map(([n, a, b, f]) => B64[n + (f ? 32 : 0)] + B64[a] + B64[b]);
     return ['#r', B64[x.t] + B64[d.length] + d.join('') + i.join('')];
   }
@@ -58,7 +58,7 @@
     const o = Array.isArray(team) && team.find(x => Array.isArray(x) && x[0] === '#r'); if (!o) return null;
     const s = String(o[1] || ''), v = k => Math.max(0, B64.indexOf(s[k] || 'A')), ids = spIds();
     const r = { t: THEMES[v(0)] ? v(0) : 0, d: [], i: [] }, n = Math.min(MAX_D, v(1)); let k = 2;
-    for (let j = 0; j < n && k + 4 <= s.length; j++, k += 4) { const q = v(k) * 64 + v(k + 1), id = ids[q & 1023]; if (id) r.d.push([id, v(k + 2), v(k + 3), q & 1024 ? 1 : 0, q & 2048 ? 1 : 0]); }
+    for (let j = 0; j < n && k + 4 <= s.length; j++, k += 4) { const q = v(k) * 64 + v(k + 1), id = ids[q & 511]; if (id) r.d.push([id, v(k + 2), v(k + 3), q & 1024 ? 1 : 0, q & 2048 ? 1 : 0, q & 512 ? 6 : 0]); }
     for (; k + 3 <= s.length && r.i.length < MAX_I; k += 3) { const q = v(k); if (ITEMS[q & 31]) r.i.push([q & 31, v(k + 1), v(k + 2), q & 32 ? 1 : 0]); }
     return r;
   }
@@ -82,7 +82,7 @@
     const place = (e, a) => { e.style.left = a[1] / 63 * 100 + '%'; e.style.top = a[2] / 63 * 100 + '%'; const k = 0.62 + 0.55 * a[2] / 63; e.style.width = e.dataset.w * k + '%'; e.style.zIndex = (e.dataset.flat ? 0 : 100) + a[2]; e.firstChild.style.transform = a[3] ? 'scaleX(-1)' : ''; };
     const add = (kind, a) => {
       const e = Game.el('div', 'rObj ' + kind);
-      if (kind === 'dino') { e.dataset.w = 27; const im = Game.el('img'); im.draggable = false; im.src = edit ? Art.myURL(a[0]) : a[4] ? Art.shinyURL(a[0]) : Art.creatureURL(a[0]); e.append(im); e.style.setProperty('--dl', `-${(a[1] * 37 % 30) / 10}s`); }
+      if (kind === 'dino') { e.dataset.w = 27; const im = Game.el('img'); im.draggable = false; im.src = edit ? Art.myURL(a[0]) : Art.monURL(a[0], a[4], a[5]); e.append(im); e.style.setProperty('--dl', `-${(a[1] * 37 % 30) / 10}s`); }
       else { const it = ITEMS[a[0]]; e.dataset.w = it.w; if (it.flat) e.dataset.flat = 1; e.append(itemEl(it)); }
       place(e, a);
       if (edit) {

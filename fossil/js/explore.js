@@ -9,7 +9,13 @@
     return table[0][0];
   }
 
-  function gen(area, hard) {
+  // ---------- まぼろしの地層（発掘中 たまに 見つかる かくし階段の 下。時間せいげん・★3いじょうだけ・古代の石） ----------
+  const UNDER_SEC = 90, UNDER_W = { 3: 55, 4: 33, 5: 12 };
+  const underTable = () => { const all = DATA.SPECIES.filter(s => s.home !== 'event' && !s.gacha && UNDER_W[s.grade]), n = {}; for (const s of all) n[s.grade] = (n[s.grade] || 0) + 1; return all.map(s => [s.id, UNDER_W[s.grade] / n[s.grade]]); };
+  // 階段が 出る わりあい：10%から はじまって、見つからない たんけんごとに +4%
+  function stairsHere() { const x = Ext.X(); x.under = x.under || { n: 0 }; if ((Game.S.meta.st.explores || 0) < 4) return false; const p = 0.1 + 0.04 * x.under.n; x.under.n++; return Math.random() < p; }
+
+  function gen(area, hard, under) {
     const r = Art.rng(Date.now() & 0xffffffff);
     const block = new Uint8Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -33,13 +39,14 @@
     const used = new Set([(H - 2) * W + 4, (H - 3) * W + 4, 1 * W + 4]);
     const take = () => { for (let k = 0; k < 200; k++) { const i = free[Math.floor(r() * free.length)]; if (!used.has(i)) { used.add(i); return i; } } return null; };
     const spots = [];
+    if (under) { const T = underTable(); for (let k = 0; k < 5; k++) { const i = take(); if (i != null) spots.push({ i, sp: pickWeighted(T, r), part: pickWeighted([['head', 4], ['body', 2], ['tail', 2], ['legs', 2]], r) }); } return { block, spots, npcs: [], stone: take() }; }
     for (let k = 0; k < 6; k++) { const i = take(); if (i != null) { const sp = pickWeighted(hardTable(window.Ext ? Ext.table(area) : area.table, hard), r); let part = pickWeighted([['head', 4], ['body', 2], ['tail', 2], ['legs', 2]], r); if (DATA.species(sp).gacha) { const m = Ext.missingParts(sp); part = m.length ? m[Math.floor(r() * m.length)] : 'body'; } spots.push({ i, sp, part }); } }
     // ★5 かくてい：★5の 頭が 20回 出ていなければ、1つは かならず ★5の 頭（まだ ふっかつ していない子を 先に）
     const sure = pityLeft(area.id) === 0 && spots.length > 0;
     if (sure) { const s5 = star5(area), nw = s5.filter(id => !Game.isRevived(id)), from = nw.length ? nw : s5; Object.assign(spots[0], { sp: from[Math.floor(r() * from.length)], part: 'head' }); }
     const npcs = area.rivals.map((rv, k) => ({ i: take(), rival: hard ? hardRival(rv, false, hard, area) : rv, key: k % 2 && Art.img('chara/rival2') ? 'chara/rival2' : 'chara/rival', k }));
     if (hard || !Game.S.cleared[area.id]) npcs.push({ i: 1 * W + 4, rival: hard ? hardRival(area.boss, true, hard, area) : area.boss, key: 'chara/boss_' + area.id, boss: true });
-    return { block, spots, sure, npcs: npcs.filter(n => n.i != null) };
+    return { block, spots, sure, npcs: npcs.filter(n => n.i != null), stairs: stairsHere() ? take() : null };
   }
 
   // ハードモード：クリアした エリアを もう一度。あいては ずっと 強く、めずらしい化石が 出やすい
@@ -80,7 +87,8 @@
     if (window.Meta) Meta.bump('explores');
     const m = gen(area, hard);
     st = { area, hard, ...m, px: 4, py: H - 2, dx: 4, dy: H - 2, path: [], dug: [], busy: false, ping: 0, sig: 0, last: performance.now() };
-    document.getElementById('exploreName').innerHTML = area.name + (hard ? `<small class="mode">${hard === 2 ? '💀ウルトラ' : '🔥ハード'}</small>` : ''); // モードは 2行目（長い 名前でも はみださない）
+    label();
+    if (st.stairs != null) setTimeout(() => st && st.stairs != null && !st.under && Game.toast('…どこからか つめたい風が ふいてくる', 2600), 900);
     document.getElementById('explore').style.backgroundImage = '';
     Art.when('bg/' + area.id, bg => document.getElementById('explore').style.backgroundImage = `linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url(${bg.src})`);
     Game.show('explore');
@@ -88,6 +96,33 @@
     updateSignal();
     requestAnimationFrame(loop);
   }
+
+  // 画面の 見出し。モードは 2行目（長い 名前でも はみださない）
+  function label() {
+    document.getElementById('exploreName').innerHTML = st.under ? `まぼろしの地層<small class="mode">のこり ${Math.max(0, Math.ceil(st.left))}秒</small>` : st.area.name + (st.hard ? `<small class="mode">${st.hard === 2 ? '💀ウルトラ' : '🔥ハード'}</small>` : '');
+    document.getElementById('explore').classList.toggle('under', !!st.under);
+  }
+  function setBack(key, dark) { const e = document.getElementById('explore'); Art.when(key, bg => e.style.backgroundImage = `linear-gradient(rgba(0,0,0,${dark}), rgba(0,0,0,${dark})), url(${bg.src})`); }
+  async function goUnder() {
+    st.busy = true; st.path = [];
+    const up = st; Sfx.play('found');
+    await Game.talk(['かくし階段を 見つけた！ この下は まぼろしの地層…', `★3いじょうの 化石だけが ねむっている！ ただし ${UNDER_SEC}秒で くずれてしまう。（クリーニングの あいだは 時間が 止まる）`, 'どこかに ある 古代の石も わすれずに！'], { key: 'chara/professor', color: '#6a8fb0' });
+    if (st !== up) return;
+    Ext.X().under = { n: 0 }; Meta.bump('under');
+    const m = gen(up.area, 0, true);
+    st = { area: up.area, hard: 0, ...m, under: true, up, left: UNDER_SEC, tick: 0, px: 4, py: H - 2, dx: 4, dy: H - 2, path: [], dug: [], busy: false, ping: 0, sig: 0, last: performance.now() };
+    up.stairs = null; Game.save(); label(); setBack(Art.img('bg/under') ? 'bg/under' : 'bg/cave', 0.5); Art.when('bg/under', () => st && st.under && setBack('bg/under', 0.45)); resize(); updateSignal();
+  }
+  function goUp(msg) { if (!st || !st.under) return; st = st.up; st.busy = false; st.path = []; st.last = performance.now(); label(); setBack('bg/' + st.area.id, 0.55); resize(); updateSignal(); if (msg) Game.toast(msg, 2600); Meta.check(); }
+  // 地下の 時間（歩いている あいだだけ へる）
+  function underTime(now) {
+    const d = st.tick ? Math.min(0.5, (now - st.tick) / 1000) : 0; st.tick = now; if (st.busy) return true;
+    const a = Math.ceil(st.left); st.left -= d; const b = Math.ceil(st.left);
+    if (b !== a) { label(); if (b === 20 || b === 10) Game.toast(`くずれるまで あと ${b}秒！`); if (b <= 5 && b > 0) Sfx.play('step'); }
+    if (st.left <= 0) { Sfx.play('bad'); goUp('ゴゴゴ…！ まぼろしの地層は くずれて きえてしまった'); return false; }
+    return true;
+  }
+  const underDone = () => { if (st && st.under && !st.spots.length && st.stone == null) goUp('まぼろしの地層を ほりつくした！ 地上に もどってきた'); };
 
   let ts = 40;
   function resize() {
@@ -140,7 +175,10 @@
     if (npc) { await meet(npc); return; }
     if (!walkable(nx, ny)) return;
     st.px = nx; st.py = ny; Sfx.play('step');
+    if (st.stairs != null && !st.seen && Math.abs(st.stairs % W - nx) + Math.abs(Math.floor(st.stairs / W) - ny) <= 2) { st.seen = true; st.path = []; Sfx.play('found'); Game.toast('✨ かくし階段が あらわれた！'); }
     updateSignal();
+    if (i === st.stairs) { await goUnder(); return; }
+    if (i === st.stone) { st.stone = null; st.path = []; Sfx.play('win'); Game.toast(`${Ext.give({ stone: 1 })} を 手に入れた！（恐竜の 進化に つかう）`, 2600); underDone(); }
   }
 
   async function meet(npc) {
@@ -183,10 +221,10 @@
     if (!n || n.d !== 0) { Game.toast('ここには なにもないみたい…'); Sfx.play('bad'); return; }
     st.busy = true;
     st.spots = st.spots.filter(s => s !== n.s); st.dug.push(n.s.i);
-    if (st.dug.length === 3 && pityLeft(st.area.id) != null) { const p = pityOf(); p[st.area.id] = Math.min(PITY, (p[st.area.id] || 0) + 1); Game.save(); }
+    if (!st.under && st.dug.length === 3 && pityLeft(st.area.id) != null) { const p = pityOf(); p[st.area.id] = Math.min(PITY, (p[st.area.id] || 0) + 1); Game.save(); }
     Sfx.play('found');
     Game.toast('化石の入った岩を 見つけた！');
-    setTimeout(() => Clean.start(n.s.sp, n.s.part, st.area.id, () => { Game.show('explore'); st.busy = false; updateSignal(); }), 700);
+    setTimeout(() => Clean.start(n.s.sp, n.s.part, st.area.id, () => { Game.show('explore'); st.busy = false; updateSignal(); underDone(); }), 700);
   }
 
   function leave() { st = null; Main.museum(); }
@@ -217,7 +255,8 @@
     if (!st) return;
     // ほかの 画面の あいだは 毎フレーム 描かない（かるく する）。もどったら また 動く
     if (!document.getElementById('explore').classList.contains('on')) { st.hidden = true; setTimeout(() => requestAnimationFrame(loop), 250); return; }
-    if (st.hidden) { st.hidden = false; resize(); } // もどってきたら 大きさを はかりなおす
+    if (st.hidden) { st.hidden = false; st.tick = 0; resize(); } // もどってきたら 大きさを はかりなおす
+    if (st.under && !underTime(now)) { requestAnimationFrame(loop); return; }
     const dtm = now - st.last;
     if (st.path.length && dtm > 150 && !st.busy) {
       st.last = now;
@@ -235,7 +274,8 @@
   function draw(now) {
     const c = document.getElementById('exploreCanvas'), ctx = c.getContext('2d');
     const a = st.area;
-    const gImg = Art.img(`tile/${a.id}_ground`), bImg = Art.img(`tile/${a.id}_block`);
+    const tid = !st.under ? a.id : Art.img('tile/under_ground') ? 'under' : 'cave';
+    const gImg = Art.img(`tile/${tid}_ground`), bImg = Art.img(`tile/${tid}_block`);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x, X = x * ts, Y = y * ts;
       if (gImg) ctx.drawImage(gImg, X, Y, ts, ts);
@@ -246,8 +286,13 @@
       }
     }
     // 掘ったあと
-    const dugImg = Art.img(`tile/${a.id}_dug`);
+    const dugImg = Art.img(`tile/${tid}_dug`);
     for (const i of st.dug) { const X = (i % W) * ts, Y = Math.floor(i / W) * ts; if (dugImg) ctx.drawImage(dugImg, X, Y, ts, ts); else { ctx.fillStyle = 'rgba(60,30,10,0.45)'; ctx.beginPath(); ctx.ellipse(X + ts / 2, Y + ts * 0.6, ts * 0.35, ts * 0.22, 0, 0, 7); ctx.fill(); } }
+    if (st.stairs != null && st.seen) { // かくし階段
+      const X = (st.stairs % W) * ts, Y = Math.floor(st.stairs / W) * ts, im = Art.img('tile/stairs');
+      if (im) ctx.drawImage(im, X, Y, ts, ts); else { ctx.fillStyle = '#14101e'; ctx.fillRect(X + 2, Y + 2, ts - 4, ts - 4); for (let k = 0; k < 4; k++) { ctx.fillStyle = `rgba(190,170,255,${0.75 - k * 0.18})`; ctx.fillRect(X + 4 + k * ts * 0.07, Y + 4 + k * ts * 0.22, ts - 8 - k * ts * 0.14, ts * 0.13); } }
+      ctx.strokeStyle = `rgba(200,170,255,${0.5 + 0.5 * Math.sin(now / 250)})`; ctx.lineWidth = 3; ctx.strokeRect(X + 1.5, Y + 1.5, ts - 3, ts - 3);
+    }
     // スタートの出口
     ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(4 * ts + 4, (H - 1) * ts, ts - 8, ts * 0.3);
     // 掘った所のヒント（強いはんのうの時、足もとがきらきら）
@@ -271,6 +316,10 @@
       if (wv) { ctx.globalAlpha = 1 - t; ctx.drawImage(wv, st.dx * ts + ts / 2 - R, st.dy * ts + ts / 2 - R, R * 2, R * 2); ctx.globalAlpha = 1; }
       else { ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(st.dx * ts + ts / 2, st.dy * ts + ts / 2, R, 0, 7); ctx.stroke(); }
     }
+    if (st.under) { // 地下は まわりが くらい。古代の石は 光って 見える
+      const cx = st.dx * ts + ts / 2, cy = st.dy * ts + ts / 2, gr = ctx.createRadialGradient(cx, cy, ts * 1.6, cx, cy, ts * 5.5); gr.addColorStop(0, 'rgba(10,0,40,0)'); gr.addColorStop(1, 'rgba(10,0,40,.52)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W * ts, H * ts);
+      if (st.stone != null) { const X = (st.stone % W) * ts + ts / 2, Y = Math.floor(st.stone / W) * ts + ts / 2, p = 0.5 + 0.5 * Math.sin(now / 300), g2 = ctx.createRadialGradient(X, Y, 1, X, Y, ts * (0.8 + 0.2 * p)); g2.addColorStop(0, 'rgba(210,150,255,.9)'); g2.addColorStop(1, 'rgba(150,60,255,0)'); ctx.fillStyle = g2; ctx.fillRect(X - ts, Y - ts, ts * 2, ts * 2); const im = Art.img('icon/evo_stone'); if (im) ctx.drawImage(im, X - ts * 0.4, Y - ts * 0.4 - p * 3, ts * 0.8, ts * 0.8); else { ctx.font = `${ts * 0.6}px sans-serif`; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('🔮', X, Y + ts * 0.2 - p * 3); } }
+    }
     const pim = charaImg('chara/player', '#e8892a');
     const ps = ts * 1.4;
     ctx.drawImage(pim, st.dx * ts + (ts - ps) / 2, st.dy * ts + ts * 0.95 - ps * 0.92, ps, ps);
@@ -280,7 +329,7 @@
     const c = document.getElementById('exploreCanvas');
     c.addEventListener('pointerdown', tapMap);
     document.getElementById('digBtn').onclick = dig;
-    document.getElementById('exploreBack').onclick = () => { if (st && !st.busy) leave(); };
+    document.getElementById('exploreBack').onclick = () => { if (!st || st.busy) return; if (st.under) { if (confirm('まぼろしの地層から 出る？（もう もどれないよ）')) goUp(); } else leave(); };
     const dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
     document.querySelectorAll('#dpad button').forEach(b => {
       let t = null;

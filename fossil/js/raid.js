@@ -69,7 +69,7 @@
     if (!R || !m || typeof m !== 'object') return;
     if (m.t === 'hello') {
       if (R.started || R.members.length >= MAX) { conn.send({ t: 'full', started: R.started }); setTimeout(() => conn.close(), 500); return; }
-      const team = (Array.isArray(m.team) ? m.team : []).filter(x => Array.isArray(x) && DATA.species(x[0])).slice(0, 3).map(([id, lv, st, sh]) => [id, Math.max(1, Math.min(60, Number(lv) || 1)), Math.max(0, Math.min(5, Number(st) || 0)), sh ? 1 : 0]);
+      const team = (Array.isArray(m.team) ? m.team : []).filter(x => Array.isArray(x) && DATA.species(x[0])).slice(0, 3).map(([id, lv, st, sh]) => [id, Math.max(1, Math.min(60, Number(lv) || 1)), Math.max(0, Math.min(6, Number(st) || 0)), sh ? 1 : 0]);
       R.conns.push(conn); R.members.push({ name: String(m.name || 'ともだち').slice(0, 8), team, conn, dmg: 0 });
       lobby();
     } else if (m.t === 'dmg' && R.started) {

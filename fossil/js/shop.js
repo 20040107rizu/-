@@ -27,7 +27,7 @@
   }
   // 恐竜の 限定技 ＝ sig_ と、1体だけが もっている 技（その 恐竜 とくべつの 技）
   const users = {}; for (const sp of DATA.SPECIES) for (const k of sp.moves) users[k] = (users[k] || 0) + 1;
-  const BOOKS = Object.keys(DATA.MOVES).filter(k => !k.startsWith('sig_') && users[k] !== 1).map(k => [k, bookPrice(DATA.MOVES[k])]).sort((a, b) => a[1] - b[1]);
+  const BOOKS = Object.keys(DATA.MOVES).filter(k => !/^(sig_|evo_|combo_)/.test(k) && users[k] !== 1).map(k => [k, bookPrice(DATA.MOVES[k])]).sort((a, b) => a[1] - b[1]);
   const bookKey = mid => 'book/' + mid;
   let bookTab = 'all';
   const kindText = m => m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') + (m.stun ? '・まひ' : '') : { heal: '回復' + (m.all ? '・全体' : ''), guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind];

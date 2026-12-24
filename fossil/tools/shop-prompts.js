@@ -54,6 +54,7 @@ module.exports = (add, STYLE) => {
   // 恐竜の 限定技（sig_・1体だけの 技）は 本に しない
   const users = {}; for (const sp of DATA.SPECIES) for (const k of sp.moves) users[k] = (users[k] || 0) + 1;
   for (const [id, m] of Object.entries(DATA.MOVES)) {
+    if (/^(evo_|combo_)/.test(id)) continue;
     if (id.startsWith('sig_') || users[id] === 1) continue;
     const e = EMB[id];
     if (!e) throw new Error('本の マークが ない: ' + id);

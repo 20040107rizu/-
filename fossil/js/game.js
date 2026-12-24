@@ -16,18 +16,21 @@
   function stats(id, lv, scores, star) {
     const sp = DATA.species(id);
     if (star == null) star = scores ? 0 : ((S.dex[id] || {}).star || 0);
-    const B = 1 + 0.07 * star;
+    const evo = star >= 6 ? (DATA.EVO_K[sp.grade] || 1.14) : 1; // 進化（star 6）
+    const B = (1 + 0.07 * Math.min(5, star)) * evo;
     const list = scores || Object.values((S.dex[id] || { parts: {} }).parts).filter(v => v != null);
     const avg = list.length ? list.reduce((a, b) => a + b, 0) / list.length : 70;
     const q = (0.8 + 0.4 * avg / 100) * (1 + 0.06 * (Math.max(1, list.length) - 1));
     const L = 1 + 0.09 * (lv - 1);
     const [hp, atk, def, spd] = sp.base;
-    return { hp: Math.round(hp * L * q * B), atk: Math.round(atk * L * q * B), def: Math.round(def * L * q * B), spd: Math.round(spd * (1 + 0.03 * (lv - 1)) * (1 + 0.02 * star)) };
+    return { hp: Math.round(hp * L * q * B), atk: Math.round(atk * L * q * B), def: Math.round(def * L * q * B), spd: Math.round(spd * (1 + 0.03 * (lv - 1)) * (1 + 0.02 * Math.min(5, star)) * (evo > 1 ? 1.1 : 1)) };
   }
   // 技: 頭で2つ、ほかの部位が1つふえるごとに +1（最大4つ）。敵はレベルで増える
   function movesOf(id, nParts) { return DATA.species(id).moves.slice(0, Math.min(4, Math.max(1, nParts) + 1)); }
+  // 進化した 恐竜は いちばん 強い こうげき技が 進化の技に かわる
+  function evoMoves(id, list) { const e = DATA.EVO[id]; if (!e) return list; const P = m => DATA.MOVES[m].kind === 'atk' ? DATA.MOVES[m].pow : -1, top = list.slice().sort((a, b) => P(b) - P(a))[0]; return list.map(m => m === top ? e.move : m); }
   // 技伝授本で おぼえた 技（5つめ）も 入れた 技
-  function allMoves(id, nParts) { const m = movesOf(id, nParts), b = S.dex[id] && S.dex[id].book; return b && DATA.MOVES[b] && !m.includes(b) ? m.concat(b) : m; }
+  function allMoves(id, nParts, plain) { const m = !plain && S.dex[id] && S.dex[id].star >= 6 ? evoMoves(id, movesOf(id, nParts)) : movesOf(id, nParts), b = S.dex[id] && S.dex[id].book; return b && DATA.MOVES[b] && !m.includes(b) ? m.concat(b) : m; }
 
   // 化石を1つ手に入れた（点数つき）。結果のメッセージを返す
   function addPart(id, part, score) {
@@ -67,7 +70,7 @@
   }
 
   // 限界突破の 表示（凸1〜凸MAX）。凸MAX は 凸5
-  const totsu = n => n > 0 ? `<small class="totsu${n >= 5 ? ' max' : ''}">${n >= 5 ? '凸MAX' : '凸' + n}</small>` : '';
+  const totsu = n => n > 0 ? `<small class="totsu${n >= 5 ? ' max' : ''}">${n >= 6 ? '🌟進化' : n >= 5 ? '凸MAX' : '凸' + n}</small>` : '';
   // ★の絵（icon/gstar_1〜5）が あれば 絵で、なければ 文字で
   const stars = g => { const im = window.Art && Art.img('icon/gstar_' + g); return im ? `<span class="gstar gimg g${g}" aria-label="★${g}">${`<img src="${im.src}" alt="">`.repeat(g)}</span>` : `<span class="gstar g${g}">${'★'.repeat(g)}</span>`; };
   // Gで とっくん：いまの レベルの 半分くらいの 経験値
@@ -176,6 +179,6 @@
     },
   };
 
-  window.Game = { get S() { return S; }, save, reset() { S = fresh(); save(); }, load(d) { S = Object.assign(fresh(), d); save(); }, hasSave: () => !!localStorage.getItem(KEY), stats, allMoves, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, MAX_LV, totsu, stars, train, trainCost, show, toast, talk, el, sleep };
+  window.Game = { evoMoves, get S() { return S; }, save, reset() { S = fresh(); save(); }, load(d) { S = Object.assign(fresh(), d); save(); }, hasSave: () => !!localStorage.getItem(KEY), stats, allMoves, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, MAX_LV, totsu, stars, train, trainCost, show, toast, talk, el, sleep };
   window.Sfx = Sfx;
 })();

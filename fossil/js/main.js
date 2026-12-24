@@ -152,6 +152,7 @@
     Clean.init(); Explore.init(); Battle.init();
     $('startBtn').onclick = begin;
     $('goDig').onclick = areas; $('goWeekly').onclick = () => { Sfx.play('tap'); Weekly.show(); }; $('goRoom').onclick = () => { Sfx.play('tap'); Room.open(); };
+    $('noteBtn').onclick = () => { Sfx.play('tap'); Power.note(); };
     $('roomBack').onclick = () => { Sfx.play('tap'); Meta.sync(); museum(); };
     $('goTeam').onclick = () => Col.team();
     $('goDex').onclick = () => Col.dex();

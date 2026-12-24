@@ -9,7 +9,7 @@
   function makeUnit(id, lv, side, nParts, scores, star, shiny) {
     const s = Game.stats(id, lv, scores, star);
     const sp = DATA.species(id);
-    return { id, sp, lv, star: star || 0, shiny: !!shiny, side, max: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd, el: sp.el, moves: side === 'me' ? Game.allMoves(id, nParts) : Game.movesOf(id, nParts), guard: false, burn: 0, stun: false, acted: false };
+    return { id, sp, lv, star: star || 0, shiny: !!shiny, side, max: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd, el: sp.el, moves: side === 'me' ? Game.allMoves(id, nParts, !(star >= 6)) : star >= 6 ? Game.evoMoves(id, Game.movesOf(id, nParts)) : Game.movesOf(id, nParts), guard: false, burn: 0, stun: false, acted: false };
   }
 
   // オート×2 の ときは 待ち時間を 半分に（2倍速）
@@ -91,7 +91,7 @@
   const tacOf = u => { const d = u.side === 'me' && Game.S.dex[u.id]; return (d && d.tac) || 'auto'; };
   function card(u, idx) {
     const c = Game.el('div', `unit p${idx} ${u.side}${u.giant ? ' giant' : ''}${alive(u) ? '' : ' ko'}${B.sel === u ? ' sel' : ''}${u.acted && u.side === 'me' ? ' acted' : ''}`);
-    const im = Game.el('img'); im.src = u.shiny ? Art.shinyURL(u.id) : Art.creatureURL(u.id); im.draggable = false;
+    const im = Game.el('img'); im.src = u.side === 'me' && u.star >= 6 ? Art.myURL(u.id) : Art.monURL(u.id, u.shiny, u.star); im.draggable = false;
     const hpPct = Math.max(0, u.hp / u.max * 100);
     const aura = u.giant && Art.img('fx/raid_aura'); if (aura) c.append(Object.assign(Game.el('img', 'raidAura'), { src: aura.src, alt: '' }));
     c.append(Game.el('span', 'lvb', `Lv<b>${u.lv}</b>`), im, Game.el('div', 'ustars', Game.stars(u.sp.grade || u.sp.rare)), Game.el('div', 'uname', `<b class="el el-${u.el}">${Art.icon('el_' + u.el, DATA.ELEMENTS[u.el].name)}</b>${u.sp.name}${u.shiny ? '✨' : ''}${Game.totsu(u.star)}`),
@@ -121,6 +121,14 @@
     const st = B.st.me;
     document.getElementById('stGauge').innerHTML = Array.from({ length: ST_MAX }, (_, i) => `<i class="${i < st ? 'on' : ''}"></i>`).join('') + `<span>ST ${st}</span>`;
     const box = document.getElementById('moveBox'); box.innerHTML = '';
+    const cb = !B.busy && comboReady();
+    if (cb) { // 合体技の ボタン（2体とも まだ 行動していない ときだけ）
+      const ci = Art.img('icon/combo'), known = window.Power && Power.found()[cb.id];
+      const b = Game.el('button', 'comboBtn' + (B.move === cb.mid ? ' on' : ''), `${ci ? `<img src="${ci.src}" alt="">` : '🤝'} 合体技！ ${known ? cb.name : '？？？'}<small>ST${DATA.COMBOS && DATA.MOVES[cb.mid].st}${st < DATA.MOVES[cb.mid].st ? '（ためよう）' : ''}</small>`);
+      b.disabled = st < DATA.MOVES[cb.mid].st;
+      b.onclick = () => { B.sel = B.me.find(x => x.id === cb.pair[0]); chooseMove(B.sel, cb.mid); };
+      box.append(b);
+    }
     const u = B.sel;
     if (u && !B.busy) {
       if (u.acted) box.append(Game.el('div', 'hint', B.me.every(x => !alive(x) || x.acted || x.stun) ? 'みんな行動した！「ターン終了」をおそう' : 'このなかまは もう行動した'));
@@ -138,6 +146,9 @@
     document.getElementById('endBtn').disabled = B.busy;
   }
 
+  // 合体技：決まった 2体が 元気で、まだ 行動していない とき（1バトルに 1回。オンライン対戦では なし）
+  function comboPair() { if (!B || B.comboUsed || B.opts.pvp || B.opts.guest) return null; return DATA.COMBOS.find(c => c.pair.every(id => B.me.some(x => x.id === id && alive(x)))) || null; }
+  function comboReady() { const c = comboPair(); return c && c.pair.every(id => { const u = B.me.find(x => x.id === id); return !u.acted && !u.stun; }) ? c : null; }
   function tapUnit(u) {
     if (B.busy) return;
     Sfx.play('tap');
@@ -206,22 +217,24 @@
   const lvK = u => Math.pow(1 + 0.09 * (u.lv - 1), 0.85);
   // 大技（ST6いじょう）の カットイン。絵（fx/cutin_<属性>・fx/ult_<属性>）が あれば それを 使う。ガチャ限定の 必殺技は 金色
   window.BATTLE_ART = ['fire', 'leaf', 'water', 'none', 'gold'].flatMap(e => ['fx/cutin_' + e, 'fx/ult_' + e]);
-  async function cutIn(user, m, mid) {
+  const isGold = mid => /^(sig_|evo_|combo_)/.test(mid);
+  async function cutIn(user, m, mid, mate) {
     const bt = document.getElementById('battle'); if (!bt) return;
-    const gold = String(mid).startsWith('sig_'), el = gold ? 'gold' : (m.el || user.el || 'none');
+    const gold = isGold(mid), el = gold ? 'gold' : (m.el || user.el || 'none');
     const ov = Game.el('div', `cutin ci-${el} ${user.side === 'foe' ? 'ci-foe' : ''}`);
     const band = Game.el('div', 'ciBand'), bandArt = Art.img('fx/cutin_' + el);
     if (bandArt) band.style.backgroundImage = `url(${bandArt.src})`; else band.classList.add('noArt');
-    const im = Game.el('img', 'ciMon'); im.src = user.side === 'me' ? Art.myURL(user.id) : (user.shiny ? Art.shinyURL(user.id) : Art.creatureURL(user.id)); im.alt = '';
-    band.append(im, Game.el('div', 'ciText' + (m.name.length > 9 ? ' long' : m.name.length > 6 ? ' mid' : ''), `<small>${user.sp.name} の</small><b>${m.name}</b>`));
+    const im = Game.el('img', 'ciMon'); im.src = user.side === 'me' ? Art.myURL(user.id) : Art.monURL(user.id, user.shiny, user.star); im.alt = '';
+    if (mate) { const i2 = Game.el('img', 'ciMon ciMate'); i2.src = Art.myURL(mate.id); i2.alt = ''; band.append(i2); ov.classList.add('ci-combo'); }
+    band.append(im, Game.el('div', 'ciText' + (m.name.length > 9 ? ' long' : m.name.length > 6 ? ' mid' : ''), `<small>${mate ? `${user.sp.name} ＆ ${mate.sp.name}` : `${user.sp.name} の`}</small><b>${m.name}</b>`));
     ov.append(band); bt.append(ov);
     if (window.Sfx && Sfx.tone) { Sfx.tone(180, 0.35, 'sawtooth', 0.07, 0, 900); Sfx.tone(520, 0.5, 'triangle', 0.06, 0.25, 1040); }
     if (navigator.vibrate && user.side === 'me') navigator.vibrate(40);
-    await wait(gold ? 1500 : user.side === 'foe' ? 900 : 1150);
+    await wait(mate ? 1900 : gold ? 1500 : user.side === 'foe' ? 900 : 1150);
     ov.classList.add('out'); await wait(220); ov.remove();
   }
   async function ultFx(targets, m, mid, user) {
-    const gold = String(mid).startsWith('sig_'), el = gold ? 'gold' : (m.el || user.el || 'none');
+    const gold = isGold(mid), el = gold ? 'gold' : (m.el || user.el || 'none');
     const bt = document.getElementById('battle'); bt.classList.remove('quake'); void bt.offsetWidth; bt.classList.add('quake');
     const art = Art.img('fx/ult_' + el);
     for (const t of targets) {
@@ -239,11 +252,14 @@
     B.st[side] -= m.st; user.acted = true; user.guard = false;
     if (m.kind === 'heal') B.heals[side] = Math.max(0, B.heals[side] - 1);
     if (side === 'me' && m.st >= 6 && window.Meta) Meta.bump('bigmove');
-    log(`${user.sp.name} の ${m.name}！${m.kind === 'heal' ? `（回復 のこり${B.heals[side]}回）` : ''}`);
+    const mate = m.combo ? B[side].find(x => x !== user && m.combo.includes(x.id)) : null; // 合体技の あいて
+    const power = mate ? (user.atk + mate.atk) / 2 : user.atk;
+    if (mate) { mate.acted = true; mate.guard = false; B.comboUsed = true; if (window.Power && Power.discover(DATA.COMBOS.find(c => c.mid === mid))) Game.toast(`🤝 新しい 合体技「${m.name}」を 発見！`, 2600); }
+    log(`${user.sp.name}${mate ? ' と ' + mate.sp.name : ''} の ${m.name}！${m.kind === 'heal' ? `（回復 のこり${B.heals[side]}回）` : ''}`);
     render();
     const big = m.kind === 'atk' && m.st >= 6;
     if (big) user.lastBig = B.turn;
-    if (big) { await cutIn(user, m, mid); if (!B) return; }
+    if (big) { await cutIn(user, m, mid, mate); if (!B) return; }
     const uc = document.querySelector(`#${side}Row .unit[data-idx="${posOf(user)}"]`); if (uc) uc.classList.add('lunge');
     await wait(350);
     if (!B) return;
@@ -259,7 +275,7 @@
         if (Math.random() < dodgeP(user, t)) { notes.push(`${t.sp.name} は すばやく よけた！`); fx.push(hitFx(t, 'ミス', 'dmg weak')); continue; }
         const crit = Math.random() < critP(user, t), weakened = isWeak(t);
         const wallCut = t.side === 'foe' && B.opts.wall && em <= 1; // 属性のかべ：弱点いがいは あまり 効かない
-        let d = m.pow * (user.atk / t.def) * 0.55 * em * ATK_K * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1) * (wallCut ? 0.3 : 1) * weakK(t);
+        let d = m.pow * (power / t.def) * 0.55 * em * ATK_K * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1) * (wallCut ? 0.3 : 1) * weakK(t);
         d = Math.max(1, Math.round(d));
         t.hp = Math.max(0, t.hp - d);
         if (t.giant && B.opts.raid) B.opts.raid.hit(d, m.name); // 協力：ボスへの ダメージを みんなに
@@ -320,7 +336,7 @@
     B.busy = true; B.move = null;
     await doMove(user, mid, target);
     if (!B) return;
-    if (B.foe.some(alive) && extraTurn(user)) { user.acted = false; log(`${user.sp.name} は すばやい！ もう1回 うごける！ スタミナ +3`); await wait(600); if (!B) return; }
+    if (!DATA.MOVES[mid].combo && B.foe.some(alive) && extraTurn(user)) { user.acted = false; log(`${user.sp.name} は すばやい！ もう1回 うごける！ スタミナ +3`); await wait(600); if (!B) return; }
     B.busy = false;
     if (await checkEnd()) return;
     // 次の行動できるなかまを自動でえらぶ
@@ -479,6 +495,9 @@
         if (!now || now.m.pow < ace.m.pow * 0.6) budget = Math.min(stNow, Math.max(0, stNow + stGain(B.turn + 1) - ace.m.st));
       }
     }
+    // 合体技が つぎの ターンに うてるなら STを ためておく
+    const cbp = mine === 'me' && comboPair();
+    if (cbp) { const need = DATA.MOVES[cbp.mid].st, g = stGain(B.turn + 1); if (stNow + g >= need && foes.reduce((a, f) => a + f.hp / f.max, 0) > 0.6) budget = Math.min(budget, Math.max(0, stNow + g - need)); }
     const atk = atkAll.filter(o => o.m.st <= budget);
     const cheap = atkAll.filter(o => o.m.st <= stNow).sort((a, b) => a.m.st - b.m.st || b.v - a.v)[0];
     if (tac === 'atk') { const g = atk[0] || cheap; return g ? { mid: g.mid, target } : null; } // ガンガン：かならず こうげき（STは チームで いちばん 効く 子に まわす）
@@ -515,6 +534,11 @@
         if (B !== me || !B.auto) break;
         if (B.busy) continue;
         B.swapMode = false; B.move = null;
+        const cb = comboReady(), cm = cb && DATA.MOVES[cb.mid], left = B.foe.filter(alive);
+        if (cb && B.st.me >= cm.st && left.reduce((a, f) => a + f.hp / f.max, 0) > 0.4) { // オートでも 合体技
+          const u = B.me.find(x => x.id === cb.pair[0]), el = cm.el || u.el;
+          B.sel = u; await act(u, cb.mid, cm.all ? null : left.slice().sort((a, b) => effM(el, b) - effM(el, a) || b.hp - a.hp)[0]); continue;
+        }
         const ready = B.me.filter(x => alive(x) && !x.acted && !x.stun);
         // あぶない なかまが いたら 回復できる なかまから 先に うごく
         const danger = B.me.some(x => alive(x) && x.hp < x.max * 0.4) && B.heals.me > 0;
