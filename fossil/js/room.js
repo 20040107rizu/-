@@ -101,7 +101,7 @@
     return st;
   }
 
-  let tab = 'dino', sel = null, selKind = '';
+  let tab = 'dino', sel = null, selKind = '', wide = false; // wide：えらぶ 欄を 大きく（部屋は 小さく）
   async function open() { sel = null; Game.show('room'); draw(); await Art.need(artKeys()); if ($('room').classList.contains('on')) draw(); }
   const save = () => { X().touched = 1; Game.save(); };
   const medalIcon = () => { const im = Art.img('icon/medal_challenge'); return im ? `<img class="pIco" src="${im.src}" alt="メダル">` : '🏅'; };
@@ -118,14 +118,16 @@
     const x = X(); x.d = x.d.filter(a => Game.isRevived(a[0]));
     const box = $('roomBody'), y = (box.querySelector('.roomTray') || {}).scrollTop || 0; box.innerHTML = '';
     $('roomGold').innerHTML = `${Game.S.gold}G　${medalIcon()}${Ext.X().medal || 0}`;
+    $('room').classList.toggle('wide', wide);
     const bar = Game.el('div', 'roomBar');
     const drawBar = () => {
       bar.innerHTML = '';
-      if (!sel) { bar.append(Game.el('small', '', `ゆびで うごかせるよ　恐竜 ${x.d.length}/${MAX_D}　かざり ${x.i.length}/${MAX_I}`)); return; }
+      const w = Game.el('button', 'small roomWide', wide ? '🔽 部屋を 大きく' : '🔼 一覧を 大きく'); w.onclick = () => { Sfx.play('tap'); wide = !wide; draw(); };
+      if (!sel) { bar.append(w, Game.el('small', '', `🦖 ${x.d.length}/${MAX_D}　🪴 ${x.i.length}/${MAX_I}<br>ゆびで うごかせるよ`)); return; }
       bar.append(Game.el('small', '', selKind === 'dino' ? DATA.species(sel[0]).name : ITEMS[sel[0]].name));
       const f = Game.el('button', 'small', '↔ はんてん'); f.onclick = () => { Sfx.play('tap'); sel[3] = sel[3] ? 0 : 1; save(); draw(); };
       const r = Game.el('button', 'small', '📦 しまう'); r.onclick = () => { Sfx.play('tap'); const L = selKind === 'dino' ? x.d : x.i; const k = L.indexOf(sel); if (k >= 0) L.splice(k, 1); sel = null; save(); draw(); };
-      bar.append(f, r);
+      bar.append(f, r, w); w.textContent = wide ? '🔽' : '🔼'; w.setAttribute('aria-label', wide ? '部屋を 大きく' : '一覧を 大きく');
     };
     box.append(stage(x, { sel, pick: (a, k) => { sel = a; selKind = k; drawBar(); }, moved: save }), bar); drawBar();
     const tabs = Game.el('div', 'tabs roomTabs');
