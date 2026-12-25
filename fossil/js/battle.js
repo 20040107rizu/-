@@ -298,6 +298,7 @@
       user.guard = true; Sfx.play('heal'); render(); await hitFx(user, 'ぼうぎょ', 'heal', 'fx/guard');
     } else if (m.kind === 'burn' || m.kind === 'stun') {
       // まひ・やけど。サポートの 大技（ST6いじょう）は 相手 ぜんぶに かかる
+      if (m.kind === 'stun') user.lastStun = B.turn;
       const burn = m.kind === 'burn', all = m.st >= 6, fx = []; let hit = 0;
       Sfx.play('hit');
       for (const t of all ? B[other].filter(alive) : [target]) {
@@ -508,7 +509,8 @@
     }
     // かしこい オート：まひ・やけどを 先に かけて チームの ダメージを 1.3倍に
     if (smart && mine === 'me') {
-      const free = o => (o.m.kind === 'stun' || o.m.kind === 'burn') && !isWeak(mark) && !mark.stun && !(o.m.kind === 'stun' && mark.giant);
+      const alone = allies.length === 1 && u.lastStun === B.turn - 1; // さいごの 1体は まひばかり くりかえさない（つぎの ターンは こうげき）
+      const free = o => (o.m.kind === 'stun' ? !alone : o.m.kind === 'burn') && !isWeak(mark) && !mark.stun && !(o.m.kind === 'stun' && mark.giant);
       const sp = opts.slice().sort((a, b) => b.m.st - a.m.st).find(o => free(o) && o.m.st <= budget); // エースの 大技の STは のこす
       if (sp && mark.hp > mark.max * 0.25) return { mid: sp.mid, target: mark };
     }

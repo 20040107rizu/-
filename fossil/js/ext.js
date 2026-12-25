@@ -4,7 +4,9 @@
   const PROF = { key: 'chara/professor', color: '#6a8fb0' };
   const X = () => {
     const s = Game.S;
-    s.ext = Object.assign({ daily: null, login: { last: '', n: 0 }, ufrag: 0, charm: 0, tower: { best: 0 }, dexClaim: {}, ev: {}, friend: { date: '', n: 0 } }, s.ext || {});
+    // 毎回 おなじ ものを 返す（コピーを 返すと、とちゅうで 書いた ことが きえてしまう）
+    const def = { daily: null, login: { last: '', n: 0 }, ufrag: 0, charm: 0, tower: { best: 0 }, dexClaim: {}, ev: {}, friend: { date: '', n: 0 } };
+    s.ext = s.ext || {}; for (const k in def) if (!(k in s.ext)) s.ext[k] = def[k];
     return s.ext;
   };
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
