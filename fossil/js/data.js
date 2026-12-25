@@ -464,7 +464,9 @@
     5: [0.08, 0.15, 0.25, 0.35, 0.5, 0.7, 0.9],
   };
   // 氷河から うしろの エリアには 住んでいる ★4が いないので、属性の 合う ★4が 遠くから 来ている（[id, 出やすさ]）
+  // 森と 海岸は 住んでいる ★4が 出なさすぎるので、ここで 足している
   const GUESTS = {
+    forest: [['jungletitan', 0.4], ['verdantgiga', 0.4]], coast: [['kronoking', 0.9]],
     glacier: [['kronoking', 0.6], ['jungletitan', 0.6]], desert: [['solrex', 0.7], ['infernoquetz', 0.7]], cave: [['kronoking', 0.9], ['magmaspino', 0.9]],
     sky: [['infernoquetz', 1.2], ['verdantgiga', 1.2]], swamp: [['jungletitan', 1.2], ['verdantgiga', 1.2]], crater: [['magmaspino', 1.2], ['solrex', 1.2]],
   };
