@@ -858,3 +858,7 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 #gacha header { gap: 6px; } #gacha header h2 { font-size: 1em; min-width: 0; padding-left: 0; padding-right: 0; text-align: center; white-space: nowrap; } #gacha header button { font-size: .85em; white-space: nowrap; } #gacha .gemBox { flex: none; font-size: .9em; white-space: nowrap; }
 /* 見えていない 所は 描かない（見た目は 同じ） */
 .dcard, .tcard, .rCell, .pRow { content-visibility: auto; } .dcard { contain-intrinsic-size: auto 130px; } .tcard { contain-intrinsic-size: auto 150px; } .rCell { contain-intrinsic-size: auto 122px; } .pRow { contain-intrinsic-size: auto 80px; }
+/* 読みこみ中の 幕 */
+#cover { display: none; position: fixed; inset: 0; z-index: 99999; background: #2a1a0e; color: #fff8ea; align-items: center; justify-content: center; } #cover.on { display: flex; }
+#cover div { display: flex; flex-direction: column; align-items: center; gap: 10px; font-weight: 800; opacity: 0; animation: covIn .15s .12s forwards; } @keyframes covIn { to { opacity: 1; } }
+#cover img { width: 76px; height: 76px; object-fit: contain; } #cover b { font-size: 56px; } #cover img, #cover b { transform-origin: 70% 85%; animation: covHit .5s ease-in-out infinite alternate; } @keyframes covHit { from { transform: rotate(-22deg); } to { transform: rotate(20deg); } }

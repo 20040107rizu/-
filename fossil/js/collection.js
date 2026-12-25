@@ -75,7 +75,7 @@
       const c = Game.el('div', 'formSlot' + (i === 0 ? ' center' : '') + (state.slot === i ? ' sel' : '') + (id ? ' g' + sp(id).grade : ' empty'));
       c.append(Game.el('small', 'fsPos', SLOT_NAME[i]));
       if (id) {
-        const im = Game.el('img'); im.src = Art.thumb(Art.myURL(id)); im.decoding = 'async'; im.draggable = false; c.append(im);
+        const im = Game.el('img'); im.src = Art.thumb(Art.myURL(id)); im.draggable = false; c.append(im);
         c.append(Game.el('b', '', sp(id).name), Game.el('span', 'fsLv', `Lv${o.eq || d.lv} ${Art.icon('el_' + sp(id).el, '')}`));
       } else c.append(Game.el('b', 'fsAdd', '＋'), Game.el('span', 'fsLv', 'あき'));
       c.onclick = () => {
@@ -173,7 +173,7 @@
   function card(id, d, rev) {
     const s = sp(id), b = bones(d);
     const c = Game.el('div', 'ccard g' + s.grade + (rev ? '' : ' unk') + (d && d.shiny && rev ? ' shiny' : ''));
-    const im = Game.el('img'); im.src = Art.thumb(rev ? Art.myURL(id) : Art.creatureURL(id)); im.loading = 'lazy'; im.decoding = 'async'; im.draggable = false; im.alt = '';
+    const im = Game.el('img'); im.src = Art.thumb(rev ? Art.myURL(id) : Art.creatureURL(id)); im.loading = 'lazy'; im.draggable = false; im.alt = '';
     c.append(im);
     if (rev) c.append(Game.el('span', 'clv', `Lv<b>${d.lv}</b>`));
     if (rev && d.star) c.insertAdjacentHTML('beforeend', `<span class="ctotsu">${Game.totsu(d.star)}</span>`);

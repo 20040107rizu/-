@@ -89,6 +89,38 @@
   }
 
   // ---------- 画面 ----------
+  // 「読みこみ中」の 幕：絵が そろう まで 画面を かくす（まえの 背景や かりの 絵が 見えないように）。
+  // 絵が もう そろって いれば 1回も 出ない。長くても 8秒で あける
+  let cov = null, covN = 0;
+  function curtain(on) {
+    if (!cov) { cov = el('div', '', ''); cov.id = 'cover'; document.body.append(cov); }
+    if (on && !cov.classList.contains('on')) { const h = Art.img('icon/hammer'); cov.innerHTML = `<div>${h ? `<img src="${h.src}" alt="">` : '<b>🔨</b>'}<span>よみこみ中…</span></div>`; }
+    cov.classList.toggle('on', on);
+  }
+  // box の 中の 見えている 絵で、まだ 読めて いない ものが あるか
+  function imgsLeft(box) {
+    const H = window.innerHeight;
+    for (const im of box.getElementsByTagName('img')) {
+      if (im.complete) continue;
+      const r = im.getBoundingClientRect(); if (r.top > H * 1.5) break;
+      if (r.width && r.bottom > 0 && r.top < H) return true;
+    }
+    return false;
+  }
+  function coverBox(box) {
+    if (document.documentElement.classList.contains('booting')) return;
+    const left = () => box.classList.contains('on') && (Art.pending(box.id) || imgsLeft(box));
+    if (!left()) return; // もう そろっている
+    covN++; curtain(true); const t0 = performance.now(); let ok = 0;
+    const tick = () => { ok = left() ? 0 : ok + 1; if (ok >= 2 || performance.now() - t0 > 8000) { if (!--covN) curtain(false); } else setTimeout(tick, 40); };
+    setTimeout(tick, 40);
+  }
+  // p が おわる まで 幕を 出す
+  function cover(p) { let shown = false, done = false; setTimeout(() => { if (!done) { shown = true; covN++; curtain(true); } }, 30); const end = () => { done = true; if (shown && !--covN) setTimeout(() => covN || curtain(false), 0); }; return p.then(v => { end(); return v; }, e => { end(); throw e; }); }
+  // 画面や まどが ひらいた しゅんかん（まだ 画面に うつる 前）に たしかめる
+  const watch = new MutationObserver(ms => { for (const m of ms) { const e = m.target; if ((e.classList.contains('screen') || e.classList.contains('panel')) && e.classList.contains('on') && !/(^| )on( |$)/.test(m.oldValue || '')) coverBox(e); } });
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
+
   function show(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
     window.scrollTo(0, 0);
@@ -179,6 +211,6 @@
     },
   };
 
-  window.Game = { evoMoves, get S() { return S; }, save, reset() { S = fresh(); save(); }, load(d) { S = Object.assign(fresh(), d); save(); }, hasSave: () => !!localStorage.getItem(KEY), stats, allMoves, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, MAX_LV, totsu, stars, train, trainCost, show, toast, talk, el, sleep };
+  window.Game = { cover, evoMoves, get S() { return S; }, save, reset() { S = fresh(); save(); }, load(d) { S = Object.assign(fresh(), d); save(); }, hasSave: () => !!localStorage.getItem(KEY), stats, allMoves, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, MAX_LV, totsu, stars, train, trainCost, show, toast, talk, el, sleep };
   window.Sfx = Sfx;
 })();

@@ -34,15 +34,27 @@
     const UI = new Set(DATA.UI_ART.map(([k]) => k));
     const lazy = k => /^(creature|creature_shiny|fossil|scene|deco|creature_evo|creature_evo_shiny|rock|card|gacha)\/|^fx\/(cutin|ult)_|^bg\//.test(k); // 展示室の 絵も 開いた ときに
     const first = k => !lazy(k) || k === 'bg/title' || k === 'bg/museum', soon = keys.filter(k => UI.has(k) && !first(k));
-    await fetchKeys(keys.filter(first));
-    setTimeout(async () => { await fetchKeys(soon, true); applyUI(); }, 300);
+    // 進化した なかまの 絵は もとの 絵から 作る。先に 読んでおく（進化まえの すがたが 見えないように）
+    const dex = (window.Game && Game.S && Game.S.dex) || {}, evo = Object.keys(dex).filter(id => dex[id] && dex[id].star >= 6).flatMap(id => ['creature/' + id, 'creature_shiny/' + id]).filter(k => keys.includes(k));
+    for (const k of soon) if (k.startsWith('bg/')) uiBg.add(k);
+    await fetchKeys(keys.filter(first).concat(evo));
+    setTimeout(async () => { await fetchKeys(soon, true); for (const k of soon) if (!imgs[k]) uiBg.delete(k); applyUI(); }, 0);
   }
   let have = null, ver = null;
   const webpOK = () => new Promise(r => { const im = new Image(); im.onload = () => r(im.width === 1); im.onerror = () => r(false); im.src = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='; });
   const path = k => ver ? `w/${k}.webp?v=${ver[k]}` : `art/${k}.png`;
   // 一覧用の 小さい 絵（384px。iPhone の 3倍の 画面でも ぼやけない 大きさ）
   const thumb = u => ver && /^w\/creature/.test(u) ? 'w/t/' + u.slice(2) : u;
+  let flying = 0; // いま 読んでいる とちゅうの 絵（うしろで こっそり 読む ぶんは 数えない）
   function fetchKeys(keys, noDecode) {
+    keys = keys.filter(k => !imgs[k]); if (!keys.length) return Promise.resolve();
+    if (!noDecode) { flying++; return fetchKeys0(keys).finally(() => flying--); }
+    return fetchKeys0(keys, true);
+  }
+  // 画面 id の 絵が まだ そろっていないか（Game の「読みこみ中」の 幕が 使う）
+  const pending = id => flying > 0 || (uiBg.has('bg/' + id) && !applied.has('bg/' + id));
+  const uiBg = new Set();
+  function fetchKeys0(keys, noDecode) {
     return Promise.all(keys.map(k => imgs[k] ? null : new Promise(res => {
       const im = new Image();
       im.onload = () => { imgs[k] = im; if (noDecode) return res(); (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(res); }; // 先に絵をひらいておく（出すときにちらつかない）
@@ -52,7 +64,7 @@
   }
 
   // 使う前に読んでおく（ない絵はとばす）
-  const need = keys => fetchKeys(keys.filter(k => !have || have.has(k)));
+  const need = (keys, quiet) => fetchKeys(keys.filter(k => !have || have.has(k)), quiet);
   const img = k => imgs[k] || null;
 
   // デザイン部品: ある絵ごとに <html> に a-ui-btn_main のようなクラスと --a-ui-btn_main の変数をつける（ui-art.css が使う）
@@ -242,5 +254,5 @@
     return Promise.race([Promise.all(list), new Promise(r => setTimeout(r, ms))]);
   }
   const readyEl = u => { const im = readyIm[u]; return im && im.complete && im.naturalWidth ? im : null; };
-  window.Art = { thumb, ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, evoURL, monURL, fossilCanvas, charaURL, allKeys, rng, hash };
+  window.Art = { pending, thumb, ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, evoURL, monURL, fossilCanvas, charaURL, allKeys, rng, hash };
 })();

@@ -138,7 +138,7 @@
       const ids = DATA.SPECIES.filter(s => Game.isRevived(s.id)).sort((a, b) => b.grade - a.grade).map(s => s.id);
       if (!ids.length) tray.append(Game.el('p', 'hint', 'ふっかつした 恐竜を かざれるよ'));
       for (const id of ids) {
-        const on = x.d.find(a => a[0] === id), c = Game.el('button', 'rCell' + (on ? ' on' : '')), im = Game.el('img'); im.src = Art.thumb(Art.myURL(id)); im.decoding = 'async'; im.loading = 'lazy'; c.append(im, Game.el('small', '', DATA.species(id).name));
+        const on = x.d.find(a => a[0] === id), c = Game.el('button', 'rCell' + (on ? ' on' : '')), im = Game.el('img'); im.src = Art.thumb(Art.myURL(id)); im.loading = 'lazy'; c.append(im, Game.el('small', '', DATA.species(id).name));
         c.onclick = () => { if (on) { x.d.splice(x.d.indexOf(on), 1); if (sel === on) sel = null; } else { if (x.d.length >= MAX_D) { Game.toast(`恐竜は ${MAX_D}体まで`); return; } const a = [id, ...spot(x.d.length), 0]; x.d.push(a); sel = a; selKind = 'dino'; } Sfx.play('tap'); save(); draw(); if (window.Meta) Meta.check(); };
         tray.append(c);
       }

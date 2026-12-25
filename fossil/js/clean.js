@@ -105,7 +105,7 @@
   // 化石の絵と岩の絵を読んでから始める
   function start(spId, part, area, onDone) {
     const rk = [1, 2, 3].map(i => `rock/${area}_${i}`).concat([`rock/${area}_inner1`, `rock/${area}_inner2`, 'rock/legend_1', 'rock/legend_2', 'rock/legend_inner1', 'rock/legend_inner2']);
-    return Art.need([`fossil/${spId}`, ...rk]).then(() => start0(spId, part, area, onDone));
+    return Game.cover(Art.need([`fossil/${spId}`, ...rk])).then(() => start0(spId, part, area, onDone));
   }
   function start0(spId, part, area, onDone) {
     if (part === 'head') Art.ready(Art.myURL(spId)); // ふっかつの 絵を 先に 読んでおく
