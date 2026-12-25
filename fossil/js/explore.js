@@ -40,7 +40,10 @@
     const take = () => { for (let k = 0; k < 200; k++) { const i = free[Math.floor(r() * free.length)]; if (!used.has(i)) { used.add(i); return i; } } return null; };
     const spots = [];
     if (under) { const T = underTable(); for (let k = 0; k < 5; k++) { const i = take(); if (i != null) spots.push({ i, sp: pickWeighted(T, r), part: pickWeighted([['head', 4], ['body', 2], ['tail', 2], ['legs', 2]], r) }); } return { block, spots, npcs: [], stone: take() }; }
-    for (let k = 0; k < 6; k++) { const i = take(); if (i != null) { const sp = pickWeighted(hardTable(window.Ext ? Ext.table(area) : area.table, hard), r); let part = pickWeighted([['head', 4], ['body', 2], ['tail', 2], ['legs', 2]], r); if (DATA.species(sp).gacha) { const m = Ext.missingParts(sp); part = m.length ? m[Math.floor(r() * m.length)] : 'body'; } spots.push({ i, sp, part }); } }
+    const T0 = spotTable(area, hard), seen = {};
+    for (let k = 0; k < rocksOf(radarLv()); k++) { const i = take(); if (i != null) {
+      // おなじ 恐竜ばかりに ならない：1回の たんけんで ★3いじょうは 1こ、★1・2は 2こまで
+      const sp = pickWeighted(T0.filter(([id]) => (seen[id] || 0) < (DATA.species(id).grade >= 3 ? 1 : 2)), r); seen[sp] = (seen[sp] || 0) + 1; let part = pickWeighted([['head', 4], ['body', 2], ['tail', 2], ['legs', 2]], r); if (DATA.species(sp).gacha) { const m = Ext.missingParts(sp); part = m.length ? m[Math.floor(r() * m.length)] : 'body'; } spots.push({ i, sp, part }); } }
     // ★5 かくてい：★5の 頭が 20回 出ていなければ、1つは かならず ★5の 頭（まだ ふっかつ していない子を 先に）
     const sure = pityLeft(area.id) === 0 && spots.length > 0;
     if (sure) { const s5 = star5(area), nw = s5.filter(id => !Game.isRevived(id)), from = nw.length ? nw : s5; Object.assign(spots[0], { sp: from[Math.floor(r() * from.length)], part: 'head' }); }
@@ -72,6 +75,19 @@
   };
   const hardRival = (rv, boss, h, area) => h === 2 && WALL[area.id] ? { ...rv, name: (boss ? '極・' : '') + rv.name, team: wallTeam(area, boss), wall: WALL[area.id], weak: weakOf(WALL[area.id]) } : ({ ...rv, name: (boss ? (h === 2 ? '極・' : '真・') : '') + rv.name, team: fill3(rv.team, area, h, boss).map(([id, lv, star, shiny]) => [id, Math.min(99, hardLv(lv, h, area) + (boss ? 2 : 0)), Math.max(star || 0, h === 2 ? (boss ? 3 : 2) : boss ? 2 : 1), shiny]) });
   const hardTable = (t, hard) => hard ? t.map(([id, w]) => { const rr = (DATA.species(id) || {}).rare || 1; return [id, w * (hard === 2 ? (rr >= 4 ? 6 : rr === 3 ? 4 : rr === 2 ? 1 : 0.3) : (rr >= 4 ? 3 : rr === 3 ? 2.5 : rr === 2 ? 1.3 : 0.7))]; }) : t;
+
+  // 出る 化石の 表。レーダーが 強いと ★3いじょうが 出やすい。
+  // イベントの 恐竜は むずかしさで ふえない 決まった わりあい（イベントの エリアは 多め。骨が ぜんぶ そろった 子は 半分）
+  const radarLv = () => Math.max(1, Math.min(5, Game.S.up.radar || 1)), rocksOf = lv => lv >= 5 ? 8 : lv >= 3 ? 7 : 6, rareOf = lv => lv >= 5 ? 1.4 : lv >= 4 ? 1.2 : 1;
+  function spotTable(area, hard) {
+    const all = hardTable(window.Ext ? Ext.table(area) : area.table, hard), isEv = id => DATA.species(id).home === 'event', m = rareOf(radarLv());
+    const t = all.filter(x => !isEv(x[0])).map(([id, w]) => [id, DATA.species(id).grade >= 3 ? w * m : w]), sum = t.reduce((a, x) => a + x[1], 0), ev = window.Ext && Ext.active();
+    for (const [id] of all.filter(x => isEv(x[0]))) {
+      const here = ev && ev.area === area.id, d = Game.S.dex[id], full = d && DATA.PART_ORDER.every(p => d.parts[p] != null);
+      t.push([id, sum * (DATA.species(id).grade >= 5 ? (here ? 0.035 : 0.015) : (here ? 0.08 : 0.04)) * (full ? 0.5 : 1)]);
+    }
+    return t;
+  }
 
   // ★5 かくてい（エリアごと・かくし要素なので 画面には 出さない）。化石を 3つ いじょう 掘った たんけんを 1回と 数える。★5の 頭を 手に入れたら 0に もどる
   const PITY = 20;
@@ -161,6 +177,12 @@
       else if (n.d <= 2) { sig = 2; text = 'はんのう：ふつう'; }
       else if (n.d <= R) { sig = 1; text = 'はんのう：よわい'; }
     } else text = 'このエリアの化石は 全部掘った！';
+    // Lv2〜：どっちに あるか 矢印。Lv4〜：★の 数も わかる
+    const lv = radarLv();
+    if (sig > 0 && sig < 4 && lv >= 2) { const a = Math.atan2(Math.floor(n.s.i / W) - st.py, (n.s.i % W) - st.px); text += ' ' + '→↘↓↙←↖↑↗'[(Math.round(a / (Math.PI / 4)) + 8) % 8]; }
+    if (sig > 0 && lv >= 4) text += ` ★${DATA.species(n.s.sp).grade}`;
+    // Lv3〜：とどく 化石が 地図に うつる。Lv5：エリアの ぜんぶ
+    st.marks = lv < 3 ? [] : st.spots.filter(s => lv >= 5 || Math.abs((s.i % W) - st.px) + Math.abs(Math.floor(s.i / W) - st.py) <= R);
     st.sig = sig;
     lab.textContent = text;
     document.getElementById('radarBars').className = 'bars s' + sig;
@@ -265,7 +287,7 @@
     }
     st.dx += (st.px - st.dx) * 0.35; st.dy += (st.py - st.dy) * 0.35;
     // 歩いている ときは なめらかに、動く ものが 何も ない ときは たまに だけ 描く（電池と 熱の ため）
-    const mv = st.path.length || Math.abs(st.px - st.dx) + Math.abs(st.py - st.dy) > 0.001 || st.sig > 0 || st.under || (st.stairs != null && st.seen);
+    const mv = st.path.length || Math.abs(st.px - st.dx) + Math.abs(st.py - st.dy) > 0.001 || st.sig > 0 || (st.marks && st.marks.length) || st.under || (st.stairs != null && st.seen);
     if (mv || !st.drawn || now - st.drawn > 200) { st.drawn = now; draw(now); }
     requestAnimationFrame(loop);
   }
@@ -306,6 +328,13 @@
     }
     // スタートの出口
     ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(4 * ts + 4, (H - 1) * ts, ts - 8, ts * 0.3);
+    // レーダーに うつった 化石
+    if (st.marks) for (const s of st.marks) {
+      const g = radarLv() >= 4 ? DATA.species(s.sp).grade : 0, X = (s.i % W) * ts + ts / 2, Y = Math.floor(s.i / W) * ts + ts / 2, p = 0.5 + 0.5 * Math.sin(now / 320 + s.i), col = ['#8fe3ff', '#e8e8e8', '#7be08a', '#6ab8ff', '#ffb03a', '#ff7ae0'][g];
+      ctx.globalAlpha = 0.45 + 0.4 * p; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(X, Y, ts * (0.26 + 0.08 * p), 0, 7); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.fillStyle = col;
+      const tx = g ? '★' + g : '?'; ctx.font = `bold ${ts * 0.44}px sans-serif`; ctx.strokeText(tx, X, Y); ctx.fillText(tx, X, Y); ctx.textBaseline = 'alphabetic';
+    }
     // 掘った所のヒント（強いはんのうの時、足もとがきらきら）
     if (st.sig === 4) {
       const t = now / 200;
@@ -358,7 +387,7 @@
     if (window.visualViewport) visualViewport.addEventListener('resize', () => st && resize());
   }
 
-  window.Explore = { pityLeft, gotFossil, els: (areaId, h) => { // よく 出る 化石の 属性（多い じゅん。10%より 少ない ものは 出さない）
+  window.Explore = { spotTable, pityLeft, gotFossil, els: (areaId, h) => { // よく 出る 化石の 属性（多い じゅん。10%より 少ない ものは 出さない）
     const n = {}; let sum = 0; for (const [id, w] of hardTable(DATA.AREAS.find(x => x.id === areaId).table, h)) { const e = DATA.species(id).el; n[e] = (n[e] || 0) + w; sum += w; }
     return Object.keys(n).filter(e => n[e] >= sum * 0.1).sort((x, y) => n[y] - n[x]); }, start, init, ultraOpen, _rival: (areaId, boss, h) => { const a = DATA.AREAS.find(x => x.id === areaId); return hardRival(boss ? a.boss : a.rivals[1], boss, h, a); }, _st: () => st };
 })();
