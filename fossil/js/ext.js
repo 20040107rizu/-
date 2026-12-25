@@ -222,7 +222,7 @@
     const guard = Art.img(T.keeper ? 'chara/tower_keeper' : 'chara/tower_guard') || Art.img('chara/rival');
     const foes = Game.el('div', 'tFoes');
     if (guard) foes.append(Object.assign(Game.el('img', 'tGuard'), { src: guard.src }));
-    for (const [id, lv, star] of T.team) foes.append(Game.el('div', 'tFoe', `<img src="${Art.creatureURL(id)}" alt=""><small>${sp(id).name}<br>Lv${lv}${star ? ' ' + '★'.repeat(star) : ''}</small>`));
+    for (const [id, lv, star] of T.team) foes.append(Game.el('div', 'tFoe', `<img src="${Art.thumb(Art.creatureURL(id))}" alt=""><small>${sp(id).name}<br>Lv${lv}${star ? ' ' + '★'.repeat(star) : ''}</small>`));
     box.append(Game.el('p', 'tName', T.name), foes);
     box.append(Game.el('p', 'hint', `クリアの ごほうび: ${rw.gold}G${rw.ufrag ? '・🧩万能かけら' + rw.ufrag : ''}${rw.gems ? '・💎ダイヤ' + rw.gems : ''}${rw.charm ? '・キラキラのお守り' : ''}　/ 10階ごとに 強い番人が まっているぞ`));
     const go = Game.el('button', 'big', `${f}階に ちょうせん！`);
@@ -300,7 +300,7 @@
       const c = sp(id); if (!c) continue;
       const rev = Game.isRevived(id), d = Game.S.dex[id];
       const it = Game.el('div', 'evSpOne' + (rev ? '' : ' unk'));
-      const im = Game.el('img'); im.src = rev ? Art.myURL(id) : Art.creatureURL(id);
+      const im = Game.el('img'); im.src = Art.thumb(rev ? Art.myURL(id) : Art.creatureURL(id)); im.loading = 'lazy';
       it.append(im, Game.el('small', '', `${'★'.repeat(c.rare)}<br><b>${rev || d ? c.name : '？？？'}</b><br>${rev ? 'ふっかつ ずみ' : c.rare >= 4 ? 'めったに 出ない！' : 'どのエリアにも 出る'}`));
       row0.append(it);
     }

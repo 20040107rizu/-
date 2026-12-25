@@ -4,3 +4,8 @@
 
 ## 進化の 絵と 色ちがい
 - `creature_evo/<id>.png` を取りこむと、`tools/evo-shiny.js` が 進化の色ちがい（`art/creature_evo_shiny/<id>.png`）を自動で作る。指示文は いらない。
+
+## 軽い絵（w/）
+- ゲームは `art/*.png` ではなく `w/*.webp`（無劣化）と `w/t/`（一覧用 384px）、`w/v.json`（絵ごとの番号）を読む。`node tools/pack-art.js` が `art/` から作る（`import-art.js` の最後に自動で動く）。
+- `w/` は git には入れない。**絵を変えたら、本番には `art/` と `w/` の両方をコピーする**（`w/` がなければ先に pack-art を動かす）。
+- 画質は落とさない（ユーザーの希望）。背景・岩・カード・恐竜などは使うときに読む：`Art.img()` の前に `Art.need()`／`Art.when()` を通す。

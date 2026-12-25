@@ -77,7 +77,7 @@
     const box = $('extBox'); box.innerHTML = '';
     const top = Game.el('button', 'small topClose', '← もどる'); top.onclick = () => { Sfx.play('tap'); box.classList.remove('on'); }; box.append(top);
     const tabs = Game.el('div', 'tabs'); for (const [k, n] of [['combo', '🤝 合体技'], ['evo', '🌟 進化']]) { const b = Game.el('button', tab === k ? 'on' : '', n); b.onclick = () => { Sfx.play('tap'); note(k); }; tabs.append(b); } box.append(tabs);
-    const f = found(), pic = (id, show) => `<span class="pn${show ? '' : ' unk'}"><img src="${Game.isRevived(id) ? Art.myURL(id) : Art.creatureURL(id)}" alt=""><small>${show ? sp(id).name : '？？？'}</small></span>`;
+    const f = found(), pic = (id, show) => `<span class="pn${show ? '' : ' unk'}"><img src="${Art.thumb(Game.isRevived(id) ? Art.myURL(id) : Art.creatureURL(id))}" loading="lazy" alt=""><small>${show ? sp(id).name : '？？？'}</small></span>`;
     if (tab === 'combo') {
       box.append(Game.el('p', 'hint', `見つけた 合体技 ${Object.keys(f).length}/${DATA.COMBOS.length}<br>なかよし（ライバル？）の 2体を いっしょに チームへ。ST${DATA.MOVES[DATA.COMBOS[0].mid].st}で、1バトルに 1回だけ うてる 大技！（2体とも 行動ずみに なる）`));
       for (const c of DATA.COMBOS) {

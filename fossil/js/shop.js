@@ -130,7 +130,7 @@
     const list = Game.el('div', 'bookList');
     for (const id of ids) {
       const sp = DATA.species(id), d = S().dex[id], old = d.book && DATA.MOVES[d.book];
-      const c = Game.el('button', 'bookMate', `<img src="${Art.myURL(id)}" alt=""><b>${sp.name}</b><small>Lv${d.lv}${S().team.includes(id) ? '・チーム' : ''}${old ? `<br>いま：📕${old.name}` : ''}</small>`);
+      const c = Game.el('button', 'bookMate', `<img src="${Art.thumb(Art.myURL(id))}" loading="lazy" alt=""><b>${sp.name}</b><small>Lv${d.lv}${S().team.includes(id) ? '・チーム' : ''}${old ? `<br>いま：📕${old.name}` : ''}</small>`);
       c.onclick = () => {
         if (old && !confirm(`${sp.name}は「${old.name}」を わすれて「${m.name}」を おぼえる。いい？`)) return;
         if (!pay(price)) return;

@@ -15,7 +15,7 @@
   }
   const peerOpts = () => Object.assign({ debug: 0 }, (window.CONFIG && CONFIG.PEER) || {});
   // オンラインの 画面は 背景の 絵（bg/online）を しく
-  function panel() { const box = $('extBox'); box.innerHTML = ''; box.classList.add('on', 'onlinePanel'); box.scrollTop = 0; const bg = Art.img('bg/online'); box.style.backgroundImage = bg ? `linear-gradient(#0008, #000a), url(${bg.src})` : ''; return box; }
+  function panel() { const box = $('extBox'); box.innerHTML = ''; box.classList.add('on', 'onlinePanel'); box.scrollTop = 0; box.style.backgroundImage = ''; Art.when('bg/online', bg => { if (box.classList.contains('onlinePanel')) box.style.backgroundImage = `linear-gradient(#0008, #000a), url(${bg.src})`; }); return box; }
   const close = () => { const box = $('extBox'); box.classList.remove('on', 'onlinePanel'); box.style.backgroundImage = ''; };
   const back = (box, label, fn) => { const b = Game.el('button', 'small topClose', label); b.onclick = () => { Sfx.play('tap'); fn(); }; box.append(b); };
   const myName = () => (Meta.ensure().name || 'たいいん').slice(0, 8);

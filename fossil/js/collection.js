@@ -75,7 +75,7 @@
       const c = Game.el('div', 'formSlot' + (i === 0 ? ' center' : '') + (state.slot === i ? ' sel' : '') + (id ? ' g' + sp(id).grade : ' empty'));
       c.append(Game.el('small', 'fsPos', SLOT_NAME[i]));
       if (id) {
-        const im = Game.el('img'); im.src = Art.myURL(id); im.draggable = false; c.append(im);
+        const im = Game.el('img'); im.src = Art.thumb(Art.myURL(id)); im.decoding = 'async'; im.draggable = false; c.append(im);
         c.append(Game.el('b', '', sp(id).name), Game.el('span', 'fsLv', `Lv${o.eq || d.lv} ${Art.icon('el_' + sp(id).el, '')}`));
       } else c.append(Game.el('b', 'fsAdd', '＋'), Game.el('span', 'fsLv', 'あき'));
       c.onclick = () => {
@@ -153,7 +153,7 @@
         const y = box.scrollTop; box.innerHTML = '';
         box.append(Game.el('h3', 'prepTitle', `⚔️ ${esc(enemy.name)}`));
         const er = Game.el('div', 'prepFoes');
-        for (const [id, lv, star] of enemy.team) { const c = Game.el('div', 'prepFoe g' + sp(id).grade); const im = Game.el('img'); im.src = Art.monURL(id, 0, star); c.append(im, Game.el('b', '', sp(id).name), Game.el('small', '', `Lv${lv} ${Art.icon('el_' + sp(id).el, DATA.ELEMENTS[sp(id).el].name)}${star ? Game.totsu(star) : ''}`)); er.append(c); }
+        for (const [id, lv, star] of enemy.team) { const c = Game.el('div', 'prepFoe g' + sp(id).grade); const im = Game.el('img'); im.src = Art.thumb(Art.monURL(id, 0, star)); c.append(im, Game.el('b', '', sp(id).name), Game.el('small', '', `Lv${lv} ${Art.icon('el_' + sp(id).el, DATA.ELEMENTS[sp(id).el].name)}${star ? Game.totsu(star) : ''}`)); er.append(c); }
         box.append(er);
         if (o.note) box.append(Game.el('p', 'hint', o.note));
         box.append(Game.el('h3', 'prepMine', 'きみの チーム'));
@@ -173,7 +173,7 @@
   function card(id, d, rev) {
     const s = sp(id), b = bones(d);
     const c = Game.el('div', 'ccard g' + s.grade + (rev ? '' : ' unk') + (d && d.shiny && rev ? ' shiny' : ''));
-    const im = Game.el('img'); im.src = rev ? Art.myURL(id) : Art.creatureURL(id); im.draggable = false; im.alt = '';
+    const im = Game.el('img'); im.src = Art.thumb(rev ? Art.myURL(id) : Art.creatureURL(id)); im.loading = 'lazy'; im.decoding = 'async'; im.draggable = false; im.alt = '';
     c.append(im);
     if (rev) c.append(Game.el('span', 'clv', `Lv<b>${d.lv}</b>`));
     if (rev && d.star) c.insertAdjacentHTML('beforeend', `<span class="ctotsu">${Game.totsu(d.star)}</span>`);
@@ -294,7 +294,7 @@
     const g = Game.el('div', 'cgrid');
     for (const [id, lv, star, sh] of team) {
       const c = Game.el('div', 'ccard g' + sp(id).grade);
-      const im = Game.el('img'); im.src = Art.monURL(id, sh, star); c.append(im, Game.el('span', 'clv', `Lv<b>${lv}</b>`));
+      const im = Game.el('img'); im.src = Art.thumb(Art.monURL(id, sh, star)); c.append(im, Game.el('span', 'clv', `Lv<b>${lv}</b>`));
       if (star) c.insertAdjacentHTML('beforeend', `<span class="ctotsu">${Game.totsu(star)}</span>`);
       c.append(Game.el('div', 'cname', sp(id).name + (sh ? '✨' : '')), Game.el('div', 'cfoot', Game.stars(sp(id).grade)));
       const open = () => detail(id, { friend: { lv: Number(lv) || 1, star: Number(star) || 0, shiny: !!sh, name: r.name } });
@@ -313,7 +313,7 @@
         for (const s of list) {
           const c = Game.el('div', 'ccard g' + gr + (Game.isRevived(s.id) ? '' : ' notMine'));
           const sh = shiny.has(s.id);
-          const im = Game.el('img'); im.src = sh ? Art.shinyURL(s.id) : Art.creatureURL(s.id); c.append(im, Game.el('div', 'cname', s.name + (sh ? '✨' : '')));
+          const im = Game.el('img'); im.src = Art.thumb(sh ? Art.shinyURL(s.id) : Art.creatureURL(s.id)); im.loading = 'lazy'; c.append(im, Game.el('div', 'cname', s.name + (sh ? '✨' : '')));
           c.onclick = () => { Sfx.play('tap'); Game.toast(`${s.name}${sh ? '（色ちがい✨）' : ''}${Game.isRevived(s.id) ? '・きみも もっている' : '・きみは まだ もっていない'}`); };
           og.append(c);
         }

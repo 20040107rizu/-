@@ -136,7 +136,7 @@
     const vh = Math.min(window.innerHeight, scr.clientHeight || 1e9, (window.visualViewport && visualViewport.height) || 1e9);
     const wmax = Math.min(window.innerWidth - 16, 460) - fr, hmax = vh - other - fr;
     ts = Math.max(12, Math.floor(Math.min(wmax / W, hmax / H)));
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = dprOf();
     const set = () => { c.width = W * ts * dpr; c.height = H * ts * dpr; c.style.width = W * ts + 'px'; c.style.height = H * ts + 'px'; c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0); };
     set();
     // それでも 下の ボタンが はみ出すなら、はみ出さなくなるまで 地図を 小さく
@@ -264,18 +264,20 @@
       step(i % W - st.px, Math.floor(i / W) - st.py);
     }
     st.dx += (st.px - st.dx) * 0.35; st.dy += (st.py - st.dy) * 0.35;
-    draw(now);
+    // 歩いている ときは なめらかに、動く ものが 何も ない ときは たまに だけ 描く（電池と 熱の ため）
+    const mv = st.path.length || Math.abs(st.px - st.dx) + Math.abs(st.py - st.dy) > 0.001 || st.sig > 0 || st.under || (st.stairs != null && st.seen);
+    if (mv || !st.drawn || now - st.drawn > 200) { st.drawn = now; draw(now); }
     requestAnimationFrame(loop);
   }
 
   const imgCache = {};
   function charaImg(key, color) { if (!imgCache[key]) { const im = new Image(); im.src = Art.charaURL(key, color); imgCache[key] = im; } return imgCache[key]; }
 
-  function draw(now) {
-    const c = document.getElementById('exploreCanvas'), ctx = c.getContext('2d');
-    const a = st.area;
-    const tid = !st.under ? a.id : Art.img('tile/under_ground') ? 'under' : 'cave';
-    const gImg = Art.img(`tile/${tid}_ground`), bImg = Art.img(`tile/${tid}_block`);
+  // 地面と 岩は 1まいの 絵に まとめておく（毎回 ぜんぶの マスを 描かない）
+  const dprOf = () => window.devicePixelRatio || 1, ground = { cv: document.createElement('canvas'), key: '', block: null };
+  function paintGround(gk, dpr, gImg, bImg, dugImg) {
+    const a = st.area; ground.key = gk; ground.block = st.block; ground.cv.width = W * ts * dpr; ground.cv.height = H * ts * dpr;
+    const ctx = ground.cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x, X = x * ts, Y = y * ts;
       if (gImg) ctx.drawImage(gImg, X, Y, ts, ts);
@@ -286,8 +288,17 @@
       }
     }
     // 掘ったあと
-    const dugImg = Art.img(`tile/${tid}_dug`);
     for (const i of st.dug) { const X = (i % W) * ts, Y = Math.floor(i / W) * ts; if (dugImg) ctx.drawImage(dugImg, X, Y, ts, ts); else { ctx.fillStyle = 'rgba(60,30,10,0.45)'; ctx.beginPath(); ctx.ellipse(X + ts / 2, Y + ts * 0.6, ts * 0.35, ts * 0.22, 0, 0, 7); ctx.fill(); } }
+  }
+
+  function draw(now) {
+    const c = document.getElementById('exploreCanvas'), ctx = c.getContext('2d');
+    const a = st.area;
+    const tid = !st.under ? a.id : Art.img('tile/under_ground') ? 'under' : 'cave';
+    const gImg = Art.img(`tile/${tid}_ground`), bImg = Art.img(`tile/${tid}_block`);
+    const dugImg = Art.img(`tile/${tid}_dug`), dpr = dprOf(), gk = [tid, ts, dpr, st.dug.length, !!gImg, !!bImg, !!dugImg].join();
+    if (ground.key !== gk || ground.block !== st.block) paintGround(gk, dpr, gImg, bImg, dugImg);
+    ctx.drawImage(ground.cv, 0, 0, W * ts, H * ts);
     if (st.stairs != null && st.seen) { // かくし階段
       const X = (st.stairs % W) * ts, Y = Math.floor(st.stairs / W) * ts, im = Art.img('tile/stairs');
       if (im) ctx.drawImage(im, X, Y, ts, ts); else { ctx.fillStyle = '#14101e'; ctx.fillRect(X + 2, Y + 2, ts - 4, ts - 4); for (let k = 0; k < 4; k++) { ctx.fillStyle = `rgba(190,170,255,${0.75 - k * 0.18})`; ctx.fillRect(X + 4 + k * ts * 0.07, Y + 4 + k * ts * 0.22, ts - 8 - k * ts * 0.14, ts * 0.13); } }

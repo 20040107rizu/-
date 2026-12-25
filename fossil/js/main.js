@@ -37,6 +37,7 @@
       'ところが さいきん「ホネドロ団」という悪いやつらが、化石をぬすんでおってな…',
       'まずは きみの最初のなかまを えらぼう。この3つの岩のどれかを クリーニングしてみなさい。',
     ], PROF);
+    await Art.need(['rock/volcano_1', 'rock/forest_1', 'rock/coast_1']);
     const box = $('starter'); box.innerHTML = '';
     box.append(Game.el('h3', '', 'どの岩をクリーニングする？'));
     for (const id of STARTERS) {

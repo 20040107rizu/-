@@ -30,6 +30,7 @@
     // まん中(0)・左(1)・右(2)
     B = { me: mine, foe, heals: opts.noHeal ? { me: 0, foe: 0 } : { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 7, foe: 7 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
     document.getElementById('battle').style.backgroundImage = '';
+    Art.need(BATTLE_ART);
     Art.when('bg/' + opts.area, bg => document.getElementById('battle').style.backgroundImage = `url(${bg.src})`);
     document.getElementById('battle').dataset.area = opts.area;
     document.getElementById('battle').classList.toggle('raid', !!opts.raid);

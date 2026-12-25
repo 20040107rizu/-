@@ -856,3 +856,5 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 .gaDino.d0 { left: 0; bottom: 0; } .gaDino.d1 { right: 0; bottom: 0; animation-delay: -.9s; } .gaDino.d1 img, .gaDino.d3 img { transform: scaleX(-1); } .gaDino.d2 { left: 0; top: 0; animation-delay: -1.7s; } .gaDino.d3 { right: 0; top: 0; animation-delay: -2.3s; }
 #gachaBody > img.gTitle { height: 15vh; width: 25vh; max-height: none; object-fit: cover; } .gAll { height: min(76vw, 33vh, 300px); }
 #gacha header { gap: 6px; } #gacha header h2 { font-size: 1em; min-width: 0; padding-left: 0; padding-right: 0; text-align: center; white-space: nowrap; } #gacha header button { font-size: .85em; white-space: nowrap; } #gacha .gemBox { flex: none; font-size: .9em; white-space: nowrap; }
+/* 見えていない 所は 描かない（見た目は 同じ） */
+.dcard, .tcard, .rCell, .pRow { content-visibility: auto; } .dcard { contain-intrinsic-size: auto 130px; } .tcard { contain-intrinsic-size: auto 150px; } .rCell { contain-intrinsic-size: auto 122px; } .pRow { contain-intrinsic-size: auto 80px; }

@@ -26,24 +26,28 @@
   async function load() {
     // art/list.json（tools/import-art.js が作る）にある絵だけ読む。読めなければ全部ためす
     let keys = allKeys();
-    try { const r = await fetch('art/list.json', { cache: 'no-cache' }); if (r.ok) { have = new Set(await r.json()); keys = keys.filter(k => have.has(k)); } } catch (e) {}
+    // w/v.json（tools/pack-art.js が 作る 軽い 絵の 一覧と 番号）が あれば そっちを 読む
+    try { if (await webpOK()) { const r = await fetch('w/v.json', { cache: 'no-cache' }); if (r.ok) { ver = await r.json(); have = new Set(Object.keys(ver)); keys = keys.filter(k => have.has(k)); } } } catch (e) { ver = null; }
+    if (!ver) try { const r = await fetch('art/list.json', { cache: 'no-cache' }); if (r.ok) { have = new Set(await r.json()); keys = keys.filter(k => have.has(k)); } } catch (e) {}
     // かるく するため：はじめは 画面の デザインと 小さい絵だけ 読む。
-    // 恐竜の絵（360枚）は <img> で そのまま 読む（URL を わたす）。化石・オープニングは 使うときに 読む（need）。
-    // 背景・カード・岩・ガチャの 大きい絵は ゲームが 始まってから うしろで 少しずつ 読む
+    // 背景・岩・カード・ガチャ・大技・恐竜・化石は 使うときに 読む（when・need・URL を わたす）
     const UI = new Set(DATA.UI_ART.map(([k]) => k));
-    const lazy = k => /^(creature|creature_shiny|fossil|scene|deco|creature_evo|creature_evo_shiny)\/|^bg\/(room_|weekly|under|evolve)/.test(k); // 展示室の 絵も 開いた ときに
-    const order = ['bg/', 'gacha/', 'rock/', 'card/'];
-    const later = k => /^(bg|card|rock|gacha)\//.test(k) && !UI.has(k) && k !== 'bg/title' && k !== 'bg/museum';
-    await fetchKeys(keys.filter(k => !lazy(k) && !later(k)));
-    setTimeout(async () => { const L = keys.filter(later).sort((a, b) => order.findIndex(p => a.startsWith(p)) - order.findIndex(p => b.startsWith(p))); for (let i = 0; i < L.length; i += 4) await fetchKeys(L.slice(i, i + 4), true); applyUI(); }, 300);
+    const lazy = k => /^(creature|creature_shiny|fossil|scene|deco|creature_evo|creature_evo_shiny|rock|card|gacha)\/|^fx\/(cutin|ult)_|^bg\//.test(k); // 展示室の 絵も 開いた ときに
+    const first = k => !lazy(k) || k === 'bg/title' || k === 'bg/museum', soon = keys.filter(k => UI.has(k) && !first(k));
+    await fetchKeys(keys.filter(first));
+    setTimeout(async () => { await fetchKeys(soon, true); applyUI(); }, 300);
   }
-  let have = null;
+  let have = null, ver = null;
+  const webpOK = () => new Promise(r => { const im = new Image(); im.onload = () => r(im.width === 1); im.onerror = () => r(false); im.src = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='; });
+  const path = k => ver ? `w/${k}.webp?v=${ver[k]}` : `art/${k}.png`;
+  // 一覧用の 小さい 絵（384px。iPhone の 3倍の 画面でも ぼやけない 大きさ）
+  const thumb = u => ver && /^w\/creature/.test(u) ? 'w/t/' + u.slice(2) : u;
   function fetchKeys(keys, noDecode) {
     return Promise.all(keys.map(k => imgs[k] ? null : new Promise(res => {
       const im = new Image();
       im.onload = () => { imgs[k] = im; if (noDecode) return res(); (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(res); }; // 先に絵をひらいておく（出すときにちらつかない）
       im.onerror = () => res();
-      im.src = `art/${k}.png`;
+      im.src = path(k);
     })));
   }
 
@@ -53,9 +57,11 @@
 
   // デザイン部品: ある絵ごとに <html> に a-ui-btn_main のようなクラスと --a-ui-btn_main の変数をつける（ui-art.css が使う）
   const cssName = k => 'a-' + k.replace('/', '-');
+  const applied = new Set();
   function applyUI() {
     const root = document.documentElement;
     for (const k of Object.keys(imgs)) {
+      if (applied.has(k) || !/^(ui|bg|fx|icon)\//.test(k)) continue; applied.add(k);
       root.classList.add(cssName(k));
       root.style.setProperty('--' + cssName(k), `url("${imgs[k].src}")`);
     }
@@ -160,7 +166,7 @@
     if (im) g.drawImage(im, 0, 0, S, S); else { drawCreature(g, DATA.species(id), S); if (fileURL('creature/' + id)) { fetchKeys(['creature/' + id], true); return c; } }
     return (cache[k] = c);
   }
-  const fileURL = key => have && have.has(key) ? `art/${key}.png` : null;
+  const fileURL = key => have && have.has(key) ? path(key) : null;
   function creatureURL(id) { const k = 'u:' + id; if (cache[k]) return cache[k]; const f = fileURL('creature/' + id); if (f) return (cache[k] = f); const im = img('creature/' + id); return (cache[k] = im ? im.src : creatureCanvas(id, 256).toDataURL()); }
 
   function fossilCanvas(id, part, S) {
@@ -236,5 +242,5 @@
     return Promise.race([Promise.all(list), new Promise(r => setTimeout(r, ms))]);
   }
   const readyEl = u => { const im = readyIm[u]; return im && im.complete && im.naturalWidth ? im : null; };
-  window.Art = { ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, evoURL, monURL, fossilCanvas, charaURL, allKeys, rng, hash };
+  window.Art = { thumb, ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, evoURL, monURL, fossilCanvas, charaURL, allKeys, rng, hash };
 })();

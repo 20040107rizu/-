@@ -30,7 +30,7 @@
   const avgLv = team => team.length ? team.reduce((a, t) => a + (Number(t[1]) || 1), 0) / team.length : 1;
 
   // ---------- 画面（extBox を つかう）----------
-  function panel() { const box = $('extBox'); box.innerHTML = ''; box.classList.add('on', 'onlinePanel'); box.scrollTop = 0; const bg = Art.img('bg/online'); box.style.backgroundImage = bg ? `linear-gradient(#0008, #000a), url(${bg.src})` : ''; return box; }
+  function panel() { const box = $('extBox'); box.innerHTML = ''; box.classList.add('on', 'onlinePanel'); box.scrollTop = 0; box.style.backgroundImage = ''; Art.when('bg/online', bg => { if (box.classList.contains('onlinePanel')) box.style.backgroundImage = `linear-gradient(#0008, #000a), url(${bg.src})`; }); return box; }
   function close() { const box = $('extBox'); box.classList.remove('on', 'onlinePanel'); box.style.backgroundImage = ''; }
   function open() {
     Sfx.play('tap');

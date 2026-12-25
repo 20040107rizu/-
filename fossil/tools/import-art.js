@@ -140,4 +140,5 @@ async function place(buf, size, mode, rel) {
   walkArt(ART);
   fs.writeFileSync(path.join(ART, 'list.json'), JSON.stringify(list.sort(), null, 1) + '\n');
   console.log(`取りこみ: ${n}枚（art/ にある絵: ${list.length}枚）`);
+  require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'pack-art.js')], { stdio: 'inherit' }); // ゲームが 読む 軽い 絵（w/）も 作る
 })();

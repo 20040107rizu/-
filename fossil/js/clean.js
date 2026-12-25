@@ -588,9 +588,13 @@
       const target = st.result.score;
       if (st.result.t > 0.5) st.result.shown = Math.min(target, Math.round(target * Math.min(1, (st.result.t - 0.5) / 0.5)));
     }
-    if (st.dmgDirty) drawDamage();
-    drawTray(document.getElementById('cleanCanvas').getContext('2d'), dt);
-    drawInfo(document.getElementById('cleanInfo').getContext('2d'), m);
+    const dmg = st.dmgDirty; if (dmg) drawDamage();
+    // 動きが ある ときだけ 描く（じっと している ときに 毎回 描きなおすと 重くて 熱くなる）
+    const busy = st.phase !== 'play' || st.down || st.dirty || dmg || st.xray > 0 || st.left <= 10 || st.rings.length || st.dust.length || st.cells.some(c => c.flash > 0);
+    if (busy || st.wasBusy || now - (st.drawn || 0) > 400) { st.drawn = now; drawTray(document.getElementById('cleanCanvas').getContext('2d'), dt); }
+    st.wasBusy = busy;
+    const ik = [st.phase, Math.round(Math.max(0, st.left) * 5), Math.round(m.exposed * 300), Math.round(m.health * 100), st.left < 10 ? Math.floor(performance.now() / 250) % 2 : 0, !!artImg('ui/clean_info')].join();
+    if (st && (ik !== st.ik || st.phase === 'count')) { st.ik = ik; drawInfo(document.getElementById('cleanInfo').getContext('2d'), m); }
     if (st && st.phase !== 'gone') requestAnimationFrame(loop);
   }
 
