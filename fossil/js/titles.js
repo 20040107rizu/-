@@ -84,7 +84,7 @@
   add('combo10', 'コンビ研究家', 2, 'battle', '合体技を 10こ 見つけた', cnt('combos', 10));
   add('comboall', '合体技マスター', 3, 'battle', `合体技を ${D.COMBOS.length}こ ぜんぶ 見つけた`, cnt('combos', D.COMBOS.length));
   add('evo1', '古代の めざめ', 2, 'level', 'なかまを 進化させた', cnt('evo', 1));
-  add('evoall', '古代の王', 3, 'level', `${Object.keys(D.EVO).length}体 ぜんぶ 進化させた`, cnt('evo', Object.keys(D.EVO).length));
+  add('evoall', '古代の王', 3, 'level', '12体 進化させた', cnt('evo', 12));
   // レベル
   [[10, '育て屋さん', 0], [20, 'きたえ上手', 1], [30, 'トレーナー', 2], [50, '最強のなかま', 3], [70, '限界をこえし者', 3], [99, 'レベルの頂点', 3]]
     .forEach(([n, name, t]) => add('lv' + n, name, t, 'level', `なかまを Lv${n}まで 育てた`, M => M.maxLv >= n));

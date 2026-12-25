@@ -70,7 +70,11 @@
       }
     } else {
       box.append(Game.el('p', 'hint', `とことん 育てた 恐竜だけが「古代の すがた」に 進化できる！<br><b>凸MAX・Lv${NEED.lv}・4つの骨が ぜんぶ ${NEED.score}点いじょう・${stoneIcon()}古代の石 ${NEED.stone}こ・${NEED.gold}G</b><br>さいごに「進化の試練」：その恐竜 1体だけで 古代の 自分に 勝とう！（1回 いどむたびに 石を 1こ つかう）<br> 強さが 大きく 上がって、新しい技も おぼえる。<br>もっている 古代の石：<b>${stones()}こ</b>`));
-      for (const id of Object.keys(DATA.EVO)) {
+      // なかまに した 恐竜だけ：進化ずみ → いどめる → 凸・Lvが 高い じゅん
+      const rank = id => { const d = Game.S.dex[id]; return (isEvo(id) ? 1e6 : why(id) ? 0 : 5e5) + (d.star || 0) * 1000 + d.lv * 5 + sp(id).grade; };
+      const ids = Object.keys(DATA.EVO).filter(Game.isRevived).sort((a, b) => rank(b) - rank(a));
+      box.append(Game.el('p', 'hint', `進化ずみ <b>${ids.filter(isEvo).length}</b>/${Object.keys(DATA.EVO).length}体　（ふっかつした 恐竜は みんな 進化できる！）`));
+      for (const id of ids) {
         const rev = Game.isRevived(id), e = isEvo(id), r = Game.el('button', 'pRow' + (e ? ' got' : ''));
         r.innerHTML = `${pic(id, rev)}<div><b>${e ? DATA.EVO[id].name : rev ? sp(id).name : '？？？'} ${Game.stars(sp(id).grade)}</b><small>${e ? '進化ずみ！' : rev ? why(id) || '進化の試練に いどめる！ タップしてね' : 'まだ ふっかつ していない'}</small></div>`;
         r.onclick = () => { if (!rev) { Game.toast('まだ なかまに なっていない'); return; } Sfx.play('tap'); box.classList.remove('on'); Col.detail(id); };

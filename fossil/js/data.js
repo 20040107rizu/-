@@ -466,8 +466,9 @@
   AREAS.forEach((a, i) => { a.table = SPECIES.filter(s => s.home === a.id || s.home === 'all').map(s => [s.id, WEIGHT[s.grade][Math.min(i, 6)]]); });
 
   // ---------- 進化（凸MAX の つぎ。star = 6 で あらわす） ----------
-  // [id, 進化した 名前, 進化の技]。★3〜5 の どれを 進化させても さいごは 同じくらい 強くなる（EVO_K）
-  const EVO_K = { 3: 1.36, 4: 1.23, 5: 1.14 };
+  // 全員 進化できる。★が ひくい 恐竜ほど 大きく 強くなって、さいごは みんな 同じくらいの 強さに（k）。ガチャ限定は もともと 強いので ひかえめ
+  const EVO_K = { 1: 1.64, 2: 1.44, 3: 1.36, 4: 1.23, 5: 1.14 };
+  // とくべつな 12体：[id, 進化した 名前, 進化の技]
   const EVO = {};
   for (const [id, name, move] of [
     ['flarex', 'エンシェント・フレアレックス', 'げんしの ごうえん'], ['magmaspino', 'エンシェント・マグマスピノ', 'マグマオーバーロード'], ['meteorex', 'エンシェント・メテオレックス', 'りゅうせい ばくげき'],
@@ -475,6 +476,15 @@
     ['scythetheri', 'エンシェント・カマテリジノ', 'せかいじゅの 大がま'], ['verdantgiga', 'エンシェント・ギガノ', 'エメラルドクラッシュ'], ['skyargent', 'エンシェント・アルゼン', 'てんくうの 大ふみつけ'],
     ['kibasmilo', 'エンシェント・スミロ', 'ひょうがの 大キバ'], ['terratitan', 'エンシェント・タイタン', 'たいりく プレス'], ['mysterysaur', 'エンシェント・ハテナ', 'せかいの なぞ'],
   ]) { const s = SPECIES.find(x => x.id === id); EVO[id] = { name, move: 'evo_' + id }; MOVES['evo_' + id] = Object.assign({ name: move, pow: 118, st: 7, kind: 'atk' }, s.el !== 'none' ? { el: s.el } : {}); }
+  // ほかの みんな：いちばん 強い こうげき技が「真・〇〇」に なる
+  for (const s of SPECIES) {
+    if (!EVO[s.id]) {
+      const top = s.moves.map(m => MOVES[m]).filter(m => m.kind === 'atk').sort((a, b) => b.pow - a.pow)[0], sig = s.gacha && s.moves.some(m => m.startsWith('sig_') && MOVES[m] === top);
+      EVO[s.id] = { name: 'エンシェント・' + s.name, move: 'evo_' + s.id };
+      MOVES['evo_' + s.id] = Object.assign({}, top, { name: '真・' + top.name }, sig ? { pow: Math.round(top.pow * 1.15) } : top.all ? { pow: 72, st: 7 } : { pow: 118, st: 7 });
+    } else EVO[s.id].special = true;
+    EVO[s.id].k = s.gacha ? 1.12 : EVO_K[s.grade];
+  }
 
   // ---------- 合体技：決まった 2体が チームに いると 1バトルに 1回だけ つかえる ----------
   const COMBO_ST = 10;

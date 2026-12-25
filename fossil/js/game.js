@@ -16,7 +16,7 @@
   function stats(id, lv, scores, star) {
     const sp = DATA.species(id);
     if (star == null) star = scores ? 0 : ((S.dex[id] || {}).star || 0);
-    const evo = star >= 6 ? (DATA.EVO_K[sp.grade] || 1.14) : 1; // 進化（star 6）
+    const evo = star >= 6 ? DATA.EVO[id].k : 1; // 進化（star 6）
     const B = (1 + 0.07 * Math.min(5, star)) * evo;
     const list = scores || Object.values((S.dex[id] || { parts: {} }).parts).filter(v => v != null);
     const avg = list.length ? list.reduce((a, b) => a + b, 0) / list.length : 70;

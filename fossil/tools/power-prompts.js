@@ -23,6 +23,14 @@ module.exports = (add, STYLE, DATA) => {
     terratitan: 'a whole mountain range with golden peaks on its back, ancient stone temple pillars growing from the shoulders, glowing amber cracks',
     mysterysaur: 'a big glowing golden question-mark-shaped crest, galaxy patterns between the shining skeleton markings, floating puzzle-like star symbols around it',
   };
+  // ほかの みんな：属性ごとの かざりを、恐竜ごとに ずらして えらぶ
+  const MORE = {
+    fire: ['a mane of real flames along the spine and tail', 'volcanic rock armor with glowing molten cracks', 'a golden sun-shaped crest and floating embers', 'glowing lava stripes and larger blazing horns, spikes or claws'],
+    water: ['flowing water ribbons swirling around the body', 'pearl-white armor scales with gold edges', 'an ancient coral crown and glowing blue stripes', 'larger shining translucent fins or frills and floating water drops'],
+    leaf: ['a cape of giant leaves and golden vines', 'emerald crystal spikes on the back and tail', 'a crown of glowing flowers and floating petals', 'ancient tree-bark armor with softly glowing green cracks'],
+    none: ['golden ancient stone armor with ammonite carvings', 'glowing amber crystals growing on the back', 'shining fossil-pattern markings and a larger golden crest', 'floating carved stones and warm golden light around the body'],
+  };
+  DATA.SPECIES.forEach((s, i) => { if (!EVO[s.id]) { const m = MORE[s.el] || MORE.none; EVO[s.id] = `${m[i % 4]}, and ${m[(i + 1 + (i >> 2) % 3) % 4]}`; } });
   for (const [id, more] of Object.entries(EVO)) {
     const s = DATA.species(id);
     add(`creature_evo/${id}.png`, `${STYLE.creature} This is the EVOLVED "ancient" form of the creature in the attached image (attach the original picture creature/${id}.png). Keep the same species, main colors, face and art style so everyone can see it is the same creature, but make it clearly bigger, prouder and more majestic, in a powerful pose. Original look: ${s.look}. New evolved features: ${more}. Add a few elegant gold ornaments. Cool and legendary, still friendly for kids, no text.`);
