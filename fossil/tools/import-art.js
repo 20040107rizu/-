@@ -134,6 +134,7 @@ async function place(buf, size, mode, rel) {
   // 進化した すがたの 色ちがいは 自動で 作る
   let es = 0; for (const id of evoIds) if (await require('./evo-shiny.js')(id)) es++;
   if (es) console.log(`進化の 色ちがい: ${es}枚 つくった`);
+  if (process.env.PART) { console.log(`取りこみ: ${n}枚`); return; } // 分けて 同時に 動かす とき（さいごに PART なしで 空の フォルダを 1回）
   // ゲームが読む絵の一覧（ない絵を読みに行かないように）
   const list = [];
   const walkArt = dir => { for (const f of fs.readdirSync(dir)) { const p = path.join(dir, f); if (fs.statSync(p).isDirectory()) walkArt(p); else if (f.endsWith('.png')) list.push(path.relative(ART, p).split(path.sep).join('/').replace(/\.png$/, '')); } };

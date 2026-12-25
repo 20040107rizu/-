@@ -6,6 +6,27 @@ const ART = path.join(__dirname, '..', 'art');
 const raw = (f, n) => { let s = sharp(f).ensureAlpha(); if (n) s = s.resize(n, n); return s.raw().toBuffer({ resolveWithObject: true }); };
 const box = (d, W, H) => { let a = W, b = H, c = 0, e = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 60) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; if (y > e) e = y; } return [a, b, Math.max(1, c - a), Math.max(1, e - b)]; };
 
+// 輪かくと もようが つぶれないように：大まかな 明るさは 色ちがいの まま、こまかい 明暗は 進化の 絵から もってくる
+const lum = (d, i) => .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2];
+function blur(d, W, H, R) { // すけている ところを 数えない 平均（3回 かさねて なめらかに）
+  let v = new Float32Array(W * H), w = new Float32Array(W * H); for (let i = 0; i < W * H; i++) { w[i] = d[i * 4 + 3] / 255; v[i] = lum(d, i * 4) * w[i]; }
+  const pass = (s, n, m, st, sn) => { const o = new Float32Array(s.length); for (let k = 0; k < m; k++) { let t = 0; const at = j => s[k * sn + j * st]; for (let j = 0; j < Math.min(R, n); j++) t += at(j); for (let j = 0; j < n; j++) { if (j + R < n) t += at(j + R); if (j - R - 1 >= 0) t -= at(j - R - 1); o[k * sn + j * st] = t; } } return o; };
+  for (let k = 0; k < 3; k++) { v = pass(pass(v, W, H, 1, W), H, W, W, 1); w = pass(pass(w, W, H, 1, W), H, W, W, 1); const m = (2 * R + 1) ** 2; for (let i = 0; i < v.length; i++) { v[i] /= m; w[i] /= m; } }
+  for (let i = 0; i < v.length; i++) v[i] /= w[i] || 1; return v;
+}
+const detail = (d, W, H) => { let t = 0, n = 0; for (let y = 0; y < H - 3; y += 2) for (let x = 0; x < W - 3; x += 2) { const i = (y * W + x) * 4; if (d[i + 3] > 250 && d[i + 15] > 250 && d[i + W * 12 + 3] > 250) { t += Math.abs(lum(d, i) - lum(d, i + 12)) + Math.abs(lum(d, i) - lum(d, i + W * 12)); n++; } } return t / (n || 1); };
+function crisp(out, E, W, H, sat) { // sat: 色の こさ
+  if (detail(out, W, H) > detail(E, W, H) * .78) return; // もう はっきり している
+  const R = Math.round(W / 40), a = blur(out, W, H, R), b = blur(E, W, H, R);
+  for (let i = 0, j = 0; i < out.length; i += 4, j++) {
+    if (!out[i + 3]) continue;
+    const l = lum(out, i), t = Math.max(0, Math.min(255, a[j] + (lum(E, i) - b[j]) * .95));
+    if (t <= l) { const k = t / (l || 1); for (let c = 0; c < 3; c++) out[i + c] = out[i + c] * k; }
+    else { const k = (t - l) / (255 - l || 1), m = Math.min(1.35, t / (l || 1)); for (let c = 0; c < 3; c++) out[i + c] = Math.min(255, .5 * out[i + c] * m + .5 * (out[i + c] + (255 - out[i + c]) * k)); }
+    const g = lum(out, i); for (let c = 0; c < 3; c++) out[i + c] = Math.max(0, Math.min(255, g + (out[i + c] - g) * sat));
+  }
+}
+
 const RAINBOW = 30;
 async function make(id) {
   const f = k => path.join(ART, k, id + '.png');
@@ -42,6 +63,7 @@ async function make(id) {
     for (const [gx, gy, w] of [[x0, y0, (1 - tx) * (1 - ty)], [x1, y0, tx * (1 - ty)], [x0, y1, (1 - tx) * ty], [x1, y1, tx * ty]]) if (w > .02) { const d = delta(E[i], E[i + 1], E[i + 2], gx, gy); r += d[0] * w; g += d[1] * w; b += d[2] * w; }
     out[i] = cl(E[i] + r); out[i + 1] = cl(E[i + 1] + g); out[i + 2] = cl(E[i + 2] + b);
   }
+  crisp(out, E, W, H, rainbow ? 1.45 : 1.12);
   fs.mkdirSync(path.join(ART, 'creature_evo_shiny'), { recursive: true });
   await sharp(out, { raw: { width: W, height: H, channels: 4 } }).png({ compressionLevel: 9, palette: true, quality: 92, effort: 8 }).toFile(f('creature_evo_shiny'));
   return true;

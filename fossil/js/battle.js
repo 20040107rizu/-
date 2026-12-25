@@ -95,7 +95,9 @@
     const im = Game.el('img'); im.src = u.side === 'me' && u.star >= 6 ? Art.myURL(u.id) : Art.monURL(u.id, u.shiny, u.star); im.draggable = false;
     const hpPct = Math.max(0, u.hp / u.max * 100);
     const aura = u.giant && Art.img('fx/raid_aura'); if (aura) c.append(Object.assign(Game.el('img', 'raidAura'), { src: aura.src, alt: '' }));
-    c.append(Game.el('span', 'lvb', `Lv<b>${u.lv}</b>`), im, Game.el('div', 'ustars', Game.stars(u.sp.grade || u.sp.rare)), Game.el('div', 'uname', `<b class="el el-${u.el}">${Art.icon('el_' + u.el, DATA.ELEMENTS[u.el].name)}</b>${u.sp.name}${u.shiny ? '✨' : ''}${Game.totsu(u.star)}`),
+    // 名前は 1行に おさめる（長い 名前は 文字を 小さく）。その ぶん 絵が 大きく 見える
+    const unameEl = (h, n) => { const e = Game.el('div', 'uname', h); e.style.setProperty('--fit', Math.min(1, (u.sp && c.classList.contains('p0') ? 7.6 : 5.7) / (n + 1.4))); return e; };
+    c.append(Game.el('span', 'lvb', `Lv<b>${u.lv}</b>`), im, Game.el('div', 'ustars', Game.stars(u.sp.grade || u.sp.rare)), unameEl(`<b class="el el-${u.el}">${Art.icon('el_' + u.el, DATA.ELEMENTS[u.el].name)}</b>${u.sp.name}${u.shiny ? '✨' : ''}${Game.totsu(u.star)}`, u.sp.name.length),
       Game.el('div', 'hpbar', `<i style="width:${hpPct}%" class="${hpPct < 30 ? 'low' : ''}"></i>`),
       Game.el('div', 'hptext', `${Math.max(0, u.hp)}/${u.max}${u.guard ? ' 🛡' : ''}${u.burn ? ' 🔥' : ''}${u.stun ? ' 💫' : ''}`));
     c.dataset.side = u.side; c.dataset.idx = idx;
