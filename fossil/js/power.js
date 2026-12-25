@@ -17,7 +17,25 @@
     return '';
   }
   // 進化の試練：その恐竜 1体だけで「古代の 自分」に 勝つ。いどむたびに 石を 1こ つかう。TRIAL_K＝恐竜ごとの 強さ（オートで 4回に1回くらい 勝てる）
-  const TRIAL_K = { flarex: 0.85, magmaspino: 0.915, meteorex: 1.04, wavemosa: 0.805, kronoking: 0.945, leviathan: 1.045, scythetheri: 0.72, verdantgiga: 0.945, skyargent: 0.98, kibasmilo: 0.895, terratitan: 0.985, mysterysaur: 0.96 };
+  const TRIAL_K = {
+    flarex: 0.85, magmaspino: 0.915, meteorex: 1.04, wavemosa: 0.805, kronoking: 0.945, leviathan: 1.045, scythetheri: 0.72, verdantgiga: 0.945, skyargent: 0.98, kibasmilo: 0.895, terratitan: 0.985, mysterysaur: 0.96,
+    acheroraptor: 0.557, ajisaistego: 0.688, alamosaur: 0.524, amagumosa: 1.049, anchiornis: 0.513, aquaptera: 0.601, argentavis: 0.721, armorfish: 0.685, ashpachy: 0.655, auroraquetz: 1.005, basilemys: 0.59, bellcrest: 0.371,
+    bigantler: 0.535, bigbird: 0.601, bigheaddimor: 0.568, bigjaw: 0.82, blazeceratops: 0.655, blazeterror: 0.787, blindfish: 0.415, bloommaia: 0.349, bubbleplesio: 0.426, cactusnodo: 0.655, carcharo: 0.836, cavebear: 0.71,
+    cavehyena: 0.645, cavesalam: 0.579, champso: 0.535, chocoraptor: 0.655, cinderaptor: 0.535, clawchalico: 0.513, cloudptero: 0.655, clubankylo: 0.657, clubglypto: 0.666, coalankylo: 0.655, coralcrino: 0.39, dakotaraptor: 0.798,
+    deepmegalo: 0.83, deinosuchus: 0.787, denversaur: 0.645, desertscorp: 0.48, devilfrog: 0.612, didelpho: 0.579, direwolfy: 0.688, downtusk: 0.675, dropdiplo: 0.655, dunevelo: 0.535, eggovi: 0.448, emberelephant: 0.688,
+    emberiguano: 0.48, emberstego: 0.655, ferndmonto: 0.447, fernpara: 0.371, finwalker: 0.546, flamenura: 0.535, flarebird: 0.59, flarecarno: 0.83, fluffysino: 0.448, forestdeino: 0.685, fourwing: 0.634, frostlio: 0.83,
+    g_abyssleviathan: 1.027, g_blazewyvern: 1.058, g_celestialptera: 0.426, g_chronodraco: 0.699, g_cinderdrake: 0.71, g_coralguard: 0.382, g_emeraldquetz: 1.093, g_frostfang: 1.104, g_gaiarex: 1.104, g_glacierhorn: 1.081, g_hellraptor: 1.049, g_hydraplesio: 0.677,
+    g_infernokaiser: 1.114, g_ironmammoth: 1.038, g_jungletitan: 1.082, g_magmatitan: 1.035, g_meganeura: 1.082, g_pharaosaur: 0.688, g_phoenixornis: 0.479, g_pyrocerato: 1.038, g_ragnaraptor: 1.104, g_shadowrex: 1.159, g_skullking: 1.137, g_solarspino: 1.049,
+    g_stormptera: 1.049, g_thornblade: 1.059, g_thunderhorn: 1.104, g_tidalkaiser: 1.103, g_venomspino: 0.666, g_yggdrabrachio: 0.699, galegalli: 0.59, gerrothorax: 0.579, ghostspino: 1.082, giantmonitor: 0.721, giantrhino: 0.7, gigantopith: 0.699,
+    glacierbasilo: 0.83, greenceratops: 0.655, hanabirex: 1.082, hanamibrachio: 0.973, hatzego: 0.83, heartcera: 0.798, heatgorgo: 0.787, hellpig: 0.776, hornnose: 0.71, hotbaryonyx: 0.776, icaronyc: 0.655, ichthyovenator: 0.655,
+    infernoquetz: 0.961, inkbelem: 0.524, jungletitan: 0.918, koolasuchus: 0.822, lavallo: 0.787, leafraptor: 0.579, leaftailrham: 0.502, longneckty: 0.787, lotusnushi: 0.975, magmanite: 0.491, mamenchi: 0.655, megapede: 0.513,
+    minmi: 0.677, mirageptera: 0.612, mistelasmo: 0.601, mistserpent: 1.049, mixosaurus: 0.524, monony: 0.666, moonmammo: 0.975, mossiguano: 0.579, mossmega: 0.657, muttaburra: 0.513, nanotyranno: 0.645, natsuplesio: 0.645,
+    nothosaur: 0.59, nyctosaurus: 0.578, pearlnauti: 0.374, pelagornis: 1.082, pentacera: 0.688, pharaotitan: 0.984, proganochelys: 0.579, pumpkylo: 0.688, rainanomalo: 0.535, rosekentro: 0.688, sailourano: 0.546, sakurasaur: 0.535,
+    sandcamel: 0.677, sandproto: 0.568, sandstormdelta: 1.016, sawhelico: 0.765, scimitarcat: 0.71, scutosaur: 0.688, seascorpion: 0.524, seaturtle: 0.649, seedglypto: 0.655, shellcrusher: 0.567, shonisaurus: 0.809, sievptera: 0.769,
+    smokedimetro: 0.48, snowrex: 0.82, solrex: 0.94, sparkcompy: 0.546, spiralmonite: 0.327, sproutpsitta: 0.513, starfallcera: 0.984, stegodon: 0.657, stonepachy: 0.59, stubbornmoscho: 0.599, suchomi: 0.724, sunptera: 0.592,
+    supercroc: 0.825, tallbrachio: 0.647, tapejara: 0.371, tenonto: 0.448, thescelo: 0.457, thornstyraco: 0.688, tideichthyo: 0.535, titanoboa: 0.83, torchtrilo: 0.479, torosaurus: 0.721, treediplo: 0.688, trilobee: 0.535,
+    troodon: 0.699, tsukimiptera: 0.688, tundramammo: 0.645, twinhornarsi: 0.699, utahraptor: 1.082, vineamarga: 0.513, volcanosaur: 0.688, windconfu: 0.512, woollyrhino: 0.699, xenacanth: 0.771, yutyrannus: 0.721, zuul: 0.721,
+  };
   const TRIAL_TURNS = 25;
   const trialOpts = id => ({ enemy: { name: '古代の かげ', team: [[id, 99, 6]] }, area: 'cave', boss: true, weekly: true, limit: TRIAL_TURNS, towerK: TRIAL_K[id] || 1 });
   function evolve(id) {
