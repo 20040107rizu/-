@@ -40,7 +40,8 @@ const META_RULE = key =>
   key === 'bg/online' ? [1080, 'keep'] :
   /^icon\/tool_/.test(key) ? [192, 'center'] :
   /^gacha\/bg(_|$)/.test(key) ? [1080, 'keep'] :
-  /^gacha\/(logo|logo_[a-z]+|rays)$/.test(key) ? [768, 'center'] :
+  /^gacha\/logo_[a-z]+$/.test(key) ? [900, 'crop'] : // 余白を 切って 横長の まま
+  /^gacha\/(logo|rays)$/.test(key) ? [768, 'center'] :
   /^gacha\/enter_/.test(key) ? [640, 'center'] :
   /^gacha\/machine/.test(key) ? [512, 'center'] :
   /^gacha\/stone_\d$/.test(key) ? [256, 'center'] : null;
@@ -123,6 +124,7 @@ async function place(buf, size, mode, rel) {
       if (t.opaque && kind !== 'panel') console.log('！ 背景が透明になっていないかも:', rel);
       out = await sharp(t.buf).resize(size[0], size[1], { fit: 'fill', kernel: 'lanczos3' }).png({ compressionLevel: 9, palette: true, quality: 92 }).toBuffer();
     } else if (mode === 'feet' || mode === 'center') out = await place(src, size, mode, rel);
+    else if (mode === 'crop') { const t = await trim(src); out = await sharp(t.buf).resize({ width: Math.min(t.w, size) }).png({ compressionLevel: 9, palette: true, quality: 95, effort: 8 }).toBuffer(); }
     else if (mode === 'tile') out = await sharp(src).resize(size, size, { fit: 'cover', kernel: 'lanczos3' }).png({ compressionLevel: 9, palette: true, quality: 90 }).toBuffer();
     else { const m = await sharp(src).metadata(); out = await sharp(src).resize({ width: Math.min(m.width, size), withoutEnlargement: true }).png({ compressionLevel: 9, palette: true, quality: 90 }).toBuffer(); }
     const dest = path.join(ART, rel.replace(/\.(webp|jpe?g)$/i, '.png'));

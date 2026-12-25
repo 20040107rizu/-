@@ -866,3 +866,6 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 .a-ui-unit_frame #battle .unit:not(.giant) .lvb { left: -15px; top: -15px; } .a-ui-unit_frame #battle .unit .tacBtn { top: -15px; right: -15px; }
 #battle .unit .uname { white-space: nowrap; font-size: calc(.8em * var(--fit, 1)); } #battle .unit .uname .totsu { position: absolute; left: 50%; bottom: -19px; transform: translateX(-50%); margin: 0; font-size: 10px; line-height: 1.3; z-index: 3; }
 .a-ui-unit_frame #battle .unit:not(.giant) > img { width: calc(100% + 26px); margin: -12px -13px 0; }
+/* ガチャの ロゴ（ふちの 余白を 切った 絵）は 大きく。せまい 画面では ぜんぶ 入る 大きさに */
+#gachaBody > img.gLogo:not(.gTitle) { width: auto; max-width: 88vw; height: 17.5vh; max-height: none; object-fit: contain; } #gachaBody > img.gTitle { width: auto; max-width: 92vw; height: 15.5vh; object-fit: contain; }
+@media (max-height: 700px) { #gachaBody > img.gLogo:not(.gTitle) { height: 15vh; } #gachaBody > img.gTitle { height: 14vh; } .gPick { height: 23vh; } .gAll { height: min(70vw, 29vh); } #gachaBody { gap: 3px; } #gachaBody .gInfo { font-size: .74em; line-height: 1.35; padding-top: 3px; padding-bottom: 3px; } #gachaBody .gBtns button { padding-top: 0; padding-bottom: 0; } }
