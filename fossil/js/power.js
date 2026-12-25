@@ -55,7 +55,7 @@
     const before = Game.stats(id, Game.S.dex[id].lv), oldSrc = Art.myURL(id), d = Game.S.dex[id];
     Ext.X().stone -= NEED.stone - 1; Game.S.gold -= NEED.gold; d.star = 6; delete d.look;
     Game.S.meta.st.evo = (Game.S.meta.st.evo || 0) + 1; Game.save();
-    await Art.need(['creature_evo/' + id, 'creature/' + id, 'bg/evolve']);
+    await Art.need(['creature_evo/' + id, 'creature/' + id, 'bg/evolve', ...(d.shiny ? ['creature_shiny/' + id] : [])]);
     const af = Game.stats(id, d.lv), E = DATA.EVO[id], ov = Game.el('div', 'evoFx'); ov.id = 'evoFx';
     const bg = Art.img('bg/evolve'); if (bg) ov.style.backgroundImage = `url(${bg.src})`;
     const newSrc = Art.myURL(id); await Art.ready([newSrc]);

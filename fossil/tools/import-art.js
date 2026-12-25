@@ -73,7 +73,7 @@ async function place(buf, size, mode, rel) {
   const files = [];
   const walk = dir => { for (const f of fs.readdirSync(dir)) { const p = path.join(dir, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.(png|webp|jpe?g)$/i.test(f)) files.push(path.relative(SRC, p).split(path.sep).join('/')); } };
   walk(SRC);
-  let n = 0;
+  let n = 0; const evoIds = new Set();
   for (const rel of files.sort()) {
     if (only.length && !only.some(o => rel.startsWith(o))) continue;
     const top = rel.split('/')[0], key = rel.replace(/\.(png|webp|jpe?g)$/i, '');
@@ -128,7 +128,11 @@ async function place(buf, size, mode, rel) {
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, out);
     n++;
+    const ev = rel.match(/^creature_(?:evo|shiny)\/([a-z0-9_]+)\./i); if (ev) evoIds.add(ev[1]);
   }
+  // 進化した すがたの 色ちがいは 自動で 作る
+  let es = 0; for (const id of evoIds) if (await require('./evo-shiny.js')(id)) es++;
+  if (es) console.log(`進化の 色ちがい: ${es}枚 つくった`);
   // ゲームが読む絵の一覧（ない絵を読みに行かないように）
   const list = [];
   const walkArt = dir => { for (const f of fs.readdirSync(dir)) { const p = path.join(dir, f); if (fs.statSync(p).isDirectory()) walkArt(p); else if (f.endsWith('.png')) list.push(path.relative(ART, p).split(path.sep).join('/').replace(/\.png$/, '')); } };
