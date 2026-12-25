@@ -1,6 +1,6 @@
 # 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 1288 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 1290 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -5596,7 +5596,7 @@ Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-c
 Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. This is the EVOLVED "ancient" form of the creature in the attached image (attach the original picture creature/starfallcera.png). Keep the same species, main colors, face and art style so everyone can see it is the same creature, but make it clearly bigger, prouder and more majestic, in a powerful pose. Original look: a majestic triceratops with a frill made of shining star-metal like a meteorite, silver-blue skin with tiny starry sparkles, calm brave eyes. New evolved features: floating carved stones and warm golden light around the body, and shining fossil-pattern markings and a larger golden crest. Add a few elegant gold ornaments. Cool and legendary, still friendly for kids, no text.
 ```
 
-## 24. 属性ピックアップガチャ（ロゴ4・背景5・登場の 演出4）
+## 24. 属性ピックアップガチャ（ロゴ5・背景5・ガチャの 機械1・登場の 演出4）
 
 ### `gacha/logo_fire.png`
 ```
@@ -5636,6 +5636,16 @@ Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japa
 ### `gacha/bg_none.png`
 ```
 Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: a grand desert canyon temple with golden sandstone pillars, glowing amber crystals and floating dust in golden light, and a round stone altar in the lower center. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Keep the center area calm and slightly dark, because big dinosaurs, text and buttons are placed over it.
+```
+
+### `gacha/logo_all.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, bold, powerful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The main TITLE LOGO of the gacha screen: the Japanese words 「化石ガチャ」 in huge heavy metallic gold letters with a dark purple outline, slightly arched, a roaring T-rex skull rising behind the letters, four big gems (red, blue, green, amber) set below, golden light rays and sparkles. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Clearly more luxurious than an ordinary logo. Wide image 1536x1024, transparent background. The letters must be EXACTLY as written.
+```
+
+### `gacha/machine_all.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background. A gigantic luxurious ancient gacha machine: a glowing crystal dome held in the jaws of a golden dinosaur skull, full of shining fossil rocks in white, blue, gold, magenta and rainbow light, a stone-and-gold base with a big lever and four elemental gems (red, blue, green, amber). Front view, tall and symmetrical. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. No text.
 ```
 
 ### `gacha/bg_all.png`

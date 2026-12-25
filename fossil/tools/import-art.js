@@ -42,7 +42,7 @@ const META_RULE = key =>
   /^gacha\/bg(_|$)/.test(key) ? [1080, 'keep'] :
   /^gacha\/(logo|logo_[a-z]+|rays)$/.test(key) ? [768, 'center'] :
   /^gacha\/enter_/.test(key) ? [640, 'center'] :
-  key === 'gacha/machine' ? [512, 'center'] :
+  /^gacha\/machine/.test(key) ? [512, 'center'] :
   /^gacha\/stone_\d$/.test(key) ? [256, 'center'] : null;
 
 async function trim(buf) {

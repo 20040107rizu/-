@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const S = () => Game.S;
   window.GACHA_ART = ['gacha/bg', 'gacha/logo', 'gacha/machine', 'gacha/stone_1', 'gacha/stone_2', 'gacha/stone_3', 'gacha/stone_4', 'gacha/stone_5', 'gacha/rays', 'icon/diamond', 'icon/menu_gacha', 'icon/menu_bag',
-    ...['fire', 'water', 'leaf', 'none'].flatMap(e => ['gacha/logo_' + e, 'gacha/bg_' + e, 'gacha/enter_' + e]), 'gacha/bg_all'];
+    ...['fire', 'water', 'leaf', 'none'].flatMap(e => ['gacha/logo_' + e, 'gacha/bg_' + e, 'gacha/enter_' + e]), 'gacha/bg_all', 'gacha/logo_all', 'gacha/machine_all'];
 
   const COST1 = 50, COST10 = 450;
   const RATE = [[1, 50], [2, 32], [3, 13], [4, 3.5], [5, 1.5]]; // ★ と %
@@ -297,12 +297,12 @@
         Game.el('p', 'gInfo', `<b>${el}タイプ</b>の 恐竜が <b>${PICK * 100}%</b> で 出る！<br>★5が 出たら <b>${(PICK * STAR * 100).toFixed(1)}%</b> で 目玉の <b>${DATA.species(starOf(B.id)).name}</b>！<br><small>★の 出やすさと ねだんは 全属性ガチャと 同じ</small>`));
       return buttons(body);
     }
-    const logo = Art.img('gacha/logo');
-    body.append(logo ? Object.assign(Game.el('img', 'gLogo'), { src: logo.src }) : Game.el('div', 'gLogoTxt', '化石ガチャ'));
-    const mach = Art.img('gacha/machine');
-    const m = Game.el('div', 'gMachine'); m.innerHTML = mach ? `<img src="${mach.src}">` : `<img src="${stoneURL(5)}" class="gm5"><img src="${stoneURL(3)}" class="gm3"><img src="${stoneURL(4)}" class="gm4">`;
-    body.append(m);
-    body.append(Game.el('p', 'gInfo', `レアな化石が 入った <b>石</b> が 出る！<br>ほとんど <b>頭の化石</b>（ふっかつできる！）<br>💎<b>ガチャ限定</b>の ★4・★5 の 恐竜が いる！<br><small>ガチャ限定の 恐竜は 頭で ふっかつさせると、のこりの 骨が 発掘でも 見つかるように なる</small>`));
+    // 全属性：ガチャの 機械を まん中に、4つの 属性の「今週の 目玉」を まわりに ならべる
+    const logo = Art.img('gacha/logo_all') || Art.img('gacha/logo'), mach = Art.img('gacha/machine_all') || Art.img('gacha/machine');
+    body.append(logo ? Object.assign(Game.el('img', 'gLogo gTitle'), { src: logo.src, alt: '化石ガチャ' }) : Game.el('div', 'gLogoTxt', '化石ガチャ'));
+    const m = Game.el('div', 'gAll'); m.innerHTML = `<div class="gaRays"></div><img class="gaMach" src="${mach ? mach.src : stoneURL(5)}" alt="">`;
+    BANNERS.slice(1).forEach((b, i) => { const s = DATA.species(starOf(b.id)), e = Game.el('button', 'gaDino d' + i, `<img src="${Art.creatureURL(s.id)}" alt="">`); e.style.setProperty('--gc', b.col[2]); e.setAttribute('aria-label', `${b.name}へ`); e.onclick = () => { Sfx.play('tap'); banner = b.id; render(); }; m.append(e); });
+    body.append(m, Game.el('p', 'gInfo', `💎<b>ガチャ限定</b>の ★4・★5 も 出る！<br><small>恐竜を タップすると、その 属性の ピックアップへ</small>`));
     buttons(body);
   }
   function buttons(body) {
@@ -343,6 +343,7 @@
       box.append(Game.el('div', 'mRow', `<div><b>${stars(g)} ${GNAME[g]}　${p}%</b><small>${rows.join('<br>')}</small></div>`));
     }
     box.append(Game.el('p', 'hint', '部位：頭 70%・胴 10%・しっぽ 10%・足 10%'));
+    box.append(Game.el('p', 'hint', '💎ガチャ限定の 恐竜は、頭で ふっかつさせると のこりの 骨が 発掘でも 見つかるように なる'));
     const c = Game.el('button', '', 'とじる'); c.onclick = () => box.classList.remove('on'); box.append(c);
     box.classList.add('on');
   }
