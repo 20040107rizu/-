@@ -78,7 +78,7 @@
 
   // 出る 化石の 表。レーダーが 強いと ★3いじょうが 出やすい。
   // イベントの 恐竜は むずかしさで ふえない 決まった わりあい（イベントの エリアは 多め。骨が ぜんぶ そろった 子は 半分）
-  const radarLv = () => Math.max(1, Math.min(5, Game.S.up.radar || 1)), rocksOf = lv => lv >= 4 ? 7 : 6, rareOf = lv => lv >= 5 ? 1.2 : 1;
+  const radarLv = () => Math.max(1, Math.min(5, Game.S.up.radar || 1)), rocksOf = lv => lv >= 3 ? 7 : 6, rareOf = lv => lv >= 5 ? 1.2 : 1;
   function spotTable(area, hard) {
     const all = hardTable(window.Ext ? Ext.table(area) : area.table, hard), isEv = id => DATA.species(id).home === 'event', m = rareOf(radarLv());
     const t = all.filter(x => !isEv(x[0])).map(([id, w]) => [id, DATA.species(id).grade >= 3 ? w * m : w]), sum = t.reduce((a, x) => a + x[1], 0), ev = window.Ext && Ext.active();
@@ -177,10 +177,10 @@
       else if (n.d <= 2) { sig = 2; text = 'はんのう：ふつう'; }
       else if (n.d <= R) { sig = 1; text = 'はんのう：よわい'; }
     } else text = 'このエリアの化石は 全部掘った！';
-    // Lv3〜：だいたい どっちに あるか（4方向だけ）。Lv5：すぐ となりまで 来たら ★の 数も わかる
+    // Lv4〜：すぐ となりまで 来たら ★の 数が わかる。Lv5：だいたい どっちに あるか（4方向だけ）
     const lv = radarLv();
-    if (sig > 0 && sig < 4 && lv >= 3) { const dx = (n.s.i % W) - st.px, dy = Math.floor(n.s.i / W) - st.py; text += ' ' + (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? '→' : '←') : dy > 0 ? '↓' : '↑'); }
-    if (sig >= 3 && lv >= 5) text += ` ★${DATA.species(n.s.sp).grade}`;
+    if (sig > 0 && sig < 4 && lv >= 5) { const dx = (n.s.i % W) - st.px, dy = Math.floor(n.s.i / W) - st.py; text += ' ' + (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? '→' : '←') : dy > 0 ? '↓' : '↑'); }
+    if (sig >= 3 && lv >= 4) text += ` ★${DATA.species(n.s.sp).grade}`;
     st.sig = sig;
     lab.textContent = text;
     document.getElementById('radarBars').className = 'bars s' + sig;
