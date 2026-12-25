@@ -39,8 +39,9 @@ const META_RULE = key =>
   /^fx\/ult_/.test(key) ? [512, 'center'] :
   key === 'bg/online' ? [1080, 'keep'] :
   /^icon\/tool_/.test(key) ? [192, 'center'] :
-  key === 'gacha/bg' ? [1080, 'keep'] :
-  /^gacha\/(logo|rays)$/.test(key) ? [768, 'center'] :
+  /^gacha\/bg(_|$)/.test(key) ? [1080, 'keep'] :
+  /^gacha\/(logo|logo_[a-z]+|rays)$/.test(key) ? [768, 'center'] :
+  /^gacha\/enter_/.test(key) ? [640, 'center'] :
   key === 'gacha/machine' ? [512, 'center'] :
   /^gacha\/stone_\d$/.test(key) ? [256, 'center'] : null;
 

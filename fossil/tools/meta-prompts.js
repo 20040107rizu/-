@@ -164,6 +164,26 @@ module.exports = (add, STYLE, STRETCH) => {
   const HYPE = 'Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares.';
   add('gacha/bg.png', `${STYLE.bg.replace('no creatures, ', '')} Scene: a dramatic underground gacha vault: a dark purple-and-navy crystal cavern, glowing gem veins in the walls, golden light pouring down from above onto a round stone altar in the center, floating sparkles. ${HYPE} Keep the center area clear for the effects.`);
   add('gacha/logo.png', `${STYLE.text.replace('playful and easy to', 'bold, powerful and easy to')} The Japanese words 「化石ガチャ」 in big heavy metallic gold letters with a dark outline, a sharp diamond gem and a fossil bone behind the letters, light rays and sparkles. ${HYPE} Wide image 1536x1024, transparent background. The letters must be EXACTLY as written.`);
+  // 属性ごとの ピックアップガチャ（ロゴ4・背景4）
+  const PK = {
+    fire: ['炎の化石ガチャ', 'fiery red-orange metallic letters with molten gold edges', 'roaring flames and a red dinosaur claw', 'a volcano temple cavern with lava falls and glowing red crystals, embers floating up'],
+    water: ['海の化石ガチャ', 'shining deep-blue and aqua metallic letters with silver edges', 'a splashing wave and an ammonite shell', 'an underwater temple cavern with blue crystals, light rays from the surface above and rising bubbles'],
+    leaf: ['森の化石ガチャ', 'emerald-green metallic letters with gold edges', 'giant fern leaves, vines and an amber gem', 'a giant ancient jungle temple with glowing green crystals, huge ferns, vines and floating fireflies'],
+    none: ['大地の化石ガチャ', 'heavy golden-brown stone and gold letters', 'cracked rocks and a dinosaur skull', 'a grand desert canyon temple with golden sandstone pillars, glowing amber crystals and floating dust in golden light'],
+  };
+  for (const [e, [txt, col, pic, scene]] of Object.entries(PK)) {
+    add(`gacha/logo_${e}.png`, `${STYLE.text.replace('playful and easy to', 'bold, powerful and easy to')} The Japanese words 「${txt}」 in big ${col}, with ${pic} behind the letters, light rays and sparkles. ${HYPE} Same layout style as the 「化石ガチャ」 logo. Wide image 1536x1024, transparent background. The letters must be EXACTLY as written.`);
+    add(`gacha/bg_${e}.png`, `${STYLE.bg.replace('no creatures, ', '')} Scene: ${scene}, and a round stone altar in the lower center. ${HYPE} Keep the center area calm and slightly dark, because big dinosaurs, text and buttons are placed over it.`);
+  }
+  add('gacha/bg_all.png', `${STYLE.bg.replace('no creatures, ', '')} Scene: a majestic round fossil shrine floating in a starry violet sky, four tall crystal pillars (red fire, blue water, green leaf, amber earth) around a glowing golden altar in the lower center, giant fossil carvings in the background, streams of light in four colors meeting above the altar. ${HYPE} Keep the center area calm and slightly dark, because text and buttons are placed over it.`);
+  // 引いた ときの 登場の 演出（石は 入れない。ゲームが 石を かさねる）
+  const EN = {
+    fire: 'a burning meteor fire trail: huge flames streaming from the LOWER LEFT head of the meteor up to the UPPER RIGHT, the head itself is an empty bright hot glow',
+    water: 'a tall powerful water column bursting straight upward with splashes, spiral ribbons of water and bubbles, brighter and emptier in the middle',
+    leaf: 'a round tornado of green leaves, petals and glowing green wind seen from the front, a spiral ring with an empty glowing center',
+    none: 'an earth eruption: cracked ground plates pushed up in a ring, flying rocks and golden dust, golden light shining from the crack in the center, low camera angle',
+  };
+  for (const [e, v] of Object.entries(EN)) add(`gacha/enter_${e}.png`, `${STYLE.fx} Gacha entrance effect: ${v}. Only the effect, no stone, no creature. Square, fully transparent background. ${HYPE}`);
   add('gacha/machine.png', `${STYLE.icon.replace(', no text', '')} A massive ancient gacha machine: a heavy stone-and-brass pedestal with a huge glass dome full of glowing fossil-filled rocks in white, blue, gold, magenta and rainbow light, a big brass lever, gem lights around the base. ${HYPE} No text.`);
   const STN = { 1: 'a plain gray-brown rock with thin faint white light leaking from a few cracks (common)', 2: 'a dark rock with bright BLUE light leaking from glowing cracks, a few blue sparks (uncommon)', 3: 'a dark rock with brilliant GOLD light bursting from deep cracks, gold sparks and a small glow halo (rare)', 4: 'a black obsidian-like rock with intense MAGENTA-PURPLE light blasting out of jagged cracks, purple lightning arcs and a strong aura (legendary)', 5: 'a black rock wrapped in a golden ornament, with blinding RAINBOW light exploding out of every crack, rainbow lightning, star sparkles and a huge halo (mythic, the rarest)' };
   for (const [g, v] of Object.entries(STN)) add(`gacha/stone_${g}.png`, `${STYLE.icon} A round fist-sized rock with a fossil sealed inside (only a hint of a bone shape visible through the cracks): ${v}. Same rock shape for every rarity so they look like a set; only the light and decoration change.`);

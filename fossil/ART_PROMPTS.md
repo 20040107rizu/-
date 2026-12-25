@@ -1,6 +1,6 @@
 # 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 1275 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 1288 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -5594,6 +5594,73 @@ Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-c
 ### `creature_evo/starfallcera.png`
 ```
 Game character illustration for a kids' fossil-digging adventure RPG. Cute-but-cool style: bold clean dark-brown outlines, bright cel shading with soft highlights, chunky friendly proportions (slightly big head, sturdy short legs), expressive eyes. Full body, side view facing RIGHT, standing pose, the whole body fits inside the image with a small margin. Square 1024x1024, fully transparent background, only this one creature, no text, no ground, no cast shadow, no frame. This is the EVOLVED "ancient" form of the creature in the attached image (attach the original picture creature/starfallcera.png). Keep the same species, main colors, face and art style so everyone can see it is the same creature, but make it clearly bigger, prouder and more majestic, in a powerful pose. Original look: a majestic triceratops with a frill made of shining star-metal like a meteorite, silver-blue skin with tiny starry sparkles, calm brave eyes. New evolved features: floating carved stones and warm golden light around the body, and shining fossil-pattern markings and a larger golden crest. Add a few elegant gold ornaments. Cool and legendary, still friendly for kids, no text.
+```
+
+## 24. 属性ピックアップガチャ（ロゴ4・背景5・登場の 演出4）
+
+### `gacha/logo_fire.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, bold, powerful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The Japanese words 「炎の化石ガチャ」 in big fiery red-orange metallic letters with molten gold edges, with roaring flames and a red dinosaur claw behind the letters, light rays and sparkles. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Same layout style as the 「化石ガチャ」 logo. Wide image 1536x1024, transparent background. The letters must be EXACTLY as written.
+```
+
+### `gacha/bg_fire.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: a volcano temple cavern with lava falls and glowing red crystals, embers floating up, and a round stone altar in the lower center. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Keep the center area calm and slightly dark, because big dinosaurs, text and buttons are placed over it.
+```
+
+### `gacha/logo_water.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, bold, powerful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The Japanese words 「海の化石ガチャ」 in big shining deep-blue and aqua metallic letters with silver edges, with a splashing wave and an ammonite shell behind the letters, light rays and sparkles. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Same layout style as the 「化石ガチャ」 logo. Wide image 1536x1024, transparent background. The letters must be EXACTLY as written.
+```
+
+### `gacha/bg_water.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: an underwater temple cavern with blue crystals, light rays from the surface above and rising bubbles, and a round stone altar in the lower center. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Keep the center area calm and slightly dark, because big dinosaurs, text and buttons are placed over it.
+```
+
+### `gacha/logo_leaf.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, bold, powerful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The Japanese words 「森の化石ガチャ」 in big emerald-green metallic letters with gold edges, with giant fern leaves, vines and an amber gem behind the letters, light rays and sparkles. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Same layout style as the 「化石ガチャ」 logo. Wide image 1536x1024, transparent background. The letters must be EXACTLY as written.
+```
+
+### `gacha/bg_leaf.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: a giant ancient jungle temple with glowing green crystals, huge ferns, vines and floating fireflies, and a round stone altar in the lower center. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Keep the center area calm and slightly dark, because big dinosaurs, text and buttons are placed over it.
+```
+
+### `gacha/logo_none.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, bold, powerful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The Japanese words 「大地の化石ガチャ」 in big heavy golden-brown stone and gold letters, with cracked rocks and a dinosaur skull behind the letters, light rays and sparkles. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Same layout style as the 「化石ガチャ」 logo. Wide image 1536x1024, transparent background. The letters must be EXACTLY as written.
+```
+
+### `gacha/bg_none.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: a grand desert canyon temple with golden sandstone pillars, glowing amber crystals and floating dust in golden light, and a round stone altar in the lower center. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Keep the center area calm and slightly dark, because big dinosaurs, text and buttons are placed over it.
+```
+
+### `gacha/bg_all.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: a majestic round fossil shrine floating in a starry violet sky, four tall crystal pillars (red fire, blue water, green leaf, amber earth) around a glowing golden altar in the lower center, giant fossil carvings in the background, streams of light in four colors meeting above the altar. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Keep the center area calm and slightly dark, because text and buttons are placed over it.
+```
+
+### `gacha/enter_fire.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. Gacha entrance effect: a burning meteor fire trail: huge flames streaming from the LOWER LEFT head of the meteor up to the UPPER RIGHT, the head itself is an empty bright hot glow. Only the effect, no stone, no creature. Square, fully transparent background. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares.
+```
+
+### `gacha/enter_water.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. Gacha entrance effect: a tall powerful water column bursting straight upward with splashes, spiral ribbons of water and bubbles, brighter and emptier in the middle. Only the effect, no stone, no creature. Square, fully transparent background. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares.
+```
+
+### `gacha/enter_leaf.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. Gacha entrance effect: a round tornado of green leaves, petals and glowing green wind seen from the front, a spiral ring with an empty glowing center. Only the effect, no stone, no creature. Square, fully transparent background. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares.
+```
+
+### `gacha/enter_none.png`
+```
+Game visual effect sprite for a kids' fossil-digging adventure RPG, bright cel-shaded style with clean bold shapes, centered, the effect fits inside the image with a margin. Square 1024x1024, fully transparent background, no text, no characters. Gacha entrance effect: an earth eruption: cracked ground plates pushed up in a ring, flying rocks and golden dust, golden light shining from the crack in the center, low camera angle. Only the effect, no stone, no creature. Square, fully transparent background. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares.
 ```
 
 ## 21. 週がわりチャレンジと 展示室（支配人・闘技場・アイコン → 部屋の 背景7枚 → かざり22こ）

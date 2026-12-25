@@ -288,6 +288,9 @@ for (const o of order) { const t = o[1]; o[1] = f => !PWF(f) && t(f); }
 const SP12 = new Set(DATA.SPECIES.filter(s => DATA.EVO[s.id].special).map(s => `creature_evo/${s.id}.png`)), REST = f => f.startsWith('creature_evo/') && !SP12.has(f);
 order.push(['22. 進化・まぼろしの地層・合体技（アイコン2・背景2・地面4 → 進化した すがた12体。進化は 元の絵を いっしょに 見せて）', f => PWF(f) && !REST(f)]);
 order.push(['23. ほかの みんなの 進化した すがた（192体。すきな 恐竜から すこしずつで OK。元の絵を いっしょに 見せて）', REST]);
+const PICKF = f => /^gacha\/(logo|bg|enter)_/.test(f);
+for (const o of order) { const t = o[1]; o[1] = f => !PICKF(f) && t(f); }
+order.push(['24. 属性ピックアップガチャ（ロゴ4・背景5・登場の 演出4）', f => PICKF(f)]);
 const ROOMF = f => /^(deco\/|bg\/room_|bg\/weekly)/.test(f) || ['chara/arena_master.png', 'icon/menu_weekly.png', 'icon/menu_room.png', 'icon/medal_challenge.png'].includes(f);
 for (const o of order) { const t = o[1]; o[1] = f => !ROOMF(f) && t(f); }
 order.push(['21. 週がわりチャレンジと 展示室（支配人・闘技場・アイコン → 部屋の 背景7枚 → かざり22こ）', f => ROOMF(f)]);
