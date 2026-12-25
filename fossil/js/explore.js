@@ -81,7 +81,12 @@
   const radarLv = () => Math.max(1, Math.min(5, Game.S.up.radar || 1)), rocksOf = lv => lv >= 3 ? 7 : 6, rareOf = lv => lv >= 5 ? 1.2 : 1;
   function spotTable(area, hard) {
     const all = hardTable(window.Ext ? Ext.table(area) : area.table, hard), isEv = id => DATA.species(id).home === 'event', m = rareOf(radarLv());
-    const t = all.filter(x => !isEv(x[0])).map(([id, w]) => [id, DATA.species(id).grade >= 3 ? w * m : w]), sum = t.reduce((a, x) => a + x[1], 0), ev = window.Ext && Ext.active();
+    const G = id => DATA.species(id).grade, t = all.filter(x => !isEv(x[0])).map(([id, w]) => [id, G(id) >= 3 ? w * m : w]);
+    // 遠くから 来た ★4。ふえた ぶんは ★1〜3から へらす（★5の 出やすさは かわらない）
+    const gs = hardTable(DATA.GUESTS[area.id] || [], hard).map(([id, w]) => [id, w * m]), low = t.filter(x => G(x[0]) <= 3).reduce((a, x) => a + x[1], 0), cut = low ? 1 - gs.reduce((a, x) => a + x[1], 0) / low : 1;
+    for (const x of t) if (G(x[0]) <= 3) x[1] *= cut;
+    t.push(...gs);
+    const sum = t.reduce((a, x) => a + x[1], 0), ev = window.Ext && Ext.active();
     for (const [id] of all.filter(x => isEv(x[0]))) {
       const here = ev && ev.area === area.id, d = Game.S.dex[id], full = d && DATA.PART_ORDER.every(p => d.parts[p] != null);
       t.push([id, sum * (DATA.species(id).grade >= 5 ? (here ? 0.035 : 0.015) : (here ? 0.08 : 0.04)) * (full ? 0.5 : 1)]);

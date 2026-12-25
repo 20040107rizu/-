@@ -463,6 +463,11 @@
     4: [0.12, 0.25, 0.4, 0.6, 0.8, 1, 1.2],
     5: [0.08, 0.15, 0.25, 0.35, 0.5, 0.7, 0.9],
   };
+  // 氷河から うしろの エリアには 住んでいる ★4が いないので、属性の 合う ★4が 遠くから 来ている（[id, 出やすさ]）
+  const GUESTS = {
+    glacier: [['kronoking', 0.6], ['jungletitan', 0.6]], desert: [['solrex', 0.7], ['infernoquetz', 0.7]], cave: [['kronoking', 0.9], ['magmaspino', 0.9]],
+    sky: [['infernoquetz', 1.2], ['verdantgiga', 1.2]], swamp: [['jungletitan', 1.2], ['verdantgiga', 1.2]], crater: [['magmaspino', 1.2], ['solrex', 1.2]],
+  };
   AREAS.forEach((a, i) => { a.table = SPECIES.filter(s => s.home === a.id || s.home === 'all').map(s => [s.id, WEIGHT[s.grade][Math.min(i, 6)]]); });
 
   // ---------- 進化（凸MAX の つぎ。star = 6 で あらわす） ----------
@@ -589,7 +594,7 @@
   // その年の イベント（id: テーマ＋始まる年）
   const eventsOf = (y0, y1) => { const out = []; for (let y = y0; y <= y1; y++) for (const t of EVENT_THEMES) out.push({ id: t.theme + y, theme: t.theme, start: `${y}-${t.from}`, end: `${t.to < t.from ? y + 1 : y}-${t.to}` }); return out; };
 
-  const DATA = { ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, EVO, EVO_K, COMBOS, UI_ART, EVENT_THEMES, eventsOf };
+  const DATA = { GUESTS, ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, EVO, EVO_K, COMBOS, UI_ART, EVENT_THEMES, eventsOf };
   DATA.species = id => SPECIES.find(s => s.id === id);
   if (typeof module !== 'undefined') module.exports = DATA; else root.DATA = DATA;
 })(this);
