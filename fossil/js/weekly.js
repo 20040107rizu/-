@@ -31,7 +31,7 @@
   const enemy = (R, t) => ({ name: `${TIERS[t].name}の ばんにん`, team: R.foe.map(id => [id, TIERS[t].lv, 0]) });
   const opts = (R, t, w) => ({ enemy: enemy(R, t), area: R.area, boss: true, weekly: true, eq: EQ, noHeal: !!R.noHeal, limit: R.turns || 0, towerK: R.k[t] });
   const pw = id => { const s = Game.stats(id, EQ, [85, 85, 85, 85], 0); return s.hp * 0.5 + s.atk * 3 + s.def * 2 + s.spd; };
-  const rtext = r => [r.gold && r.gold + 'G', r.gems && '💎' + r.gems, r.ufrag && '🧩' + r.ufrag, r.medal && '🏅' + r.medal, r.stone && '🔮' + r.stone].filter(Boolean).join('・');
+  const rtext = r => [r.gold && r.gold + 'G', r.gems && '💎' + r.gems, r.ufrag && '🧩' + r.ufrag, r.medal && Room.medalIcon() + r.medal, r.stone && Power.stoneIcon() + r.stone].filter(Boolean).join('・');
 
   // チャレンジの あいだだけ チームを 入れかえる。とちゅうで アプリを とじても もとに もどす
   function restore() { const x = Ext.X(); if (x.wk && x.wk.bak) { Game.S.team = x.wk.bak.filter(id => Game.isRevived(id)); delete x.wk.bak; Game.save(); } }
@@ -45,7 +45,7 @@
     const box = $('weeklyBody'); box.innerHTML = '';
     const host = Art.img(HOST.key) || Art.img('chara/professor');
     box.append(Game.el('div', 'wkRule', `${host ? `<img class="wkHost" src="${host.src}" alt="">` : ''}<div><small>今週の しばり（のこり ${leftDays()}日）</small><b>${icon(R)}${R.name}</b><p>${R.text}</p></div>`));
-    box.append(Game.el('p', 'hint wkEq', `みんな <b>Lv${EQ}・凸0</b> に そろえて たたかう。レベルでは なく 組み合わせで 勝とう！<br>チャレンジメダル <b>🏅${Ext.X().medal || 0}</b>（展示室の とくべつな かざりと こうかん）`));
+    box.append(Game.el('p', 'hint wkEq', `みんな <b>Lv${EQ}・凸0</b> に そろえて たたかう。レベルでは なく 組み合わせで 勝とう！<br>チャレンジメダル <b>${Room.medalIcon()}${Ext.X().medal || 0}</b>（展示室の とくべつな かざりと こうかん）`));
     TIERS.forEach((T, t) => {
       const got = !!x.got[t], lock = t > 0 && !x.got[t - 1];
       const row = Game.el('div', 'wkTier t' + t + (got ? ' got' : '') + (lock ? ' lock' : ''));

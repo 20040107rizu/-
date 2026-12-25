@@ -104,7 +104,8 @@
   let tab = 'dino', sel = null, selKind = '';
   async function open() { sel = null; Game.show('room'); draw(); await Art.need(artKeys()); if ($('room').classList.contains('on')) draw(); }
   const save = () => { X().touched = 1; Game.save(); };
-  const cost = o => o.medal ? `🏅${o.medal}` : `${o.price}G`;
+  const medalIcon = () => { const im = Art.img('icon/medal_challenge'); return im ? `<img class="pIco" src="${im.src}" alt="メダル">` : '🏅'; };
+  const cost = o => o.medal ? `${medalIcon()}${o.medal}` : `${o.price}G`;
   function buy(o) {
     const ex = Ext.X(), S = Game.S;
     if (o.medal ? (ex.medal || 0) < o.medal : S.gold < o.price) { Sfx.play('bad'); Game.toast(o.medal ? `メダルが たりない（週がわりチャレンジで もらえる）` : 'Gが たりない'); return false; }
@@ -116,7 +117,7 @@
   function draw() {
     const x = X(); x.d = x.d.filter(a => Game.isRevived(a[0]));
     const box = $('roomBody'), y = (box.querySelector('.roomTray') || {}).scrollTop || 0; box.innerHTML = '';
-    $('roomGold').innerHTML = `${Game.S.gold}G　🏅${Ext.X().medal || 0}`;
+    $('roomGold').innerHTML = `${Game.S.gold}G　${medalIcon()}${Ext.X().medal || 0}`;
     const bar = Game.el('div', 'roomBar');
     const drawBar = () => {
       bar.innerHTML = '';
@@ -162,5 +163,5 @@
     box.append(h, stage(room), Game.el('p', 'hint', room.d.map(a => DATA.species(a[0]).name + (a[4] ? '✨' : '')).join('・') || 'まだ 恐竜は いない'));
     box.classList.add('on'); box.scrollTop = 0;
   }
-  window.Room = { open, view, pack, unpack, parse, THEMES, ITEMS };
+  window.Room = { medalIcon, open, view, pack, unpack, parse, THEMES, ITEMS };
 })();
