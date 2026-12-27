@@ -1472,6 +1472,8 @@
  "ui/logo",
  "ui/loupe",
  "ui/map_frame",
+ "ui/omikuji",
+ "ui/otoshidama",
  "ui/panel",
  "ui/rank_1",
  "ui/rank_2",

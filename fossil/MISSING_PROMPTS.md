@@ -1,6 +1,6 @@
 # 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 15 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 13 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -18,18 +18,6 @@
 - ボタンと枠は、ゲームが横や縦に **のばして** 使う。飾りは四すみとふちだけにして、まん中は無地にしてもらう。文字は入れない（文字はゲームが上に書く）。
 - 枠（`ui/tray`・`ui/map_frame`）はまん中が透明。まん中が埋まっていたら作り直してもらう。
 - 既存のゲームやアニメのキャラに似せない。作品名は書かない。
-
-## 10. 新しい機能（ホーム画面アイコン・オープニング・着せかえ・称号・ランキング・ミッション・アジト・イベント）
-
-### `ui/omikuji.png`
-```
-Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A Japanese shrine fortune box (omikuji): a hexagonal red-lacquered wooden shaker box with gold metal corners and a gold ammonite emblem, one thin wooden fortune stick popping out of the hole on top, gold sparkles. No letters.
-```
-
-### `ui/otoshidama.png`
-```
-Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A Japanese New Year money envelope (otoshidama): a small luxurious red envelope with gold wave patterns, tied with a red-and-white mizuhiki cord knot and a gold ammonite charm, blue diamonds and gold coins spilling out around it. No letters.
-```
 
 ## 13. 季節イベント（限定の恐竜・化石・衣装・特別衣装・カードの背景・バナー）。イベントが 近いものから たのめばOK
 
