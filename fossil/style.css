@@ -365,7 +365,7 @@ input, textarea { user-select: text; -webkit-user-select: text; -webkit-touch-ca
 .loginRow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: min(94vw, 440px); }
 .lday { background: #fff8ea; color: #3a2a1a; border-radius: 8px; padding: 4px 2px; font-size: .7em; text-align: center; border: 2px solid #5a3f28; }
 .lday b { display: block; font-size: 1.05em; } .lday.got { opacity: .5; } .lday.now { background: #ffd23a; transform: scale(1.1); }
-.evBtn { background: linear-gradient(90deg, #5ab0ff, #9ad8ff); color: #10305a; }
+.evBtn { background: linear-gradient(90deg, #b01c26, #e8434a); color: #fff; }
 .evPts b { font-size: 1.6em; color: #ffe26a; } .evPts small { display: block; font-size: .7em; opacity: .8; }
 /* なかま: 限界突破・色ちがい */
 .lbRow { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
@@ -876,3 +876,5 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 @keyframes kujiIn { from { transform: translateY(60px) scale(.3); opacity: 0; } }
 .evSoon { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 2.8em; font-weight: 900; color: #ffe26a; } .evSpOne:nth-last-child(n+3) small, .evSpOne:nth-last-child(n+3) ~ .evSpOne small { font-size: .66em; } .evSpOne b { word-break: keep-all; overflow-wrap: anywhere; }
 #evBanner.ny { background: linear-gradient(90deg, #b01c26, #e8434a 50%, #b01c26); color: #fff6d0; border-color: #f0c050; }
+/* バナーの絵が あるときは うしろの 箱を 出さない */
+#evBanner.pic { background: none; border: 0; padding: 0; } #evBanner.pic img { filter: drop-shadow(0 4px 6px #0009); } #evBanner.pic span { right: 6px; bottom: 0; }

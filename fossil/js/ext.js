@@ -414,7 +414,7 @@
     if (b) {
       const nx = ev ? null : next();
       b.style.display = ev || nx ? '' : 'none';
-      b.classList.toggle('soon', !ev); b.classList.toggle('ny', !!ev && ev.theme === 'newyear' && !Art.img(ev.banner));
+      b.classList.toggle('soon', !ev); b.classList.toggle('pic', !!ev && !!Art.img(ev.banner)); b.classList.toggle('ny', !!ev && ev.theme === 'newyear' && !Art.img(ev.banner));
       if (nx) {
         const [, m, d] = nx.start.split('-').map(Number);
         b.innerHTML = `<b>🗓 つぎのイベント「${nx.name}」</b><small>${m}/${d} から・限定の恐竜と 衣装が 手に入る</small>`;
