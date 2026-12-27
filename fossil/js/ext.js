@@ -16,10 +16,12 @@
   // ---------- イベント（events.json。なければ この中の一覧） ----------
   // 毎年の イベント（data.js の EVENT_THEMES）。events.json で 日にちを かえたり（同じ id）、とめたり（off: true）、たしたりできる
   const rewardsOf = t => [{ pts: 100, gold: 500, gems: 50 }, { pts: 300, ufrag: 5, gems: 50 }, { pts: 600, title: t.title[0] }, { pts: 1000, look: t.look[0] }, { pts: 1500, look: 'bg_' + t.bg[0] }, { pts: 2500, charm: 1, gems: 100 }, { pts: 3000, look: t.look2[0] }, { pts: 4000, ufrag: 20, gems: 200 }, { pts: 5000, gold: 3000, gems: 300 }, { pts: 6000, ufrag: 15, gems: 500 }, { pts: 7000, charm: 1, gems: 800 }, { pts: 8000, gold: 5000, ufrag: 20, gems: 1200 }, { pts: 9000, ufrag: 25, gems: 1800 }, { pts: 10000, gems: 3000 }];
+  // 10000pt より 先（2026年の お正月から）
+  const MORE_PTS = [{ pts: 11000, gold: 5000, gems: 500 }, { pts: 12000, ufrag: 25, gems: 1000 }, { pts: 13000, charm: 1, gems: 1000 }, { pts: 14000, stone: 1, gems: 1200 }, { pts: 15000, gold: 10000, gems: 1200 }, { pts: 16000, ufrag: 30, gems: 1300 }, { pts: 17000, stone: 1, gems: 1500 }, { pts: 18000, gold: 20000, gems: 1800 }, { pts: 19000, ufrag: 40, gems: 2000 }, { pts: 20000, stone: 3, gems: 5000 }];
   function fill(e) {
     const t = DATA.EVENT_THEMES.find(x => x.theme === e.theme);
     if (!t) return e;
-    return Object.assign({ name: t.name, area: t.area, text: t.text, species: t.species, bonus: t.bonus, omikuji: t.omikuji, toshi: t.toshi, banner: t.banner || 'ui/ev_' + t.theme, rewards: rewardsOf(t) }, e);
+    return Object.assign({ name: t.name, area: t.area, text: t.text, species: t.species, bonus: t.bonus, omikuji: t.omikuji, toshi: t.toshi, banner: t.banner || 'ui/ev_' + t.theme, rewards: rewardsOf(t).concat(e.id === 'winter2026' ? [] : MORE_PTS) }, e);
   }
   let EVENTS = DATA.eventsOf(2026, 2030).map(fill);
   function active() {
@@ -60,7 +62,7 @@
       const s = X().ev[e.id]; if (!s || s.end || Date.now() < new Date(e.end + 'T00:00:00').getTime() + 864e5) continue;
       s.end = 1; const L = e.rewards.filter(r => s.pts >= r.pts && !s.got[r.pts]); if (!L.length) { Game.save(); continue; }
       const sum = {}, out = [];
-      for (const r of L) { s.got[r.pts] = Date.now(); for (const k of ['gold', 'gems', 'ufrag', 'charm']) if (r[k]) sum[k] = (sum[k] || 0) + r[k]; if (r.title || r.look) out.push(give({ title: r.title, look: r.look })); }
+      for (const r of L) { s.got[r.pts] = Date.now(); for (const k of ['gold', 'gems', 'ufrag', 'charm', 'stone']) if (r[k]) sum[k] = (sum[k] || 0) + r[k]; if (r.title || r.look) out.push(give({ title: r.title, look: r.look })); }
       if (Object.keys(sum).length) out.unshift(give(sum));
       Game.save(); Sfx.play('win');
       await Game.talk([`「${e.name}」は おわったよ。あそんでくれて ありがとう！`, '受けとって いなかった ごほうびを とどけるね。', ...out]);
@@ -369,7 +371,7 @@
     box.append(Game.el('p', 'evPts', `いまの ポイント <b>${s.pts}</b>pt <small>（クリーニング10・大成功+10・限定キャラ+30・バトル5・アジト10・ミッション20）</small>`));
     for (const r of ev.rewards) {
       const done = s.pts >= r.pts, got = !!s.got[r.pts];
-      const name = [r.gems && '💎' + r.gems, r.gold && r.gold + 'G', r.ufrag && '🧩万能かけら ' + r.ufrag, r.charm && 'キラキラのお守り', r.title && '称号「' + ((META.title(r.title) || {}).name || '') + '」', r.look && '限定 着せかえ「' + (([...META.AVATARS, ...META.CARD_BGS].find(a => a.own === r.look) || {}).name || '') + '」'].filter(Boolean).join('・');
+      const name = [r.gems && '💎' + r.gems, r.gold && r.gold + 'G', r.ufrag && '🧩万能かけら ' + r.ufrag, r.stone && '🔮古代の石 ' + r.stone, r.charm && 'キラキラのお守り', r.title && '称号「' + ((META.title(r.title) || {}).name || '') + '」', r.look && '限定 着せかえ「' + (([...META.AVATARS, ...META.CARD_BGS].find(a => a.own === r.look) || {}).name || '') + '」'].filter(Boolean).join('・');
       const row = Game.el('div', 'mRow' + (got ? ' claimed' : done ? ' done' : ''), `<div><b>${r.pts}pt</b><small>${name}</small></div>`);
       const b = Game.el('button', done && !got ? 'big' : 'small', got ? '受けとった' : done ? '受けとる' : 'あと' + (r.pts - s.pts));
       b.disabled = !done || got;
