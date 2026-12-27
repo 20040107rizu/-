@@ -254,5 +254,5 @@
     return Promise.race([Promise.all(list), new Promise(r => setTimeout(r, ms))]);
   }
   const readyEl = u => { const im = readyIm[u]; return im && im.complete && im.naturalWidth ? im : null; };
-  window.Art = { pending, thumb, ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, evoURL, monURL, fossilCanvas, charaURL, allKeys, rng, hash };
+  window.Art = { has: k => !!fileURL(k), pending, thumb, ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, evoURL, monURL, fossilCanvas, charaURL, allKeys, rng, hash };
 })();

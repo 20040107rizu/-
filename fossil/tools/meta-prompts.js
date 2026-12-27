@@ -124,6 +124,8 @@ module.exports = (add, STYLE, STRETCH) => {
   add('ui/ev_winter2026.png', `Event banner for a kids' fossil-digging adventure RPG: the Japanese words 「冬の氷河まつり」 in big chunky rounded icy-blue letters with a thick dark-navy outline and snow on top, next to a fluffy white feathered T-rex wearing a red scarf, snowflakes, ice crystals and festival lanterns. Bright cel-shaded style. Wide image 1536x512 (3:1). Background fully transparent outside the banner shape. The letters must be EXACTLY as written.`);
   // ---------- 季節イベント（限定の衣装・特別衣装・カードの背景・バナー） ----------
   const EVC = {
+    ev_newyear: 'A Japanese New Year excavation leader: a formal black montsuki haori jacket with gold ammonite family crests over dark grey hakama trousers, a red-and-white cord, a haori flying open in the wind, a gold-trimmed pickaxe resting on the shoulder, a folded fan at the waist, golden sunrise light behind, confident smile.',
+    ev_newyear2: 'A lion-dance (shishimai) warrior: crimson-and-gold lacquered samurai armor, a fierce red Japanese lion-dance head worn as a helmet pushed up so the face is clearly visible, a flowing white mane, a dark green cloak with white swirl patterns, a huge gold-edged blade, gold flakes and flames swirling, majestic and powerful.',
     ev_winter2: 'An aurora envoy: dark armor under a long flowing cape that shimmers green-violet-blue like the northern lights, sharp ice-crystal shoulder pieces, an ice-crystal crown-helm, a spear with a glowing snowflake blade.',
     ev_valentine: 'A dark chocolatier: a sharp black-and-dark-brown chef coat with gold buttons, a bandana instead of a chef hat, rolled sleeves, holding a big whisk and a chocolate-dipped cleaver like weapons, cool confident smirk.',
     ev_valentine2: 'A crimson heart king (also fine for a queen): black-and-deep-red royal armor with sharp gold ornaments, a dark red cape, a jagged crown with a ruby, a scepter-sword, majestic and dangerous (no cute hearts; at most one sharp ruby emblem).',
@@ -143,6 +145,7 @@ module.exports = (add, STYLE, STRETCH) => {
   // 例: new Set([...Object.keys(AV), ...Object.keys(GEMS), ...Object.keys(EVC)].map(id => `chara/${id}.png`))（46枚の作り直しは 2026-12 に入れた）
   module.exports.REDO = new Set();
   const EVBG = {
+    ev_newyear: 'The first sunrise of the New Year: a huge glowing red-gold sun rising behind a snow-capped mountain above a sea of clouds, golden light rays, flying white cranes, pine branches at the edges, gold flakes.',
     ev_valentine: 'A sweet chocolate shop: shelves of heart-shaped chocolates, pink ribbons, floating hearts and soft warm light.',
     ev_spring: 'A road lined with cherry trees in full bloom, pink petals falling, blue spring sky.',
     ev_rainy: 'A rainy garden full of blue and purple hydrangeas, raindrops, a rainbow appearing in the sky.',
@@ -152,6 +155,7 @@ module.exports = (add, STYLE, STRETCH) => {
   };
   for (const [id, v] of Object.entries(EVBG)) add(`card/bg_${id}.png`, `${CARD} Theme: ${v}`);
   const EVBN = {
+    newyear: ['新春！お正月化石まつり', 'red letters with a thick gold outline and a dark outer outline', 'a styracosaurus whose frill spikes shine like the rising sun, an ankylosaurus with a bamboo-and-pine kadomatsu on its back and a fluffy cream-white woolly dinosaur with curled ram horns, a big red sunrise, white cranes and gold flakes'],
     valentine: ['チョコっと化石フェア', 'chocolate-brown letters with a pink outline and small hearts', 'a velociraptor with chocolate-brown feathers and a pink heart crest, heart-shaped chocolates and ribbons'],
     spring: ['春の花ふぶき祭', 'pink letters with a white outline and cherry petals on them', 'a parasaurolophus with a cherry-blossom crest, falling petals'],
     rainy: ['あじさい雨まつり', 'blue-purple letters with a navy outline and raindrops', 'a stegosaurus with hydrangea-flower plates, raindrops and a rainbow'],
@@ -160,6 +164,8 @@ module.exports = (add, STYLE, STRETCH) => {
     halloween: ['ハロウィン化石ナイト', 'orange letters with a purple outline', 'an ankylosaurus with a jack-o-lantern tail club, cute friendly ghosts and bats'],
   };
   for (const [id, [txt, col, pic]] of Object.entries(EVBN)) add(`ui/ev_${id}.png`, `Event banner for a kids' fossil-digging adventure RPG: the Japanese words 「${txt}」 in big chunky rounded ${col}, next to ${pic}. Bright cel-shaded style. Wide image 1536x512 (3:1). Background fully transparent outside the banner shape. The letters must be EXACTLY as written.`);
+  add('ui/omikuji.png', `${STYLE.icon} A Japanese shrine fortune box (omikuji): a hexagonal red-lacquered wooden shaker box with gold metal corners and a gold ammonite emblem, one thin wooden fortune stick popping out of the hole on top, gold sparkles. No letters.`);
+  add('ui/otoshidama.png', `${STYLE.icon} A Japanese New Year money envelope (otoshidama): a small luxurious red envelope with gold wave patterns, tied with a red-and-white mizuhiki cord knot and a gold ammonite charm, blue diamonds and gold coins spilling out around it. No letters.`);
   // ---------- 化石ガチャ（ダイヤ・石・演出） ----------
   const HYPE = 'Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares.';
   add('gacha/bg.png', `${STYLE.bg.replace('no creatures, ', '')} Scene: a dramatic underground gacha vault: a dark purple-and-navy crystal cavern, glowing gem veins in the walls, golden light pouring down from above onto a round stone altar in the center, floating sparkles. ${HYPE} Keep the center area clear for the effects.`);

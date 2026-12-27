@@ -316,6 +316,9 @@
     ['moonmammo', 'ツキミマンモス', 'none', 4, 'タンク', 'mammal', 'event', 'a big fluffy white mammoth with softly glowing moonlight tusks, a crescent moon mark on its forehead and silver fur', '月の光を あびて かがやく 伝説のマンモス。'],
     ['pumpkylo', 'カボチャンキロ', 'fire', 3, 'タンク', 'dino', 'event', 'an ankylosaurus with a cute carved jack-o-lantern pumpkin as its tail club, orange glow, dark green armor', 'しっぽの カボチャが 夜に ぼんやり 光る。'],
     ['ghostspino', 'ゴーストスピノ', 'none', 4, 'アタッカー', 'dino', 'event', 'a spinosaurus that is softly see-through and glowing pale purple like a friendly ghost, wisps of light floating from its sail', 'ハロウィンの夜だけ すがたを あらわす 伝説のゆうれい恐竜。'],
+    ['kadomatsukylo', 'カドマツアンキロ', 'leaf', 3, 'タンク', 'dino', 'event', 'an ankylosaurus with a grand Japanese New Year kadomatsu (three diagonally cut green bamboo stalks, pine branches and red-and-gold ribbons) growing from its armored back, jade-green armor plates with gold trim, a tail club wrapped in a thick twisted straw shimenawa rope', 'せなかの 門松で 新しい年の 福を よびこむ。'],
+    ['mokohitsuji', 'モコヒツジリュウ', 'none', 3, 'ヒーラー', 'dino', 'event', 'a sturdy pachyrhinosaurus-like dinosaur covered in thick fluffy cream-white sheep wool, big curled golden ram horns, a small red-and-gold Japanese festival cord with a bell around its neck, gentle eyes', 'ひつじ年の 恐竜。もこもこの 毛で みんなを あたためる。'],
+    ['hinodestyraco', 'ヒノデスティラコ', 'fire', 4, 'アタッカー', 'dino', 'event', 'a majestic styracosaurus whose frill spikes radiate like the rays of the first sunrise of the New Year, a glowing crimson sun disc in the center of the frill, black-and-red lacquer armor with gold wave and cloud patterns, golden light and tiny gold flakes around it', '初日の出と ともに あらわれ、一年の 運を てらす 神話の恐竜。'],
   ];
   // 最初の13体の体のつくりと、すむエリア
   const FIRST = { flarex: ['dino', 'volcano'], emberstego: ['dino', 'volcano'], magmaspino: ['dino', 'volcano'], leafraptor: ['dino', 'forest'], greenceratops: ['dino', 'forest'], clubankylo: ['dino', 'forest'], tallbrachio: ['dino', 'forest'], aquaptera: ['flyer', 'coast'], spiralmonite: ['shell', 'coast'], wavemosa: ['marine', 'coast'], tundramammo: ['mammal', 'glacier'], kibasmilo: ['mammal', 'glacier'], trilobee: ['bug', 'all'] };
@@ -570,7 +573,10 @@
   // イベント（毎年 同じ時期に くりかえす）。species: 限定の恐竜（★3 と ★4）
   // title / look（衣装）/ look2（特別衣装）/ bg（カードの背景）: ポイントの ごほうび
   const EVENT_THEMES = [
-    { theme: 'winter', name: '冬の氷河まつり', from: '12-01', to: '01-12', area: 'glacier', species: ['snowrex', 'auroraquetz'], bonus: { shiny: 2, gold: 1.5 },
+    { theme: 'newyear', name: '新春！お正月化石まつり', from: '12-28', to: '01-12', area: 'volcano', species: ['hinodestyraco', 'kadomatsukylo', 'mokohitsuji'], bonus: { shiny: 3, gold: 2 }, omikuji: true, toshi: true,
+      text: '初日の出の 恐竜と 門松の恐竜、ひつじ年の 恐竜が あらわれる！ 色ちがいが 3ばい 出やすい・バトルのお金が 2ばい。まいにち おみくじが 引けて、1月1日からは お年玉も もらえる！',
+      title: ['ev_newyear', '新春の福まねき'], look: ['ev_newyear', '紋付はかまの 発掘隊'], look2: ['ev_newyear2', '獅子舞の 武者'], bg: ['ev_newyear', '初日の出', ['#ffb04a', '#a01c24']] },
+    { theme: 'winter', name: '冬の氷河まつり', from: '12-01', to: '12-27', area: 'glacier', species: ['snowrex', 'auroraquetz'], bonus: { shiny: 2, gold: 1.5 },
       text: '雪の恐竜と オーロラの翼竜が あらわれる！ 色ちがいが 出やすい・バトルのお金が 1.5ばい。',
       title: ['ev_winter2026', '雪まつりの勇者'], look: ['ev_winter', '雪まつりの隊員'], look2: ['ev_winter2', 'オーロラの 使者'], bg: ['ev_winter', '雪まつり', ['#e8f6ff', '#7ab0e0']], banner: 'ui/ev_winter2026' },
     { theme: 'valentine', name: 'チョコっと化石フェア', from: '02-01', to: '02-14', area: 'forest', species: ['chocoraptor', 'heartcera'], bonus: { shiny: 1.5, gold: 1.5 },

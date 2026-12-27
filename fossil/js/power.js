@@ -35,6 +35,7 @@
     smokedimetro: 0.48, snowrex: 0.82, solrex: 0.94, sparkcompy: 0.546, spiralmonite: 0.327, sproutpsitta: 0.513, starfallcera: 0.984, stegodon: 0.657, stonepachy: 0.59, stubbornmoscho: 0.599, suchomi: 0.724, sunptera: 0.592,
     supercroc: 0.825, tallbrachio: 0.647, tapejara: 0.371, tenonto: 0.448, thescelo: 0.457, thornstyraco: 0.688, tideichthyo: 0.535, titanoboa: 0.83, torchtrilo: 0.479, torosaurus: 0.721, treediplo: 0.688, trilobee: 0.535,
     troodon: 0.699, tsukimiptera: 0.688, tundramammo: 0.645, twinhornarsi: 0.699, utahraptor: 1.082, vineamarga: 0.513, volcanosaur: 0.688, windconfu: 0.512, woollyrhino: 0.699, xenacanth: 0.771, yutyrannus: 0.721, zuul: 0.721,
+    hinodestyraco: 1.082, kadomatsukylo: 0.688, mokohitsuji: 0.42,
   };
   const TRIAL_TURNS = 25;
   const trialOpts = id => ({ enemy: { name: '古代の かげ', team: [[id, 99, 6]] }, area: 'cave', boss: true, weekly: true, limit: TRIAL_TURNS, towerK: TRIAL_K[id] || 1 });

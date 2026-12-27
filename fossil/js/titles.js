@@ -225,7 +225,7 @@
     'icon/menu_profile', 'icon/menu_rank', 'icon/menu_settings', 'icon/share', 'card/sparkle',
     // やり込み（ミッション・アジト・かけら・お守り・色ちがい・イベント）
     'icon/menu_mission', 'icon/menu_tower', 'icon/frag', 'icon/charm', 'icon/shiny', 'icon/star_on', 'icon/star_off', 'icon/menu_comp', 'icon/friend_battle',
-    'bg/tower', 'chara/tower_guard', 'chara/tower_keeper', 'bg/mission', 'ui/login_bonus', 'ui/levelup_star',
+    'bg/tower', 'chara/tower_guard', 'chara/tower_keeper', 'bg/mission', 'ui/login_bonus', 'ui/levelup_star', 'ui/omikuji', 'ui/otoshidama',
     ...D.EVENT_THEMES.map(e => e.banner || 'ui/ev_' + e.theme),
   ];
 

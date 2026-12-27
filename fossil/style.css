@@ -869,3 +869,10 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 /* ガチャの ロゴ（ふちの 余白を 切った 絵）は 大きく。せまい 画面では ぜんぶ 入る 大きさに */
 #gachaBody > img.gLogo:not(.gTitle) { width: auto; max-width: 88vw; height: 17.5vh; max-height: none; object-fit: contain; } #gachaBody > img.gTitle { width: auto; max-width: 92vw; height: 15.5vh; object-fit: contain; }
 @media (max-height: 700px) { #gachaBody > img.gLogo:not(.gTitle) { height: 15vh; } #gachaBody > img.gTitle { height: 14vh; } .gPick { height: 23vh; } .gAll { height: min(70vw, 29vh); } #gachaBody { gap: 3px; } #gachaBody .gInfo { font-size: .74em; line-height: 1.35; padding-top: 3px; padding-bottom: 3px; } #gachaBody .gBtns button { padding-top: 0; padding-bottom: 0; } }
+/* お正月：おみくじ・お年玉 */
+.kujiBox { height: 210px; display: flex; align-items: center; justify-content: center; } .kujiBox img { height: 100%; object-fit: contain; } .kujiBox > span { font-size: 120px; }
+.kujiBox.shake > * { animation: kujiSh .22s ease-in-out infinite alternate; } @keyframes kujiSh { from { transform: rotate(-13deg) translateY(4px); } to { transform: rotate(13deg) translateY(-6px); } }
+.kujiFuda { width: 112px; height: 200px; background: #fffaf0; border: 5px solid #c4232b; outline: 2px solid #e8b84a; border-radius: 6px; display: flex; align-items: center; justify-content: center; animation: kujiIn .45s cubic-bezier(.2,1.6,.5,1); box-shadow: 0 0 26px #ffd86a; } .kujiFuda b { writing-mode: vertical-rl; font-size: 58px; letter-spacing: .06em; color: #c4232b; } .kujiFuda.k0 { background: linear-gradient(#fff6c8, #ffd64a); box-shadow: 0 0 44px #ffe27a; }
+@keyframes kujiIn { from { transform: translateY(60px) scale(.3); opacity: 0; } }
+.evSoon { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 2.8em; font-weight: 900; color: #ffe26a; } .evSpOne:nth-last-child(n+3) small, .evSpOne:nth-last-child(n+3) ~ .evSpOne small { font-size: .66em; } .evSpOne b { word-break: keep-all; overflow-wrap: anywhere; }
+#evBanner.ny { background: linear-gradient(90deg, #b01c26, #e8434a 50%, #b01c26); color: #fff6d0; border-color: #f0c050; }

@@ -19,7 +19,7 @@
   function fill(e) {
     const t = DATA.EVENT_THEMES.find(x => x.theme === e.theme);
     if (!t) return e;
-    return Object.assign({ name: t.name, area: t.area, text: t.text, species: t.species, bonus: t.bonus, banner: t.banner || 'ui/ev_' + t.theme, rewards: rewardsOf(t) }, e);
+    return Object.assign({ name: t.name, area: t.area, text: t.text, species: t.species, bonus: t.bonus, omikuji: t.omikuji, toshi: t.toshi, banner: t.banner || 'ui/ev_' + t.theme, rewards: rewardsOf(t) }, e);
   }
   let EVENTS = DATA.eventsOf(2026, 2030).map(fill);
   function active() {
@@ -38,11 +38,13 @@
     } catch (e) {}
   }
   function evState(ev) { const x = X(); return (x.ev[ev.id] = x.ev[ev.id] || { pts: 0, got: {} }); }
+  // 絵が まだ 入っていない 限定の恐竜は 出さない（絵を 入れると じどうで 出るように なる）
+  const spOf = ev => ((ev && ev.species) || []).filter(id => sp(id) && Art.has('creature/' + id));
   function addPts(n) { const ev = active(); if (!ev) return; evState(ev).pts += n; }
   // 掘れるキャラ: イベント中は 限定キャラも出る
   function table(area) {
     const ev = active(), t = area.table.slice();
-    if (ev && ev.species) for (const id of ev.species) if (sp(id)) t.push([id, sp(id).rare >= 4 ? 1 : ev.area && ev.area !== area.id ? 2 : 4]);
+    for (const id of spOf(ev)) t.push([id, sp(id).rare >= 4 ? 1 : ev.area && ev.area !== area.id ? 2 : 4]);
     // ガチャ限定の恐竜は、頭で ふっかつさせたら のこりの骨が どのエリアでも 掘れるように なる
     const tot = t.reduce((a, x) => a + x[1], 0); // 1体ごとに 岩の 3%くらい（6こ 岩が あるので 6回に1回くらい 見つかる）
     for (const s of DATA.SPECIES) if (s.gacha && missingParts(s.id).length && Game.isRevived(s.id)) t.push([s.id, tot * 0.03]);
@@ -50,6 +52,61 @@
   }
   const missingParts = id => { const d = Game.S.dex[id]; return DATA.PART_ORDER.filter(p => p !== 'head' && (!d || d.parts[p] == null)); };
   const goldMul = () => { const ev = active(); return (ev && ev.bonus && ev.bonus.gold) || 1; };
+
+  // おわった イベントで 受けとって いない ごほうびは、かわりに 受けとって おく（ポイントが とどいていた ぶんだけ）
+  async function settle() {
+    if (!Game.S.intro || !$('museum').classList.contains('on')) return;
+    for (const e of EVENTS) {
+      const s = X().ev[e.id]; if (!s || s.end || Date.now() < new Date(e.end + 'T00:00:00').getTime() + 864e5) continue;
+      s.end = 1; const L = e.rewards.filter(r => s.pts >= r.pts && !s.got[r.pts]); if (!L.length) { Game.save(); continue; }
+      const sum = {}, out = [];
+      for (const r of L) { s.got[r.pts] = Date.now(); for (const k of ['gold', 'gems', 'ufrag', 'charm']) if (r[k]) sum[k] = (sum[k] || 0) + r[k]; if (r.title || r.look) out.push(give({ title: r.title, look: r.look })); }
+      if (Object.keys(sum).length) out.unshift(give(sum));
+      Game.save(); Sfx.play('win');
+      await Game.talk([`「${e.name}」は おわったよ。あそんでくれて ありがとう！`, '受けとって いなかった ごほうびを とどけるね。', ...out]);
+    }
+  }
+
+  // ---------- お正月：おみくじ（1日1回）と お年玉（1月1日から 3日ぶん） ----------
+  // [名前, 出やすさ, ごほうび, ひとこと]
+  const KUJI = [
+    ['大吉', 15, { gems: 500, charm: 1 }, '今日は 神話の化石に 出会えるかも！？'],
+    ['中吉', 25, { gems: 300, ufrag: 3 }, 'あせらず けずれば 大成功！'],
+    ['小吉', 30, { gems: 200, ufrag: 2 }, 'レーダーの 音を よく きこう。'],
+    ['吉', 20, { gems: 150, gold: 1000 }, 'なかまとの きずなが 深まる 日。'],
+    ['末吉', 10, { gems: 100, gold: 2000 }, 'これから どんどん 運が よくなる！'],
+  ];
+  const TOSHI = [{ gems: 1000, gold: 3000 }, { gems: 500, ufrag: 5 }, { gems: 500, charm: 1 }];
+  const kujiReady = ev => !!(ev && ev.omikuji && evState(ev).kuji !== dayKey());
+  const pic = (k, emoji) => { const a = Art.img(k); return a ? `<img src="${a.src}" alt="">` : `<span>${emoji}</span>`; };
+  function omikuji() {
+    const ev = active(); if (!kujiReady(ev)) return;
+    const s = evState(ev); let r = Math.random() * 100, k = KUJI[0]; for (const x of KUJI) { r -= x[1]; if (r < 0) { k = x; break; } }
+    // 先に わたして 保存（とちゅうで とじても なくならない・引きなおせない）
+    s.kuji = dayKey(); const got = give(k[2]);
+    const box = $('extBox'); box.innerHTML = '';
+    box.append(Game.el('h3', '', '⛩ 新春おみくじ'));
+    const c = Game.el('div', 'kujiBox shake', pic('ui/omikuji', '🎍')); box.append(c); box.classList.add('on'); box.scrollTop = 0; Sfx.play('tap');
+    setTimeout(() => {
+      c.className = 'kujiBox'; c.innerHTML = `<div class="kujiFuda k${KUJI.indexOf(k)}"><b>${k[0]}</b></div>`;
+      const ok = Game.el('button', 'big', 'やったね！'); ok.onclick = () => { Sfx.play('tap'); eventPanel(); };
+      box.append(Game.el('p', '', k[3]), Game.el('p', 'big', `${got} を もらった！`), Game.el('p', 'hint', 'おみくじは まいにち 1回。また 明日 引こう！'), ok);
+      Sfx.play(k[1] === 15 ? 'win' : 'found'); museum.show();
+    }, 1300);
+  }
+  // お年玉：1月1日から イベントが おわるまでに、1日1つずつ ぜんぶで 3つ（1日に 来られなくても もらえる）
+  function toshiReady(ev) { if (!ev || !ev.toshi) return false; const s = evState(ev); return Date.now() >= new Date(ev.end.slice(0, 4) + '-01-01T00:00:00').getTime() && (s.toshi || 0) < TOSHI.length && s.toshiDay !== dayKey(); }
+  function toshidama() {
+    clearTimeout(toshidama.t);
+    const ev = active(); if (!toshiReady(ev) || !Game.S.intro || !Game.S.meta.flags.tutorial || !$('museum').classList.contains('on')) return;
+    if ((window.Tut && (Tut.active || Tut.pending)) || $('talk').classList.contains('on') || $('titleGet').className === 'on' || document.querySelector('.panel.on') || $('extBox').classList.contains('on')) { toshidama.t = setTimeout(toshidama, 1500); return; }
+    const s = evState(ev), n = s.toshi || 0; s.toshi = n + 1; s.toshiDay = dayKey(); const got = give(TOSHI[n]);
+    const box = $('extBox'); box.innerHTML = '';
+    box.append(Game.el('h3', '', n ? '🧧 お年玉' : '🎍 あけまして おめでとう！'), Game.el('div', 'kujiBox', pic('ui/otoshidama', '🧧')), Game.el('p', '', `館長からの お年玉（${n + 1}つめ／${TOSHI.length}つ）`), Game.el('p', 'big', `${got} を もらった！`));
+    if (n + 1 < TOSHI.length) box.append(Game.el('p', 'hint', 'また 明日も もらえるよ！'));
+    const ok = Game.el('button', 'big', 'ありがとう！'); ok.onclick = () => box.classList.remove('on'); box.append(ok);
+    box.classList.add('on'); box.scrollTop = 0; Sfx.play('win');
+  }
 
   // ---------- 色ちがい ----------
   function rollShiny(id, score, msgs) {
@@ -294,14 +351,18 @@
     box.append(head ? Object.assign(Game.el('img', 'extHead'), { src: head.src }) : Game.el('h3', '', '🎉 ' + ev.name));
     const left = Math.max(0, Math.ceil((new Date(ev.end + 'T23:59:59') - Date.now()) / 864e5));
     box.append(Game.el('p', 'hint', `${ev.start.replace(/-/g, '/')} 〜 ${ev.end.replace(/-/g, '/')}（のこり ${left}日）<br>${ev.text}`));
+    if (ev.omikuji) {
+      const rd = kujiReady(ev), b = Game.el('button', rd ? 'big kujiBtn' : 'small', rd ? '⛩ きょうの おみくじを 引く' : '⛩ おみくじは また 明日！'); b.disabled = !rd; b.onclick = omikuji; box.append(b);
+    }
     // 限定の恐竜
     const row0 = Game.el('div', 'evSp');
     for (const id of ev.species || []) {
       const c = sp(id); if (!c) continue;
-      const rev = Game.isRevived(id), d = Game.S.dex[id];
+      const rev = Game.isRevived(id), d = Game.S.dex[id], soon = !Art.has('creature/' + id);
       const it = Game.el('div', 'evSpOne' + (rev ? '' : ' unk'));
       const im = Game.el('img'); im.src = Art.thumb(rev ? Art.myURL(id) : Art.creatureURL(id)); im.loading = 'lazy';
-      it.append(im, Game.el('small', '', `${'★'.repeat(c.rare)}<br><b>${rev || d ? c.name : '？？？'}</b><br>${rev ? 'ふっかつ ずみ' : c.rare >= 4 ? 'めったに 出ない！' : 'どのエリアにも 出る'}`));
+      if (soon) it.append(Game.el('div', 'evSoon', '？')); else it.append(im);
+      it.append(Game.el('small', '', `${'★'.repeat(c.grade)}<br><b>${rev || d || soon ? c.name : '？？？'}</b><br>${soon ? 'もうすぐ 登場！' : rev ? 'ふっかつ ずみ' : c.rare >= 4 ? 'めったに 出ない！' : 'どのエリアにも 出る'}`));
       row0.append(it);
     }
     box.append(row0);
@@ -342,11 +403,16 @@
 
   // ---------- 博物館に出すもの ----------
   function museum() {
+    museum.show();
+    if (window.Weekly) Weekly.badge();
+    setTimeout(async () => { await gemFix(); await settle(); await gifts(); loginBonus(); setTimeout(toshidama, 900); }, 400);
+  }
+  museum.show = () => {
     const ev = active(), b = $('evBanner');
     if (b) {
       const nx = ev ? null : next();
       b.style.display = ev || nx ? '' : 'none';
-      b.classList.toggle('soon', !ev);
+      b.classList.toggle('soon', !ev); b.classList.toggle('ny', !!ev && ev.theme === 'newyear' && !Art.img(ev.banner));
       if (nx) {
         const [, m, d] = nx.start.split('-').map(Number);
         b.innerHTML = `<b>🗓 つぎのイベント「${nx.name}」</b><small>${m}/${d} から・限定の恐竜と 衣装が 手に入る</small>`;
@@ -354,14 +420,13 @@
       }
       if (ev) {
         const art = Art.img(ev.banner || 'ui/ev_' + ev.id);
-        b.innerHTML = art ? `<img src="${art.src}" alt="${ev.name}"><span>${evState(ev).pts}pt</span>` : `<b>🎉 ${ev.name} 開催中！</b><small>${evState(ev).pts}pt・タップで ごほうびを見る</small>`;
+        b.innerHTML = art ? `<img src="${art.src}" alt="${ev.name}"><span>${kujiReady(ev) ? '⛩ おみくじ 引けるよ！　' : ''}${evState(ev).pts}pt</span>` : `<b>🎉 ${ev.name} 開催中！</b><small>${kujiReady(ev) ? '⛩ おみくじ 引けるよ！　' : ''}${evState(ev).pts}pt・タップで ごほうびを見る</small>`;
         b.onclick = () => { Sfx.play('tap'); eventPanel(); };
       }
     }
     const tb = $('goTower'); if (tb) tb.classList.toggle('locked', !towerOpen());
-    badge(); if (window.Weekly) Weekly.badge();
-    setTimeout(async () => { await gemFix(); await gifts(); loginBonus(); }, 400);
-  }
+    badge();
+  };
   // ダイヤの量を ふやした（12/7）とき、それまでの 記録から もらえなかった ぶんを 1回だけ わたす
   const OLD_LOGIN = [20, 20, 30, 30, 50, 50, 150];
   function gemFixCalc() {
@@ -418,5 +483,5 @@
     $('compBtn').onclick = () => { Sfx.play('tap'); comp(); };
   }
 
-  window.Ext = { give, _floor: f => floorTeam(f), gemFixCalc, eventRewards: rewardsOf, missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
+  window.Ext = { spOf, give, omikuji, toshidama, settle, _floor: f => floorTeam(f), gemFixCalc, eventRewards: rewardsOf, missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
 })();

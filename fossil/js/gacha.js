@@ -14,7 +14,7 @@
   const GCOL = { 1: '#dfe6ee', 2: '#47a8ff', 3: '#ffc933', 4: '#ff4fd8', 5: 'rainbow' };
 
   function pool(g) {
-    const ev = window.Ext && Ext.active(), evs = new Set((ev && ev.species) || []);
+    const ev = window.Ext && Ext.active(), evs = new Set(window.Ext ? Ext.spOf(ev) : []);
     return DATA.SPECIES.filter(s => (s.grade || s.rare) === g && (s.home !== 'event' || evs.has(s.id)));
   }
   const pickW = list => { let r = Math.random() * list.reduce((a, x) => a + x[1], 0); for (const x of list) { r -= x[1]; if (r < 0) return x[0]; } return list[0][0]; };
