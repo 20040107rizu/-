@@ -97,7 +97,7 @@ for (const s of DATA.SPECIES) {
 }
 for (const s of DATA.SPECIES) {
   const animal = s.look.replace(/ with .*/, '').replace(/,.*$/, '');
-  add(`fossil/${s.id}.png`, `${STYLE.fossil} The creature: ${animal}. Top-left: ${partLook(s, 'head')}. Top-right: ${partLook(s, 'body')}. Bottom-left: ${partLook(s, 'tail')}. Bottom-right: ${partLook(s, 'legs')}. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.`);
+  add(`fossil/${s.id}.png`, `${STYLE.fossil} The bones themselves must be fully opaque and completely painted (cream-colored bone with thick outlines); only the empty area around them is transparent. The creature: ${animal}. Top-left: ${partLook(s, 'head')}. Top-right: ${partLook(s, 'body')}. Bottom-left: ${partLook(s, 'tail')}. Bottom-right: ${partLook(s, 'legs')}. Make every silhouette clear and fairly chunky (not too thin), so it reads well when partly covered by rock.`);
 }
 
 const AREA_LOOK = {
@@ -263,7 +263,7 @@ const isNew = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9]+)\.png$/);
 // 13. 季節イベント（冬の氷河まつりの はじめの分は 10・11 に入っている）
 const EV_SP = new Set(DATA.SPECIES.filter(x => x.home === 'event' && x.id !== 'snowrex').map(x => x.id));
 const isEv = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9]+)\.png$/); if (m) return EV_SP.has(m[2]); return /^(chara\/ev_|card\/bg_ev_|ui\/ev_)/.test(f) && !['chara/ev_winter.png', 'card/bg_ev_winter.png', 'ui/ev_winter2026.png'].includes(f); };
-const order = [['0. 作り直し：着せかえ（カッコイイ系に。できた絵は 同じファイル名で 入れれば 上書きされる）', f => MISSING && REDO.has(f)], ...order0.map(([t, f]) => [t, x => !META_SET.has(x) && !GACHA(x) && !isNew(x) && !x.startsWith('creature_shiny/') && f(x)]), ['10. 新しい機能（ホーム画面アイコン・オープニング・着せかえ・称号・ランキング・ミッション・アジト・イベント）', f => META_SET.has(f) && !isEv(f)],
+const order = [['0. 作り直し（いま ゲームに 入っているのは 仮の絵。できた絵は 同じファイル名で 入れれば 上書きされる）', f => MISSING && REDO.has(f)], ...order0.map(([t, f]) => [t, x => !META_SET.has(x) && !GACHA(x) && !isNew(x) && !x.startsWith('creature_shiny/') && f(x)]), ['10. 新しい機能（ホーム画面アイコン・オープニング・着せかえ・称号・ランキング・ミッション・アジト・イベント）', f => META_SET.has(f) && !isEv(f)],
   ['11. 新しいエリア（さばくの遺跡・やみの大洞くつ・天空の島）とイベント限定キャラ', f => isNew(f) && !isEv(f)],
   ['12. 色ちがい（元の絵を いっしょに見せて たのむ。少しずつでOK。ない分は ゲームが 仮の色で出す）', f => f.startsWith('creature_shiny/')],
   ['13. 季節イベント（限定の恐竜・化石・衣装・特別衣装・カードの背景・バナー）。イベントが 近いものから たのめばOK', f => isEv(f)],

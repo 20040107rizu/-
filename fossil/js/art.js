@@ -178,12 +178,15 @@
     if (im) g.drawImage(im, 0, 0, S, S); else { drawCreature(g, DATA.species(id), S); if (fileURL('creature/' + id)) { fetchKeys(['creature/' + id], true); return c; } }
     return (cache[k] = c);
   }
+  // 化石の絵が まだ ない 恐竜は、にている 恐竜の 骨を かりる（絵を 入れると じどうで 本物に なる）
+  const FOSSIL_AS = { hinodestyraco: 'thornstyraco', kadomatsukylo: 'clubankylo', mokohitsuji: 'sandproto' };
+  const fossilKey = id => 'fossil/' + (FOSSIL_AS[id] && !fileURL('fossil/' + id) ? FOSSIL_AS[id] : id);
   const fileURL = key => have && have.has(key) ? path(key) : null;
   function creatureURL(id) { const k = 'u:' + id; if (cache[k]) return cache[k]; const f = fileURL('creature/' + id); if (f) return (cache[k] = f); const im = img('creature/' + id); return (cache[k] = im ? im.src : creatureCanvas(id, 256).toDataURL()); }
 
   function fossilCanvas(id, part, S) {
     const c = canvas(S); const g = c.getContext('2d');
-    const im = img(`fossil/${id}`);
+    const im = img(fossilKey(id));
     if (im) { // 左上=頭・右上=胴・左下=しっぽ・右下=足 のマスを切り出す
       const q = DATA.PART_ORDER.indexOf(part), cw = im.width / 2, ch = im.height / 2, k = S * 0.86 / Math.max(cw, ch);
       g.drawImage(im, (q % 2) * cw, (q >> 1) * ch, cw, ch, (S - cw * k) / 2, (S - ch * k) / 2, cw * k, ch * k);
@@ -254,5 +257,5 @@
     return Promise.race([Promise.all(list), new Promise(r => setTimeout(r, ms))]);
   }
   const readyEl = u => { const im = readyIm[u]; return im && im.complete && im.naturalWidth ? im : null; };
-  window.Art = { has: k => !!fileURL(k), pending, thumb, ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, evoURL, monURL, fossilCanvas, charaURL, allKeys, rng, hash };
+  window.Art = { fossilKey, has: k => !!fileURL(k), pending, thumb, ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, evoURL, monURL, fossilCanvas, charaURL, allKeys, rng, hash };
 })();
