@@ -26,7 +26,10 @@
   };
 
   // ---------- 小さな道具 ----------
-  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w * SC; c.height = h * SC; const g = c.getContext('2d'); g.scale(SC, SC); return [c, g]; };
+  const pool = [];
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w * SC; c.height = h * SC; pool.push(c); const g = c.getContext('2d'); g.scale(SC, SC); return [c, g]; };
+  // 作った 紙は 終わったら すぐ 返す（iPhone は 大きさを 0に しないと なかなか メモリが もどらない）
+  function free() { for (const c of pool) c.width = c.height = 0; pool.length = 0; Art.trim(0, /^fossil\//); }
   const mix = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
   // 絵（ChatGPT）をわくの中にぴったり入れる（はみ出さない／はみ出してうめる）
   function drawFit(g, im, x, y, w, h, cover) { const k = (cover ? Math.max : Math.min)(w / im.width, h / im.height); const W = im.width * k, H = im.height * k; g.drawImage(im, x + (w - W) / 2, y + (h - H) / 2, W, H); }
@@ -655,7 +658,7 @@
     for (const t of s.msgs) box.append(Game.el('p', 'resMsg', t));
     const ok = Game.el('button', 'big', 'OK'); box.append(ok);
     box.classList.add('on');
-    ok.onclick = () => { box.classList.remove('on'); if (st === s) st = null; s.onDone && s.onDone(!!(s.result && s.result.fail)); };
+    ok.onclick = () => { box.classList.remove('on'); if (st === s) { st = null; free(); } s.onDone && s.onDone(!!(s.result && s.result.fail)); };
   }
 
   // ---------- 入力 ----------

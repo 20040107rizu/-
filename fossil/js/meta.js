@@ -128,7 +128,7 @@
       tower: M.towerBest, shiny: M.shiny };
   }
   function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
-  let cardsAsked = false;
+  let cardsAsked = 0;
   async function drawCard(canvas, d) {
     const SC = 2; canvas.width = CW * SC; canvas.height = CH * SC;
     const g = canvas.getContext('2d'); g.setTransform(SC, 0, 0, SC, 0, 0);
@@ -222,7 +222,7 @@
         box.append(grid);
       };
       const cards = [...META.CARD_BGS.map(b => 'card/bg_' + b.id), ...META.FRAMES.map(f => 'card/frame_' + f.id)]; // カードの 絵は この 画面を ひらいた ときに 読む
-      if (!cardsAsked) { cardsAsked = true; Art.need(cards).then(() => { if (tab === 'looks' && $('profile').classList.contains('on')) profile(); }); }
+      if (Date.now() - cardsAsked > 5000 && cards.some(k => Art.has(k) && !Art.img(k))) { cardsAsked = Date.now(); Art.need(cards).then(() => { if (tab === 'looks' && $('profile').classList.contains('on')) profile(); }); }
       sect('アバター', META.AVATARS.filter(a => !a.gem), m.avatar, v => m.avatar = v, it => (Art.img(it.key) || Art.img('chara/player') || {}).src);
       gemSect(box, m);
       sect('カードの背景', META.CARD_BGS.map(b => ({ ...b, swatch: `linear-gradient(${b.color[0]},${b.color[1]})` })), m.cardBg, v => m.cardBg = v, it => (Art.img('card/bg_' + it.id) || {}).src);
@@ -422,6 +422,8 @@
     box.append(Game.el('p', 'hint', 'プレイヤーID：' + P().id));
     b('さいしょから やり直す', 'danger', () => { if (confirm('セーブデータを消して 最初からにする？（引き継ぎコードを出しておくと もどせるよ）')) { Game.reset(); location.reload(); } });
     b('とじる', 'big', () => box.classList.remove('on'));
+    const cr = Game.lastCrash(); // 落ちた ばしょの 記録（開発者に 見せて もらう 用）
+    if (cr) { const d = new Date(cr.t); box.append(Game.el('p', 'hint', `アプリが とじた記録：${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}　${cr.w.join(' → ')}`)); }
     box.classList.add('on');
   }
   function transferIn() {

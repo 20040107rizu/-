@@ -67,7 +67,7 @@
   // ---------- 石の絵（ChatGPTの絵がなければ プログラムで描く） ----------
   const stoneCache = {};
   function stoneURL(g) {
-    const im = Art.img('gacha/stone_' + g); if (im) return im.src;
+    const f = Art.url('gacha/stone_' + g); if (f) return f; // もちものからも 使うので、まだ 読んで いなくても 本物の 絵を 出す
     if (stoneCache[g]) return stoneCache[g];
     const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d');
     const r = Art.rng(77 + g), pts = [];

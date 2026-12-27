@@ -575,8 +575,9 @@
       if (B.auto) autoRun();
       return true;
     }
-    B.busy = true; render();
-    await wait(400);
+    if (B.over) return true; B.over = true; // 終わりの しょりは 1回だけ
+    const me0 = B; B.busy = true; render();
+    await wait(400); if (B !== me0) return true;
     const end = B.onEnd;
     if (win) {
       Sfx.play('win');

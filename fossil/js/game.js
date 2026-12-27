@@ -123,8 +123,27 @@
   const watch = new MutationObserver(ms => { for (const m of ms) { const e = m.target; if ((e.classList.contains('screen') || e.classList.contains('panel')) && e.classList.contains('on') && !/(^| )on( |$)/.test(m.oldValue || '')) coverBox(e); } });
   watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true });
 
+  const LISTS = { team: 'teamList', dex: 'dexList', shop: 'shopList', gacha: 'gachaBody', areas: 'areaList', room: 'roomBody', tower: 'towerBody', weekly: 'weeklyBody', profile: 'profBody', ranking: 'rankList' };
+  // どこで 落ちたか（じぶんで とじて いないのに 開きなおされた）を この スマホの 中に おぼえておく。設定の 下に 出る
+  const CR = 'kaseki_crumb', CL = 'kaseki_crash';
+  let trail = [];
+  function crumb(id) { trail = trail.concat(id).slice(-4); try { sessionStorage.setItem(CR, JSON.stringify({ t: Date.now(), w: trail })); } catch (e) {} }
+  try {
+    const c = JSON.parse(sessionStorage.getItem(CR) || 'null'); sessionStorage.removeItem(CR);
+    if (c) localStorage.setItem(CL, JSON.stringify(c));
+  } catch (e) {}
+  window.addEventListener('pagehide', () => { try { sessionStorage.removeItem(CR); } catch (e) {} });
+  window.addEventListener('pageshow', e => { if (e.persisted && trail.length) crumb(trail.pop()); });
+  document.addEventListener('visibilitychange', () => { if (!trail.length) return; if (document.hidden) { try { sessionStorage.removeItem(CR); } catch (e) {} } else crumb(trail.pop()); }); // うらに いる ときに 閉じられるのは ふつうの こと
+  const lastCrash = () => { try { return JSON.parse(localStorage.getItem(CL) || 'null'); } catch (e) { return null; } };
   function show(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    for (const s of document.querySelectorAll('.screen')) {
+      const was = s.classList.contains('on'); s.classList.toggle('on', s.id === id);
+      // はなれた 画面の 一覧は かたづける（ひらくたびに 作り直す ので なくて いい。ためると 重くなる）
+      if (was && s.id !== id && LISTS[s.id]) document.getElementById(LISTS[s.id]).innerHTML = '';
+    }
+    if (id === 'museum' && !document.documentElement.classList.contains('booting')) { Art.trim(); if (window.Explore) Explore.free(); const mc = document.getElementById('myCard'); if (mc) mc.width = mc.height = 0; }
+    crumb(id);
     window.scrollTo(0, 0);
   }
   function toast(text, ms = 1800) {
@@ -213,6 +232,6 @@
     },
   };
 
-  window.Game = { cover, evoMoves, get S() { return S; }, save, reset() { S = fresh(); save(); }, load(d) { S = Object.assign(fresh(), d); save(); }, hasSave: () => !!localStorage.getItem(KEY), stats, allMoves, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, MAX_LV, totsu, stars, train, trainCost, show, toast, talk, el, sleep };
+  window.Game = { lastCrash, cover, evoMoves, get S() { return S; }, save, reset() { S = fresh(); save(); }, load(d) { S = Object.assign(fresh(), d); save(); }, hasSave: () => !!localStorage.getItem(KEY), stats, allMoves, movesOf, ownedParts, isRevived, addPart, giveExp, expNext, MAX_LV, totsu, stars, train, trainCost, show, toast, talk, el, sleep };
   window.Sfx = Sfx;
 })();

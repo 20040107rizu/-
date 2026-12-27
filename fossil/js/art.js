@@ -32,7 +32,7 @@
     // かるく するため：はじめは 画面の デザインと 小さい絵だけ 読む。
     // 背景・岩・カード・ガチャ・大技・恐竜・化石は 使うときに 読む（when・need・URL を わたす）
     const UI = new Set(DATA.UI_ART.map(([k]) => k));
-    const lazy = k => /^(creature|creature_shiny|fossil|scene|deco|creature_evo|creature_evo_shiny|rock|card|gacha)\/|^fx\/(cutin|ult)_|^bg\//.test(k); // 展示室の 絵も 開いた ときに
+    const lazy = isLazy; // 展示室の 絵も 開いた ときに
     const first = k => !lazy(k) || k === 'bg/title' || k === 'bg/museum', soon = keys.filter(k => UI.has(k) && !first(k));
     // 進化した なかまの 絵は もとの 絵から 作る。先に 読んでおく（進化まえの すがたが 見えないように）
     const dex = (window.Game && Game.S && Game.S.dex) || {}, evo = Object.keys(dex).filter(id => dex[id] && dex[id].star >= 6).flatMap(id => ['creature/' + id, 'creature_shiny/' + id]).filter(k => keys.includes(k));
@@ -57,7 +57,7 @@
   function fetchKeys0(keys, noDecode) {
     return Promise.all(keys.map(k => imgs[k] ? null : new Promise(res => {
       const im = new Image();
-      im.onload = () => { imgs[k] = im; if (noDecode) return res(); (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(res); }; // 先に絵をひらいておく（出すときにちらつかない）
+      im.onload = () => { imgs[k] = im; used[k] = performance.now(); if (noDecode) return res(); (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(res); }; // 先に絵をひらいておく（出すときにちらつかない）
       im.onerror = () => res();
       im.src = path(k);
     })));
@@ -65,7 +65,19 @@
 
   // 使う前に読んでおく（ない絵はとばす）
   const need = (keys, quiet) => fetchKeys(keys.filter(k => !have || have.has(k)), quiet);
-  const img = k => imgs[k] || null;
+  const used = {}; // さいごに 使った 時こく（trim が 使う）
+  const img = k => { const im = imgs[k]; if (im) used[k] = performance.now(); return im || null; };
+  // 絵の ファイルの 場所。まだ 読んで いなくても わかる（<img> に 入れる ときは これ。仮の 絵が 出ない）
+  const url = k => imgs[k] ? imgs[k].src : fileURL(k);
+  // ---------- メモリの かたづけ ----------
+  // 使うときに 読む 絵は、ためたままに すると iPhone の メモリが 足りなくなって ページごと 落ちる。
+  // 新しく 使った 順に KEEP MB まで のこして 手ばなす（つぎに 使うときは また need・when で 読む。ファイルは とってあるので すぐ）
+  const KEEP = 48, isLazy = k => /^(creature|creature_shiny|fossil|scene|deco|creature_evo|creature_evo_shiny|rock|card|gacha)\/|^fx\/(cutin|ult)_|^bg\//.test(k);
+  function trim(keep = KEEP, only) {
+    let mb = 0; const list = Object.keys(imgs).filter(k => isLazy(k) && k !== 'bg/title' && k !== 'bg/museum' && (!only || only.test(k))).sort((a, b) => (used[b] || 0) - (used[a] || 0));
+    for (const k of list) { mb += imgs[k].naturalWidth * imgs[k].naturalHeight * 4 / 1048576; if (mb > keep) delete imgs[k]; }
+    if (!only) for (const u of Object.keys(readyIm)) { delete readyIm[u]; delete readyP[u]; }
+  }
 
   // デザイン部品: ある絵ごとに <html> に a-ui-btn_main のようなクラスと --a-ui-btn_main の変数をつける（ui-art.css が使う）
   const cssName = k => 'a-' + k.replace('/', '-');
@@ -257,5 +269,5 @@
     return Promise.race([Promise.all(list), new Promise(r => setTimeout(r, ms))]);
   }
   const readyEl = u => { const im = readyIm[u]; return im && im.complete && im.naturalWidth ? im : null; };
-  window.Art = { fossilKey, has: k => !!fileURL(k), pending, thumb, ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, evoURL, monURL, fossilCanvas, charaURL, allKeys, rng, hash };
+  window.Art = { url, trim, fossilKey, has: k => !!fileURL(k), pending, thumb, ready, readyEl, load, need, when, img, applyUI, icon, creatureCanvas, creatureURL, shinyCanvas, shinyURL, myURL, evoURL, monURL, fossilCanvas, charaURL, allKeys, rng, hash };
 })();
