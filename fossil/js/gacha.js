@@ -9,6 +9,8 @@
   const COST1 = 50, COST10 = 450;
   const RATE = [[1, 50], [2, 32], [3, 13], [4, 3.5], [5, 1.5]]; // ★ と %
   const SHINY = 0.003;
+  // イベント中は クリーニングと 同じ だけ 色ちがいが 出やすい
+  const shinyMul = () => { const ev = window.Ext && Ext.active(); return (ev && ev.bonus && ev.bonus.shiny) || 1; };
   const PART_RATE = [['head', 70], ['body', 10], ['tail', 10], ['legs', 10]];
   const GNAME = { 1: 'ふつう', 2: 'ちょっとレア', 3: 'レア', 4: '伝説', 5: '神話級' };
   const GCOL = { 1: '#dfe6ee', 2: '#47a8ff', 3: '#ffc933', 4: '#ff4fd8', 5: 'rainbow' };
@@ -48,7 +50,7 @@
     // ガチャ限定で もう 頭が ある 恐竜は、まだ ない 部位が 出る
     let part = pickW(PART_RATE);
     if (sp.gacha) { const d = S().dex[sp.id]; if (d && d.parts[part] != null) { const m = DATA.PART_ORDER.filter(p => d.parts[p] == null); if (m.length) part = m[Math.floor(Math.random() * m.length)]; } }
-    return { uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), sp: sp.id, part, grade: g, shiny: Math.random() < SHINY ? 1 : 0, t: Date.now() };
+    return { uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), sp: sp.id, part, grade: g, shiny: Math.random() < SHINY * shinyMul() ? 1 : 0, t: Date.now() };
   }
   function pull(n, bn = 'all') {
     const cost = n === 10 ? COST10 : COST1 * n;
@@ -330,7 +332,7 @@
     const box = $('extBox'); box.innerHTML = ''; topClose(box);
     box.append(Game.el('h3', '', '提供割合'));
     const ev = window.Ext && Ext.active();
-    box.append(Game.el('p', 'hint', `1回 💎${COST1}　10回 💎${COST10}（★3以上が 1つ かならず 出る）${ev ? '<br>🎉 いまは イベントの 限定キャラも 出る！' : ''}`));
+    box.append(Game.el('p', 'hint', `1回 💎${COST1}　10回 💎${COST10}（★3以上が 1つ かならず 出る）${ev ? '<br>🎉 いまは イベントの 限定キャラも 出る！' + (shinyMul() > 1 ? `<br>✨ 色ちがいも いつもの ${shinyMul()}ばい！` : '') : ''}`));
     const B = BANNERS.find(b => b.id === banner), el = B.col && DATA.ELEMENTS[B.id].name;
     if (B.col) box.append(Game.el('p', 'hint', `<b>${B.name}（${el}タイプ ピックアップ）</b><br>どの ★でも ${el}タイプが ${PICK * 100}%。「今週の 目玉」は 週がわり`));
     for (const [g, p] of RATE.slice().reverse()) {

@@ -574,7 +574,7 @@
   // title / look（衣装）/ look2（特別衣装）/ bg（カードの背景）: ポイントの ごほうび
   const EVENT_THEMES = [
     { theme: 'newyear', name: '新春！お正月化石まつり', from: '12-28', to: '01-12', area: 'volcano', species: ['hinodestyraco', 'kadomatsukylo', 'mokohitsuji'], bonus: { shiny: 3, gold: 2 }, omikuji: true, toshi: true,
-      text: '初日の出の 恐竜と 門松の恐竜、ひつじ年の 恐竜が あらわれる！ 色ちがいが 3ばい 出やすい・バトルのお金が 2ばい。まいにち おみくじが 引けて、1月1日からは お年玉も もらえる！',
+      text: '初日の出の 恐竜と 門松の恐竜、ひつじ年の 恐竜が あらわれる！ 色ちがいが 3ばい 出やすい（ガチャも！）・バトルのお金が 2ばい。まいにち おみくじが 引けて、1月1日からは お年玉も もらえる！',
       title: ['ev_newyear', '新春の福まねき'], look: ['ev_newyear', '紋付はかまの 発掘隊'], look2: ['ev_newyear2', '獅子舞の 武者'], bg: ['ev_newyear', '初日の出', ['#ffb04a', '#a01c24']] },
     { theme: 'winter', name: '冬の氷河まつり', from: '12-01', to: '12-27', area: 'glacier', species: ['snowrex', 'auroraquetz'], bonus: { shiny: 2, gold: 1.5 },
       text: '雪の恐竜と オーロラの翼竜が あらわれる！ 色ちがいが 出やすい・バトルのお金が 1.5ばい。',
