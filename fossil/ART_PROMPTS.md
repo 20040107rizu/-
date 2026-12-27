@@ -1,6 +1,6 @@
 # 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 1308 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 1314 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -2249,6 +2249,36 @@ Event banner for a kids' fossil-digging adventure RPG: the Japanese words 「冬
 ### `ui/omikuji.png`
 ```
 Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A Japanese shrine fortune box (omikuji): a hexagonal red-lacquered wooden shaker box with gold metal corners and a gold ammonite emblem, one thin wooden fortune stick popping out of the hole on top, gold sparkles. No letters.
+```
+
+### `gacha/kuji_daikichi.png`
+```
+A single Japanese New Year fortune slip (omikuji) for a premium mobile RPG, seen straight from the front: a tall vertical ornate paper slip with a decorated top edge, a small gold ammonite crest at the top and layered gold trim. The Japanese word 「大吉」 is written VERTICALLY (top to bottom) in the center in huge bold brush calligraphy, perfectly centered inside the frame, filling most of the width. This slip is the best luck, the most luxurious of the set: a gold-leaf paper slip shining with rainbow light, a huge red rising sun behind the letters, a majestic gold tyrannosaurus head at the bottom, two white cranes, pine, bamboo and plum blossoms, gold flakes and sparkles; bright vermilion letters with a thick gold outline. Bright polished cel-shaded style with thick clean outlines, rich detail, expensive-looking. All five slips of the set share the same outer shape and size. The letters must be EXACTLY as written, correct kanji, no other text anywhere. Tall image 1024x1536, the whole slip visible with a small margin. Only the slip (and the few small sparkles around it) is painted, the slip itself is fully opaque, and the background outside is fully transparent.
+```
+
+### `gacha/kuji_chukichi.png`
+```
+A single Japanese New Year fortune slip (omikuji) for a premium mobile RPG, seen straight from the front: a tall vertical ornate paper slip with a decorated top edge, a small gold ammonite crest at the top and layered gold trim. The Japanese word 「中吉」 is written VERTICALLY (top to bottom) in the center in huge bold brush calligraphy, perfectly centered inside the frame, filling most of the width. This slip is great luck: a cream washi paper slip with a vermilion and gold frame, a proud triceratops at the bottom, red and white plum blossoms and gold clouds; vermilion letters with a gold outline. Bright polished cel-shaded style with thick clean outlines, rich detail, expensive-looking. All five slips of the set share the same outer shape and size. The letters must be EXACTLY as written, correct kanji, no other text anywhere. Tall image 1024x1536, the whole slip visible with a small margin. Only the slip (and the few small sparkles around it) is painted, the slip itself is fully opaque, and the background outside is fully transparent.
+```
+
+### `gacha/kuji_shokichi.png`
+```
+A single Japanese New Year fortune slip (omikuji) for a premium mobile RPG, seen straight from the front: a tall vertical ornate paper slip with a decorated top edge, a small gold ammonite crest at the top and layered gold trim. The Japanese word 「小吉」 is written VERTICALLY (top to bottom) in the center in huge bold brush calligraphy, perfectly centered inside the frame, filling most of the width. This slip is good luck: a cream washi paper slip with a deep green and gold frame, a cheerful ankylosaurus at the bottom, bamboo and pine branches; deep green letters with a gold outline. Bright polished cel-shaded style with thick clean outlines, rich detail, expensive-looking. All five slips of the set share the same outer shape and size. The letters must be EXACTLY as written, correct kanji, no other text anywhere. Tall image 1024x1536, the whole slip visible with a small margin. Only the slip (and the few small sparkles around it) is painted, the slip itself is fully opaque, and the background outside is fully transparent.
+```
+
+### `gacha/kuji_kichi.png`
+```
+A single Japanese New Year fortune slip (omikuji) for a premium mobile RPG, seen straight from the front: a tall vertical ornate paper slip with a decorated top edge, a small gold ammonite crest at the top and layered gold trim. The Japanese word 「吉」 is written VERTICALLY (top to bottom) in the center in huge bold brush calligraphy, perfectly centered inside the frame, filling most of the width. This slip is steady luck: a cream washi paper slip with a deep blue and gold frame, a gentle plesiosaur swimming through traditional wave patterns at the bottom; one single huge deep blue letter with a gold outline. Bright polished cel-shaded style with thick clean outlines, rich detail, expensive-looking. All five slips of the set share the same outer shape and size. The letters must be EXACTLY as written, correct kanji, no other text anywhere. Tall image 1024x1536, the whole slip visible with a small margin. Only the slip (and the few small sparkles around it) is painted, the slip itself is fully opaque, and the background outside is fully transparent.
+```
+
+### `gacha/kuji_suekichi.png`
+```
+A single Japanese New Year fortune slip (omikuji) for a premium mobile RPG, seen straight from the front: a tall vertical ornate paper slip with a decorated top edge, a small gold ammonite crest at the top and layered gold trim. The Japanese word 「末吉」 is written VERTICALLY (top to bottom) in the center in huge bold brush calligraphy, perfectly centered inside the frame, filling most of the width. This slip is luck that grows later: a cream washi paper slip with a purple and gold frame, a cute baby dinosaur hatching from an egg at the bottom, wisteria flowers; purple letters with a gold outline. Bright polished cel-shaded style with thick clean outlines, rich detail, expensive-looking. All five slips of the set share the same outer shape and size. The letters must be EXACTLY as written, correct kanji, no other text anywhere. Tall image 1024x1536, the whole slip visible with a small margin. Only the slip (and the few small sparkles around it) is painted, the slip itself is fully opaque, and the background outside is fully transparent.
+```
+
+### `bg/omikuji.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: a magical Japanese shrine courtyard at the first sunrise of the New Year: a grand vermilion torii gate with a thick shimenawa rope, stone lanterns glowing warmly, giant dinosaur fossils and golden ammonites worked into the shrine stones, plum blossoms, pine trees, gold flakes and petals drifting in the golden light. Keep the center area calm, open and a little darker, because a big fortune slip, text and a button are placed there.
 ```
 
 ### `ui/otoshidama.png`

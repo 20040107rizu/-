@@ -78,6 +78,7 @@
     ['吉', 20, { gems: 150, gold: 1000 }, 'なかまとの きずなが 深まる 日。'],
     ['末吉', 10, { gems: 100, gold: 2000 }, 'これから どんどん 運が よくなる！'],
   ];
+  const KUJI_ART = ['daikichi', 'chukichi', 'shokichi', 'kichi', 'suekichi'];
   const TOSHI = [{ gems: 1000, gold: 3000 }, { gems: 500, ufrag: 5 }, { gems: 500, charm: 1 }];
   const kujiReady = ev => !!(ev && ev.omikuji && evState(ev).kuji !== dayKey());
   const pic = (k, emoji) => { const a = Art.img(k); return a ? `<img src="${a.src}" alt="">` : `<span>${emoji}</span>`; };
@@ -86,15 +87,20 @@
     const s = evState(ev); let r = Math.random() * 100, k = KUJI[0]; for (const x of KUJI) { r -= x[1]; if (r < 0) { k = x; break; } }
     // 先に わたして 保存（とちゅうで とじても なくならない・引きなおせない）
     s.kuji = dayKey(); const got = give(k[2]);
-    const box = $('extBox'); box.innerHTML = '';
-    box.append(Game.el('h3', '', '⛩ 新春おみくじ'));
-    const c = Game.el('div', 'kujiBox shake', pic('ui/omikuji', '🎍')); box.append(c); box.classList.add('on'); box.scrollTop = 0; Sfx.play('tap');
-    setTimeout(() => {
-      c.className = 'kujiBox'; c.innerHTML = `<div class="kujiFuda k${KUJI.indexOf(k)}"><b>${k[0]}</b></div>`;
-      const ok = Game.el('button', 'big', 'やったね！'); ok.onclick = () => { Sfx.play('tap'); eventPanel(); };
-      box.append(Game.el('p', '', k[3]), Game.el('p', 'big', `${got} を もらった！`), Game.el('p', 'hint', 'おみくじは まいにち 1回。また 明日 引こう！'), ok);
-      Sfx.play(k[1] === 15 ? 'win' : 'found'); museum.show();
-    }, 1300);
+    const n = KUJI.indexOf(k), art = 'gacha/kuji_' + KUJI_ART[n], box = $('extBox'), ready = Art.need([art, 'bg/omikuji'], true);
+    box.innerHTML = ''; box.scrollTop = 0; box.classList.add('on'); Sfx.play('tap');
+    const bg = Game.el('div', 'kujiBg'), st = Game.el('div', 'kujiSt'), setBg = () => { const b = Art.img('bg/omikuji'); if (b) { bg.style.backgroundImage = `url(${b.src})`; bg.classList.add('pic'); } };
+    st.innerHTML = `<div class="kujiHd">新春おみくじ</div><div class="kujiBox shake">${pic('ui/omikuji', '🎍')}</div>`;
+    box.append(bg, st); setBg(); ready.then(setBg);
+    Promise.all([ready, Game.sleep(1500)]).then(() => {
+      if (!st.isConnected) return; // とちゅうで ほかの 画面に かわった（ごほうびは もう わたしてある）
+      const im = Art.img(art);
+      // たて書きは iPhone で ずれるので、1文字ずつ たてに ならべる
+      const slip = im ? `<img class="kujiPic" src="${im.src}" alt="${k[0]}">` : `<div class="kujiFuda k${n}"><i>おみくじ</i><b>${[...k[0]].map(c => `<span>${c}</span>`).join('')}</b><i>化石発掘隊</i></div>`;
+      st.innerHTML = `<div class="kujiHd">新春おみくじ</div><div class="kujiOut k${n}"><div class="kujiRays"></div>${slip}</div><div class="kujiMsg"><p>${k[3]}</p><b>${got}</b><small>を もらった！　つぎは また 明日</small></div>`;
+      const ok = Game.el('button', 'big', 'やったね！'); ok.onclick = () => { Sfx.play('tap'); eventPanel(); }; st.append(ok);
+      Sfx.play(n === 0 ? 'win' : 'found'); museum.show();
+    });
   }
   // お年玉：1月1日から イベントが おわるまでに、1日1つずつ ぜんぶで 3つ（1日に 来られなくても もらえる）
   function toshiReady(ev) { if (!ev || !ev.toshi) return false; const s = evState(ev); return Date.now() >= new Date(ev.end.slice(0, 4) + '-01-01T00:00:00').getTime() && (s.toshi || 0) < TOSHI.length && s.toshiDay !== dayKey(); }
@@ -104,9 +110,10 @@
     if ((window.Tut && (Tut.active || Tut.pending)) || $('talk').classList.contains('on') || $('titleGet').className === 'on' || document.querySelector('.panel.on') || $('extBox').classList.contains('on')) { toshidama.t = setTimeout(toshidama, 1500); return; }
     const s = evState(ev), n = s.toshi || 0; s.toshi = n + 1; s.toshiDay = dayKey(); const got = give(TOSHI[n]);
     const box = $('extBox'); box.innerHTML = '';
-    box.append(Game.el('h3', '', n ? '🧧 お年玉' : '🎍 あけまして おめでとう！'), Game.el('div', 'kujiBox', pic('ui/otoshidama', '🧧')), Game.el('p', '', `館長からの お年玉（${n + 1}つめ／${TOSHI.length}つ）`), Game.el('p', 'big', `${got} を もらった！`));
-    if (n + 1 < TOSHI.length) box.append(Game.el('p', 'hint', 'また 明日も もらえるよ！'));
-    const ok = Game.el('button', 'big', 'ありがとう！'); ok.onclick = () => box.classList.remove('on'); box.append(ok);
+    const bg = Game.el('div', 'kujiBg'), st = Game.el('div', 'kujiSt');
+    Art.need(['bg/omikuji'], true).then(() => { const b = Art.img('bg/omikuji'); if (b) { bg.style.backgroundImage = `url(${b.src})`; bg.classList.add('pic'); } });
+    st.innerHTML = `<div class="kujiHd">${n ? 'お年玉' : 'あけまして おめでとう！'}</div><div class="kujiOut k${n ? 1 : 0}"><div class="kujiRays"></div>${pic('ui/otoshidama', '🧧').replace('<img', '<img class="kujiPic"')}</div><div class="kujiMsg"><p>館長からの お年玉（${n + 1}つめ／${TOSHI.length}つ）</p><b>${got}</b><small>を もらった！${n + 1 < TOSHI.length ? '　また 明日も もらえるよ' : ''}</small></div>`;
+    const ok = Game.el('button', 'big', 'ありがとう！'); ok.onclick = () => box.classList.remove('on'); st.append(ok); box.append(bg, st);
     box.classList.add('on'); box.scrollTop = 0; Sfx.play('win');
   }
 

@@ -40,6 +40,7 @@ const META_RULE = key =>
   key === 'bg/online' ? [1080, 'keep'] :
   /^icon\/tool_/.test(key) ? [192, 'center'] :
   /^gacha\/bg(_|$)/.test(key) ? [1080, 'keep'] :
+  /^gacha\/kuji_[a-z]+$/.test(key) ? [560, 'crop'] :
   /^gacha\/logo_[a-z]+$/.test(key) ? [900, 'crop'] : // 余白を 切って 横長の まま
   /^gacha\/(logo|rays)$/.test(key) ? [768, 'center'] :
   /^gacha\/enter_/.test(key) ? [640, 'center'] :
