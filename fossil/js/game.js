@@ -13,11 +13,13 @@
   function isRevived(id) { const d = S.dex[id]; return !!(d && d.parts.head != null); }
   // quality: クリーニングの点数の平均で 0.8〜1.2 倍。部位が1つ増えるごとに +6%
   // star: 限界突破の段階（0〜5）。1段で +7%。じぶんのなかまは セーブから、相手は 引数で
-  function stats(id, lv, scores, star) {
+  // 色ちがいは ほんの すこし 強い（HP・こうげき・ぼうぎょ +3%）。じぶんの なかまは もっていれば、ふつうの色に もどしていても つく。友だちの なかまは shiny で わたす
+  const SHINY_UP = 1.03;
+  function stats(id, lv, scores, star, shiny) {
     const sp = DATA.species(id);
     if (star == null) star = scores ? 0 : ((S.dex[id] || {}).star || 0);
     const evo = star >= 6 ? DATA.EVO[id].k : 1; // 進化（star 6）
-    const B = (1 + 0.07 * Math.min(5, star)) * evo;
+    const B = (1 + 0.07 * Math.min(5, star)) * evo * ((scores ? shiny : (S.dex[id] || {}).shiny) ? SHINY_UP : 1);
     const list = scores || Object.values((S.dex[id] || { parts: {} }).parts).filter(v => v != null);
     const avg = list.length ? list.reduce((a, b) => a + b, 0) / list.length : 70;
     const q = (0.8 + 0.4 * avg / 100) * (1 + 0.06 * (Math.max(1, list.length) - 1));

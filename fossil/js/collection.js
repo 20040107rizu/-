@@ -216,7 +216,8 @@
     const S = Game.S, s = sp(id), box = $('detBox');
     const fr = o.friend, d = fr ? null : S.dex[id];
     const lv = fr ? fr.lv : d.lv, star = fr ? fr.star : (d.star || 0);
-    const st = fr ? Game.stats(id, lv, [85, 85, 85, 85], star) : Game.stats(id, lv);
+    const shiny0 = fr ? fr.shiny : d.shiny; // 色ちがいを もっているか
+    const st = fr ? Game.stats(id, lv, [85, 85, 85, 85], star, shiny0) : Game.stats(id, lv);
     const nParts = fr ? 4 : Game.ownedParts(id).length;
     const shiny = fr ? fr.shiny : (d.shiny && d.useShiny !== false);
     box.innerHTML = '';
@@ -230,6 +231,7 @@
     const max = { hp: 600, atk: 160, def: 140, spd: 60 };
     const row = (k, name, v) => `<div class="srow"><span>${name}</span><b>${v}</b><i class="sbar"><i style="width:${Math.min(100, v / max[k] * 100)}%"></i></i></div>`;
     box.append(Game.el('div', 'detStats', row('hp', 'たいりょく（HP）', st.hp) + row('atk', 'こうげき', st.atk) + row('def', 'ぼうぎょ', st.def) + row('spd', 'すばやさ', st.spd)));
+    if (shiny0) box.append(Game.el('p', 'hint', '✨ 色ちがいボーナス：HP・こうげき・ぼうぎょ +3%'));
     if (!fr) {
       box.append(Game.el('div', 'detExp', `つぎの レベルまで ${Game.expNext(d.lv) - d.exp}<i class="sbar"><i style="width:${d.exp / Game.expNext(d.lv) * 100}%"></i></i>`));
       const parts = DATA.PART_ORDER.map(p => `<span class="${d.parts[p] != null ? 'got' : ''}">${DATA.PARTS[p].name}<b>${d.parts[p] != null ? d.parts[p] + '点' : 'まだ'}</b></span>`).join('');

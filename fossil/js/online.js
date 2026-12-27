@@ -102,11 +102,11 @@
 
   // ---------- 対戦 ----------
   function myTeam() {
-    return S().team.slice(0, 3).map(id => { const d = S().dex[id]; return [id, d.lv, d.star || 0, d.shiny && d.useShiny !== false ? 1 : 0, Game.allMoves(id, Game.ownedParts(id).length)]; });
+    return S().team.slice(0, 3).map(id => { const d = S().dex[id]; return [id, d.lv, d.star || 0, d.shiny && d.useShiny !== false ? 1 : 0, Game.allMoves(id, Game.ownedParts(id).length), d.shiny ? 1 : 0]; });
   }
   function cleanTeam(t) {
     return (Array.isArray(t) ? t : []).filter(x => Array.isArray(x) && DATA.species(x[0])).slice(0, 3)
-      .map(([id, lv, st, sh, mv]) => [id, Math.max(1, Math.min(60, Number(lv) || 1)), Math.max(0, Math.min(6, Number(st) || 0)), sh ? 1 : 0, (Array.isArray(mv) ? mv : []).filter(k => DATA.MOVES[k]).slice(0, 5)]);
+      .map(([id, lv, st, sh, mv, own]) => [id, Math.max(1, Math.min(Game.MAX_LV, Number(lv) || 1)), Math.max(0, Math.min(6, Number(st) || 0)), sh ? 1 : 0, (Array.isArray(mv) ? mv : []).filter(k => DATA.MOVES[k]).slice(0, 5), (own == null ? sh : own) ? 1 : 0]);
   }
   function vsLobby() {
     const box = panel(); back(box, '← ぬける', () => { const k = C.kind; leave(); room(k); });

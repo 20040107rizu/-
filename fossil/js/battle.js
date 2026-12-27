@@ -6,8 +6,8 @@
   const ST_GAIN = 7, ST_MAX = 21;
   const stGain = t => Math.min(12, ST_GAIN + Math.floor(((t || 1) - 1) / 3)); // ターンが すすむほど たまりやすい（3ターンごとに +1、さいだい 12）
 
-  function makeUnit(id, lv, side, nParts, scores, star, shiny) {
-    const s = Game.stats(id, lv, scores, star);
+  function makeUnit(id, lv, side, nParts, scores, star, shiny, up) { // up: 色ちがいの +3%（友だちの なかまだけ）
+    const s = Game.stats(id, lv, scores, star, up);
     const sp = DATA.species(id);
     return { id, sp, lv, star: star || 0, shiny: !!shiny, side, max: s.hp, hp: s.hp, atk: s.atk, def: s.def, spd: s.spd, el: sp.el, moves: side === 'me' ? Game.allMoves(id, nParts, !(star >= 6)) : star >= 6 ? Game.evoMoves(id, Game.movesOf(id, nParts)) : Game.movesOf(id, nParts), guard: false, burn: 0, stun: false, acted: false };
   }
@@ -20,7 +20,7 @@
   function start(opts, onEnd) {
     const S = Game.S;
     const mine = S.team.slice(0, 3).map(id => opts.eq ? makeUnit(id, opts.eq, 'me', Game.ownedParts(id).length, [85, 85, 85, 85], 0, S.dex[id].shiny && S.dex[id].useShiny !== false) : makeUnit(id, S.dex[id].lv, 'me', Game.ownedParts(id).length, undefined, S.dex[id].star || 0, S.dex[id].shiny && S.dex[id].useShiny !== false));
-    const foe = opts.enemy.team.map(([id, lv, star, shiny]) => makeUnit(id, lv, 'foe', Math.min(4, 1 + Math.floor(lv / 5)), [opts.friend ? 85 : 55 + Math.min(40, lv * 3)], star || 0, shiny));
+    const foe = opts.enemy.team.map(([id, lv, star, shiny, , own]) => makeUnit(id, lv, 'foe', Math.min(4, 1 + Math.floor(lv / 5)), [opts.friend ? 85 : 55 + Math.min(40, lv * 3)], star || 0, shiny, !!opts.friend && !!(own == null ? shiny : own)));
     // オンライン対戦（ホスト）：あいての 技は あいてから もらった ものを つかう
     if (opts.pvp) opts.enemy.team.forEach((t, i) => { const mv = Array.isArray(t[4]) && t[4].filter(k => DATA.MOVES[k] && !String(k).startsWith('__')).slice(0, 5); if (mv && mv.length && foe[i]) foe[i].moves = mv; });
     // 協力バトル：まん中に 巨大ボス 1体。HP は みんなで 共通（opts.raid が 管理）
