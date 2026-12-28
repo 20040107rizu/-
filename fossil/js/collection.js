@@ -225,6 +225,7 @@
     if (fr) box.append(Game.el('p', 'hint', `${esc(fr.name)} の なかま`));
     const im = Game.el('img', 'detImg'); im.src = fr ? Art.monURL(id, shiny, star) : Art.myURL(id); box.append(im);
     box.append(Game.el('h3', 'detName', `<i class="el el-${s.el}">${Art.icon('el_' + s.el, DATA.ELEMENTS[s.el].name)}</i>${star >= 6 && DATA.EVO[id] ? DATA.EVO[id].name : s.name}${shiny ? ' ✨' : ''}`));
+    { const h = box.lastChild; requestAnimationFrame(() => { let z = 1; while (h.offsetHeight > parseFloat(getComputedStyle(h).fontSize) * 2.2 && z > .62) h.style.fontSize = (z -= .05) + 'em'; if (z < 1) h.style.whiteSpace = 'nowrap'; }); } // 長い 名前も 1行に
     box.append(Game.el('div', 'detTags', `${Game.stars(s.grade)}<span class="lvTag">Lv ${lv}</span>${Game.totsu(star) || '<small class="totsu none">凸0</small>'}<span class="tag">${DATA.ELEMENTS[s.el].name}タイプ</span><span class="tag">${s.role}</span>`));
     const ROLE_TXT = { 'アタッカー': 'こうげきが 高い。大技で 大ダメージ', 'タンク': 'HPと ぼうぎょが 高い。まん中で みんなを まもる', 'スピード': '速いほど きゅうしょに 当てやすく、こうげきを よけやすい。とても 速いと 2回 うごける ことも', 'サポート': 'まひ・やけどの 相手は うける ダメージ 1.3倍。先に かけて チームを たすける', 'ヒーラー': 'HPを わりあいで 回復。まひと やけども なおす' };
     if (ROLE_TXT[s.role]) box.append(Game.el('p', 'hint', `<b>${s.role}</b>：${ROLE_TXT[s.role]}`));
