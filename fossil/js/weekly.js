@@ -60,20 +60,29 @@
     Game.show('weekly');
   }
 
-  function pick(R) {
+  // はじめに 出す チーム：前回 いどんだ チーム（同じ しばりの ときの もの → なければ 直前の チャレンジの もの）。まだ なければ ふだんの チーム
+  function first(R) {
+    const x = X(), can = id => DATA.species(id) && Game.isRevived(id) && (!R.ok || R.ok(id)), same = (x.last || {})[R.id], old = same || x.lastTeam;
+    if (!old) return pick(R);
+    const t = old.filter(can);
+    if (t.length && t.length === old.length && (same || t.length === 3) && (!R.team || R.team(t))) return t;
+    return pick(R, t);
+  }
+  function pick(R, base = Game.S.team) {
     const ids = DATA.SPECIES.map(s => s.id).filter(id => Game.isRevived(id) && (!R.ok || R.ok(id))).sort((a, b) => pw(b) - pw(a));
-    const keep = Game.S.team.filter(id => ids.includes(id));
+    const keep = base.filter(id => ids.includes(id));
     const okT = t => !R.team || R.team(t);
     if (keep.length === 3 && okT(keep)) return keep;
     if (R.team) { const seen = new Set(), t = []; for (const id of ids) if (!seen.has(g(id).role) && t.length < 3) { seen.add(g(id).role); t.push(id); } return t; }
     return [...keep, ...ids.filter(id => !keep.includes(id))].slice(0, 3);
   }
   async function fight(R, t) {
-    const x = X(), team = pick(R), wk = x.w;
+    const x = X(), team = first(R), wk = x.w;
     if (!team.length) { Game.toast(`${R.name}：つかえる 恐竜が まだ いない。発掘で あつめよう！`); return; }
     x.bak = Game.S.team.slice(); Game.S.team = team; Game.save();
     const yes = await Col.prep(enemy(R, t), { ok: R.ok, eq: EQ, best: () => pick(R), note: `しばり：${R.name}　${R.text}<br>みんな Lv${EQ}・凸0 で たたかうよ`, teamOK: R.team, teamMsg: R.teamMsg });
     if (!yes) { restore(); return; }
+    (x.last = x.last || {})[R.id] = x.lastTeam = Game.S.team.slice(); Game.save(); // つぎに いどむ ときの はじめの チーム
     Battle.start(opts(R, t), async win => {
       restore();
       let msg = null;
@@ -92,5 +101,5 @@
     });
   }
   function badge() { const b = $('goWeekly'); if (!b) return; restore(); b.classList.toggle('locked', !open()); b.classList.toggle('dot', open() && !X().seen); }
-  window.Weekly = { show, badge, restore, RULES, TIERS, opts, ruleOf, weekNo, pick };
+  window.Weekly = { show, badge, restore, RULES, TIERS, opts, ruleOf, weekNo, pick, first };
 })();
