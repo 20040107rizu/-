@@ -7,8 +7,8 @@
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PREFIX = 'kaseki-hakkutai-raid-';
   const MAX = 4, TIME = 180; // 人数・時間（秒）
-  // 勝ったときの ごほうび（1日 3回まで）。その日の 1回目は 化石の石が ★4いじょう・古代の石（進化用）が かならず 1こ。2・3回目の 古代の石は stoneP の 確率
-  const RW = { gems: 150, gold: 5000, ufrag: 3, exp: 1000, mvp: 50, stoneP: 0.25 };
+  // 勝ったときの ごほうび（1日 3回まで）。古代の石（進化用）は 勝つたびに かならず 1こ。その日の 1回目は 化石の石が ★4いじょう
+  const RW = { gems: 150, gold: 5000, ufrag: 3, exp: 1000, mvp: 50, stone: 1 };
   // 巨大ボス（★5 の 強い 恐竜）
   const BOSSES = [
     { id: 'terratitan', area: 'cave' }, { id: 'leviathan', area: 'coast' }, { id: 'sandstormdelta', area: 'desert' },
@@ -48,7 +48,7 @@
     const jb = Game.el('button', '', '🚪 へやに はいる'); jb.onclick = () => { const c = inp.value.replace(/\D/g, ''); if (c.length !== 4) { Game.toast('4けたの 番号を 入れてね'); return; } join(c); };
     row.append(inp, jb); box.append(row);
     const x = rewardState(), SI = Power.stoneIcon();
-    box.append(Game.el('div', 'raidNote', `<b>🎁 勝った ときの ごほうび</b>（きょうは のこり ${Math.max(0, 3 - x.n)}回）<br>💎${RW.gems}・${RW.gold}G・🧩万能かけら ${RW.ufrag}こ・★3いじょうの 化石の石<br>${x.n ? `${x.n < 3 ? `${SI}古代の石（進化用）も たまに 出る！<br>` : ''}<small>1日1回目の 特別ごほうびは もらったよ。また 明日！</small>` : `<b>きょうの 1回目は 特別！</b> ${SI}古代の石（進化用）が かならず 1こ ＋ 化石の石が ★4いじょう`}<br><small>MVPは 💎+${RW.mvp}。1日 3回まで（それいがいは 1000G）</small>`));
+    box.append(Game.el('div', 'raidNote', `<b>🎁 勝った ときの ごほうび</b>（きょうは のこり ${Math.max(0, 3 - x.n)}回）<br>${SI}<b>古代の石（進化用）${RW.stone}こ</b>・💎${RW.gems}・${RW.gold}G・🧩万能かけら ${RW.ufrag}こ・★3いじょうの 化石の石<br>${x.n ? '<small>1日1回目の 特別ごほうびは もらったよ。また 明日！</small>' : '<b>きょうの 1回目は 特別！</b> 化石の石が ★4いじょう！'}<br><small>MVPは 💎+${RW.mvp}。1日 3回まで（それいがいは 1000G）</small>`));
   }
   function status(t) { const e = $('raidStatus'); if (e) e.innerHTML = t; }
 
@@ -200,7 +200,7 @@
       Sfx.play('win'); x.wins = (x.wins || 0) + 1;
       if (x.n < 3) {
         const first = x.n++ === 0, st = Gacha.roll(first ? 4 : 3); S().items = S().items || []; S().items.push(st);
-        const got = Ext.give(Object.assign({ gold: RW.gold, gems: RW.gems, ufrag: RW.ufrag }, first || Math.random() < RW.stoneP ? { stone: 1 } : {}));
+        const got = Ext.give({ gold: RW.gold, gems: RW.gems, ufrag: RW.ufrag, stone: RW.stone });
         lines.push('巨大ボスを みんなで たおした！', `ごほうび：${got}`, `★${st.grade}の 化石の石も 手に入れた！（もちものに 入れた）`);
         if (mvp) { S().gems += RW.mvp; lines.push(`いちばん ダメージを あたえた！ MVP ボーナス 💎+${RW.mvp}`); }
       } else { S().gold += 1000; lines.push('巨大ボスを みんなで たおした！', 'きょうの ごほうびは もう もらったので 1000G'); }
