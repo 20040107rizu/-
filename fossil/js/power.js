@@ -38,7 +38,9 @@
     hinodestyraco: 1.082, kadomatsukylo: 0.688, mokohitsuji: 0.42,
   };
   const TRIAL_TURNS = 25;
-  const trialOpts = id => ({ enemy: { name: '古代の かげ', team: [[id, 99, 6]] }, area: 'cave', boss: true, weekly: true, limit: TRIAL_TURNS, towerK: TRIAL_K[id] || 1 });
+  // TRIAL_K を はかった ときの 進化の のび。のびを 変えても 試練の 相手の 強さは そのまま
+  const K0 = { 1: 1.64, 2: 1.44, 3: 1.36, 4: 1.23, 5: 1.14 }, trialK = id => (TRIAL_K[id] || 1) * (sp(id).gacha ? 1 : K0[sp(id).grade] / DATA.EVO[id].k);
+  const trialOpts = id => ({ enemy: { name: '古代の かげ', team: [[id, 99, 6]] }, area: 'cave', boss: true, weekly: true, limit: TRIAL_TURNS, towerK: trialK(id) });
   function evolve(id) {
     const w = why(id); if (w) { Sfx.play('bad'); Game.toast(w, 2600); return; }
     if (!confirm(`進化の試練に いどむ？\n${sp(id).name} 1体だけで「古代の 自分」と たたかう。${TRIAL_TURNS}ターン いないに 勝てば 進化！\n\nいどむたびに 古代の石を 1こ つかう（負けても もどらない）。\n勝つと のこりの 石 ${NEED.stone - 1}こ と ${NEED.gold}G で 進化する。`)) return;
