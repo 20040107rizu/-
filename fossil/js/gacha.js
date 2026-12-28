@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const S = () => Game.S;
   window.GACHA_ART = ['gacha/bg', 'gacha/logo', 'gacha/machine', 'gacha/stone_1', 'gacha/stone_2', 'gacha/stone_3', 'gacha/stone_4', 'gacha/stone_5', 'gacha/rays', 'icon/diamond', 'icon/menu_gacha', 'icon/menu_bag',
-    ...['fire', 'water', 'leaf', 'none'].flatMap(e => ['gacha/logo_' + e, 'gacha/bg_' + e, 'gacha/enter_' + e]), 'gacha/bg_all', 'gacha/logo_all', 'gacha/machine_all'];
+    ...['fire', 'water', 'leaf', 'none'].flatMap(e => ['gacha/logo_' + e, 'gacha/bg_' + e, 'gacha/enter_' + e]), 'gacha/bg_all', 'gacha/logo_all', 'gacha/machine_all', 'gacha/bg_new', 'gacha/logo_new'];
 
   const COST1 = 50, COST10 = 450;
   const RATE = [[1, 50], [2, 32], [3, 13], [4, 3.5], [5, 1.5]]; // ★ と %
@@ -25,17 +25,20 @@
   const PICK = 0.75, STAR = 0.5;
   const BANNERS = [
     { id: 'all', tab: '全属性', name: '化石ガチャ' },
+    { id: 'new', tab: '新キャラ', name: '新キャラガチャ', isNew: 1, col: ['#4a1078', '#0a0418', '#ff9af2'] }, // ★5は 新しい ガチャ限定40体だけ
     { id: 'fire', tab: '火', name: '炎の 化石ガチャ', col: ['#5a0f08', '#1a0504', '#ff7a2a'] },
     { id: 'water', tab: '水', name: '海の 化石ガチャ', col: ['#0a3a78', '#040c22', '#4fc3ff'] },
     { id: 'leaf', tab: '草', name: '森の 化石ガチャ', col: ['#14501e', '#04140a', '#7dff6a'] },
     { id: 'none', tab: '無', name: '大地の 化石ガチャ', col: ['#5a4218', '#140d04', '#ffd98a'] },
   ];
+  const isEl = b => !!DATA.ELEMENTS[b], NEWS = () => DATA.SPECIES.filter(s => s.wave === 2);
   let banner = 'all';
   const limited = el => DATA.SPECIES.filter(s => s.gacha && s.el === el && s.grade === 5);
   function starOf(el, w = Weekly.weekNo()) { const l = limited(el); return l.length ? l[((w % l.length) + l.length) % l.length].id : null; }
   // ★g の 中で だれが どれだけ 出やすいか [[恐竜, 重み]…]（合計 1）
   function weights(g, bn = 'all') {
     const list = pool(g), base = l => { const W = l.reduce((a, s) => a + (s.gacha ? 3 : 1), 0) || 1; return l.map(s => [s, (s.gacha ? 3 : 1) / W]); };
+    if (bn === 'new') return base(g === 5 ? list.filter(s => s.wave === 2) : list);
     const mine = list.filter(s => s.el === bn), rest = list.filter(s => s.el !== bn);
     if (bn === 'all' || !mine.length || !rest.length) return base(list);
     const star = g === 5 && mine.find(s => s.id === starOf(bn));
@@ -106,7 +109,7 @@
       if (steps[steps.length - 1] !== top && !twist) steps.push(top);
       let twisted = false;
       // 属性ごとの 演出：EL（火＝いんせき・水＝水柱・草＝葉っぱの うず・無＝じわれ）
-      const EL = banner === 'all' ? '' : banner, enterIm = EL && Art.img('gacha/enter_' + EL), ultIm = Art.img('fx/ult_' + (EL || 'gold')), IN = { fire: 0.75, water: 1.15, leaf: 1.25, none: 1.0 }[EL] || 0.7;
+      const EL = isEl(banner) ? banner : '', enterIm = EL && Art.img('gacha/enter_' + EL), ultIm = Art.img('fx/ult_' + (EL || 'gold')), IN = { fire: 0.75, water: 1.15, leaf: 1.25, none: 1.0 }[EL] || 0.7;
       const PAL = { fire: ['#ff5a1a', '#ffb02a', '#ffe27a'], water: ['#bff0ff', '#6fd0ff', '#ffffff'], leaf: ['#5fd04a', '#a6e85a', '#2f9a3a'], none: ['#c9a15a', '#8a6a3a', '#e8d09a'] }[EL];
       // ★5は、わったあと 恐竜の かげが 出てから 正体が 見える
       const five = top === 5 && res.find(r => r.grade === 5), fiveIm = five && new Image(); if (five) fiveIm.src = Art.creatureURL(five.sp);
@@ -269,7 +272,7 @@
 
   // ---------- ガチャ画面 ----------
   function open() {
-    if (GACHA_ART.some(k => !Art.img(k))) Art.need(GACHA_ART).then(() => { if ($('gacha').classList.contains('on')) render(); });
+    if (GACHA_ART.some(k => !Art.img(k) && Art.has(k))) Art.need(GACHA_ART).then(() => { if ($('gacha').classList.contains('on')) render(); });
     render(); Game.show('gacha');
   }
   // 背景：その属性の 絵。まだ なければ いつもの 背景に 属性の 色を かさねる
@@ -286,13 +289,47 @@
     e.innerHTML = `<div class="gpGlow"></div><img class="gpSide l" src="${Art.creatureURL(side[0].id)}" alt=""><img class="gpSide r" src="${Art.creatureURL(side[1].id)}" alt=""><img class="gpStar" src="${Art.creatureURL(st.id)}" alt=""><div class="gpName"><small>今週の 目玉（あと ${daysLeft()}日）</small><b>${st.name}</b></div>`;
     return e;
   }
+  // 新キャラガチャ：まん中に 1体、まわりに 4つの 属性。3.5秒ごとに 入れかわって 40体を 見せる
+  let newN = Math.floor(Math.random() * 40), newT = 0;
+  function newStage(B) {
+    const m = Game.el('div', 'gAll gNew'), by = ['fire', 'water', 'leaf', 'none'].map(e => NEWS().filter(s => s.el === e)), nm = Game.el('div', 'gpName'), slot = [];
+    m.style.setProperty('--gc', B.col[2]); m.innerHTML = '<div class="gaRays"></div>';
+    by.forEach((l, i) => { const e = Game.el('div', 'gaDino d' + i, '<img alt="">'); e.style.setProperty('--gc', BANNERS.find(b => b.id === l[0].el).col[2]); m.append(e); slot.push(e.firstChild); });
+    const mid = Game.el('img', 'gnMid'); mid.alt = ''; m.append(mid, nm);
+    const at = n => { const c = by[n % 4][Math.floor(n / 4) % 10]; return [c, ...by.map((l, i) => l[(Math.floor(n / 4) + 3 + i) % 10])]; };
+    const put = n => { const [c, ...o] = at(n); mid.src = Art.creatureURL(c.id); mid.classList.remove('in'); void mid.offsetWidth; mid.classList.add('in'); nm.innerHTML = `<small>${stars(5)}</small>${Art.icon('el_' + c.el, '')}<b>${c.name}</b>`; o.forEach((s, i) => { const u = Art.creatureURL(s.id); if (slot[i].getAttribute('src') !== u) slot[i].src = u; }); };
+    put(newN); clearInterval(newT);
+    newT = setInterval(async () => {
+      if (!m.isConnected || !$('gacha').classList.contains('on')) return clearInterval(newT);
+      if (document.hidden || $('gachaFx').className || $('extBox').classList.contains('on')) return;
+      const n = newN = (newN + 1) % 40; await Art.ready(at(n).map(s => Art.creatureURL(s.id)), 3000); if (m.isConnected && n === newN) put(n);
+    }, 3500);
+    return m;
+  }
+  function lineup() {
+    const box = $('extBox'); box.innerHTML = ''; topClose(box);
+    box.append(Game.el('h3', '', '新キャラガチャの ★5（40体）'), Game.el('p', 'hint', `どの 子も 同じ 出やすさ（1体 ${(RATE[4][1] / NEWS().length).toFixed(4)}%）。✅は なかまに した 子`));
+    for (const e of ['fire', 'water', 'leaf', 'none']) {
+      const g = Game.el('div', 'gLine'); box.append(Game.el('h4', 'gLineH', `${Art.icon('el_' + e, '')} ${DATA.ELEMENTS[e].name}タイプ`), g);
+      for (const s of NEWS().filter(s => s.el === e)) { const d = S().dex[s.id]; g.append(Game.el('div', 'gLineC', `<img loading="lazy" src="${Art.thumb(Art.creatureURL(s.id))}" alt=""><b>${d && d.parts.head != null ? '✅' : ''}${s.name}</b><small>${s.role}</small>`)); }
+    }
+    const c = Game.el('button', '', 'とじる'); c.onclick = () => box.classList.remove('on'); box.append(c);
+    box.classList.add('on');
+  }
   function render() {
     $('gachaGems').textContent = S().gems || 0;
     const B = BANNERS.find(b => b.id === banner), body = $('gachaBody'); body.innerHTML = ''; setBg(B);
     const tabs = Game.el('div', 'gTabs');
-    for (const b of BANNERS) { const t = Game.el('button', 'gTab' + (b === B ? ' on' : ''), `${b.col ? Art.icon('el_' + b.id, '') : Art.icon('menu_gacha', '💎')}<span>${b.tab}</span>`); if (b.col) t.style.setProperty('--gc', b.col[2]); t.onclick = () => { if (banner === b.id) return; Sfx.play('tap'); banner = b.id; render(); }; tabs.append(t); }
+    for (const b of BANNERS) { const t = Game.el('button', 'gTab' + (b === B ? ' on' : ''), `${b.isNew ? '<em>NEW</em>' + Art.icon('evo_stone', '✨') : b.col ? Art.icon('el_' + b.id, '') : Art.icon('menu_gacha', '💎')}<span>${b.tab}</span>`); if (b.col) t.style.setProperty('--gc', b.col[2]); t.onclick = () => { if (banner === b.id) return; Sfx.play('tap'); banner = b.id; render(); }; tabs.append(t); }
     body.append(tabs);
     const am = Game.el('div', 'gAmb a-' + B.id); for (let i = 0; i < 14; i++) { const p = Game.el('i'); p.style.cssText = `left:${(i * 37 + 5) % 100}%;animation-delay:-${(i * 1.7) % 9}s;animation-duration:${6 + i % 5}s;--s:${6 + (i * 5) % 9}px`; am.append(p); } body.append(am);
+    if (B.isNew) {
+      const l = Art.img('gacha/logo_new'), t = Game.el('div', 'gLogoTxt pick', `${B.name}<small>究極の ★5 40体</small>`); t.style.setProperty('--gc', B.col[2]);
+      const all = Game.el('button', 'small gNewAll', `40体を ぜんぶ 見る（なかま ${NEWS().filter(s => S().dex[s.id] && S().dex[s.id].parts.head != null).length}/${NEWS().length}）`); all.onclick = () => { Sfx.play('tap'); lineup(); };
+      body.append(l ? Object.assign(Game.el('img', 'gLogo'), { src: l.src, alt: B.name }) : t, newStage(B),
+        Game.el('p', 'gInfo', `<b>★5</b>は <b>新しい ガチャ限定 40体</b>しか 出ない！<br><small>★の 出やすさと ねだんは 全属性ガチャと 同じ</small>`), all);
+      return buttons(body);
+    }
     if (B.col) {
       const l = Art.img('gacha/logo_' + B.id), el = DATA.ELEMENTS[B.id].name, t = Game.el('div', 'gLogoTxt pick', `${B.name}<small>${el}タイプ ピックアップ</small>`); t.style.setProperty('--gc', B.col[2]);
       body.append(l ? Object.assign(Game.el('img', 'gLogo'), { src: l.src, alt: B.name }) : t, pickStage(B),
@@ -303,7 +340,7 @@
     const logo = Art.img('gacha/logo_all') || Art.img('gacha/logo'), mach = Art.img('gacha/machine_all') || Art.img('gacha/machine');
     body.append(logo ? Object.assign(Game.el('img', 'gLogo gTitle'), { src: logo.src, alt: '化石ガチャ' }) : Game.el('div', 'gLogoTxt', '化石ガチャ'));
     const m = Game.el('div', 'gAll'); m.innerHTML = `<div class="gaRays"></div><img class="gaMach" src="${mach ? mach.src : stoneURL(5)}" alt="">`;
-    BANNERS.slice(1).forEach((b, i) => { const s = DATA.species(starOf(b.id)), e = Game.el('button', 'gaDino d' + i, `<img src="${Art.creatureURL(s.id)}" alt="">`); e.style.setProperty('--gc', b.col[2]); e.setAttribute('aria-label', `${b.name}へ`); e.onclick = () => { Sfx.play('tap'); banner = b.id; render(); }; m.append(e); });
+    BANNERS.filter(b => isEl(b.id)).forEach((b, i) => { const s = DATA.species(starOf(b.id)), e = Game.el('button', 'gaDino d' + i, `<img src="${Art.creatureURL(s.id)}" alt="">`); e.style.setProperty('--gc', b.col[2]); e.setAttribute('aria-label', `${b.name}へ`); e.onclick = () => { Sfx.play('tap'); banner = b.id; render(); }; m.append(e); });
     body.append(m, Game.el('p', 'gInfo', `💎<b>ガチャ限定</b>の ★4・★5 も 出る！<br><small>恐竜を タップすると、その 属性の ピックアップへ</small>`));
     buttons(body);
   }
@@ -322,7 +359,7 @@
     if ((S().gems || 0) < cost) { Sfx.play('bad'); Game.toast('ダイヤが たりない！ 「ダイヤの 集め方」を 見てね'); return; }
     const res = pull(n, banner); if (!res) return;
     updateHead(); render();
-    await Art.need([...GACHA_ART, 'fx/ult_' + (banner === 'all' ? 'gold' : banner)]); await play(res);
+    await Art.need([...GACHA_ART, 'fx/ult_' + (isEl(banner) ? banner : 'gold')]); await play(res);
     render(); updateHead();
     if (window.Meta) Meta.check();
   }
@@ -332,11 +369,12 @@
     const box = $('extBox'); box.innerHTML = ''; topClose(box);
     box.append(Game.el('h3', '', '提供割合'));
     const ev = window.Ext && Ext.active();
-    box.append(Game.el('p', 'hint', `1回 💎${COST1}　10回 💎${COST10}（★3以上が 1つ かならず 出る）${ev ? '<br>🎉 いまは イベントの 限定キャラも 出る！' + (shinyMul() > 1 ? `<br>✨ 色ちがいも いつもの ${shinyMul()}ばい！` : '') : ''}`));
-    const B = BANNERS.find(b => b.id === banner), el = B.col && DATA.ELEMENTS[B.id].name;
+    box.append(Game.el('p', 'hint', `1回 💎${COST1}　10回 💎${COST10}（★3以上が 1つ かならず 出る）${ev ? (RATE.some(([g]) => weights(g, banner).some(([x]) => x.home === 'event')) ? '<br>🎉 いまは イベントの 限定キャラも 出る！' : '') + (shinyMul() > 1 ? `<br>✨ 色ちがいも いつもの ${shinyMul()}ばい！` : '') : ''}`));
+    const B0 = BANNERS.find(b => b.id === banner), B = B0.isNew ? BANNERS[0] : B0, el = B.col && DATA.ELEMENTS[B.id].name;
+    if (B0.isNew) box.append(Game.el('p', 'hint', '<b>新キャラガチャ</b><br>★5は 新しい ガチャ限定 40体だけ（どの 子も 同じ 出やすさ）。★1〜4は 全属性ガチャと 同じ'));
     if (B.col) box.append(Game.el('p', 'hint', `<b>${B.name}（${el}タイプ ピックアップ）</b><br>どの ★でも ${el}タイプが ${PICK * 100}%。「今週の 目玉」は 週がわり`));
     for (const [g, p] of RATE.slice().reverse()) {
-      const L = weights(g, banner), names = l => l.map(([s]) => s.name).join('・'), pc = l => (p * l[0][1]).toFixed(p * l[0][1] < 0.1 ? 3 : 2) + '%';
+      const L = weights(g, banner), names = l => l.map(([s]) => s.name).join('・'), pc = l => (p * l[0][1]).toFixed(p * l[0][1] < 0.1 ? 4 : 2) + '%';
       const star = B.col && g === 5 ? starOf(B.id) : null, G = (el2, ga) => L.filter(([s]) => s.id !== star && !!s.gacha === ga && (!B.col || (s.el === B.id) === el2));
       const rows = [], add = (l, tag, n) => { if (l.length) rows.push(`${tag} ${n ? `${l.length}種類 ` : ''}1種類 ${pc(l)}：${names(l)}`); };
       if (star) { const l = L.filter(([s]) => s.id === star); rows.push(`<b class="gxTag">👑今週の 目玉</b> ${pc(l)}：<b>${names(l)}</b>`); }

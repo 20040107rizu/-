@@ -307,7 +307,7 @@ order.push(['22. 進化・まぼろしの地層・合体技（アイコン2・�
 order.push(['23. ほかの みんなの 進化した すがた（192体。すきな 恐竜から すこしずつで OK。元の絵を いっしょに 見せて）', REST]);
 const PICKF = f => /^gacha\/(logo|bg|enter|machine)_/.test(f);
 for (const o of order) { const t = o[1]; o[1] = f => !PICKF(f) && t(f); }
-order.push(['24. 属性ピックアップガチャ（ロゴ5・背景5・ガチャの 機械1・登場の 演出4）', f => PICKF(f)]);
+order.push(['24. 属性ピックアップガチャ（ロゴ6・背景6・ガチャの 機械1・登場の 演出4）', f => PICKF(f)]);
 const ROOMF = f => /^(deco\/|bg\/room_|bg\/weekly)/.test(f) || ['chara/arena_master.png', 'icon/menu_weekly.png', 'icon/menu_room.png', 'icon/medal_challenge.png'].includes(f);
 for (const o of order) { const t = o[1]; o[1] = f => !ROOMF(f) && t(f); }
 order.push(['21. 週がわりチャレンジと 展示室（支配人・闘技場・アイコン → 部屋の 背景7枚 → かざり22こ）', f => ROOMF(f)]);

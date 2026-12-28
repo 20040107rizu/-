@@ -891,3 +891,13 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 @keyframes kujiIn { from { transform: translateY(80px) scale(.3); opacity: 0; } }
 .kujiMsg { background: #fff8e6; color: #5a1a10; border: 4px solid #d8a23a; border-radius: 16px; padding: 8px 18px; text-align: center; width: min(88vw, 380px); box-sizing: border-box; box-shadow: 0 4px 10px #0007; } .kujiMsg p { margin: 0 0 4px; } .kujiMsg b { display: block; font-size: 1.12em; color: #b01c26; } .kujiMsg small { color: #7a5a40; }
 .kujiHd, .kujiMsg, .kujiSt > button { position: relative; z-index: 2; }
+
+/* 新キャラガチャ */
+.gTab { position: relative; } .gTab em { position: absolute; top: -9px; right: -4px; font: 900 9px/1 sans-serif; background: #ff2f6d; color: #fff; padding: 3px 5px; border-radius: 8px; box-shadow: 0 0 6px #ff9af2; } .gTabs { gap: 4px; } .gTab { font-size: .76em; }
+.gNew .gaRays { background: repeating-conic-gradient(#ff9af255 0 10deg, transparent 10deg 24deg); } .gNew .gaDino { width: 33%; height: 42%; opacity: .9; } .gNew .gaDino.d0, .gNew .gaDino.d1 { bottom: 12%; }
+.gnMid { position: absolute; left: 50%; top: 0; height: 88%; width: 74%; object-fit: contain; transform: translateX(-50%); filter: drop-shadow(0 6px 12px #000c); } .gnMid.in { animation: gnIn .5s ease-out; } @keyframes gnIn { from { opacity: 0; transform: translateX(-50%) scale(.8); } }
+.gNew .gpName { bottom: 0; z-index: 2; } .gNew .gpName img { height: 1.2em; width: auto; vertical-align: -.25em; margin-right: 3px; } .gNew .gpName small { line-height: 1; }
+.gNewAll { margin: 0 !important; padding: 2px 6px !important; font-size: .8em; }
+.gLineH { margin: 10px 0 4px; } .gLineH img { height: 1.3em; width: auto; vertical-align: -.3em; } .gLine { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .gLineC { background: #0005; border-radius: 10px; padding: 4px; text-align: center; min-width: 0; color: #fff; } .gLineC img { width: 100%; aspect-ratio: 1; object-fit: contain; } .gLineC b { display: block; font-size: .68em; line-height: 1.25; } .gLineC small { font-size: .62em; opacity: .8; }
+.gAmb.a-new i { background: radial-gradient(#fff, #ff9af2 45%, #8a4fff); }
+#gacha { overflow-x: hidden; }
