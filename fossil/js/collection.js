@@ -159,7 +159,7 @@
         box.append(Game.el('h3', 'prepMine', 'きみの チーム'));
         formation(box, draw, { noDetail: true, ok: o.ok, best: o.best, eq: o.eq });
         const bar = Game.el('div', 'prepBar');
-        const go = Game.el('button', 'big', '⚔️ この チームで たたかう'); go.onclick = () => { if (o.teamOK && !o.teamOK(Game.S.team)) { Sfx.play('bad'); Game.toast(o.teamMsg || 'この チームでは いどめない'); return; } Sfx.play('tap'); box.classList.remove('on'); state.slot = null; res(true); };
+        const go = Game.el('button', 'big', o.okText || '⚔️ この チームで たたかう'); go.onclick = () => { if (o.teamOK && !o.teamOK(Game.S.team)) { Sfx.play('bad'); Game.toast(o.teamMsg || 'この チームでは いどめない'); return; } Sfx.play('tap'); box.classList.remove('on'); state.slot = null; res(true); };
         bar.append(go);
         if (!o.must) { const no = Game.el('button', '', 'やめる'); no.onclick = () => { Sfx.play('tap'); box.classList.remove('on'); state.slot = null; res(false); }; bar.append(no); }
         box.append(bar);

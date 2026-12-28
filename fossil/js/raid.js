@@ -68,16 +68,19 @@
     });
     const box = panel(); box.append(Game.el('p', 'raidNote', 'へやを つくっています…'));
   }
+  const cleanTeam = t => (Array.isArray(t) ? t : []).filter(x => Array.isArray(x) && DATA.species(x[0])).slice(0, 3).map(([id, lv, st, sh]) => [id, Math.max(1, Math.min(99, Number(lv) || 1)), Math.max(0, Math.min(6, Number(st) || 0)), sh ? 1 : 0]);
   function onHostData(conn, m) {
     if (!R || !m || typeof m !== 'object') return;
     if (m.t === 'hello') {
       if (R.started || R.members.length >= MAX) { conn.send({ t: 'full', started: R.started }); setTimeout(() => conn.close(), 500); return; }
-      const team = (Array.isArray(m.team) ? m.team : []).filter(x => Array.isArray(x) && DATA.species(x[0])).slice(0, 3).map(([id, lv, st, sh]) => [id, Math.max(1, Math.min(60, Number(lv) || 1)), Math.max(0, Math.min(6, Number(st) || 0)), sh ? 1 : 0]);
+      const team = cleanTeam(m.team);
       R.conns.push(conn); R.members.push({ name: String(m.name || 'ともだち').slice(0, 8), team, conn, dmg: 0 });
       lobby();
+    } else if (m.t === 'team' && !R.started) { // 待ち合わせ中に チームを かえた
+      const mem = R.members.find(x => x.conn === conn), team = cleanTeam(m.team); if (mem && team.length) { mem.team = team; lobby(); }
     } else if (m.t === 'dmg' && R.started) {
       const mem = R.members.find(x => x.conn === conn); if (!mem) return;
-      hit(mem, Math.max(0, Math.min(9999, Number(m.d) || 0)), String(m.mv || '').slice(0, 16));
+      hit(mem, Math.max(0, Math.min(99999, Number(m.d) || 0)), String(m.mv || '').slice(0, 16));
     }
   }
   const send = m => { if (R && R.host) for (const c of R.conns) { try { c.send(m); } catch (e) {} } };
@@ -111,16 +114,41 @@
   function netErr(e) { const st = R && R.started; leave(); Game.toast('通信が うまく いかなかった。電波の よい ところで もう一度'); if (st) { Battle.raidEnd(); goMuseum(); } else open(); }
 
   // ---------- まちあわせ ----------
+  // ボスの 強さ。いちばん 強い 人の 分＋ほかの 人は 40% ずつ（人が ふえるほど 1人あたりは 楽に なる）
+  function bossPower(ms) {
+    const need = L => HPC(L), hp = ms.map(x => need(avgLv(x.team))).sort((a, b) => b - a);
+    return { max: Math.round(hp.reduce((a, h, i) => a + h * (i ? 0.4 : 1), 0) / 100) * 100, lv: Math.min(99, Math.round(Math.max(...ms.map(x => avgLv(x.team)))) + 6) };
+  }
+  // 1人の チームが 3分で あたえられる ダメージの めやす（Lv99・凸MAX・★5の 3体で ひとりでも ギリギリ 勝てる くらい）
+  const HPC = L => 2500 + 47500 * Math.pow(L / 99, 2.2);
+  const elTag = e => `${Art.icon('el_' + e, '')}${DATA.ELEMENTS[e].name}`;
+  const weakOf = e => Object.keys(DATA.ELEMENTS).find(k => DATA.ELEMENTS[k].beats === e);
+  // おすすめ：ボスの 弱点を つける 子を 優先
+  function bestFor(e) {
+    const E = DATA.ELEMENTS, pw = id => { const st = Game.stats(id, S().dex[id].lv), el = DATA.species(id).el; return (st.hp * 0.5 + st.atk * 3 + st.def * 2) * (E[el].beats === e ? 1.5 : E[e].beats === el ? 0.7 : 1); };
+    return DATA.SPECIES.map(s => s.id).filter(Game.isRevived).sort((a, b) => pw(b) - pw(a)).slice(0, 3);
+  }
+  async function editTeam() {
+    if (!R || R.started) return; Sfx.play('tap');
+    const r = R, bs = DATA.species(R.boss.id), w = weakOf(bs.el);
+    await Col.prep({ name: `巨大 ${bs.name}`, team: [[bs.id, bossPower(R.members).lv, 0]] }, { must: 1, okText: '✅ この チームに する', best: () => bestFor(bs.el), note: `弱点は ${elTag(w)}タイプ！（ダメージ 1.5ばい）` });
+    if (R !== r || R.started) return;
+    if (R.host) Object.assign(R.members[0], myInfo()); else { try { R.conn.send({ t: 'team', team: myInfo().team }); } catch (e) {} }
+    lobby();
+  }
   function lobby() {
     if (!R || R.started) return;
     if (R.host) send({ t: 'lobby', members: pub(), boss: R.boss });
     const box = panel();
     const back = Game.el('button', 'small topClose', '← ぬける'); back.onclick = () => { Sfx.play('tap'); leave(); open(); }; box.append(back);
     box.append(Game.el('h3', '', `🤝 へや <b class="raidCode">${R.code}</b>`));
-    box.append(Game.el('p', 'raidNote', R.host ? 'この 番号を 友だちに 教えてね。そろったら スタート！' : 'ホストが スタートするのを まってね'));
+    box.append(Game.el('p', 'raidNote', R.host ? '番号を 友だちに 教えて、そろったら スタート！' : 'ホストが スタートするのを まってね'));
     const bs = DATA.species(R.boss.id);
-    box.append(Game.el('div', 'raidBoss', `<img src="${Art.creatureURL(bs.id)}" alt=""><div><small>あいて</small><b>巨大 ${esc(bs.name)}</b>${Game.stars(bs.grade || bs.rare)}</div>`));
-    if (R.host) { const ch = Game.el('button', 'small', '🔄 ボスを かえる'); ch.onclick = () => { Sfx.play('tap'); const i = BOSSES.indexOf(R.boss); R.boss = BOSSES[(i + 1) % BOSSES.length]; lobby(); }; box.append(ch); }
+    box.append(Game.el('div', 'raidBoss', `<img src="${Art.creatureURL(bs.id)}" alt=""><div><small>あいて</small><b>巨大 ${esc(bs.name)}</b>${Game.stars(bs.grade || bs.rare)}<div class="raidEl"><span>${elTag(bs.el)}タイプ</span><span class="wk">弱点 ${elTag(weakOf(bs.el))}</span></div>${R.members.length ? `<small>Lv${bossPower(R.members).lv}　HP ${bossPower(R.members).max.toLocaleString()}</small>` : ''}</div>`));
+    const rb = Game.el('div', 'raidBtns');
+    if (R.host) { const ch = Game.el('button', 'small', '🔄 ボスを かえる'); ch.onclick = () => { Sfx.play('tap'); const i = BOSSES.indexOf(R.boss); R.boss = BOSSES[(i + 1) % BOSSES.length]; lobby(); }; rb.append(ch); }
+    const mt = Game.el('div', 'raidTeam', `<small>きみの チーム</small><div>${[1, 0, 2].map(i => S().team[i]).filter(Boolean).map(id => `<span><img src="${Art.thumb(Art.myURL(id))}" alt=""><b>Lv${S().dex[id].lv} ${Art.icon('el_' + DATA.species(id).el, '')}</b></span>`).join('')}</div>`);
+    const te = Game.el('button', 'small', '🛡 チームを かえる'); te.onclick = editTeam; rb.append(te); box.append(mt, rb);
     const list = Game.el('div', 'raidMembers');
     for (const x of R.members) {
       const lead = x.team[0];
@@ -140,15 +168,15 @@
     if (!R || !R.host || R.started) return;
     Sfx.play('tap');
     // ボスの 強さ：人数と みんなの レベルで きまる
-    let max = 0; for (const x of R.members) { const L = avgLv(x.team); max += (900 + L * 260) * 1.35 * Math.pow(1 + 0.09 * (L - 1), 0.85); } // バトルの ダメージが レベルで ふえた 分
-    const lv = Math.min(99, Math.round(Math.max(...R.members.map(x => avgLv(x.team)))) + 6);
-    R.max = Math.round(max); R.hp = R.max; R.lv = lv; R.endsAt = Date.now() + TIME * 1000;
+    const { max, lv } = bossPower(R.members);
+    R.max = max; R.hp = R.max; R.lv = lv; R.endsAt = Date.now() + TIME * 1000;
     for (const x of R.members) x.dmg = 0;
     const m = { t: 'start', boss: R.boss, max: R.max, lv, left: TIME, members: pub() };
     send(m); begin(m);
     R.timer = setTimeout(() => endRaid(false), TIME * 1000);
   }
   function begin(m) {
+    const pb = $('prepBox'); if (pb) pb.classList.remove('on'); // チームを えらんでいる とちゅうでも 始まる
     R.started = true; R.boss = m.boss; R.max = m.max; R.hp = m.max; R.endsAt = Date.now() + m.left * 1000;
     close();
     const bs = DATA.species(m.boss.id);
@@ -225,5 +253,5 @@
     try { r.peer && r.peer.destroy(); } catch (e) {}
   }
 
-  window.Raid = { open, leave, BOSSES, _finish: m => { R = R || { conns: [], members: [] }; return finish(m); }, _state: () => R };
+  window.Raid = { open, leave, BOSSES, _finish: m => { R = R || { conns: [], members: [] }; return finish(m); }, _state: () => R, bossPower };
 })();

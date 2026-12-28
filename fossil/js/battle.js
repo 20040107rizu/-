@@ -26,7 +26,7 @@
     // 協力バトル：まん中に 巨大ボス 1体。HP は みんなで 共通（opts.raid が 管理）
     if (opts.towerK > 1 || (opts.weekly && opts.towerK)) for (const f of foe) { f.max = f.hp = Math.round(f.max * opts.towerK); f.atk = Math.round(f.atk * opts.towerK); f.def = Math.round(f.def * opts.towerK); } // アジトの 上の 階
     if (opts.ultra) { const k = opts.wall ? (WALL_K[opts.boss ? 'boss' : 'rival'][opts.ultra - 7] || 1.5) : 1 + 0.05 * (opts.ultra - 1); for (const f of foe) { f.max = f.hp = Math.round(f.max * 1.2 * k); f.atk = Math.round(f.atk * 1.15 * k); f.def = Math.round(f.def * 1.1 * k); } } // ウルトラハード（うしろの エリアほど 強い）
-    if (opts.raid) { const g = foe[0]; g.max = opts.raid.max; g.hp = opts.raid.hp; g.atk = Math.round(g.atk * 1.25); g.giant = true; foe.length = 1; }
+    if (opts.raid) { const g = foe[0]; g.max = opts.raid.max; g.hp = opts.raid.hp; g.atk = Math.round(g.atk * 1.1); g.giant = true; foe.length = 1; }
     // まん中(0)・左(1)・右(2)
     B = { me: mine, foe, heals: opts.noHeal ? { me: 0, foe: 0 } : { me: HEAL_MAX, foe: HEAL_MAX }, st: { me: 7, foe: 7 }, turn: 1, sel: null, move: null, swapped: false, busy: false, onEnd, opts };
     document.getElementById('battle').style.backgroundImage = '';
@@ -567,7 +567,7 @@
       if (B.reviving) return true;
       B.busy = true; B.reviving = true; render();
       const me = B;
-      for (let n = 8; n > 0; n--) { if (B !== me) return true; log(`なかまが たおれた… ${n}秒後に 復活！`); await Game.sleep(1000); }
+      for (let n = 5; n > 0; n--) { if (B !== me) return true; log(`なかまが たおれた… ${n}秒後に 復活！`); await Game.sleep(1000); }
       if (B !== me) return true;
       for (const u of B.me) { u.hp = Math.round(u.max * 0.6); u.koShown = false; u.burn = 0; u.stun = false; u.acted = false; }
       B.st.me = Math.max(B.st.me, 6); B.reviving = false; B.busy = false; B.swapped = false;
