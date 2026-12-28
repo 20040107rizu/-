@@ -900,7 +900,7 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 .gNewAll { margin: 0 !important; padding: 2px 6px !important; font-size: .8em; }
 .gLineH { margin: 10px 0 4px; } .gLineH img { height: 1.3em; width: auto; vertical-align: -.3em; } .gLine { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .gLineC { background: #0005; border-radius: 10px; padding: 4px; text-align: center; min-width: 0; color: #fff; } .gLineC img { width: 100%; aspect-ratio: 1; object-fit: contain; } .gLineC b { display: block; font-size: .68em; line-height: 1.25; } .gLineC small { font-size: .62em; opacity: .8; }
 .gAmb.a-new i { background: radial-gradient(#fff, #ff9af2 45%, #8a4fff); }
-#gacha { overflow-x: hidden; }
+#gacha { overflow-x: hidden; background-position: center; background-repeat: no-repeat; }
 .raidEl { display: flex; gap: 6px; margin: 3px 0; flex-wrap: wrap; } .raidEl span { background: #0007; border-radius: 9px; padding: 2px 8px; font-size: .85em; font-weight: 800; white-space: nowrap; } .raidEl .wk { background: #b5321f; } .raidEl img { width: 1.3em; height: 1.3em; vertical-align: -.3em; margin-right: 3px; }
 .raidTeam { background: #2a1c10; border: 2px solid #5a3a1a; border-radius: 12px; padding: 6px 8px; margin: 6px 0; text-align: center; color: #fff8ea; } .raidTeam > div { display: flex; justify-content: center; gap: 14px; } .raidTeam span > img { width: 72px; height: 72px; object-fit: contain; display: block; margin: 0 auto; } .raidTeam b { font-size: .82em; } .raidTeam b img { width: 1.2em; height: 1.2em; vertical-align: -.25em; } .raidTeam button { margin: 4px 0 0; }
 /* 協力バトル：技の ボタンが 出ていても 巨大ボスを 大きく */
@@ -913,3 +913,5 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 #detView { z-index: 80; }
 #gachaBody .gNew { height: min(68vw, 28vh, 270px); } #gachaBody .gNewAll { border-width: 11px !important; padding: 0 4px !important; line-height: 1.2; min-height: 0; }
 @media (max-height: 700px) { #gachaBody .gNew { height: 23vh; } }
+/* 背景の 絵は どの 画面でも まん中を 基準に、画面 いっぱいに */
+#title, #museum, #explore, #battle, #battle[data-area] { background-size: cover; background-position: center; background-repeat: no-repeat; }
