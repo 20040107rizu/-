@@ -911,3 +911,5 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 .raidRw { border-collapse: collapse; margin: 5px auto; font-size: .88em; } .raidRw th, .raidRw td { border: 1px solid #ffffff40; padding: 2px 9px; text-align: center; line-height: 1.3; } .raidRw th { background: #0006; font-size: .85em; } .raidRw img { height: 1.6em; width: auto; vertical-align: middle; } .raidRw .now td { background: #ffd23a; color: #2a1a08; font-weight: 900; }
 /* どこでも 長押しで 詳細（いちばん 上に かさねる） */
 #detView { z-index: 80; }
+#gachaBody .gNew { height: min(68vw, 28vh, 270px); } #gachaBody .gNewAll { border-width: 11px !important; padding: 0 4px !important; line-height: 1.2; min-height: 0; }
+@media (max-height: 700px) { #gachaBody .gNew { height: 23vh; } }
