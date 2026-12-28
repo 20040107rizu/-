@@ -12,7 +12,7 @@
     if ((d.star || 0) < 5) return '先に 限界突破で 凸MAXに しよう';
     if (d.lv < NEED.lv) return `Lv${NEED.lv}まで 育てよう`;
     const low = DATA.PART_ORDER.filter(p => !(d.parts[p] >= NEED.score)); if (low.length) return `4つの 骨を ぜんぶ ${NEED.score}点いじょうに しよう（あと ${low.map(p => DATA.PARTS[p].name).join('・')}）`;
-    if (stones() < NEED.stone) return `古代の石が たりない（${stones()}/${NEED.stone}）。みんなで 協力バトル・発掘中の「まぼろしの地層」・チャレンジの 上級で 手に入る`;
+    if (stones() < NEED.stone) return `古代の石が たりない（${stones()}/${NEED.stone}）。協力バトル（2人いじょう）・発掘中の「まぼろしの地層」・チャレンジの 上級で 手に入る`;
     if (Game.S.gold < NEED.gold) return `Gが たりない（${NEED.gold}G）`;
     return '';
   }

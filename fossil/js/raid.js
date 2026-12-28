@@ -7,8 +7,13 @@
   const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const PREFIX = 'kaseki-hakkutai-raid-';
   const MAX = 4, TIME = 180; // 人数・時間（秒）
-  // 勝ったときの ごほうび（回数の 制限は なし。ユーザーと決めたこと）。古代の石（進化用）は 勝つたびに かならず 1こ。その日の 1回目は 化石の石が ★4いじょう
-  const RW = { gems: 150, gold: 5000, ufrag: 3, exp: 1000, mvp: 50, stone: 1 };
+  // 勝ったときの ごほうび（ユーザーと 決めた 表。回数の 制限は なし）。たたかった 人数が 多いほど 豪華。古代の石（進化用）は 2人いじょうで。
+  // その日の 1回目は 化石の石が ★4いじょう
+  const RW = { exp: 1000, mvp: 50, n: [null, { gems: 100, gold: 3000, ufrag: 1, stone: 0 }, { gems: 150, gold: 5000, ufrag: 3, stone: 1 }, { gems: 200, gold: 7000, ufrag: 4, stone: 1 }, { gems: 300, gold: 10000, ufrag: 5, stone: 2 }] };
+  const rwOf = n => RW.n[Math.max(1, Math.min(MAX, n || 1))];
+  // ボスに ダメージを あたえた 人数（入っただけの 人は 数えない。とちゅうで ぬけた 人が いても へらさない）
+  const fought = ms => (ms || []).filter(x => x.dmg > 0).length;
+  const seeN = (ms, n) => { if (R) R.n = Math.max(R.n || 0, fought(ms), Math.min(MAX, Number(n) || 0)); };
   // 巨大ボス（★5 の 強い 恐竜）
   const BOSSES = [
     { id: 'terratitan', area: 'cave' }, { id: 'leviathan', area: 'coast' }, { id: 'sandstormdelta', area: 'desert' },
@@ -47,8 +52,12 @@
     const inp = Object.assign(Game.el('input'), { type: 'tel', inputMode: 'numeric', maxLength: 4, placeholder: '0000', id: 'raidCode' });
     const jb = Game.el('button', '', '🚪 へやに はいる'); jb.onclick = () => { const c = inp.value.replace(/\D/g, ''); if (c.length !== 4) { Game.toast('4けたの 番号を 入れてね'); return; } join(c); };
     row.append(inp, jb); box.append(row);
-    const x = rewardState(), SI = Power.stoneIcon();
-    box.append(Game.el('div', 'raidNote', `<b>🎁 勝った ときの ごほうび</b>（何回でも もらえる！）<br>${SI}<b>古代の石（進化用）${RW.stone}こ</b>・💎${RW.gems}・${RW.gold}G・🧩万能かけら ${RW.ufrag}こ・★3いじょうの 化石の石<br>${x.n ? '<small>1日1回目の 特別ごほうびは もらったよ</small>' : '<b>きょうの 1回目は 特別！</b> 化石の石が ★4いじょう！'}<br><small>MVPは 💎+${RW.mvp}</small>`));
+    const x = rewardState();
+    box.append(Game.el('div', 'raidNote', `<b>🎁 勝った ときの ごほうび</b>（何回でも もらえる！）${rwTable()}<b>★3いじょうの 化石の石</b>も かならず 1こ！<br>${x.n ? '<small>1日1回目の 特別ごほうびは もらったよ</small>' : '<b>きょうの 1回目は 特別！</b> 化石の石が ★4いじょう！'}<br><small>MVPは 💎+${RW.mvp}（2人いじょうの とき）</small>`));
+  }
+  // ごほうびの 表。now：いまの 人数を 光らせる
+  function rwTable(now) {
+    return `<table class="raidRw"><tr><th>人数</th><th>${Power.stoneIcon()}<br>古代の石</th><th>💎</th><th>G</th><th>🧩<br>かけら</th></tr>${RW.n.slice(1).map((w, i) => `<tr${now === i + 1 ? ' class="now"' : ''}><td>${i + 1}人</td><td>${w.stone ? `<b>${w.stone}こ</b>` : 'なし'}</td><td>${w.gems}</td><td>${w.gold.toLocaleString()}</td><td>${w.ufrag}</td></tr>`).join('')}</table>`;
   }
   function status(t) { const e = $('raidStatus'); if (e) e.innerHTML = t; }
 
@@ -108,7 +117,7 @@
     if (m.t === 'full') { leave(); Game.toast(m.started ? 'もう バトルが 始まっている' : 'へやが いっぱい（4人まで）'); open(); }
     else if (m.t === 'lobby') { R.members = m.members; R.boss = m.boss; lobby(); }
     else if (m.t === 'start') { R.members = m.members; begin(m); }
-    else if (m.t === 'hp') { R.hp = m.hp; R.members = m.members || R.members; Battle.raidHp(m.hp, m.text); hud(); }
+    else if (m.t === 'hp') { R.hp = m.hp; R.members = m.members || R.members; seeN(R.members, m.n); Battle.raidHp(m.hp, m.text); hud(); }
     else if (m.t === 'end') finish(m);
   }
   function netErr(e) { const st = R && R.started; leave(); Game.toast('通信が うまく いかなかった。電波の よい ところで もう一度'); if (st) { Battle.raidEnd(); goMuseum(); } else open(); }
@@ -160,7 +169,7 @@
       const go = Game.el('button', 'big', R.members.length > 1 ? '⚔ スタート！' : '⚔ ひとりで スタート');
       go.onclick = () => startRaid(); box.append(go);
     }
-    box.append(Game.el('p', 'raidNote', '<small id="raidStatus"></small>'));
+    box.append(Game.el('div', 'raidNote', `<b>🎁 いまは ${R.members.length}人の ごほうび</b>${rwTable(R.members.length)}<small>ボスに ダメージを あたえた 人数で きまるよ</small>`), Game.el('p', 'raidNote', '<small id="raidStatus"></small>'));
   }
 
   // ---------- バトル ----------
@@ -177,7 +186,7 @@
   }
   function begin(m) {
     const pb = $('prepBox'); if (pb) pb.classList.remove('on'); // チームを えらんでいる とちゅうでも 始まる
-    R.started = true; R.boss = m.boss; R.max = m.max; R.hp = m.max; R.endsAt = Date.now() + m.left * 1000;
+    R.started = true; R.n = 0; R.boss = m.boss; R.max = m.max; R.hp = m.max; R.endsAt = Date.now() + m.left * 1000;
     close();
     const bs = DATA.species(m.boss.id);
     Battle.start({ enemy: { name: `巨大 ${bs.name}`, team: [[bs.id, m.lv, 0, 0]] }, area: m.boss.area, raid: { max: m.max, hp: m.max, hit: (d, mv) => myHit(d, mv), leave: () => { leave(); goMuseum(); } } }, () => {});
@@ -191,15 +200,15 @@
   // ホスト：ダメージを うけとって みんなに 知らせる
   function hit(mem, d, mv) {
     if (!R || !R.host || !R.started || R.ended || !mem) return;
-    R.hp = Math.max(0, R.hp - d); mem.dmg = (mem.dmg || 0) + d;
+    R.hp = Math.max(0, R.hp - d); mem.dmg = (mem.dmg || 0) + d; if (d > 0) (R.who = R.who || new Set()).add(mem); seeN(R.members, R.who && R.who.size);
     const text = mem.me ? null : `${mem.name} の ${mv || 'こうげき'}！ ${d} ダメージ`;
-    send({ t: 'hp', hp: R.hp, text, members: pub() });
+    send({ t: 'hp', hp: R.hp, text, members: pub(), n: R.n });
     Battle.raidHp(R.hp, text); hud();
     if (R.hp <= 0) endRaid(true);
   }
   function endRaid(win) {
     if (!R || !R.host || R.ended) return;
-    const m = { t: 'end', win, members: pub() };
+    const m = { t: 'end', win, members: pub(), n: R.n };
     send(m); finish(m);
   }
   // 上の ボスの 名前の ところに のこり時間、ログの 上に みんなの ダメージ
@@ -217,6 +226,7 @@
   function rewardState() { const x = S().raid || (S().raid = { day: '', n: 0, wins: 0 }); if (x.day !== dayKey()) { x.day = dayKey(); x.n = 0; } return x; }
   async function finish(m) {
     if (!R || R.ended) return;
+    seeN(m.members, m.n); const num = Math.max(1, R.n || 1), rw = rwOf(num);
     R.ended = true; clearInterval(R.tick); clearTimeout(R.timer);
     const h = $('raidHud'); if (h) h.remove();
     const ms = (m.members || []).slice().sort((a, b) => b.dmg - a.dmg);
@@ -228,8 +238,9 @@
       Sfx.play('win'); x.wins = (x.wins || 0) + 1;
       {
         const first = x.n++ === 0, st = Gacha.roll(first ? 4 : 3); S().items = S().items || []; S().items.push(st);
-        const got = Ext.give({ gold: RW.gold, gems: RW.gems, ufrag: RW.ufrag, stone: RW.stone });
-        lines.push('巨大ボスを みんなで たおした！', `ごほうび：${got}`, `★${st.grade}の 化石の石も 手に入れた！（もちものに 入れた）`);
+        const got = Ext.give(Object.assign({ gold: rw.gold, gems: rw.gems, ufrag: rw.ufrag }, rw.stone ? { stone: rw.stone } : {}));
+        lines.push(num > 1 ? `巨大ボスを ${num}人で たおした！` : '巨大ボスを ひとりで たおした！', `ごほうび（${num}人）：${got}`, `★${st.grade}の 化石の石も 手に入れた！（もちものに 入れた）`);
+        if (num < MAX) lines.push(num === 1 ? '2人いじょうで 勝つと、進化に つかう「古代の石」も もらえるよ！' : `もっと 人数が 多いと ごほうびも 豪華に なるよ！（${MAX}人で 古代の石 ${RW.n[MAX].stone}こ）`);
         if (mvp) { S().gems += RW.mvp; lines.push(`いちばん ダメージを あたえた！ MVP ボーナス 💎+${RW.mvp}`); }
       }
       for (const id of S().team.slice(0, 3)) { const nl = Game.giveExp(id, RW.exp); if (nl) lines.push(`${DATA.species(id).name} は Lv${nl} に 上がった！`); }
