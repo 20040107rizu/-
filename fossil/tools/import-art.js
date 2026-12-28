@@ -87,7 +87,7 @@ async function place(buf, size, mode, rel) {
     const [size, mode] = rule;
     const src = fs.readFileSync(path.join(SRC, rel));
     // 化石の 2×2 シート（fossil/<id>.png）は 4つに切り分ける: 左上=頭・右上=胴・左下=しっぽ・右下=足
-    const sheet = rel.match(/^fossil\/([a-z0-9]+)\.(png|webp|jpe?g)$/i);
+    const sheet = rel.match(/^fossil\/([a-z0-9_]+)\.(png|webp|jpe?g)$/i);
     if (sheet && DATA.species(sheet[1])) {
       // 線で切ると、まん中の線に少しかかった骨が欠けるので、つながった骨のかたまりごとに「中心がどの4分の1にあるか」で分ける
       const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
