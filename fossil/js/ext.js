@@ -288,7 +288,7 @@
     const guard = Art.img(T.keeper ? 'chara/tower_keeper' : 'chara/tower_guard') || Art.img('chara/rival');
     const foes = Game.el('div', 'tFoes');
     if (guard) foes.append(Object.assign(Game.el('img', 'tGuard'), { src: guard.src }));
-    for (const [id, lv, star] of T.team) foes.append(Game.el('div', 'tFoe', `<img src="${Art.thumb(Art.creatureURL(id))}" alt=""><small>${sp(id).name}<br>Lv${lv}${star ? ' ' + '★'.repeat(star) : ''}</small>`));
+    for (const [id, lv, star] of T.team) foes.append(Game.el('div', 'tFoe', `<img data-dino="${lv},${star || 0},0" src="${Art.thumb(Art.creatureURL(id))}" alt=""><small>${sp(id).name}<br>Lv${lv}${star ? ' ' + '★'.repeat(star) : ''}</small>`));
     box.append(Game.el('p', 'tName', T.name), foes);
     box.append(Game.el('p', 'hint', `クリアの ごほうび: ${rw.gold}G${rw.ufrag ? '・🧩万能かけら' + rw.ufrag : ''}${rw.gems ? '・💎ダイヤ' + rw.gems : ''}${rw.charm ? '・キラキラのお守り' : ''}　/ 10階ごとに 強い番人が まっているぞ`));
     const go = Game.el('button', 'big', `${f}階に ちょうせん！`);

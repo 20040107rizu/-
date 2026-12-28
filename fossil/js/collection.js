@@ -6,7 +6,7 @@
 
   // ---------- 長押し（タップとは 別にする） ----------
   function longPress(el, onLong, ms = 450) {
-    let t = null, sx = 0, sy = 0, fired = false;
+    let t = null, sx = 0, sy = 0, fired = false; el.dataset.lp = 1;
     const cancel = () => { clearTimeout(t); t = null; el.classList.remove('pressing'); };
     el.addEventListener('pointerdown', e => {
       fired = false; sx = e.clientX; sy = e.clientY; el.classList.add('pressing');
@@ -18,6 +18,42 @@
     el.addEventListener('click', e => { if (fired) { e.stopImmediatePropagation(); e.preventDefault(); fired = false; } }, true);
     el.addEventListener('contextmenu', e => e.preventDefault());
   }
+
+  // ---------- どこでも 長押しで くわしく見る ----------
+  // 恐竜の 絵（creature…/id）が 出ている ところなら、どの 画面でも 長押しで 詳細（見るだけ）を 出す。
+  // data-dino="Lv,凸,色ちがい,だれの" が ついて いれば その 強さで、なければ 自分の 恐竜（いなければ Lv99の めやす）を 出す。
+  const DINO = /\/?creature(_shiny|_evo|_evo_shiny)?\/([a-z0-9_]+)\.(webp|png)/;
+  const dinoOf = im => { const m = DINO.exec(im.getAttribute('src') || ''); return m && sp(m[2]) ? m[2] : null; };
+  function dinoAt(e) {
+    const t = e.target; if (!t || !t.closest || t.closest('[data-lp], #detView, .roomStage.edit')) return null;
+    const btn = t.closest('button'), imgs = el => [...el.querySelectorAll('img')].filter(dinoOf);
+    if (btn && !imgs(btn).length) return null;
+    const hit = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.tagName === 'IMG' && dinoOf(x) && (x === t || t.contains(x) || (x.parentNode && x.parentNode.contains(t))));
+    if (hit) return hit;
+    for (let el = t, n = 0; el && n < 5 && !el.matches('.panel, .screen, body'); el = el.parentElement, n++) { const l = imgs(el); if (l.length) return l.length === 1 && el.offsetHeight <= 260 ? l[0] : null; }
+    return null;
+  }
+  function look(im) {
+    const id = dinoOf(im), un = im.closest('.unk'), u = im.closest('#battle') && window.Battle && Battle.unitOf && Battle.unitOf(im.closest('.unit')), tg = im.closest('[data-dino]');
+    if (un) { Game.toast('ふっかつすると くわしく見られる'); return; }
+    if (u) detail(u.id, { view: 1, friend: { lv: u.lv, star: u.star, shiny: u.shiny, st: { hp: u.max, atk: u.atk, def: u.def, spd: u.spd }, moves: u.moves, label: u.side === 'me' ? 'きみの なかま（いまの バトルの 強さ）' : 'あいての 恐竜（いまの バトルの 強さ）' } });
+    else if (tg) { const [lv, star, sh, ...nm] = tg.dataset.dino.split(','); detail(id, { view: 1, friend: { lv: +lv || 1, star: +star || 0, shiny: +sh ? 1 : 0, label: nm.join(',') || 'あいての 恐竜' } }); }
+    else if (Game.isRevived(id)) detail(id, { view: 1 });
+    else detail(id, { view: 1, friend: { lv: 99, star: 0, shiny: 0, label: 'まだ なかまに いない 恐竜（Lv99・凸0の ときの 強さ）' } });
+  }
+  (() => {
+    let t = null, sx = 0, sy = 0, fired = false;
+    const cancel = () => { clearTimeout(t); t = null; }, W = (k, f) => window.addEventListener(k, f, true);
+    W('pointerdown', e => {
+      cancel(); fired = false; if (e.isPrimary === false) return;
+      const im = dinoAt(e); if (!im) return; sx = e.clientX; sy = e.clientY;
+      t = setTimeout(() => { t = null; if (!im.isConnected && !dinoOf(im)) return; fired = true; if (navigator.vibrate) navigator.vibrate(15); look(im); }, 450);
+    });
+    W('pointermove', e => { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
+    ['pointerup', 'pointercancel'].forEach(k => W(k, cancel));
+    W('click', e => { if (fired) { fired = false; e.stopImmediatePropagation(); e.preventDefault(); } }); // 長押しの あとの タップは なかったことに
+    W('contextmenu', e => { if (fired || dinoAt(e)) e.preventDefault(); });
+  })();
 
   // ---------- 骨の集まり具合（4つの部位） ----------
   function bones(d) {
@@ -84,6 +120,7 @@
         else state.slot = i;
         redraw();
       };
+      if (id && !o.noDetail) longPress(c, () => detail(id));
       row.append(c);
     }
     box.append(row);
@@ -91,7 +128,7 @@
     const best = Game.el('button', 'small', '✨ おすすめへんせい');
     best.onclick = () => { Sfx.play('tap'); if (o.best) { S.team = []; S.team = o.best(); state.slot = null; Game.save(); redraw(); return; } const top = ids.slice().sort((a, b) => power(b) - power(a)).slice(0, 3); const hp = id => Game.stats(id, S.dex[id].lv).hp; top.sort((a, b) => hp(b) - hp(a)); S.team = top; state.slot = null; Game.save(); redraw(); }; // いちばん タフな 子を まん中に
     tools.append(best);
-    tools.append(Game.el('small', 'hint', state.slot != null ? `「${SLOT_NAME[state.slot]}」に 入れる 恐竜を 下から えらんでね（もう一度 わくを タップで 外す）` : 'わくを タップ → 下の 恐竜を タップで 入れかえ'));
+    tools.append(Game.el('small', 'hint', state.slot != null ? `「${SLOT_NAME[state.slot]}」に 入れる 恐竜を 下から えらんでね（もう一度 わくを タップで 外す）` : 'わくを タップ → 下の 恐竜を タップで 入れかえ。長押しで くわしく'));
     box.append(tools);
     const th = window.Power && Power.teamHint(S.team); if (th) box.append(Game.el('div', 'comboHint', th));
     box.append(sortBar('team', redraw));
@@ -110,7 +147,7 @@
         else if (S.team.length < 3) S.team.push(id); else { Game.toast('先に 上の わくを タップして、どこに 入れるか えらんでね'); }
         Game.save(); redraw();
       };
-      if (!o.noDetail) longPress(c, () => detail(id));
+      if (!o.noDetail) longPress(c, () => detail(id)); // noDetail の ときは「どこでも 長押し」（見るだけ）が はたらく
       return c;
     });
   }
@@ -153,7 +190,7 @@
         const y = box.scrollTop; box.innerHTML = '';
         box.append(Game.el('h3', 'prepTitle', `⚔️ ${esc(enemy.name)}`));
         const er = Game.el('div', 'prepFoes');
-        for (const [id, lv, star] of enemy.team) { const c = Game.el('div', 'prepFoe g' + sp(id).grade); const im = Game.el('img'); im.src = Art.thumb(Art.monURL(id, 0, star)); c.append(im, Game.el('b', '', sp(id).name), Game.el('small', '', `Lv${lv} ${Art.icon('el_' + sp(id).el, DATA.ELEMENTS[sp(id).el].name)}${star ? Game.totsu(star) : ''}`)); er.append(c); }
+        for (const [id, lv, star] of enemy.team) { const c = Game.el('div', 'prepFoe g' + sp(id).grade); c.dataset.dino = `${lv},${star || 0},0`; const im = Game.el('img'); im.src = Art.thumb(Art.monURL(id, 0, star)); c.append(im, Game.el('b', '', sp(id).name), Game.el('small', '', `Lv${lv} ${Art.icon('el_' + sp(id).el, DATA.ELEMENTS[sp(id).el].name)}${star ? Game.totsu(star) : ''}`)); er.append(c); }
         box.append(er);
         if (o.note) box.append(Game.el('p', 'hint', o.note));
         box.append(Game.el('h3', 'prepMine', 'きみの チーム'));
@@ -213,16 +250,17 @@
   // ---------- くわしく（長押し） ----------
   // id の恐竜。o.friend = { lv, star, shiny, name }（友だちの恐竜のとき。数字だけ見せる）
   function detail(id, o = {}) {
-    const S = Game.S, s = sp(id), box = $('detBox');
+    const S = Game.S, s = sp(id); let box = $(o.view ? 'detView' : 'detBox'); // detView：ほかの 画面の 上に かさねる「見るだけ」の 詳細
+    if (!box) { box = Game.el('div', 'panel'); box.id = 'detView'; document.body.append(box); }
     const fr = o.friend, d = fr ? null : S.dex[id];
     const lv = fr ? fr.lv : d.lv, star = fr ? fr.star : (d.star || 0);
     const shiny0 = fr ? fr.shiny : d.shiny; // 色ちがいを もっているか
-    const st = fr ? Game.stats(id, lv, [85, 85, 85, 85], star, shiny0) : Game.stats(id, lv);
+    const st = fr ? fr.st || Game.stats(id, lv, [85, 85, 85, 85], star, shiny0) : Game.stats(id, lv);
     const nParts = fr ? 4 : Game.ownedParts(id).length;
     const shiny = fr ? fr.shiny : (d.shiny && d.useShiny !== false);
     box.innerHTML = '';
     const top = Game.el('button', 'small topClose', '← もどる'); top.onclick = () => { Sfx.play('tap'); box.classList.remove('on'); }; box.append(top);
-    if (fr) box.append(Game.el('p', 'hint', `${esc(fr.name)} の なかま`));
+    if (fr) box.append(Game.el('p', 'hint', fr.label ? esc(fr.label) : `${esc(fr.name)} の なかま`));
     const im = Game.el('img', 'detImg'); im.src = fr ? Art.monURL(id, shiny, star) : Art.myURL(id); box.append(im);
     box.append(Game.el('h3', 'detName', `<i class="el el-${s.el}">${Art.icon('el_' + s.el, DATA.ELEMENTS[s.el].name)}</i>${star >= 6 && DATA.EVO[id] ? DATA.EVO[id].name : s.name}${shiny ? ' ✨' : ''}`));
     { const h = box.lastChild; requestAnimationFrame(() => { let z = 1; while (h.offsetHeight > parseFloat(getComputedStyle(h).fontSize) * 2.2 && z > .62) h.style.fontSize = (z -= .05) + 'em'; if (z < 1) h.style.whiteSpace = 'nowrap'; }); } // 長い 名前も 1行に
@@ -238,10 +276,10 @@
       const parts = DATA.PART_ORDER.map(p => `<span class="${d.parts[p] != null ? 'got' : ''}">${DATA.PARTS[p].name}<b>${d.parts[p] != null ? d.parts[p] + '点' : 'まだ'}</b></span>`).join('');
       box.append(Game.el('div', 'detParts', `<small>集めた骨（${nParts}/4）。部位が そろうほど 強くなって 技が ふえる</small><div>${parts}</div>`));
     }
-    const mv = (fr ? (star >= 6 ? Game.evoMoves(id, Game.movesOf(id, nParts)) : Game.movesOf(id, nParts)) : Game.allMoves(id, nParts)).map(m => DATA.MOVES[m]), bookM = !fr && d && d.book && DATA.MOVES[d.book];
+    const mv = (fr ? fr.moves && fr.moves.every(m => DATA.MOVES[m]) ? fr.moves : (star >= 6 ? Game.evoMoves(id, Game.movesOf(id, nParts)) : Game.movesOf(id, nParts)) : Game.allMoves(id, nParts)).map(m => DATA.MOVES[m]), bookM = !fr && d && d.book && DATA.MOVES[d.book];
     box.append(Game.el('div', 'detMoves', '<small>わざ</small>' + mv.map(m => `<span${m === bookM ? ' class="book"' : ''}>${m === bookM ? '📕' : ''}${m.name}<small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : { heal: '回復' + (m.all ? '・全体' : ''), guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}</small></span>`).join('')));
     box.append(Game.el('p', 'detText', s.text));
-    if (!fr) {
+    if (!fr && !o.view) {
       const acts = Game.el('div', 'detActs');
       // とっくん（G）
       if (d.lv < Game.MAX_LV) {
@@ -316,7 +354,7 @@
         for (const s of list) {
           const c = Game.el('div', 'ccard g' + gr + (Game.isRevived(s.id) ? '' : ' notMine'));
           const sh = shiny.has(s.id);
-          const im = Game.el('img'); im.src = Art.thumb(sh ? Art.shinyURL(s.id) : Art.creatureURL(s.id)); im.loading = 'lazy'; c.append(im, Game.el('div', 'cname', s.name + (sh ? '✨' : '')));
+          c.dataset.dino = `99,0,${sh ? 1 : 0},${esc(String(r.name || 'ともだち').slice(0, 8))}も もっている 恐竜（Lv99・凸0の ときの 強さ）`; const im = Game.el('img'); im.src = Art.thumb(sh ? Art.shinyURL(s.id) : Art.creatureURL(s.id)); im.loading = 'lazy'; c.append(im, Game.el('div', 'cname', s.name + (sh ? '✨' : '')));
           c.onclick = () => { Sfx.play('tap'); Game.toast(`${s.name}${sh ? '（色ちがい✨）' : ''}${Game.isRevived(s.id) ? '・きみも もっている' : '・きみは まだ もっていない'}`); };
           og.append(c);
         }

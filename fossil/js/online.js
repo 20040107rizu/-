@@ -111,7 +111,7 @@
   function vsLobby() {
     const box = panel(); back(box, '← ぬける', () => { const k = C.kind; leave(); room(k); });
     box.append(Game.el('h3', '', `⚔ 対戦 <b class="raidCode">${C.code}</b>`));
-    const side = (name, team) => `<div class="vsSide"><b>${esc(name)}</b><div>${team.map(t => `<img src="${Art.monURL(t[0], t[3], t[2])}" alt=""><small>Lv${t[1]}</small>`).join('')}</div></div>`;
+    const side = (name, team) => `<div class="vsSide"><b>${esc(name)}</b><div>${team.map(t => `<img data-dino="${t[1]},${t[2] || 0},${t[3] ? 1 : 0},${esc(name)} の なかま" src="${Art.monURL(t[0], t[3], t[2])}" alt=""><small>Lv${t[1]}</small>`).join('')}</div></div>`;
     const vs = Art.img('ui/vs');
     box.append(Game.el('div', 'vsBox', side(myName(), myTeam()) + (vs ? `<img class="vsImg" src="${vs.src}" alt="VS">` : '<i>VS</i>') + side(C.other.name, C.other.team)));
     if (C.host) { const go = Game.el('button', 'big', '⚔ しょうぶ！'); go.onclick = () => vsStart(); box.append(go); }
@@ -173,7 +173,7 @@
   // ---------- 交換（恐竜を 1体ずつ 出しあう） ----------
   // わたした恐竜は 頭の化石ごと 相手へ（のこりの 骨は 手もとに のこる）。もらった恐竜を もう持っていたら 凸+1
   const dinoImg = it => it.shiny ? Art.shinyURL(it.sp) : Art.creatureURL(it.sp);
-  const itemHTML = it => { const sp = DATA.species(it.sp); return `<img class="tSp big" src="${dinoImg(it)}" alt=""><b>${sp ? esc(sp.name) : '?'}</b><small>${Game.stars(sp ? sp.grade || sp.rare : 1)} Lv${it.lv}${it.star ? ' 凸' + it.star : ''}</small>`; };
+  const itemHTML = it => { const sp = DATA.species(it.sp); return `<img class="tSp big" data-dino="${it.lv},${it.star || 0},${it.shiny ? 1 : 0},交換に 出す 恐竜" src="${dinoImg(it)}" alt=""><b>${sp ? esc(sp.name) : '?'}</b><small>${Game.stars(sp ? sp.grade || sp.rare : 1)} Lv${it.lv}${it.star ? ' 凸' + it.star : ''}</small>`; };
   const clampN = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v) || 0)));
   const cleanItem = it => {
     if (!it || !DATA.species(it.sp)) return null;

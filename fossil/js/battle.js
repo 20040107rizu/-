@@ -631,5 +631,5 @@
   }
   function raidEnd() { const r = B && B.opts.raid; B = null; document.getElementById('battle').classList.remove('raid', 'fast'); return !!r; }
   const isRaid = () => !!(B && B.opts.raid);
-  window.Battle = { start, init, raidHp, raidEnd, isRaid, startGuest, guestSync, guestTurn, pvpEnd, _B: () => B, _win: () => { if (B) { B.foe.forEach(u => u.hp = 0); checkEnd(); } } };
+  window.Battle = { start, init, raidHp, raidEnd, isRaid, unitOf: el => { if (!B || !el) return null; const m = /\bp(\d)\b/.exec(el.className); return m && (el.classList.contains('me') ? B.me : B.foe)[+m[1]] || null; }, startGuest, guestSync, guestTurn, pvpEnd, _B: () => B, _win: () => { if (B) { B.foe.forEach(u => u.hp = 0); checkEnd(); } } };
 })();

@@ -49,7 +49,7 @@
     TIERS.forEach((T, t) => {
       const got = !!x.got[t], lock = t > 0 && !x.got[t - 1];
       const row = Game.el('div', 'wkTier t' + t + (got ? ' got' : '') + (lock ? ' lock' : ''));
-      const foes = R.foe.map(id => `<span><img src="${Art.creatureURL(id)}" alt=""><small>${Art.icon('el_' + g(id).el, DATA.ELEMENTS[g(id).el].name)}Lv${T.lv}</small></span>`).join('');
+      const foes = R.foe.map(id => `<span><img data-dino="${T.lv},0,0" src="${Art.creatureURL(id)}" alt=""><small>${Art.icon('el_' + g(id).el, DATA.ELEMENTS[g(id).el].name)}Lv${T.lv}</small></span>`).join('');
       row.innerHTML = `<div class="wkHead"><b>${T.name}</b><small>${got ? '✔ 今週の ごほうび ゲットずみ' : 'はじめて 勝つと ' + rtext(T.r)}</small></div><div class="wkFoes">${foes}</div>`;
       const b = Game.el('button', lock || got ? 'small' : 'big', lock ? `🔒 ${TIERS[t - 1].name}に 勝つと あそべる` : got ? 'もう一度 たたかう' : 'ちょうせん！');
       b.onclick = () => { if (lock) { Game.toast(`先に ${TIERS[t - 1].name}に 勝とう！`); return; } Sfx.play('tap'); fight(R, t); };

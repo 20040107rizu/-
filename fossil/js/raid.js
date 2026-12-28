@@ -153,7 +153,7 @@
     box.append(Game.el('h3', '', `🤝 へや <b class="raidCode">${R.code}</b>`));
     box.append(Game.el('p', 'raidNote', R.host ? '番号を 友だちに 教えて、そろったら スタート！' : 'ホストが スタートするのを まってね'));
     const bs = DATA.species(R.boss.id);
-    box.append(Game.el('div', 'raidBoss', `<img src="${Art.creatureURL(bs.id)}" alt=""><div><small>あいて</small><b>巨大 ${esc(bs.name)}</b>${Game.stars(bs.grade || bs.rare)}<div class="raidEl"><span>${elTag(bs.el)}タイプ</span><span class="wk">弱点 ${elTag(weakOf(bs.el))}</span></div>${R.members.length ? `<small>Lv${bossPower(R.members).lv}　HP ${bossPower(R.members).max.toLocaleString()}</small>` : ''}</div>`));
+    box.append(Game.el('div', 'raidBoss', `<img data-dino="${bossPower(R.members).lv},0,0,巨大ボス（HPは 人数で ふえる）" src="${Art.creatureURL(bs.id)}" alt=""><div><small>あいて</small><b>巨大 ${esc(bs.name)}</b>${Game.stars(bs.grade || bs.rare)}<div class="raidEl"><span>${elTag(bs.el)}タイプ</span><span class="wk">弱点 ${elTag(weakOf(bs.el))}</span></div>${R.members.length ? `<small>Lv${bossPower(R.members).lv}　HP ${bossPower(R.members).max.toLocaleString()}</small>` : ''}</div>`));
     const rb = Game.el('div', 'raidBtns');
     if (R.host) { const ch = Game.el('button', 'small', '🔄 ボスを かえる'); ch.onclick = () => { Sfx.play('tap'); const i = BOSSES.indexOf(R.boss); R.boss = BOSSES[(i + 1) % BOSSES.length]; lobby(); }; rb.append(ch); }
     const mt = Game.el('div', 'raidTeam', `<small>きみの チーム</small><div>${[1, 0, 2].map(i => S().team[i]).filter(Boolean).map(id => `<span><img src="${Art.thumb(Art.myURL(id))}" alt=""><b>Lv${S().dex[id].lv} ${Art.icon('el_' + DATA.species(id).el, '')}</b></span>`).join('')}</div>`);
@@ -161,7 +161,7 @@
     const list = Game.el('div', 'raidMembers');
     for (const x of R.members) {
       const lead = x.team[0];
-      list.append(Game.el('div', 'raidMem', `${lead ? `<img src="${Art.creatureURL(lead[0])}" alt="">` : ''}<b>${esc(x.name)}</b><small>Lv${Math.round(avgLv(x.team))}</small>`));
+      list.append(Game.el('div', 'raidMem', `${lead ? `<img data-dino="${lead[1]},${lead[2] || 0},${lead[3] ? 1 : 0},${esc(x.name)} の なかま" src="${Art.creatureURL(lead[0])}" alt="">` : ''}<b>${esc(x.name)}</b><small>Lv${Math.round(avgLv(x.team))}</small>`));
     }
     for (let i = R.members.length; i < MAX; i++) list.append(Game.el('div', 'raidMem empty', '<b>…</b><small>まち</small>'));
     box.append(list);
