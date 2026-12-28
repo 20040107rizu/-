@@ -29,6 +29,7 @@
     // w/v.json（tools/pack-art.js が 作る 軽い 絵の 一覧と 番号）が あれば そっちを 読む
     try { if (await webpOK()) { const r = await fetch('w/v.json', { cache: 'no-cache' }); if (r.ok) { ver = await r.json(); have = new Set(Object.keys(ver)); keys = keys.filter(k => have.has(k)); } } } catch (e) { ver = null; }
     if (!ver) try { const r = await fetch('art/list.json', { cache: 'no-cache' }); if (r.ok) { have = new Set(await r.json()); keys = keys.filter(k => have.has(k)); } } catch (e) {}
+    const mine = (window.Game && Game.S && Game.S.dex) || {}; if (have) DATA.hideNoArt(k => have.has(k), id => !!mine[id]);
     // かるく するため：はじめは 画面の デザインと 小さい絵だけ 読む。
     // 背景・岩・カード・ガチャ・大技・恐竜・化石は 使うときに 読む（when・need・URL を わたす）
     const UI = new Set(DATA.UI_ART.map(([k]) => k));

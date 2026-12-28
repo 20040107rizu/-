@@ -30,7 +30,7 @@ module.exports = (add, STYLE, DATA) => {
     leaf: ['a cape of giant leaves and golden vines', 'emerald crystal spikes on the back and tail', 'a crown of glowing flowers and floating petals', 'ancient tree-bark armor with softly glowing green cracks'],
     none: ['golden ancient stone armor with ammonite carvings', 'glowing amber crystals growing on the back', 'shining fossil-pattern markings and a larger golden crest', 'floating carved stones and warm golden light around the body'],
   };
-  DATA.SPECIES.forEach((s, i) => { if (!EVO[s.id]) { const m = MORE[s.el] || MORE.none; EVO[s.id] = `${m[i % 4]}, and ${m[(i + 1 + (i >> 2) % 3) % 4]}`; } });
+  DATA.SPECIES.forEach((s, i) => { if (!EVO[s.id] && !s.wave) { const m = MORE[s.el] || MORE.none; EVO[s.id] = `${m[i % 4]}, and ${m[(i + 1 + (i >> 2) % 3) % 4]}`; } });
   for (const [id, more] of Object.entries(EVO)) {
     const s = DATA.species(id);
     add(`creature_evo/${id}.png`, `${STYLE.creature} This is the EVOLVED "ancient" form of the creature in the attached image (attach the original picture creature/${id}.png). Keep the same species, main colors, face and art style so everyone can see it is the same creature, but make it clearly bigger, prouder and more majestic, in a powerful pose. Original look: ${s.look}. New evolved features: ${more}. Add a few elegant gold ornaments. Cool and legendary, still friendly for kids, no text.`);

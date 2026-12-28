@@ -409,6 +409,68 @@
     SPECIES.push({ id, name, el, rare, role, kind, home, look, text, base: R.base.map((v, i) => Math.round(v * (i === 3 ? 1 : k))), moves });
   }
 
+  // ---- 新しい ガチャ限定 40体（ぜんぶ ★5。属性ごとに 10体）。いちばん 強い 恐竜たち ----
+  // 絵（creature と fossil）が 入るまで ゲームに 出ない（hideNoArt）。[id, 名前, 属性, 役わり, 体のつくり, 見た目(英語), 図鑑の文, [必殺技, 威力, 種類, ほか]]
+  const GACHA2 = [
+    // 火
+    ['g_crimsongiga', 'クリムゾンギガノス', 'fire', 'アタッカー', 'dino', 'a gigantic giganotosaurus, layered crimson and black blade-like armor scales, four long horns swept back like a crown, a mane of white-hot fire, a ridge of flaming sword blades running from neck to tail, molten gold eyes', 'せなかに ならぶ 炎の剣は、たたかうたびに 1本ずつ ふえると いう。', ['ぐれん王の裁き', 120, 'atk']],
+    ['g_volcarno', 'ヴォルガノカルノ', 'fire', 'アタッカー', 'dino', 'a brutal carnotaurus, two enormous spiral horns of glowing magma, cracked obsidian hide with lava light burning inside, broken burning chains hanging from its wrists and ankles', '火山の 底に つながれていたが、くさりを ひきちぎって 地上へ 出てきた。', ['マグマホーンブレイク', 118, 'atk']],
+    ['g_novatyrant', 'ノヴァティラノス', 'fire', 'アタッカー', 'dino', 'a towering daspletosaurus, a chest core like an exploding star shining through crystal ribs, orange and violet plasma streaming off its back, two broken rings of fire orbiting its body', 'むねの 中に 生まれたての 星を かかえる 恐竜。ほえると 夜が 昼に なる。', ['スーパーノヴァ', 66, 'atk', { all: true }]],
+    ['g_homuramusha', 'ホムラムシャ', 'fire', 'アタッカー', 'dino', 'a noble allosaurus in samurai-style armor, red lacquered plates tied with gold cords, a golden crescent helmet crest, long katana-like claws wrapped in flame, a torn war banner of fire streaming from its back', '炎の よろいを まとう 古代の 武者。ひと太刀で 勝負を きめる。', ['ごうか一閃', 122, 'atk']],
+    ['g_blastvelo', 'ブラストヴェロス', 'fire', 'スピード', 'dino', 'a sleek velociraptor, carbon-black aerodynamic armor with glowing orange lines, jet-like flame vents on its legs and tail, a sharp visor-shaped crest, fiery afterimages behind it', 'あしと しっぽから 炎を ふきだし、目にも とまらない 速さで かけぬける。', ['マッハバースト', 114, 'atk']],
+    ['g_prominence', 'プロミネンスプテラ', 'fire', 'スピード', 'flyer', 'a majestic giant pterosaur, wings made of arching solar flames, six long ribbon tails of light, a golden sun disk shining behind its crest', '太陽の まわりを とぶと いわれる 翼竜。羽ばたくと 炎の アーチが かかる。', ['プロミネンスレイン', 63, 'atk', { all: true }]],
+    ['g_volcastyraco', 'ヴォルカスティラコ', 'fire', 'タンク', 'dino', 'a fortress-like styracosaurus, a frill shaped like a ring of erupting volcanoes, a huge nose horn of glowing magma, thick basalt armor with golden rivets and rivers of lava between the plates', 'うごく 火山の とりで。とつげきすると 地面が さける。', ['フォートレスイラプション', 104, 'atk', { stun: 0.35 }]],
+    ['g_lavagorgon', 'ラヴァゴルゴン', 'fire', 'タンク', 'mammal', 'a monstrous gorgonops, a body of black cooled lava with blazing cracks, saber fangs of red-hot crystal, huge boulder-like shoulders burning like a furnace, sparks and embers around it', '体は とけた 岩。さわった ものは みんな とけてしまう。', ['だいふんかの咆哮', 60, 'atk', { all: true, stun: 0.15 }]],
+    ['g_hououarchae', 'ホウオウアルカ', 'fire', 'ヒーラー', 'bird', 'a divine giant archaeopteryx, scarlet and gold feathers with flame-shaped tips, long peacock-like tail feathers with glowing gem eyes, a ring of sacred fire behind its head', 'その 炎は あつくなく、ふれた なかまの きずを いやす。', ['ほうおうの祝火', 72, 'heal', { all: true }]],
+    ['g_infernocerbero', 'インフェルケルベロ', 'fire', 'サポート', 'mammal', 'a three-headed andrewsarchus, each head wearing a different horned iron mask, blue-white fire burning on its necks, spiked golden collars, a tail of smoke and embers', '3つの 頭が べつべつの 炎を はく、火口の 門番。', ['ごくえんの三重奏', 0, 'burn']],
+    // 水
+    ['g_absoluterex', 'アブソリュートレクス', 'water', 'アタッカー', 'dino', 'a colossal tyrannosaurus, armor of clear blue ice crystal with silver edges, a crown of giant icicle blades, one arm blade shaped like a frozen great sword, freezing white mist and floating ice shards, cold white eyes', 'ひとあしごとに 大地が こおる。時間さえ とまると いわれる 氷の 王。', ['ひょうけつの王剣', 121, 'atk']],
+    ['g_abyssmegalo', 'アビスメガロドン', 'water', 'アタッカー', 'fish', 'a titanic megalodon shark, black deep-sea armor plates with glowing cyan lines, rows of shining blade teeth, scar-like light marks along its body, a spinning vortex of dark water around it', '光の とどかない 海の底から とびだす、海で いちばん おそれられた 影。', ['しんかいブレイカー', 120, 'atk']],
+    ['g_ryujinspino', 'リュウジンスピノ', 'water', 'アタッカー', 'dino', 'a sacred giant spinosaurus, long flowing whiskers and golden antlers like an eastern sea god, a sail like a great breaking wave, teal and gold scales, a glowing pearl held in its claw, spiraling water around it', '海の 宮殿を 守る 竜神。手にした 玉で しおの みちひきを あやつる。', ['りゅうじんの大逆鱗', 66, 'atk', { all: true }]],
+    ['g_tsunamibaryo', 'ツナミショウグン', 'water', 'アタッカー', 'dino', 'a fierce baryonyx in a general\'s armor, navy lacquered plates with silver wave patterns, a tall crest like a curling wave, a giant trident-shaped claw, a cape made of rushing water', '大波の 軍勢を ひきいる 将軍。せなかの マントは 本物の 海。', ['おおうねり一刀', 118, 'atk']],
+    ['g_aquablade', 'アクアブレイダー', 'water', 'スピード', 'marine', 'a super fast ichthyosaur, a streamlined white and electric blue armored body, fins like long curved swords, a glowing energy line along its side, sharp water trails cutting the air', 'ひれの 刃で 海を まっぷたつに きりさいて 進む。', ['ハイドロスラッシュ', 114, 'atk']],
+    ['g_blizzardazhd', 'ブリザードアズダル', 'water', 'スピード', 'flyer', 'a huge azhdarchid pterosaur, wings like stained glass made of ice, a long spear-like crystal beak, snowflake-shaped light patterns, a swirling blizzard with diamond dust around it', 'つばさは 氷の ステンドグラス。とおりすぎた 空に オーロラが のこる。', ['ダイヤモンドストーム', 63, 'atk', { all: true }]],
+    ['g_poseidonarche', 'ポセイドンアーケロ', 'water', 'タンク', 'marine', 'a gigantic archelon sea turtle, an ancient sunken temple with glowing blue pillars built on its shell, golden shell armor, a coral crown, waterfalls pouring down from its back', 'こうらの 上に しずんだ 王国の 神殿を のせて、海を めぐりつづける。', ['しんでんの大津波', 60, 'atk', { all: true, stun: 0.15 }]],
+    ['g_icebergkera', 'アイスバーグケラト', 'water', 'タンク', 'dino', 'a massive triceratops, a frill like a jagged iceberg wall, three giant horns of deep blue ice, thick frozen armor with silver chains, snow-white hide, cold mist rolling off its back', '氷山を そのまま せおった 重戦車。ぶつかれば 船も しずむ。', ['グレイシャルタックル', 104, 'atk', { stun: 0.35 }]],
+    ['g_seraphplesio', 'セラフィプレシオ', 'water', 'ヒーラー', 'marine', 'an angelic elasmosaurus, six translucent wing-like fins glowing pearl and aqua, a halo of water above its head, a long graceful neck with golden rings, floating bubbles of light', '6まいの ひれで 海を てらす。その歌を 聞くと きずが ふさがる。', ['せいなる大海原', 72, 'heal', { all: true }]],
+    ['g_krakenammo', 'クラーケンアンモス', 'water', 'サポート', 'shell', 'a giant ammonite sea king, a black and gold spiral shell with glowing runes, many powerful tentacles tipped with golden hooks, one huge glowing violet eye, dark swirling ink', 'からの もようを 見つめた ものは、うごけなくなって しまう。', ['しんかいの束縛', 0, 'stun']],
+    // 草
+    ['g_yggdratyrant', 'ユグドティラヌス', 'leaf', 'アタッカー', 'dino', 'an enormous tyrannosaurus, armor of ancient living wood with glowing emerald cracks, giant antler-like branches with golden leaves on its head, jaws of green crystal, roots and light bursting from its footsteps', '世界じゅうの 森の 怒りを あつめて うごきだした 大樹の 王。', ['せかいじゅの牙', 121, 'atk']],
+    ['g_jadescythe', 'ジェイドデスサイズ', 'leaf', 'アタッカー', 'dino', 'a tall mysterious therizinosaurus, three giant jade crystal scythes on each arm, a hooded cloak of dark feathers and black leaves, a bone-white mask face with glowing green eyes, green spirit flames', '月の ない 夜だけ あらわれる 森の 死神。ヒスイの 大がまは 音も なく ふりおろされる。', ['ひすいの大断罪', 122, 'atk']],
+    ['g_ryokuryu', 'リョクリュウオウ', 'leaf', 'アタッカー', 'dino', 'a dragon-like acrocanthosaurus, a tall back sail of emerald blades, long flowing mane of wind and leaves, golden horns, bright jade scales, a storm of glowing leaves spiraling around it', '嵐の 日に 森から とびたつ 緑の 竜王。', ['りょくりゅうの大嵐', 66, 'atk', { all: true }]],
+    ['g_yoroikamagi', 'ヨロイカマギリオ', 'leaf', 'アタッカー', 'bug', 'a giant prehistoric mantis warrior, samurai-style green and gold armor shell, two huge curved blades for arms, a tall horned helmet, transparent wings like sharp leaves', '2本の かまで 風を きり、竹林を いっしゅんで 切りたおす。', ['ばんりょくの双鎌', 118, 'atk']],
+    ['g_shinobideino', 'シノビデイノス', 'leaf', 'スピード', 'dino', 'an agile deinonychus dressed like a ninja, dark green cloth wraps and light black armor, a long flowing scarf of leaves, glowing green sickle claws like kunai, leaf-shaped afterimages', '木の葉に まぎれて 近づき、気づいた ときには もう うしろに いる。', ['みだれ木の葉斬り', 114, 'atk']],
+    ['g_shippugrif', 'シップウグリフォス', 'leaf', 'スピード', 'bird', 'a four-winged microraptor grown to giant size, a regal griffin-like shape, emerald and gold metallic feathers like blades, a feather crown, green whirlwinds under its wings', '4まいの つばさで たつまきを よび、空から 森を 守る。', ['しんくうの四翼', 63, 'atk', { all: true }]],
+    ['g_castlestego', 'キャッスルステゴ', 'leaf', 'タンク', 'dino', 'a gigantic stegosaurus, back plates like tall castle towers made of emerald and stone, mossy fortress armor with golden gates, glowing vines, a spiked tail like a battering ram', 'せなかに 森の 城を せおう。どんな 軍勢も この 城は おとせない。', ['だいちの破城槌', 104, 'atk', { stun: 0.35 }]],
+    ['g_colossusargen', 'コロッサスアルゼン', 'leaf', 'タンク', 'dino', 'an unbelievably huge argentinosaurus, a whole ancient jungle with waterfalls on its back, stone giant armor with glowing green carvings on its legs, golden rings on its long neck, clouds around its shoulders', 'あるくだけで 地図が かわる、うごく 大陸。', ['せんねんじゅの行進', 60, 'atk', { all: true, stun: 0.15 }]],
+    ['g_fairypara', 'フェアリアパラサ', 'leaf', 'ヒーラー', 'dino', 'an elegant parasaurolophus, a long crest like a crystal harp, large butterfly-like wings of light, a dress-like tail of glowing flower petals, soft green and pink aura with tiny lights', 'トサカの ハープを ならすと、かれた 森にも 花が さく。', ['ようせい王の歌', 72, 'heal', { all: true }]],
+    ['g_hydratitano', 'ヒュドラティタノ', 'leaf', 'サポート', 'snake', 'a giant many-headed titanoboa, five heads each wearing a different poisonous flower crown, dark violet and toxic green scales with golden patterns, glowing poison mist', '5つの 頭が 5つの 毒を もつ。花の 香りに さそわれては いけない。', ['もうどくの五重花', 0, 'burn']],
+    // 無
+    ['g_galaxyrex', 'ギャラクシーレクス', 'none', 'アタッカー', 'dino', 'a cosmic tyrannosaurus, a body like the night sky full of moving stars and galaxies, floating armor pieces of white gold, a black hole shining in its open jaws, a planet-like ring around its body', '宇宙の はてから きた と いわれる。体の 中で 星が 生まれている。', ['ビッグバンファング', 122, 'atk']],
+    ['g_darkknightallo', 'ダークナイトアロ', 'none', 'アタッカー', 'dino', 'a heroic allosaurus knight, full plate armor of black steel with violet glowing lines, a horned helmet with a glowing slit visor, a tattered dark cape, a huge sword-shaped tail blade', 'ほろびた 王国を いまも 守りつづける 黒い 騎士。', ['あんこくの王断', 120, 'atk']],
+    ['g_raijingigas', 'ライジンギガス', 'none', 'アタッカー', 'dino', 'a thunder god mapusaurus, a ring of floating taiko drums behind its back crackling with golden lightning, stormy black clouds around its legs, golden bracelets, sharp lightning-shaped horns', 'せなかの たいこを うちならすと、空から 千の かみなりが おちる。', ['ばんらいの鉄槌', 66, 'atk', { all: true }]],
+    ['g_mechatyrant', 'メカニカルタイラノ', 'none', 'アタッカー', 'dino', 'an ancient mechanical tyrannosaurus, silver and gunmetal armor with golden gears, a huge glowing energy cannon on its back, blue energy core in its chest, steam and sparks, one red glowing lens eye', '古代文明が のこした 決戦兵器。いまも どこかで 命令を まっている。', ['アルティメットカノン', 121, 'atk']],
+    ['g_lightstruthio', 'ライトスピードルス', 'none', 'スピード', 'dino', 'an ultra fast struthiomimus, slim white and gold racing armor, glowing light wheels of energy at its ankles, a long lightning-shaped crest, streaks of golden light behind it', '光より 速く 走ると いわれる。だれも 正面から 見た ことが ない。', ['こうそくの閃き', 114, 'atk']],
+    ['g_fallenptera', 'フォールンプテラ', 'none', 'スピード', 'flyer', 'a dramatic giant pterosaur, one side with pure white wings and the other side with jet black wings, a broken golden halo, silver armor with violet gems, falling black and white feathers', '白い 翼は 光を、黒い 翼は 闇を よぶ。空を おわれた 天の 翼竜。', ['だてんの黒翼', 63, 'atk', { all: true }]],
+    ['g_diamondankylo', 'ダイヤモンドアンキロ', 'none', 'タンク', 'dino', 'a massive ankylosaurus, armor made entirely of brilliant cut diamonds with rainbow reflections, golden frames between the gems, a tail club like a giant gemstone hammer', '世界で いちばん かたい 恐竜。きずを つけた ものは まだ いない。', ['ダイヤモンドクラッシュ', 104, 'atk', { stun: 0.35 }]],
+    ['g_oricalmammoth', 'オリハルコンマンモ', 'none', 'タンク', 'mammal', 'a god-like colossal mammoth, ancient golden orichalcum armor with glowing turquoise runes, four gigantic curved tusks, a shining temple crown on its head, sand and light swirling at its feet', '神話の 金属を まとう 巨神。そのあゆみは だれにも とめられない。', ['きょしんの大進撃', 60, 'atk', { all: true, stun: 0.15 }]],
+    ['g_holymonokero', 'ホーリーモノケロス', 'none', 'ヒーラー', 'mammal', 'a sacred white elasmotherium, one long spiral horn of golden light, a flowing silver mane, white and gold holy armor, a stained-glass-like halo behind it, floating feathers of light', '角の 光は どんな きずも どんな 毒も きよめる。', ['せいじゅうの加護', 72, 'heal', { all: true }]],
+    ['g_dimensiondraco', 'ディメンションドラコ', 'none', 'サポート', 'dino', 'a strange dracorex, crystal horns that split space like broken glass, floating cube-shaped fragments around it, a body half solid and half glowing purple grid lines, a clock-like third eye on its forehead', '空間を ガラスのように わって あらわれる。とじこめられたら 出られない。', ['じげんの牢獄', 0, 'stun']],
+  ];
+  // ここから 新しい ガチャ限定。古い ガチャ限定★5 より さらに 6% 強い
+  const NEW_IDS = [];
+  for (const [id, name, el, role, kind, look, text, [mv, pow, mk, ex]] of GACHA2) {
+    const R = ROLE[role], k = (1 + 0.08 * 3) * 1.08 * 1.08 * 1.06;
+    const moves = R.moves.map(m => m === 'bite' || m === 'tackle' ? (kind === 'flyer' || kind === 'bird' || kind === 'bug' ? 'peck' : m) : EL_MOVES[el][m]);
+    MOVES['sig_' + id] = Object.assign({ name: mv, pow, st: 7, kind: mk }, el !== 'none' && mk === 'atk' ? { el } : {}, ex || {});
+    moves[3] = 'sig_' + id; NEW_IDS.push(id);
+    SPECIES.push({ id, name, el, rare: 4, grade: 5, gacha: true, wave: 2, boosted: 1, role, kind, home: 'gacha', look, text, base: R.base.map((v, i) => Math.round(v * (i === 3 ? 1.08 : k))), moves });
+  }
+  // 友だちに 送る「もっている 恐竜」「部屋の 恐竜」は この ならびの 番号。前からの 207体は 名前順、あとから ふえた 恐竜は かならず うしろに 足す（番号が ずれない）
+  const ID_LIST = SPECIES.filter(s => !s.wave).map(s => s.id).sort(), ID_CUTS = [ID_LIST.length]; ID_LIST.push(...NEW_IDS); ID_CUTS.push(ID_LIST.length);
+  // まだ 絵（すがたと 化石）が ない 新しい 恐竜は ゲームから はずす。絵を 入れれば じどうで 出る。has(key)＝その絵が あるか、own(id)＝もう もっているか
+  function hideNoArt(has, own) { for (let i = SPECIES.length - 1; i >= 0; i--) { const s = SPECIES[i]; if (s.wave && !(has('creature/' + s.id) && has('fossil/' + s.id)) && !own(s.id)) { SPECIES.splice(i, 1); delete EVO[s.id]; } } }
+
   // エリア: table=[キャラid, 出やすさ], rivals=見回りの敵, boss=エリアのボス
   const AREAS = [
     { id: 'forest', name: 'ささやきの森', color: '#3f7a3a', ground: '#6b9a4a', block: '#2e5a2a', rock: '#8a7552',
@@ -602,7 +664,7 @@
   // その年の イベント（id: テーマ＋始まる年）
   const eventsOf = (y0, y1) => { const out = []; for (let y = y0; y <= y1; y++) for (const t of EVENT_THEMES) out.push({ id: t.theme + y, theme: t.theme, start: `${y}-${t.from}`, end: `${t.to < t.from ? y + 1 : y}-${t.to}` }); return out; };
 
-  const DATA = { GUESTS, ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, EVO, EVO_K, COMBOS, UI_ART, EVENT_THEMES, eventsOf };
+  const DATA = { GUESTS, ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, EVO, EVO_K, COMBOS, UI_ART, EVENT_THEMES, eventsOf, ID_LIST, ID_CUTS, hideNoArt };
   DATA.species = id => SPECIES.find(s => s.id === id);
   if (typeof module !== 'undefined') module.exports = DATA; else root.DATA = DATA;
 })(this);

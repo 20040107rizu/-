@@ -35,6 +35,10 @@
     smokedimetro: 0.48, snowrex: 0.82, solrex: 0.94, sparkcompy: 0.546, spiralmonite: 0.327, sproutpsitta: 0.513, starfallcera: 0.984, stegodon: 0.657, stonepachy: 0.59, stubbornmoscho: 0.599, suchomi: 0.724, sunptera: 0.592,
     supercroc: 0.825, tallbrachio: 0.647, tapejara: 0.371, tenonto: 0.448, thescelo: 0.457, thornstyraco: 0.688, tideichthyo: 0.535, titanoboa: 0.83, torchtrilo: 0.479, torosaurus: 0.721, treediplo: 0.688, trilobee: 0.535,
     troodon: 0.699, tsukimiptera: 0.688, tundramammo: 0.645, twinhornarsi: 0.699, utahraptor: 1.082, vineamarga: 0.513, volcanosaur: 0.688, windconfu: 0.512, woollyrhino: 0.699, xenacanth: 0.771, yutyrannus: 0.721, zuul: 0.721,
+    g_crimsongiga: 1.104, g_volcarno: 1.115, g_novatyrant: 1.049, g_homuramusha: 1.115, g_blastvelo: 1.071, g_prominence: 1.06, g_volcastyraco: 1.093, g_lavagorgon: 1.038, g_hououarchae: 0.47, g_infernocerbero: 0.71,
+    g_absoluterex: 1.115, g_abyssmegalo: 1.115, g_ryujinspino: 1.049, g_tsunamibaryo: 1.115, g_aquablade: 1.071, g_blizzardazhd: 1.048, g_poseidonarche: 1.014, g_icebergkera: 1.18, g_seraphplesio: 0.364, g_krakenammo: 0.645,
+    g_yggdratyrant: 1.115, g_jadescythe: 1.115, g_ryokuryu: 1.049, g_yoroikamagi: 1.115, g_shinobideino: 1.06, g_shippugrif: 1.06, g_castlestego: 1.18, g_colossusargen: 1.027, g_fairypara: 0.352, g_hydratitano: 0.732,
+    g_galaxyrex: 1.126, g_darkknightallo: 1.148, g_raijingigas: 1.049, g_mechatyrant: 1.125, g_lightstruthio: 1.081, g_fallenptera: 1.104, g_diamondankylo: 1.104, g_oricalmammoth: 1.06, g_holymonokero: 0.448, g_dimensiondraco: 0.68,
     hinodestyraco: 1.082, kadomatsukylo: 0.688, mokohitsuji: 0.42,
   };
   const TRIAL_TURNS = 25;

@@ -358,7 +358,7 @@
     });
   }
   // もっている恐竜を 短い文字に（恐竜の id の 順で 1体 1ビット）。['#o', 文字, 恐竜リストの しるし]
-  const spIds = () => DATA.SPECIES.map(s => s.id).sort();
+  const spIds = () => DATA.ID_LIST;
   const listSig = ids => { let h = 0; for (const c of ids.join(',')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36).slice(-4); };
   const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   function teamStr() { return JSON.stringify([...Game.S.team.slice(0, 3).filter(id => Game.S.dex[id]).map(id => { const x = Game.S.dex[id]; return [id, x.lv, x.star || 0, x.shiny && x.useShiny !== false ? 1 : 0]; }), ownedPack(), ...[window.Room && Room.pack()].filter(Boolean)]); }
@@ -371,7 +371,7 @@
   function ownedUnpack(team) {
     const o = Array.isArray(team) && team.find(x => Array.isArray(x) && x[0] === '#o');
     if (!o) return null;
-    const ids = spIds(); if (o[2] !== listSig(ids)) return 'old';
+    const ids = spIds(); if (!DATA.ID_CUTS.some(n => o[2] === listSig(ids.slice(0, n)))) return 'old'; // 恐竜が ふえる 前の データも そのまま 読める
     const read = s => { s = String(s || ''); const got = []; for (let i = 0; i < ids.length; i++) { const v = B64.indexOf(s[(i / 6) | 0]); if (v >= 0 && (v >> (i % 6)) & 1) got.push(ids[i]); } return got; };
     const got = read(o[1]); got.shiny = read(o[3]);
     return got;

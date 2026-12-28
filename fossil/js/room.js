@@ -41,7 +41,7 @@
   window.ROOM_ART = ['icon/menu_weekly', 'icon/menu_room', 'icon/medal_challenge', 'chara/arena_master'];
   const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const spIds = () => DATA.SPECIES.map(s => s.id).sort();
+  const spIds = () => DATA.ID_LIST;
   // 部屋：t＝もよう、d＝恐竜 [id, x, y, 左右]、i＝かざり [番号, x, y, 左右]。x・y は 0〜63
   function X() { const x = Ext.X(); x.room = x.room || { t: 0, own: {}, d: [], i: [[0, 32, 36, 0], [1, 8, 40, 0], [2, 55, 40, 0]] }; return x.room; }
   const has = (o, own) => o.price === 0 || !!own[o.id];
