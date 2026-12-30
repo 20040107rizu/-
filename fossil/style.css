@@ -915,3 +915,9 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 @media (max-height: 700px) { #gachaBody .gNew { height: 23vh; } }
 /* 背景の 絵は どの 画面でも まん中を 基準に、画面 いっぱいに */
 #title, #museum, #explore, #battle, #battle[data-area] { background-size: cover; background-position: center; background-repeat: no-repeat; }
+/* お正月 引き直しガチャ */
+.nyI { font-style: normal; font-size: 20px; line-height: 26px; } .gAmb.a-ny i { background: #ffd24a; border-radius: 2px; height: calc(var(--s) * .7); } .nyStart { width: min(94%, 420px); line-height: 1.3; } .nyStart small { font-size: .68em; }
+#gachaFx.nyv { background: radial-gradient(ellipse at 50% 15%, #a01c24, #1a0306 75%); gap: 6px; } #gachaFx.nyv .hint { margin: 0; font-size: .8em; } .nyv .gcard { animation: none; } .nyv.anim .gcard { animation: nyPop .3s both; } @keyframes nyPop { from { opacity: 0; transform: scale(.6); } }
+.nyBtns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: none; gap: 6px; width: min(100%, 420px); } .nyBtns button { margin: 0; white-space: nowrap; min-width: 0; padding-left: 0; padding-right: 0; } .nyBtns .big { font-size: .92em; } .nyKeep { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; text-align: left; flex: none; background: #0008; border: 2px solid #ffd24a; border-radius: 12px; padding: 5px 10px; width: min(100%, 400px); box-sizing: border-box; } .nyKeep small { grid-column: 1; } .nyKeep button { grid-column: 2; grid-row: 1 / 3; margin: 0; font-size: .74em; padding: 2px 4px; }
+.gTab:nth-child(n):nth-last-child(n+7), .gTab:nth-last-child(n+7) ~ .gTab { font-size: .68em; padding-left: 0 !important; padding-right: 0 !important; } .gTab:nth-last-child(n+7) ~ .gTab em { font-size: 8px; padding: 3px 4px; }
+.nyv .gcard > div img { max-width: 19%; height: auto; }

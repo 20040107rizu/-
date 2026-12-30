@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const S = () => Game.S;
   window.GACHA_ART = ['gacha/bg', 'gacha/logo', 'gacha/machine', 'gacha/stone_1', 'gacha/stone_2', 'gacha/stone_3', 'gacha/stone_4', 'gacha/stone_5', 'gacha/rays', 'icon/diamond', 'icon/menu_gacha', 'icon/menu_bag',
-    ...['fire', 'water', 'leaf', 'none'].flatMap(e => ['gacha/logo_' + e, 'gacha/bg_' + e, 'gacha/enter_' + e]), 'gacha/bg_all', 'gacha/logo_all', 'gacha/machine_all', 'gacha/bg_new', 'gacha/logo_new'];
+    ...['fire', 'water', 'leaf', 'none'].flatMap(e => ['gacha/logo_' + e, 'gacha/bg_' + e, 'gacha/enter_' + e]), 'gacha/bg_all', 'gacha/logo_all', 'gacha/machine_all', 'gacha/bg_new', 'gacha/logo_new', 'gacha/bg_ny', 'gacha/logo_ny'];
 
   const COST1 = 50, COST10 = 450;
   const RATE = [[1, 50], [2, 32], [3, 13], [4, 3.5], [5, 1.5]]; // ★ と %
@@ -19,6 +19,76 @@
     const ev = window.Ext && Ext.active(), evs = new Set(window.Ext ? Ext.spOf(ev) : []);
     return DATA.SPECIES.filter(s => (s.grade || s.rare) === g && (s.home !== 'event' || evs.has(s.id)));
   }
+  // ---------- お正月 引き直しガチャ ----------
+  // 1月1日だけ・1人1回。さいしょに 10連ぶんの ダイヤを はらって、気に入るまで 何回でも 引き直せる。毎回 ガチャ限定★5の 頭が 1つ かくてい。
+  // S.ny = { y: 年, st: 'go' か 'done', cur: いまの 10こ, keep: キープの 10こ, n: 引いた 回数 }。決める 前に 日が かわっても つづきから できる
+  const nyDay = (d = new Date()) => d.getMonth() === 0 && d.getDate() === 1;
+  const nyYear = (d = new Date()) => d.getFullYear() + (d.getMonth() === 11 ? 1 : 0);
+  const nyGoing = () => !!(S().ny && S().ny.st === 'go');
+  const nyDone = () => !!(S().ny && S().ny.st === 'done' && S().ny.y === nyYear());
+  const nyShow = () => { if (nyGoing()) return true; const d = new Date(), ev = window.Ext && Ext.active(); return nyDay(d) || (d.getMonth() === 11 && !!ev && ev.theme === 'newyear'); };
+  const nyStars = () => DATA.SPECIES.filter(s => s.gacha && s.grade === 5);
+  function nyDraw() {
+    const out = []; for (let i = 0; i < 9; i++) out.push(roll(1, 'ny'));
+    const L = nyStars(), sp = L[Math.floor(Math.random() * L.length)], it = roll(5, 'ny'), d = S().dex[sp.id];
+    it.sp = sp.id; it.grade = 5; it.part = 'head'; // かならず ふっかつ できる 頭。もう いる 子なら まだ ない 部位
+    if (d && d.parts.head != null) { const m = DATA.PART_ORDER.filter(p => d.parts[p] == null); if (m.length) it.part = m[Math.floor(Math.random() * m.length)]; }
+    out.push(it); const x = S().ny; x.cur = out; x.n = (x.n || 0) + 1; Game.save(); return out;
+  }
+  function nyStart() {
+    if (!nyDay() || nyGoing() || nyDone() || (S().gems || 0) < COST10) return null;
+    S().gems -= COST10; S().ny = { y: nyYear(), st: 'go', n: 0, cur: null, keep: null }; return nyDraw();
+  }
+  function nyTake(which) {
+    const x = S().ny, got = x && x.st === 'go' && x[which]; if (!got) return null;
+    S().items = (S().items || []).concat(got.map(r => ({ ...r, uid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7) })));
+    S().ny = { y: x.y, st: 'done', n: x.n }; const st = S().meta && S().meta.st; if (st) st.gacha = (st.gacha || 0) + 10;
+    Game.save(); return got;
+  }
+  // けっかの 画面：引き直す・キープ・これに 決める
+  function nyView(first) {
+    return new Promise(done => {
+      const box = $('gachaFx'), x = S().ny; if (!nyGoing() || !x.cur) return done();
+      const end = () => { box.className = ''; box.innerHTML = ''; done(); };
+      const fives = l => l.filter(r => r.grade === 5).map(r => DATA.species(r.sp).name).join('・');
+      const draw = anim => {
+        const cur = x.cur; box.innerHTML = ''; box.className = 'on res nyv' + (anim ? ' anim' : ''); box.onclick = null; box.scrollTop = 0;
+        box.append(Game.el('h3', 'gresHead', `🎍 引き直しガチャ　${x.n}回目`));
+        const grid = Game.el('div', 'gresGrid'); box.append(grid);
+        cur.slice().sort((a, b) => b.grade - a.grade).forEach((r, i) => {
+          const sp = DATA.species(r.sp), d = S().dex[r.sp], c = Game.el('div', 'gcard g' + r.grade); c.style.animationDelay = i * 35 + 'ms';
+          c.innerHTML = `<img class="gstone" src="${stoneURL(r.grade)}"><img class="gsp" src="${Art.thumb(Art.creatureURL(r.sp))}">${!d || d.parts[r.part] == null ? '<i class="gnew">NEW</i>' : ''}<div>${stars(r.grade)}</div><b>${sp.name}</b><small>${DATA.PARTS[r.part].name}の化石</small>`; grid.append(c);
+        });
+        const same = x.keep === cur || (x.keep && x.keep[9] && cur[9] && x.keep[9].uid === cur[9].uid);
+        box.append(Game.el('p', 'hint', '何回でも 引き直せるよ！ 長押しで くわしく見られる'));
+        if (x.keep && !same) { const k = Game.el('div', 'nyKeep', `<b>📌 キープ中</b><small>★5：${fives(x.keep)}</small>`), kb = Game.el('button', 'small', 'キープの方に 決める'); kb.onclick = () => take('keep'); k.append(kb); box.append(k); }
+        const row = Game.el('div', 'nyBtns'), re = Game.el('button', 'big', '🔄 引き直す'), kp = Game.el('button', 'small', same ? '📌 キープした！' : '📌 これを キープ'), ok = Game.el('button', 'big nyOk', '✅ これに 決める'), la = Game.el('button', 'small', 'あとで 決める');
+        re.disabled = true; setTimeout(() => { re.disabled = false; }, 550); // れんだで 見のがさない ように
+        re.onclick = async () => { if (re.disabled) return; re.disabled = true; const l = nyDraw(); await Art.ready(l.map(r => Art.thumb(Art.creatureURL(r.sp))), 2500); if (box.classList.contains('nyv')) draw(true); };
+        kp.disabled = same; kp.onclick = () => { if (x.keep && !confirm('まえの キープと 入れかえる？')) return; Sfx.play('tap'); x.keep = cur; Game.save(); draw(); };
+        ok.onclick = () => take('cur');
+        la.onclick = () => { Sfx.play('tap'); Game.toast('けっかは とってあるよ。また ガチャ画面から つづきが できる'); end(); };
+        row.append(re, ok, kp, la); box.append(row);
+        if (anim) { const n = cur.filter(r => r.grade === 5).length; Sfx.tone(880, 0.2, 'square', 0.06); Sfx.tone(1320, 0.3, 'triangle', 0.06, 0.08); if (n > 1) { Sfx.tone(1568, 0.6, 'square', 0.06, 0.2); Game.toast(`★5が ${n}体！！`); } }
+      };
+      const take = which => {
+        if (!confirm(`${which === 'keep' ? 'キープ中の' : 'いまの'} けっかに 決める？\n★5：${fives(x[which])}\n（決めると もう 引き直せないよ）`)) return;
+        nyTake(which); Sfx.play('win'); Game.toast('石は もちものに 入ったよ。削ると 化石が 手に入る！', 2600); end();
+      };
+      draw(first);
+    });
+  }
+  async function nyGo() {
+    if (nyGoing()) { if (!S().ny.cur) nyDraw(); await Art.ready(S().ny.cur.map(r => Art.thumb(Art.creatureURL(r.sp))), 2500); await nyView(); }
+    else {
+      if (!nyDay()) { Game.toast('1月1日だけ 引けるよ！'); render(); return; }
+      if ((S().gems || 0) < COST10) { Sfx.play('bad'); Game.toast('ダイヤが たりない！ 「ダイヤの 集め方」を 見てね'); return; }
+      if (!confirm(`💎${COST10} で 引き直しガチャを はじめる？（1人 1回だけ）`)) return;
+      const res = nyStart(); if (!res) return;
+      updateHead(); render(); await Art.need([...GACHA_ART, 'fx/ult_gold']); await play(res, () => nyView(true));
+    }
+    render(); updateHead(); if (window.Meta) Meta.check();
+  }
   const pickW = list => { let r = Math.random() * list.reduce((a, x) => a + x[1], 0); for (const x of list) { r -= x[1]; if (r < 0) return x[0]; } return list[0][0]; };
   // ---------- ピックアップ（属性ごと） ----------
   // その属性が PICK の わりあいで 出る。★5は、その属性の 半分（STAR）が「今週の 目玉」（ガチャ限定★5。週がわり）
@@ -26,6 +96,7 @@
   const BANNERS = [
     { id: 'all', tab: '全属性', name: '化石ガチャ' },
     { id: 'new', tab: '新キャラ', name: '新キャラガチャ', isNew: 1, col: ['#4a1078', '#0a0418', '#ff9af2'] }, // ★5は 新しい ガチャ限定40体だけ
+    { id: 'ny', tab: '引き直し', name: 'お正月 引き直しガチャ', isNy: 1, col: ['#8a1018', '#2a0408', '#ffd24a'] }, // 1月1日だけ（ユーザーと 決めた）
     { id: 'fire', tab: '火', name: '炎の 化石ガチャ', col: ['#5a0f08', '#1a0504', '#ff7a2a'] },
     { id: 'water', tab: '水', name: '海の 化石ガチャ', col: ['#0a3a78', '#040c22', '#4fc3ff'] },
     { id: 'leaf', tab: '草', name: '森の 化石ガチャ', col: ['#14501e', '#04140a', '#7dff6a'] },
@@ -90,7 +161,7 @@
 
   // ---------- 演出 ----------
   // 1: 石が 落ちてくる → 2: ふるえて 光る（★が高いと 色が 変わる「昇格」） → タップで わる → 3: 光の柱・はじける → 4: 中身
-  function play(res) {
+  function play(res, after = reveal) {
     Art.ready(res.map(r => Art.creatureURL(r.sp)), 60000); // 中身の 絵を 先に 読んでおく
     return new Promise(done => {
       const top = Math.max(...res.map(r => r.grade));
@@ -166,7 +237,7 @@
       }
       box.onclick = e => { if (e.target === skip) return; if (phase === 'wait') tapCrack(); else if (phase === 'crack' && performance.now() - tPh > 600) finish(); };
       skip.onclick = () => finish();
-      function finish() { if (ended) return; ended = true; box.className = ''; box.innerHTML = ''; Art.ready(res.map(r => Art.creatureURL(r.sp)), 3000).then(() => reveal(res)).then(done); }
+      function finish() { if (ended) return; ended = true; box.className = ''; box.innerHTML = ''; Art.ready(res.map(r => Art.creatureURL(r.sp)), 3000).then(() => after(res)).then(done); }
       function frame(now) {
         if (ended) return;
         const t = (now - t0) / 1000, sh = shake * U * 2.2;
@@ -272,6 +343,7 @@
 
   // ---------- ガチャ画面 ----------
   function open() {
+    if (!nyShow() && banner === 'ny') banner = 'all'; else if (nyGoing() || (nyDay() && !nyDone())) banner = 'ny'; // 1月1日は 引き直しガチャを さいしょに 出す
     if (GACHA_ART.some(k => !Art.img(k) && Art.has(k))) Art.need(GACHA_ART).then(() => { if ($('gacha').classList.contains('on')) render(); });
     render(); Game.show('gacha');
   }
@@ -291,18 +363,18 @@
   }
   // 新キャラガチャ：まん中に 1体、まわりに 4つの 属性。3.5秒ごとに 入れかわって 40体を 見せる
   let newN = Math.floor(Math.random() * 40), newT = 0;
-  function newStage(B) {
-    const m = Game.el('div', 'gAll gNew'), by = ['fire', 'water', 'leaf', 'none'].map(e => NEWS().filter(s => s.el === e)), nm = Game.el('div', 'gpName'), slot = [];
+  function newStage(B, list = NEWS()) {
+    const m = Game.el('div', 'gAll gNew'), by = ['fire', 'water', 'leaf', 'none'].map(e => list.filter(s => s.el === e)), N = list.length, nm = Game.el('div', 'gpName'), slot = [];
     m.style.setProperty('--gc', B.col[2]); m.innerHTML = '<div class="gaRays"></div>';
     by.forEach((l, i) => { const e = Game.el('div', 'gaDino d' + i, '<img alt="">'); e.style.setProperty('--gc', BANNERS.find(b => b.id === l[0].el).col[2]); m.append(e); slot.push(e.firstChild); });
     const mid = Game.el('img', 'gnMid'); mid.alt = ''; m.append(mid, nm);
-    const at = n => { const c = by[n % 4][Math.floor(n / 4) % 10]; return [c, ...by.map((l, i) => l[(Math.floor(n / 4) + 3 + i) % 10])]; };
+    const at = n => { const l0 = by[n % 4], c = l0[Math.floor(n / 4) % l0.length]; return [c, ...by.map((l, i) => l[(Math.floor(n / 4) + 3 + i) % l.length])]; };
     const put = n => { const [c, ...o] = at(n); mid.src = Art.creatureURL(c.id); mid.classList.remove('in'); void mid.offsetWidth; mid.classList.add('in'); nm.innerHTML = `<small>${stars(5)}</small>${Art.icon('el_' + c.el, '')}<b>${c.name}</b>`; o.forEach((s, i) => { const u = Art.creatureURL(s.id); if (slot[i].getAttribute('src') !== u) slot[i].src = u; }); };
     put(newN); clearInterval(newT);
     newT = setInterval(async () => {
       if (!m.isConnected || !$('gacha').classList.contains('on')) return clearInterval(newT);
       if (document.hidden || $('gachaFx').className || $('extBox').classList.contains('on')) return;
-      const n = newN = (newN + 1) % 40; await Art.ready(at(n).map(s => Art.creatureURL(s.id)), 3000); if (m.isConnected && n === newN) put(n);
+      const n = newN = (newN + 1) % (N * 4); await Art.ready(at(n).map(s => Art.creatureURL(s.id)), 3000); if (m.isConnected && n === newN) put(n);
     }, 3500);
     return m;
   }
@@ -320,9 +392,18 @@
     $('gachaGems').textContent = S().gems || 0;
     const B = BANNERS.find(b => b.id === banner), body = $('gachaBody'); body.innerHTML = ''; setBg(B);
     const tabs = Game.el('div', 'gTabs');
-    for (const b of BANNERS) { const t = Game.el('button', 'gTab' + (b === B ? ' on' : ''), `${b.isNew ? '<em>NEW</em>' + Art.icon('evo_stone', '✨') : b.col ? Art.icon('el_' + b.id, '') : Art.icon('menu_gacha', '💎')}<span>${b.tab}</span>`); if (b.col) t.style.setProperty('--gc', b.col[2]); t.onclick = () => { if (banner === b.id) return; Sfx.play('tap'); banner = b.id; render(); }; tabs.append(t); }
+    for (const b of BANNERS) { if (b.isNy && !nyShow()) continue; const t = Game.el('button', 'gTab' + (b === B ? ' on' : ''), `${b.isNy ? '<em>1/1限定</em><i class="nyI">🎍</i>' : b.isNew ? '<em>NEW</em>' + Art.icon('evo_stone', '✨') : b.col ? Art.icon('el_' + b.id, '') : Art.icon('menu_gacha', '💎')}<span>${b.tab}</span>`); if (b.col) t.style.setProperty('--gc', b.col[2]); t.onclick = () => { if (banner === b.id) return; Sfx.play('tap'); banner = b.id; render(); }; tabs.append(t); }
     body.append(tabs);
     const am = Game.el('div', 'gAmb a-' + B.id); for (let i = 0; i < 14; i++) { const p = Game.el('i'); p.style.cssText = `left:${(i * 37 + 5) % 100}%;animation-delay:-${(i * 1.7) % 9}s;animation-duration:${6 + i % 5}s;--s:${6 + (i * 5) % 9}px`; am.append(p); } body.append(am);
+    if (B.isNy) {
+      const l = Art.img('gacha/logo_ny'), t = Game.el('div', 'gLogoTxt pick', `<small>1月1日 かぎり！</small>${B.name}`); t.style.setProperty('--gc', B.col[2]);
+      const go0 = nyGoing(), dn = nyDone(), day = nyDay(), left = Math.ceil((new Date(nyYear(), 0, 1) - Date.now()) / 864e5);
+      const b = Game.el('button', 'big nyStart', go0 ? `つづきから！<br><small>${S().ny.n}回 引いた ところ（まだ 決めていない）</small>` : dn ? '今年は もう 引いたよ<br><small>また 来年！</small>' : day ? `10連を はじめる！<br><small>💎${COST10}（1人1回）・引き直しは 無料</small>` : `1月1日に あくよ！<br><small>あと ${left}日</small>`);
+      b.disabled = !go0 && (dn || !day); b.onclick = nyGo;
+      body.append(l ? Object.assign(Game.el('img', 'gLogo'), { src: l.src, alt: B.name }) : t, newStage(B, nyStars()),
+        Game.el('p', 'gInfo', `好きな キャラが 出るまで<b>10連 引き直し放題！</b><br>毎回 <b>ガチャ限定の ★5が 1体 かくてい</b><br><small>気に入ったら「これに 決める」で ぜんぶ もらえる</small>`), b);
+      return buttons(body, true);
+    }
     if (B.isNew) {
       const l = Art.img('gacha/logo_new'), t = Game.el('div', 'gLogoTxt pick', `${B.name}<small>究極の ★5 40体</small>`); t.style.setProperty('--gc', B.col[2]);
       const all = Game.el('button', 'small gNewAll', `40体を ぜんぶ 見る（なかま ${NEWS().filter(s => S().dex[s.id] && S().dex[s.id].parts.head != null).length}/${NEWS().length}）`); all.onclick = () => { Sfx.play('tap'); lineup(); };
@@ -344,11 +425,11 @@
     body.append(m, Game.el('p', 'gInfo', `💎<b>ガチャ限定</b>の ★4・★5 も 出る！<br><small>恐竜を タップすると、その 属性の ピックアップへ</small>`));
     buttons(body);
   }
-  function buttons(body) {
+  function buttons(body, only) {
     const row = Game.el('div', 'gBtns');
     const b1 = Game.el('button', 'big g1btn', `1回<br><small>💎${COST1}</small>`), b10 = Game.el('button', 'big g10btn', `10回<br><small>💎${COST10}<br>★3以上 1つ 確定</small>`);
     b1.onclick = () => go(1); b10.onclick = () => go(10);
-    row.append(b1, b10); body.append(row);
+    row.append(b1, b10); if (!only) body.append(row);
     const row2 = Game.el('div', 'gBtns sub');
     const rb = Game.el('button', 'small', '提供割合'), bb = Game.el('button', 'small', `🎒 もちもの（${(S().items || []).length}）`), hb = Game.el('button', 'small', '💎 ダイヤの 集め方');
     rb.onclick = rates; bb.onclick = bag; hb.onclick = help;
@@ -370,8 +451,9 @@
     box.append(Game.el('h3', '', '提供割合'));
     const ev = window.Ext && Ext.active();
     box.append(Game.el('p', 'hint', `1回 💎${COST1}　10回 💎${COST10}（★3以上が 1つ かならず 出る）${ev ? (RATE.some(([g]) => weights(g, banner).some(([x]) => x.home === 'event')) ? '<br>🎉 いまは イベントの 限定キャラも 出る！' : '') + (shinyMul() > 1 ? `<br>✨ 色ちがいも いつもの ${shinyMul()}ばい！` : '') : ''}`));
-    const B0 = BANNERS.find(b => b.id === banner), B = B0.isNew ? BANNERS[0] : B0, el = B.col && DATA.ELEMENTS[B.id].name;
+    const B0 = BANNERS.find(b => b.id === banner), B = B0.isNew || B0.isNy ? BANNERS[0] : B0, el = B.col && DATA.ELEMENTS[B.id].name;
     if (B0.isNew) box.append(Game.el('p', 'hint', '<b>新キャラガチャ</b><br>★5は 新しい ガチャ限定 40体だけ（どの 子も 同じ 出やすさ）。★1〜4は 全属性ガチャと 同じ'));
+    if (B0.isNy) { const L = nyStars(); box.append(Game.el('p', 'hint', `<b>お正月 引き直しガチャ（1月1日だけ・1人1回）</b><br>10こ のうち <b>1こは ガチャ限定の ★5が かくてい</b>（${L.length}体・どの 子も 同じ 出やすさ 1体 ${(100 / L.length).toFixed(2)}%。まだ いない 子は かならず 頭）。のこりの 9こは 下の わりあい`), Game.el('div', 'mRow', `<div><b>${stars(5)} かくてい枠</b><small>${L.map(s => s.name).join('・')}</small></div>`)); }
     if (B.col) box.append(Game.el('p', 'hint', `<b>${B.name}（${el}タイプ ピックアップ）</b><br>どの ★でも ${el}タイプが ${PICK * 100}%。「今週の 目玉」は 週がわり`));
     for (const [g, p] of RATE.slice().reverse()) {
       const L = weights(g, banner), names = l => l.map(([s]) => s.name).join('・'), pc = l => (p * l[0][1]).toFixed(p * l[0][1] < 0.1 ? 4 : 2) + '%';
@@ -482,5 +564,5 @@
     updateHead();
   }
 
-  window.Gacha = { BANNERS, weights, starOf, setBanner: b => { banner = b; }, init, open, pull, roll, bag, help, rates, play, updateHead, RATE, SHINY };
+  window.Gacha = { nyShow, nyDraw, nyStart, nyTake, BANNERS, weights, starOf, setBanner: b => { banner = b; }, init, open, pull, roll, bag, help, rates, play, updateHead, RATE, SHINY };
 })();
