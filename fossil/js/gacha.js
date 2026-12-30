@@ -49,7 +49,8 @@
   function nyView(first) {
     return new Promise(done => {
       const box = $('gachaFx'), x = S().ny; if (!nyGoing() || !x.cur) return done();
-      const end = () => { box.className = ''; box.innerHTML = ''; done(); };
+      const nbg = Art.img('gacha/bg_ny'); if (nbg) box.style.background = `linear-gradient(#1a0306b0, #1a0306d8), url(${nbg.src}) center / cover`;
+      const end = () => { box.className = ''; box.innerHTML = ''; box.style.background = ''; done(); };
       const fives = l => l.filter(r => r.grade === 5).map(r => DATA.species(r.sp).name).join('・');
       const draw = anim => {
         const cur = x.cur; box.innerHTML = ''; box.className = 'on res nyv' + (anim ? ' anim' : ''); box.onclick = null; box.scrollTop = 0;
