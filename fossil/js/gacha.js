@@ -20,7 +20,7 @@
     return DATA.SPECIES.filter(s => (s.grade || s.rare) === g && (s.home !== 'event' || evs.has(s.id)));
   }
   // ---------- お正月 引き直しガチャ ----------
-  // 1月1日だけ・1人1回。さいしょに 10連ぶんの ダイヤを はらって、気に入るまで 何回でも 引き直せる。毎回 ガチャ限定★5の 頭が 1つ かくてい。
+  // 1月1日だけ・1人1回。完全 無料（ユーザーと 決めた）。気に入るまで 何回でも 引き直せて、決めた 10こ だけ もらえる。毎回 ガチャ限定★5の 頭が 1つ かくてい。
   // S.ny = { y: 年, st: 'go' か 'done', cur: いまの 10こ, keep: キープの 10こ, n: 引いた 回数 }。決める 前に 日が かわっても つづきから できる
   const nyDay = (d = new Date()) => d.getMonth() === 0 && d.getDate() === 1;
   const nyYear = (d = new Date()) => d.getFullYear() + (d.getMonth() === 11 ? 1 : 0);
@@ -36,8 +36,8 @@
     out.push(it); const x = S().ny; x.cur = out; x.n = (x.n || 0) + 1; Game.save(); return out;
   }
   function nyStart() {
-    if (!nyDay() || nyGoing() || nyDone() || (S().gems || 0) < COST10) return null;
-    S().gems -= COST10; S().ny = { y: nyYear(), st: 'go', n: 0, cur: null, keep: null }; return nyDraw();
+    if (!nyDay() || nyGoing() || nyDone()) return null;
+    S().ny = { y: nyYear(), st: 'go', n: 0, cur: null, keep: null }; return nyDraw();
   }
   function nyTake(which) {
     const x = S().ny, got = x && x.st === 'go' && x[which]; if (!got) return null;
@@ -82,8 +82,6 @@
     if (nyGoing()) { if (!S().ny.cur) nyDraw(); await Art.ready(S().ny.cur.map(r => Art.thumb(Art.creatureURL(r.sp))), 2500); await nyView(); }
     else {
       if (!nyDay()) { Game.toast('1月1日だけ 引けるよ！'); render(); return; }
-      if ((S().gems || 0) < COST10) { Sfx.play('bad'); Game.toast('ダイヤが たりない！ 「ダイヤの 集め方」を 見てね'); return; }
-      if (!confirm(`💎${COST10} で 引き直しガチャを はじめる？（1人 1回だけ）`)) return;
       const res = nyStart(); if (!res) return;
       updateHead(); render(); await Art.need([...GACHA_ART, 'fx/ult_gold']); await play(res, () => nyView(true));
     }
@@ -398,10 +396,10 @@
     if (B.isNy) {
       const l = Art.img('gacha/logo_ny'), t = Game.el('div', 'gLogoTxt pick', `<small>1月1日 かぎり！</small>${B.name}`); t.style.setProperty('--gc', B.col[2]);
       const go0 = nyGoing(), dn = nyDone(), day = nyDay(), left = Math.ceil((new Date(nyYear(), 0, 1) - Date.now()) / 864e5);
-      const b = Game.el('button', 'big nyStart', go0 ? `つづきから！<br><small>${S().ny.n}回 引いた ところ（まだ 決めていない）</small>` : dn ? '今年は もう 引いたよ<br><small>また 来年！</small>' : day ? `10連を はじめる！<br><small>💎${COST10}（1人1回）・引き直しは 無料</small>` : `1月1日に あくよ！<br><small>あと ${left}日</small>`);
+      const b = Game.el('button', 'big nyStart', go0 ? `つづきから！<br><small>${S().ny.n}回 引いた ところ（まだ 決めていない）</small>` : dn ? '今年は もう 引いたよ<br><small>また 来年！</small>' : day ? `10連を はじめる！<br><small>完全 無料！（もらえるのは 1人1回）</small>` : `1月1日に あくよ！<br><small>あと ${left}日</small>`);
       b.disabled = !go0 && (dn || !day); b.onclick = nyGo;
       body.append(l ? Object.assign(Game.el('img', 'gLogo'), { src: l.src, alt: B.name }) : t, newStage(B, nyStars()),
-        Game.el('p', 'gInfo', `好きな キャラが 出るまで<b>10連 引き直し放題！</b><br>毎回 <b>ガチャ限定の ★5が 1体 かくてい</b><br><small>気に入ったら「これに 決める」で ぜんぶ もらえる</small>`), b);
+        Game.el('p', 'gInfo', `好きな キャラが 出るまで<b>10連 引き直し放題！</b><br>毎回 <b>ガチャ限定の ★5が 1体 かくてい</b><br><small>「これに 決める」で えらんだ 10こが もらえる</small>`), b);
       return buttons(body, true);
     }
     if (B.isNew) {

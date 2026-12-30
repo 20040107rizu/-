@@ -84,7 +84,10 @@
   const pic = (k, emoji) => { const a = Art.img(k); return a ? `<img src="${a.src}" alt="">` : `<span>${emoji}</span>`; };
   function omikuji() {
     const ev = active(); if (!kujiReady(ev)) return;
-    const s = evState(ev); let r = Math.random() * 100, k = KUJI[0]; for (const x of KUJI) { r -= x[1]; if (r < 0) { k = x; break; } }
+    // きのうと 同じ けっかは 出さない（同じのが つづくと つまらないので）。kujiL が まだ ない 人は 小吉が つづいた 人が 多いので 小吉を 外す
+    const s = evState(ev), last = s.kujiL != null ? s.kujiL : s.kuji ? 2 : -1, L = KUJI.filter((x, i) => i !== last);
+    let r = Math.random() * L.reduce((a, x) => a + x[1], 0), k = L[0]; for (const x of L) { r -= x[1]; if (r < 0) { k = x; break; } }
+    s.kujiL = KUJI.indexOf(k);
     // 先に わたして 保存（とちゅうで とじても なくならない・引きなおせない）
     s.kuji = dayKey(); const got = give(k[2]);
     const n = KUJI.indexOf(k), art = 'gacha/kuji_' + KUJI_ART[n], box = $('extBox'), ready = Art.need([art, 'bg/omikuji'], true);
