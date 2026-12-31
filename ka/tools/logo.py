@@ -1,0 +1,10 @@
+# The title as a film would set it: the last letter is a belly, half full. logo.py <ShipporiMinchoB1.ttf> <out.svg>
+import sys; from fontTools.ttLib import TTFont; from fontTools.pens.svgPathPen import SVGPathPen; from fontTools.pens.transformPen import TransformPen; from fontTools.pens.boundsPen import BoundsPen
+F=TTFont(sys.argv[1]); G=F.getGlyphSet(); C=F.getBestCmap(); U=F['head'].unitsPerEm
+def em(ch,x,y,s): # set on the em square, so the spacing stays the typeface's own
+    g=G[C[ord(ch)]]; p=SVGPathPen(G,lambda v:f'{v:.1f}'.rstrip('0').rstrip('.')); k=s/U; g.draw(TransformPen(p,(k,0,0,-k,x,y+s*.88))); return p.getCommands()
+A=''.join(em(c,6+i*121,0,124) for i,c in enumerate('人類最後の')); K=em('蚊',148,122,330)
+# she stands on the right shoulder of the letter, needle in
+M='<g transform="translate(497 178) rotate(24)"><g fill="none" stroke="#efe6d2" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"><path d="M-6 0L-20 -34 -46 26M4 2L-2 -40 -18 40M10 4L26 -36 30 44M16 4L50 -34 64 30M-14 -2L-44 -24 -66 -2M20 0L64 -30 92 -8"/><path d="M-24 6L-62 46" stroke-width="3.400"/></g><path d="M4 -6Q36 -58 84 -56 58 -20 12 2z" fill="#a9c4ff" opacity=".55"/><path d="M4 -6Q24 -66 66 -78 52 -34 10 0z" fill="#dfe9ff" opacity=".45"/><circle cx="-20" cy="2" r="9" fill="#efe6d2"/><ellipse cx="0" cy="-2" rx="15" ry="13" fill="#efe6d2"/><path d="M8 0Q34 -8 60 10 82 28 86 40 66 42 42 32 14 20 8 0z" fill="#e02a1c" stroke="#efe6d2" stroke-width="3"/><path d="M27 -1l-5 17M42 4l-8 21M57 12l-9 19" stroke="#efe6d2" stroke-width="2.600"/></g>'
+s=f'''<svg class="lg" viewBox="0 0 620 452" aria-label="人類最後の蚊"><defs><clipPath id="lk"><path d="{K}"/></clipPath></defs><path d="{A}" fill="#efe6d2"/><path d="{K}" fill="#efe6d2"/><g clip-path="url(#lk)"><path d="M130 330Q190 310 250 328T370 328T500 322V470H130z" fill="#e02a1c"/><path d="M130 330Q190 310 250 328T370 328T500 322" fill="none" stroke="#ff7a5c" stroke-width="4"/></g><path d="M8 286H132M488 286H612" stroke="#efe6d2" stroke-width="2" opacity=".55"/><path d="M8 294H132M488 294H612" stroke="#efe6d2" stroke-width="1" opacity=".35"/>{M}</svg>'''
+open(sys.argv[2],'w').write(s); print(len(s))
