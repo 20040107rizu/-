@@ -1,0 +1,1 @@
+import { View } from './view.js'; import { Sim, STEP } from './sim.js'; import { STAGES } from './data.js'; const V = new View(document.getElementById('c')); window.G = { V, Sim, STEP, STAGES }; V.load('./').then(() => { window.ready = 1; }).catch((e) => console.error(e.stack));
