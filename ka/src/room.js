@@ -49,7 +49,9 @@ export class Room {
     this.rip = { value: Array.from({ length: 4 }, () => new THREE.Vector4(0, 0, -9, 0)) }; this.ri = 0; this.nk = { value: 0 }; const sg = new THREE.CircleGeometry(1, 64); sg.rotateX(-Math.PI / 2); this.wat = new THREE.Mesh(sg, new THREE.ShaderMaterial({ uniforms: { ...U, uRip: this.rip, uN: this.nk }, ...PRE, vertexShader: 'varying vec3 vP; varying vec2 vQ; void main(){ vQ = position.xz; vec4 w = modelMatrix*vec4(position,1.); vP = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }', fragmentShader: `${WATERF}` })); this.wat.position.set(this.nest.x, this.nest.y, this.nest.z); this.wat.scale.setScalar(this.nest.r); this.wat.renderOrder = 3; add(this.wat, 0);
     // the fan
     if (R.fan) { const f = R.fan, o = single('fanb', {}); o.position.set(f.x, 0, f.z); o.scale.setScalar(f.s || 1.05); add(o); this.fan = { ...f, o, a: 0, yaw: f.yaw, on: 1, sp: 1, y: .95 * (f.s || 1.05), dir: new V3() }; }
-    this.x = []; }
+    this.x = []; this.n0 = this.O.length; this.o0 = this.obs.length; }
+  // the same room, put back in order: a new night without building it again
+  tidy() { for (const o of this.O.splice(this.n0)) { this.scene.remove(o); uncast(o); if (!o.model) o.geometry.dispose(); } this.obs.length = this.o0; this.x = []; this.alarm = 0; for (const l of this.lamps) l.on = 1; if (this.fan) this.fan.on = this.fan.sp = 1; this.nk.value = 0; for (const v of this.rip.value) v.set(0, 0, -9, 0); }
   ripple(x = 0, z = 0, k = 1) { this.rip.value[this.ri++ % 4].set(x, z, U.uT.value, k); }
   extra(n, x, y, z, ry = 0, s = 1) { const o = single(n, {}); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(s); this.scene.add(o); this.O.push(o); cast(o); return o; }
   step(dt, t, dawn, red) { this.sky.material.uniforms.uDawn.value = dawn; this.sky.material.uniforms.uRed.value = red; const f = this.fan; if (f) { f.sp += ((f.on ? 1 : 0) - f.sp) * Math.min(1, dt * 1.5); f.a += dt * 26 * f.sp; f.yaw = f.y0 + Math.sin(t * f.w) * f.sw; const g = f.o; g.rotation.y = f.yaw; f.dir.set(Math.sin(f.yaw), 0, Math.cos(f.yaw)); f.o.o.aA.value.x = f.a; }
