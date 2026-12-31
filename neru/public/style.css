@@ -62,3 +62,4 @@ nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:5px}nav button
 @media (orientation:landscape) and (max-height:520px){#land{display:grid}}
 @media (min-width:700px){.ttl{bottom:40px}#tray:not(.wide){justify-content:center;grid-template-columns:repeat(var(--n),96px)}}
 #cr .cd{background:#fff6e0;border:3px solid var(--k);border-radius:12px;padding:8px 12px;margin:0 0 7px;display:grid;grid-template-columns:1fr auto;gap:1px 10px;color:var(--k)}#cr .cd b{font-size:14px;line-height:1.35}#cr .cd span{font-size:12px;grid-column:1;opacity:.75}#cr .cd i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:12px;text-align:right;max-width:92px}#cr p{font-size:12px;line-height:1.7;margin:10px 4px}
+#bill{white-space:nowrap}#bill em{font-size:11px}.cell b.xl{letter-spacing:-.07em}#wipe,#idea{transition:opacity .15s}.ov #wipe,.ov #idea{opacity:0}

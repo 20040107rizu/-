@@ -159,3 +159,5 @@ export const ACH = [
 ];
 export const RANKNAME = (n) => ['ねぼう見習い', 'スヌーズ係', '目ざまし当番', '早起き隊員', '起床隊長', '起床大臣', '夜明けの支配者'][Math.min(6, Math.floor(n / 10))];
 export const yen = (n) => '¥' + Math.round(n).toLocaleString('ja-JP');
+
+export const man = (n) => n >= 1e8 ? `${+(n / 1e8).toFixed(1)}億円` : n >= 1e4 ? `${Math.round(n / 1e4).toLocaleString('ja-JP')}万円` : `${n}円`;
