@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>半額シールスナイパー</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="閉店まで、あと60秒。動く弁当に、半額シールを撃ちこめ。">
+<meta name="theme-color" content="#c80f18"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="半額スナイパー">
+<meta property="og:title" content="半額シールスナイパー"><meta property="og:description" content="閉店まで、あと60秒。動く弁当に、半額シールを撃ちこめ。"><meta property="og:image" content="icons/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<!--SPLASH--><link rel="stylesheet" href="style.css"></head>
+<body data-scr="gate">
+<canvas id="c"></canvas>
+<section class="scr" id="s-play">
+  <div id="yen"><small>値引き総額</small><p><b>0</b>円</p></div>
+  <div id="time"><small>閉店まで</small><b>60</b></div>
+  <button id="pause" data-act="pause" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="gz"><i></i><span>フィーバー</span></div>
+  <div id="combo" data-l="0"><b>2</b><small></small></div>
+  <div id="roll"><small>残り</small><b>24</b></div>
+  <div id="pops"></div>
+  <div id="ret" data-s="0"><svg viewBox="-60 -60 120 120"><circle r="32" class="o"/><circle r="32" id="rc" transform="rotate(-90)"/><circle r="2.6" class="d"/><path d="M-56 0H-20M20 0H56M0-56V-20M0 20V56"/></svg><span></span></div>
+  <div id="ban"><p><b></b><small></small></p></div>
+  <div id="hint"><div class="fg"><i></i></div><p></p><small></small></div><button id="skip" data-act="skip">練習をとばす</button>
+</section>
+
+<section class="scr" id="s-title"><h1 class="logo"><i class="bst"></i><span class="hg">半額</span><span class="sl">シール</span><span class="sn">スナイパー</span><svg class="sc" viewBox="-100 -100 200 200"><circle r="62"/><circle r="4" class="d"/><path d="M-98 0H-40M40 0H98M0-98V-40M0 40V98M-20-62V-54M20-62V-54M-62-20H-54M-62 20H-54M54-20H62M54 20H62"/></svg></h1>
+  <div id="badge" class="bdg"><small>所属　惣菜部</small><b class="rn"></b><p class="rb"><i></i></p><em class="rt"></em></div>
+  <button class="go" data-act="start" data-snd="go"><b>出勤</b><small>60秒　最高 <span id="t-b"></span></small></button>
+  <nav><button data-act="stores"><b>配属先</b><small id="t-st"></small></button><button data-act="guns"><b>シールガン</b><small id="t-gun"></small></button><button data-act="daily"><b>応援出勤</b><small id="t-d"></small></button><button data-act="zukan"><b>商品図鑑</b></button><button data-act="records"><b>記録</b></button><button data-act="settings"><b>設定</b></button></nav>
+</section>
+
+<section class="scr pn" id="s-stores"><h2 class="hd">配属先</h2><div id="st-body" class="sc"></div><div class="acts"><button class="btn" data-act="home">戻る</button></div></section>
+<section class="scr" id="s-guns"><header><small id="g-n"></small><h2 id="g-name"></h2></header>
+  <button class="nav l" data-act="prev" aria-label="前"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button class="nav r" data-act="next" aria-label="次"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+  <div class="plate"><p id="g-d"></p><div id="g-st"></div><div class="acts"><button class="btn" data-act="home">戻る</button><button class="btn main" id="g-pick" data-act="pick" data-snd="go"></button></div></div></section>
+<section class="scr pn" id="s-zukan"><h2 class="hd">商品図鑑<small id="z-n"></small></h2><div id="z-body" class="sc"></div><div class="acts"><button class="btn" data-act="home">戻る</button></div></section>
+<div id="zv" data-act="zclose"><div><img alt=""><h3></h3><p></p><dl></dl><small>さわると、閉じる</small></div></div>
+
+<section class="scr" id="s-result"><div id="rcpt"><header><b id="k-shop"></b><small id="k-date"></small><small id="k-who"></small><small id="k-day"></small></header><div id="k-list"></div>
+  <div class="tot"><span>値引き総額</span><p><b id="k-score">0</b>円</p><em id="k-best"></em></div><div class="gr"><b id="k-grade">S</b><p id="k-gt"></p></div><div id="k-rank" class="bdg"><b class="rn"></b><p class="rb"><i></i></p><em class="rt"></em></div></div>
+  <div class="acts"><button class="btn" data-act="home">帰る</button><button class="btn main" data-act="retry" data-snd="go">もう一度</button><button class="btn" data-act="share">見せる</button></div></section>
+
+<section class="scr pn" id="s-daily"><div class="board"><div id="d-body"></div></div><div class="acts"><button class="btn" data-act="home">戻る</button><button class="btn main" data-act="dstart" data-snd="go">応援に行く</button></div></section>
+<section class="scr pn" id="s-records"><div id="r-tabs"><button data-act="tab" data-tab="top">番付</button><button data-act="tab" data-tab="rank">昇格</button><button data-act="tab" data-tab="ach">実績</button><button data-act="tab" data-tab="log">記録</button></div><div id="r-body" class="sc"></div><div class="acts"><button class="btn" data-act="home">戻る</button></div></section>
+<section class="scr pn" id="s-settings"><div class="board set"><h2>設定</h2>
+  <label>音楽<input type="range" id="v-music" min="0" max="100"></label><label>効果音<input type="range" id="v-sfx" min="0" max="100"></label><label>声<input type="range" id="v-voice" min="0" max="100"></label>
+  <div class="row"><span>演出をひかえめに</span><button class="sw" id="o-reduce" data-act="reduce"><i></i></button></div><div class="row"><span>振動</span><button class="sw" id="o-haptic" data-act="haptic"><i></i></button></div>
+  <div class="row"><span>画質</span><div id="o-q"><button data-act="q" data-q="auto">自動</button><button data-act="q" data-q="2">上</button><button data-act="q" data-q="1">中</button><button data-act="q" data-q="0">並</button></div></div>
+  <div class="lk"><button data-act="again">練習する</button><button data-act="credits">素材と権利</button><button data-act="wipe">記録を消す</button></div></div><div class="acts"><button class="btn" data-act="sback">戻る</button></div></section>
+<section class="scr pn" id="s-credits"><div class="board sc cr"><h2>素材と権利</h2><p>この作品に出てくる店、商品、人物は、すべて架空のものです。</p><p>音楽：ACE-Step 1.5（MIT）で生成し、編集。<br>声：Irodori-TTS v5 Small（MIT）で生成。<br>効果音：FSD50K の CC0 音源、MuseScore General（MIT）を加工。<br>人物の体と服：MakeHuman（CC0）を加工。<br>書体：Dela Gothic One、ZEN角ゴシック NEW（SIL OFL 1.1）。<br>描画：three.js（MIT）。<br>食品、店、シールガン、シール：この作品のために Blender と three.js で作成。</p></div><div class="acts"><button class="btn" data-act="settings">戻る</button></div></section>
+<section class="scr pn" id="s-pause"><div class="board c"><h2>休憩中</h2><p>棚は、止まっています。</p></div><div class="acts"><button class="btn" data-act="home">早退</button><button class="btn main" data-act="resume" data-snd="go">再開</button><button class="btn" data-act="settings">設定</button></div></section>
+
+<div id="prom" data-act="prclose"><div><small>辞令</small><b id="pr-n"></b><p>に昇格</p><div id="pr-u"></div><em>さわると、閉じる</em></div></div>
+<div id="cap"></div><div id="toasts"></div><div id="ldg"><b>移動中</b></div>
+<div id="sharev"><img alt="結果の画像"><p>画像を長押しで保存</p><div class="acts"><button class="btn" data-act="shclose">閉じる</button><button class="btn main" data-act="shgo">共有する</button></div></div>
+<div id="gate"><h1 class="logo"><i class="bst"></i><span class="hg">半額</span><span class="sl">シール</span><span class="sn">スナイパー</span><svg class="sc" viewBox="-100 -100 200 200"><circle r="62"/><circle r="4" class="d"/><path d="M-98 0H-40M40 0H98M0-98V-40M0 40V98M-20-62V-54M20-62V-54M-62-20H-54M-62 20H-54M54-20H62M54 20H62"/></svg></h1><div class="gl"><p id="sg">商品を、ならべています</p><div class="ld"><i></i></div></div></div>
+<script type="module" src="app.js"></script></body></html>

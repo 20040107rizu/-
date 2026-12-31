@@ -1,0 +1,5 @@
+// Japanese has no spaces, so a browser may break a headline in the middle of a word. This marks where a reader would breathe.
+const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? new Intl.Segmenter('ja', { granularity: 'word' }) : null, K = /^[ァ-ヶー]+$/, H = /^[ぁ-ん]+$/, J = /[一-龠々]$/, N = /^[0-9０-９一二三四五六七八九十百千万]+$/;
+export function phrases(t) {
+  if (!seg) return [t]; const o = []; for (const { segment: w } of seg.segment(t)) { const p = o[o.length - 1]; const glue = p !== undefined && (/^[、。！？」』）…・-]/.test(w) || /[「『（・-]$/.test(p) || H.test(w) || (/^出し/.test(w) && /み$/.test(p)) || (K.test(w) && /[ァ-ヶー]$/.test(p)) || (/^[一-龠々]/.test(w) && (w.length === 1 || N.test(p) || /(^|[^一-龠々])[一-龠々]$/.test(p)) && J.test(p)) || (K.test(w) && /[一-龠々]$/.test(p) && w.length <= 2)); if (glue) o[o.length - 1] += w; else o.push(w); } return o; }
+export const wrap = (e, t) => { e.textContent = ''; for (const p of phrases(t)) { const s = document.createElement('span'); s.style.display = 'inline-block'; s.textContent = p; e.append(s); } };
