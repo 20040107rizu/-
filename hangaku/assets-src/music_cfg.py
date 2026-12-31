@@ -7,7 +7,7 @@ C=dict(
  p1b=dict(src='mus/p1_21.flac',bpm=128.04,ph=.211,root=2,scale=P,parts=dict(A=[[96,128]]),lufs=-17),
  p2=dict(src='mus/p2_31.flac',bpm=140.0,ph=.013,root=4,scale=P,parts=dict(A=[[70,192]]),lufs=-16.5),
  p2b=dict(src='mus/p2_32.flac',bpm=140.06,ph=.045,root=4,scale=P,parts=dict(A=[[70,192]]),lufs=-16.5),
- fever=dict(src='mus/fever_42.flac',bpm=160.0,ph=.104,root=9,scale=J,parts=dict(A=[[26,128]]),lufs=-15.5),
+ fever=dict(src='mus/fever_41.flac',bpm=159.98,ph=.145,root=9,scale=J,parts=dict(A=[[34,128]]),lufs=-15.5),
  rush=dict(src='mus/rush_52.flac',bpm=169.96,ph=.234,root=4,scale=P,parts=dict(A=[[60,64]]),lufs=-15.5),
  wagyu=dict(src='mus/wagyu_61.flac',bpm=95.96,ph=.047,root=2,scale=P,parts=dict(A=[[4,64]]),lufs=-16.5),
  result=dict(src='mus/result_71.flac',bpm=108.17,ph=.013,root=0,scale=J,parts=dict(A=[[16,128]]),lufs=-19),
