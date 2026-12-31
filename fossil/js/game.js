@@ -56,9 +56,9 @@
     } else {
       // 同じ化石は「かけら」になる（限界突破に使う）。少しだけ お金にもなる
       const g = 10 + Math.round(score * sp.rare * 0.3), fr = score >= 90 ? 2 : 1;
-      S.gold += g; d.frag = (d.frag || 0) + fr;
+      S.gold += g; const fm = Ext.addFrag(id, fr);
       if (S.meta) { S.meta.st.sold = (S.meta.st.sold || 0) + 1; S.meta.st.earned = (S.meta.st.earned || 0) + g; }
-      msgs.push(`同じ化石をもう持っていたので、${sp.name} の かけらを ${fr}こ 手に入れた（いま ${d.frag}こ）。博物館から ${g}G もらった。なかま画面の「限界突破」で 使えるよ。`);
+      msgs.push(`同じ化石をもう持っていたので、${fm}。博物館から ${g}G もらった。かけらは なかま画面の「限界突破」で 使えるよ。`);
     }
     if (window.Ext) Ext.rollShiny(id, score, msgs); // 色ちがいが 生まれるかも
     // クリーニングでも 経験値：チームのなかまが 見守って 成長する。同じ化石は その恐竜に 多めの経験値

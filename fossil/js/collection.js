@@ -166,6 +166,8 @@
       const fr = Ext.X().frag || {};
       $('teamOrder').innerHTML = `<span class="powMoney">💰 ${S.gold}G　🧩 万能かけら ${Ext.X().ufrag || 0}</span><br><small>タップで <b>とっくん（G で レベルアップ）・限界突破（かけら）</b></small>`;
       const ids = DATA.SPECIES.filter(s => Game.isRevived(s.id)).map(s => s.id);
+      const exN = Ext.exchangeable();
+      if (exN) { const b = Game.el('button', 'big', `🧩 万能かけら ${exN}こに かえる<br><small>凸MAXの子の かけら ${Ext.FRAG_EX}こで 1こ</small>`); b.onclick = () => { Ext.exchange(); keepY(); }; box.append(b); }
       box.append(sortBar('team', keepY));
       const make = id => {
         const d = S.dex[id], c = card(id, d, true), lb = Ext.lbInfo(id);
@@ -296,6 +298,7 @@
       }
       const lb = Ext.lbInfo(id);
       if (!lb.max) { const b = Game.el('button', lb.frag + lb.uf >= lb.cost ? 'big' : '', `限界突破 → ${lb.star + 1 >= 5 ? '凸MAX' : '凸' + (lb.star + 1)}<small>🧩 ${lb.frag}＋万能${lb.uf} / ${lb.cost}</small>`); b.onclick = () => { if (Ext.limitBreak(id)) refresh(id); }; acts.append(b); }
+      else if (Ext.exchangeable(id)) { const b = Game.el('button', 'big', `🧩 かけら → 万能かけら ${Ext.exchangeable(id)}こ<small>${s.name}のかけら ${lb.frag}こ（${Ext.FRAG_EX}こで 1こ）</small>`); b.onclick = () => { Ext.exchange(id); refresh(id); }; acts.append(b); }
       if (DATA.EVO[id] && star < 6) { const w = Power.why(id), b = Game.el('button', w ? '' : 'big evoBtn', `🌟 ${w ? '進化' : '進化の試練に いどむ！'}<small>${w || `${Power.stoneIcon()}${Power.NEED.stone}こ・${Power.NEED.gold}G`}</small>`); b.onclick = () => Power.evolve(id); acts.append(b); }
       if (star >= 6) { const b = Game.el('button', '', d.look === 'old' ? 'もとの すがた 中' : '🌟 進化の すがた 中'); b.onclick = () => { d.look = d.look === 'old' ? '' : 'old'; Game.save(); refresh(id); }; acts.append(b); }
       if (d.shiny) { const b = Game.el('button', '', d.useShiny !== false ? '✨ 色ちがいで 使う中' : 'ふつうの色で 使う中'); b.onclick = () => { d.useShiny = d.useShiny === false; Game.save(); Meta.sync(); refresh(id); }; acts.append(b); }

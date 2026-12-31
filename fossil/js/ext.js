@@ -126,7 +126,7 @@
     // ガチャの 色ちがいの石（削るまで わからない）
     if (Ext.force && Ext.force.id === id && d) {
       Ext.force = null;
-      if (d.shiny) { d.frag = (d.frag || 0) + 5; msgs.push(`✨ 色ちがいの 化石だった！ でも もう 色ちがいの ${sp(id).name} が いるので かけら 5こに なった`); Game.save(); return; }
+      if (d.shiny) { msgs.push(`✨ 色ちがいの 化石だった！ でも もう 色ちがいの ${sp(id).name} が いるので、${addFrag(id, 5)}`); Game.save(); return; }
       if (d.parts.head == null) { d.shinyPending = 1; msgs.push(`✨ この化石… 色ちがいだ！！ 頭の化石を 見つけて ふっかつさせると 色ちがいの ${sp(id).name} になるぞ！`); Game.save(); return; }
       score = 100; d.shinyPending = 1;
     }
@@ -315,6 +315,21 @@
   // ---------- 限界突破 ----------
   const LB_COST = [3, 5, 8, 12, 20];
   function lbInfo(id) { const d = Game.S.dex[id], star = d.star || 0; return { star, cost: LB_COST[star], frag: d.frag || 0, uf: X().ufrag, max: star >= 5 }; }
+  // 凸MAXの子の かけらは もう 使えないので、かわりに 万能かけらを わたす（uf：万能に かえるときの 数）
+  function addFrag(id, n, uf = n) {
+    const d = Game.S.dex[id];
+    if ((d.star || 0) >= 5) { X().ufrag += uf; return `🧩万能かけらを ${uf}こ 手に入れた（いま ${X().ufrag}こ・${sp(id).name}は もう 凸MAX）`; }
+    d.frag = (d.frag || 0) + n; return `${sp(id).name} の かけらを ${n}こ 手に入れた（いま ${d.frag}こ）`;
+  }
+  // 前に たまった 凸MAXの子の かけら：3こで 万能かけら 1こ。id を わたさなければ ぜんぶ まとめて
+  const FRAG_EX = 3;
+  const exchangeable = id => (id ? [id] : Object.keys(Game.S.dex)).filter(i => { const d = Game.S.dex[i]; return sp(i) && (d.star || 0) >= 5 && (d.frag || 0) >= FRAG_EX; }).reduce((a, i) => a + Math.floor(Game.S.dex[i].frag / FRAG_EX), 0);
+  function exchange(id) {
+    const n = exchangeable(id); if (!n) return 0;
+    for (const i of id ? [id] : Object.keys(Game.S.dex)) if (exchangeable(i)) Game.S.dex[i].frag %= FRAG_EX;
+    X().ufrag += n; Game.save(); Sfx.play('win'); Game.toast(`🧩 万能かけら ${n}こに なった！（いま ${X().ufrag}こ）`, 2400);
+    return n;
+  }
   function limitBreak(id) {
     const d = Game.S.dex[id], i = lbInfo(id);
     if (i.max) { Game.toast('もう 凸MAX だ！'); return false; }
@@ -495,5 +510,5 @@
     $('compBtn').onclick = () => { Sfx.play('tap'); comp(); };
   }
 
-  window.Ext = { spOf, give, omikuji, toshidama, settle, _floor: f => floorTeam(f), gemFixCalc, eventRewards: rewardsOf, missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
+  window.Ext = { addFrag, exchange, exchangeable, FRAG_EX, spOf, give, omikuji, toshidama, settle, _floor: f => floorTeam(f), gemFixCalc, eventRewards: rewardsOf, missingParts, init, active, next, events: () => EVENTS, table, goldMul, rollShiny, onClean, onBattle, tower, towerOpen, lbInfo, limitBreak, comp, missions, eventPanel, friendBattle, museum, X };
 })();

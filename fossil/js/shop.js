@@ -44,10 +44,10 @@
     const g = r() < 0.2 ? 4 : r() < 0.55 ? 3 : 2;
     out.push({ id: 'stone', name: `★${g}いじょうの 化石の石`, text: 'ガチャと 同じ 石。もちもので 削ると 化石が 出る', price: { 2: 900, 3: 2500, 4: 9000 }[g], buy: () => { const it = Gacha.roll(g); S().items.push(it); return `★${it.grade}の 石を もちものに 入れた！`; } });
     // なかまの かけら
-    const rev = Object.keys(S().dex).filter(Game.isRevived);
+    const rev = Object.keys(S().dex).filter(i => Game.isRevived(i) && (S().dex[i].star || 0) < 5); // 凸MAXの子の かけらは 使えないので 売らない
     if (rev.length) {
       const id = pick(rev), sp = DATA.species(id);
-      out.push({ id: 'frag', name: `${sp.name}の かけら ×3`, text: '限界突破に 使える', price: 600 + (sp.grade || sp.rare) * 400, buy: () => { const d = S().dex[id]; d.frag = (d.frag || 0) + 3; return `${sp.name}の かけらを 3こ 手に入れた！（いま ${d.frag}こ）`; } });
+      out.push({ id: 'frag', name: `${sp.name}の かけら ×3`, text: '限界突破に 使える', price: 600 + (sp.grade || sp.rare) * 400, buy: () => { return Ext.addFrag(id, 3); } });
     }
     // ダイヤ
     out.push({ id: 'gems', name: '💎 ダイヤ 100こ', text: 'ガチャに 使える', price: 3000, buy: () => { S().gems = (S().gems || 0) + 100; return 'ダイヤを 100こ 手に入れた！'; } });

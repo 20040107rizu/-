@@ -239,7 +239,7 @@
     const sp = DATA.species(get.sp), d = S_.dex[get.sp];
     let msg;
     if (d && Game.isRevived(get.sp)) {
-      if ((d.star || 0) < 5) d.star = (d.star || 0) + 1; else d.frag = (d.frag || 0) + 10;
+      if ((d.star || 0) < 5) d.star = (d.star || 0) + 1; else Ext.addFrag(get.sp, 10, 3); // 凸MAXなら 万能かけら 3こ
       d.lv = Math.max(d.lv, get.lv); if (get.shiny && !d.shiny) { d.shiny = Date.now(); d.useShiny = true; }
       if (!d.book && get.book) d.book = get.book;
       for (const p in get.parts) d.parts[p] = Math.max(d.parts[p] || 0, get.parts[p]);
