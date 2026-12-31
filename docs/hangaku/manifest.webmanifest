@@ -53,9 +53,9 @@
  ],
  "shortcuts": [
   {
-   "name": "本日の配達",
-   "short_name": "本日の配達",
-   "description": "今日だけの道路で、今日だけのプリンを運ぶ",
+   "name": "応援出勤",
+   "short_name": "応援出勤",
+   "description": "今日だけの店で、今日だけの商品に貼る",
    "url": "./?go=daily",
    "icons": [
     {
