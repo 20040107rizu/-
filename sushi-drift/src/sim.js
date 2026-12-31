@@ -56,19 +56,22 @@ export class Sim {
     this.step(dt * this.timeScale, dt, hold);
   }
 
-  step(dt, rdt, hold) {
+  step(dt, rdt, input) {
     const T = this.track;
     this.t += dt;
     T.ensure(this.s + 420);
     const w = T.W(this.s);
 
-    // --- which way does "hold" slide? ------------------------------------
+    // --- where are we, and which way does the player want to go? ----------
     while (this.ci < T.curves.length - 1 && T.curves[this.ci].s1 - this.v * 0.1 < this.s) this.ci++;
     const c = T.curves[this.ci];
     const inCurve = this.s > c.s0 - this.v * 0.12;
-    if (c.dir !== this.dir) {
-      const old = this.dir; this.dir = c.dir;
-      if (this.drift && this.drift.t > 0.25) {
+    // `input` is the player's own steering, -1..1 (0 = finger up or centred). `true` means "whichever way the bend goes" (demo, tests).
+    const steer = input === true ? c.dir : clamp(+input || 0, -1, 1), hold = steer !== 0, amt = lerp(0.62, 1.12, Math.abs(steer)), want = Math.sign(steer) || this.dir;
+    if (want !== this.dir) {
+      const old = this.dir; this.dir = want;
+      if (this.drift && this.drift.t > 0.25 && want === c.dir && this.flipCi !== this.ci) {
+        this.flipCi = this.ci;
         // Kept holding through an S bend: the tail swings to the other side.
         this.drift.flips++; this.stats.flips++; this.bestFlips = Math.max(this.bestFlips || 0, this.drift.flips);
         this.drift.pot += 60 * this.comboMult();
@@ -92,9 +95,9 @@ export class Sim {
     let target;
     const slip = this.soy > 0 ? 0.6 : 1;
     if (hold) {
-      const kh = inCurve ? Math.max(c.k * 1.26, 1 / 60) : 1 / 60;
+      const into = inCurve && this.dir === c.dir, kh = (into ? Math.max(c.k * 1.26, 1 / 60) : 1 / 60) * (input === true ? 1 : amt);
       target = this.dir * this.v * kh * this.neta.turn - this.phi * 1.1;
-      const lim = inCurve ? 0.5 : 0.24;       // on a straight, holding only side-steps
+      const lim = into ? 0.5 : 0.24;       // on a straight, holding only side-steps
       if (this.phi * this.dir > lim) target = Math.min(this.dir * target, k * sdot * this.dir) * this.dir;
     } else {
       target = k * sdot * 0.36 - this.phi * (Math.abs(k) > 0.004 ? 1.7 : 4.4) * this.neta.grip * slip;
@@ -111,7 +114,7 @@ export class Sim {
     this.v = damp(this.v, base + this.boost - (hold ? 1.6 : 0), 4, dt);
 
     // --- visual drift angle (spring, overshoots on release) ------------------
-    const bt = hold ? this.dir * (inCurve ? 0.86 : 0.55) : 0;
+    const bt = hold ? this.dir * (inCurve && this.dir === c.dir ? 0.86 : 0.55) * (input === true ? 1 : amt) : 0;
     this.betaV += ((bt - this.beta) * (hold ? 95 : 130) - this.betaV * (hold ? 13 : 12)) * dt;
     this.beta += this.betaV * dt;
 
@@ -122,7 +125,7 @@ export class Sim {
     if (this.drift) {
       const q = this.drift;
       q.t += dt; this.stats.driftT += dt; this.stats.longest = Math.max(this.stats.longest, q.t);
-      if (strength > 0.12) {
+      if (strength > 0.12 && k * this.dir > 0) {      // only sliding into the bend fills a plate
         const gain = 84 * (this.v / 30) * strength * this.edgeMul * (1 + q.t * 0.55) * this.scoreMul();
         q.pot += gain * dt;
         if (this.edgeMul > 1) { q.edge += dt * (this.edgeMul - 1); this.gauge += dt * 1.8 * (this.edgeMul - 1); }
@@ -214,7 +217,7 @@ export class Sim {
       if (this.teeter <= 0) { this.teeterSide = side; this.emit('teeter', { side }); }
       this.teeter += rdt;
       // Outside the lane the plate rail gives a last bit of bite.
-      if (a > w + 1.25) return this.end(side === this.dir ? 'inside' : 'outside');
+      if (a > w + 1.25) return this.end(side === this.track.curves[this.ci].dir ? 'inside' : 'outside');
     } else if (this.teeter > 0 && a < w - 0.15) {
       this.teeter = 0; this.stats.saves++;
       this.fresh = Math.min(100, this.fresh + 7); this.gauge += 10;

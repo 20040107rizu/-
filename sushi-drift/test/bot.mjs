@@ -3,8 +3,7 @@ export function makeBot(level, r) {
   // level: reaction delay (s), noise (units), planning error
   const q = []; let want = false;
   return (sim, dt) => {
-    const T = sim.track, dir = sim.dir, w = T.W(sim.s);
-    const c = T.curves[sim.ci];
+    const T = sim.track, w = T.W(sim.s), c = T.curves[sim.ci], dir = c.dir;
     const look = level.look;
     // Predict the lateral position a moment ahead for both choices and pick the better one.
     const sim1 = (hold) => {

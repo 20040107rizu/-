@@ -79,7 +79,7 @@ function begin(daily = false) {
   sim = new Sim({ seed, mod: D ? D.rule.mod : {}, neta: NETA[neta].spec, rarePity: save.pity, feverTime: ok ? A.feverLen(ok) : undefined }); sim.netaKey = neta;
   run = { daily: !!D, song: ok, t: 0, passed: false, warnedBest: save.best > 2500, chat: 4 + Math.random() * 5, rareMus: false, firstPlates: 0, near: 0, lastTier: -1 };
   st = 'play'; hold = false; disp = 0; stop = 0; slow = 1; fevAt = 0; photo = null; shotPts = 0; beatN = -1; W.pinch = 0;
-  tut = save.plays === 0 && !save.tut ? 1 : 0;
+  tut = save.tut !== 2 ? 1 : 0; drop();
   $('#pops').innerHTML = ''; $('#rare').textContent = ''; $('#rare').className = ''; $('#cine').classList.remove('on'); $('#hint').classList.remove('on'); $('#sharev').classList.remove('on');
   W.mode = 'play'; W.setNeta(neta); W.begin(sim); ui.last = {}; ui.tick(sim, 0); ui.screen('play');
   A.stopLoops(); A.muffle(false); if (ok) A.playSong(ok, 'A', { delay: .12 });
@@ -172,15 +172,21 @@ async function doShare() {
   const a = document.createElement('a'); a.href = $('#sharev img').src; a.download = f.name; a.click();
 }
 
-// ---- input: the whole screen is one button -----------------------------------------
-const ptr = new Set();
-addEventListener('pointerdown', (e) => { if (!$('#gate').classList.contains('open')) return openGate(); if (st === 'dying' && dieT > .4) return result(); if (st !== 'play') return; ptr.add(e.pointerId); hold = true; });
-const upF = (e) => { ptr.delete(e.pointerId); if (!ptr.size) hold = false; }; addEventListener('pointerup', upF); addEventListener('pointercancel', upF);
-addEventListener('keydown', (e) => { if (e.repeat) return; if ([' ', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp'].includes(e.key)) { if (!$('#gate').classList.contains('open')) return openGate(); if (st === 'play') { hold = true; e.preventDefault(); } else if (st === 'result' && e.key !== 'Enter') act('retry'); else if (st === 'title' && document.body.dataset.scr === 'title' && e.key === ' ') act('start'); } if (e.key === 'Escape') { if (st === 'play') pause(); else if (st === 'pause') act('resume'); } });
-addEventListener('keyup', (e) => { if (!ptr.size) hold = false; });
+// ---- input: slide to the side you want to go -----------------------------------------
+// `hold` is the steering, -1..1. The stick appears under the finger, and its centre follows a long slide,
+// so changing direction in an S bend is always one short flick away.
+const ptr = new Set(), stick = $('#stick'), knob = $('#stick i'), REACH = 58, DEAD = 7; let sid = null, sx = 0;
+const setStick = (dx) => { hold = Math.abs(dx) < DEAD ? 0 : clamp(dx / REACH, -1, 1); knob.style.transform = `translateX(${clamp(dx, -REACH, REACH) * .72}px)`; stick.dataset.side = hold > 0 ? 'r' : hold < 0 ? 'l' : ''; };
+const drop = () => { ptr.clear(); sid = null; hold = 0; stick.classList.remove('on'); };
+addEventListener('pointerdown', (e) => { if (!$('#gate').classList.contains('open')) return openGate(); if (st === 'dying' && dieT > .4) return result(); if (st !== 'play' || e.target.closest?.('button')) return; ptr.add(e.pointerId); sid = e.pointerId; sx = e.clientX; stick.style.left = sx + 'px'; stick.style.top = e.clientY + 'px'; stick.classList.add('on'); setStick(0); });
+addEventListener('pointermove', (e) => { if (e.pointerId !== sid || st !== 'play') return; const dx = e.clientX - sx; if (Math.abs(dx) > REACH) { sx = e.clientX - Math.sign(dx) * REACH; stick.style.left = sx + 'px'; } setStick(e.clientX - sx); });
+const upF = (e) => { ptr.delete(e.pointerId); if (e.pointerId === sid) drop(); }; addEventListener('pointerup', upF); addEventListener('pointercancel', upF);
+const KEY = { ArrowLeft: -1, a: -1, A: -1, ArrowRight: 1, d: 1, D: 1 }, down = new Set(), keys = () => { let k = 0; for (const x of down) k = KEY[x]; hold = k; };
+addEventListener('keydown', (e) => { if (e.repeat) return; if ([' ', 'Enter'].includes(e.key) || KEY[e.key]) { if (!$('#gate').classList.contains('open')) return openGate(); if (st === 'play') { if (KEY[e.key]) { down.add(e.key); keys(); } e.preventDefault(); } else if (st === 'result' && e.key === ' ') act('retry'); else if (st === 'title' && document.body.dataset.scr === 'title' && e.key === ' ') act('start'); } if (e.key === 'Escape') { if (st === 'play') pause(); else if (st === 'pause') act('resume'); } });
+addEventListener('keyup', (e) => { if (down.delete(e.key)) keys(); });
 for (const t of ['contextmenu', 'gesturestart', 'dblclick', 'selectstart']) document.addEventListener(t, (e) => { if (!(e.target instanceof HTMLImageElement)) e.preventDefault(); });
 document.addEventListener('touchmove', (e) => { if (!e.target.closest?.('#rcw,#r-body,.long,input')) e.preventDefault(); }, { passive: false });
-addEventListener('blur', () => { ptr.clear(); hold = false; }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); last = 0; });
+addEventListener('blur', () => { down.clear(); drop(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); last = 0; });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => W.resize(), 60); });
 
 // ---- frame -----------------------------------------------------------------------------
@@ -200,11 +206,12 @@ function tick(rdt) {
   if (wantShot > 0 && (wantShot -= rdt) <= 0) snap();
 }
 function snap() { const c = photo || (photo = document.createElement('canvas')), w = 720, h = Math.round(w * canvas.height / canvas.width); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.getContext('2d').drawImage(canvas, 0, 0, w, h); }
-function demoStep(dt) { const T = sim.track, c = T.curves[sim.ci]; const k = T.K(sim.s + 6); const h = Math.abs(k) > .006 && sim.d * sim.dir < T.W(sim.s) * .35; const n = Math.ceil(dt / STEP); for (let i = 0; i < n; i++) sim.update(dt / n, h); for (const e of sim.drain()) if (e.t === 'zone') W.setZone(e.zone); }
-// First run only: time waits for the finger, once for "press" and once for "release".
+function demoStep(dt) { const T = sim.track, c = T.curves[sim.ci]; const k = T.K(sim.s + 6); const h = Math.abs(k) > .006 && sim.d * c.dir < T.W(sim.s) * .35; const n = Math.ceil(dt / STEP); for (let i = 0; i < n; i++) sim.update(dt / n, h); for (const e of sim.drain()) if (e.t === 'zone') W.setZone(e.zone); }
+// First run only: time waits for the finger, once for the slide and once for letting go.
 function teach() {
-  if (!tut) return 1; const c = sim.track.curves[0], h = $('#hint'), p = $('#hint p'); if (tut === 1) { if (sim.s > c.s0 - 6 && !hold) { h.classList.add('on'); p.textContent = '押すと、曲がる'; $('#hint .finger').style.display = ''; return .035; } if (hold) { tut = 2; } }
-  else if (tut === 2) { if (hold && sim.s > c.s1 - 9) { h.classList.add('on'); p.textContent = '離すと、皿になる'; return .05; } h.classList.toggle('on', hold && sim.s > c.s0 + 4); p.textContent = 'そのまま、押しつづける'; if (!hold && sim.s > c.s0 + 8) { h.classList.remove('on'); tut = 0; save.tut = 1; persist(); } } return 1;
+  if (!tut) return 1; const c = sim.track.curves[0], h = $('#hint'), p = $('#hint p'), ok = Math.sign(hold) === c.dir;
+  if (tut === 1) { if (sim.s > c.s0 - 6 && !ok) { h.classList.add('on'); h.dataset.side = c.dir > 0 ? 'r' : 'l'; p.textContent = c.dir > 0 ? '右へスライドすると、右へ曲がる' : '左へスライドすると、左へ曲がる'; return .035; } if (ok) tut = 2; }
+  else if (tut === 2) { h.dataset.side = ''; if (hold && sim.s > c.s1 - 9) { h.classList.add('on'); p.textContent = '離すと、皿になる'; return .05; } h.classList.toggle('on', !!hold && sim.s > c.s0 + 4); p.textContent = 'そのまま、押さえておく'; if (!hold && sim.s > c.s0 + 8) { h.classList.remove('on'); tut = 0; save.tut = 2; persist(); } } return 1;
 }
 function stepSim(dt, rdt) {
   run.t += rdt; const n = Math.max(1, Math.ceil(dt / STEP)); for (let i = 0; i < n && !sim.over; i++) sim.update(dt / n, hold);

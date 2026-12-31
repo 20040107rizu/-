@@ -52,3 +52,8 @@ p,span,small,b{word-break:auto-phrase;text-wrap:pretty}
 .btn.sub{font-size:17px;letter-spacing:0;white-space:nowrap;padding:0 4px}
 .logo em{-webkit-text-stroke:4px #0b0508;paint-order:stroke fill}
 #sharev p.nudge{animation:nudge .7s both;color:var(--kin)}@keyframes nudge{30%{transform:scale(1.35)}60%{transform:scale(1.1) rotate(-2deg)}}
+#stick{position:fixed;width:0;height:0;opacity:0;transition:opacity .15s;pointer-events:none;z-index:3}#stick.on{opacity:.9}
+#stick b{position:absolute;left:-70px;top:-27px;width:140px;height:54px;border-radius:27px;border:2px solid #ffffff55;background:linear-gradient(90deg,#ff4a2a00 50%,#ff4a2a00);transition:background .12s}#stick[data-side=l] b{background:linear-gradient(270deg,#ff4a2a00 45%,#ff4a2a99)}#stick[data-side=r] b{background:linear-gradient(90deg,#ff4a2a00 45%,#ff4a2a99)}
+#stick i{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffd9b0 0 8%,#ff7a3c 26%,#e0280c 68%,#8d1204);box-shadow:0 6px 14px #0009,inset 0 -5px 9px #6c0d0088}
+#hint p{font-size:23px}#hint[data-side=r] .finger{animation:slr 1.3s infinite}#hint[data-side=l] .finger{animation:sll 1.3s infinite}@keyframes slr{0%,20%{transform:translateX(-46px)}70%,100%{transform:translateX(56px)}}@keyframes sll{0%,20%{transform:translateX(46px)}70%,100%{transform:translateX(-56px)}}
+#hint[data-side=""] .finger{display:none}
