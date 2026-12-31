@@ -1,0 +1,14 @@
+{
+  "name": "sushi-magare",
+  "private": true,
+  "version": "1.0.0",
+  "description": "寿司、曲がれ。 — 深夜の回転寿司ドリフト",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/build.mjs --serve",
+    "build": "node tools/build.mjs",
+    "test": "node test/sim.test.mjs"
+  },
+  "devDependencies": { "esbuild": "^0.28.2" },
+  "dependencies": { "three": "^0.188.0" }
+}

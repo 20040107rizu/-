@@ -1,0 +1,18 @@
+// Bundles src/ and copies public/ into dist/. `--serve` starts a local server on :5173.
+import { build } from 'esbuild';
+import { cpSync, mkdirSync, rmSync, readdirSync, statSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { join, relative, extname } from 'node:path';
+import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
+const root = new URL('..', import.meta.url).pathname, dist = join(root, 'dist');
+rmSync(dist, { recursive: true, force: true }); mkdirSync(dist, { recursive: true });
+cpSync(join(root, 'public'), dist, { recursive: true });
+await build({ entryPoints: [join(root, 'src/main.js')], bundle: true, minify: true, format: 'esm', target: 'es2021', outfile: join(dist, 'app.js'), legalComments: 'none' });
+const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [relative(dist, p)]; });
+const files = walk(dist).filter((f) => f !== 'sw.js'); const h = createHash('sha1'); for (const f of files.sort()) h.update(f).update(readFileSync(join(dist, f)));
+if (existsSync(join(dist, 'sw.js'))) { const v = h.digest('hex').slice(0, 10); const core = files.filter((f) => !/^audio\/(m_|s[123]_)/.test(f) && !/icons\/og/.test(f)); writeFileSync(join(dist, 'sw.js'), readFileSync(join(dist, 'sw.js'), 'utf8').replace('__VERSION__', v).replace('__FILES__', JSON.stringify(['./', ...core]))); }
+console.log('dist', files.length, 'files', (files.reduce((a, f) => a + statSync(join(dist, f)).size, 0) / 1e6).toFixed(2), 'MB');
+if (process.argv.includes('--serve')) {
+  const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.png': 'image/png', '.glb': 'model/gltf-binary', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
+  createServer((q, s) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = join(dist, p); if (!f.startsWith(dist) || !existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': T[extname(f)] || 'application/octet-stream' }); s.end(readFileSync(f)); }).listen(+process.env.PORT || 5173, '127.0.0.1', () => console.log('http://127.0.0.1:' + (process.env.PORT || 5173)));
+}

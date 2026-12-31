@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>寿司、曲がれ。</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="深夜の回転寿司で、マグロがドリフトする。押すと曲がる。離すと戻る。">
+<meta name="theme-color" content="#0b0509"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="寿司、曲がれ。">
+<meta property="og:title" content="寿司、曲がれ。"><meta property="og:description" content="深夜の回転寿司で、マグロがドリフトする。"><meta property="og:image" content="icons/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="stylesheet" href="style.css"></head>
+<body data-scr="gate">
+<canvas id="c"></canvas><div id="cine"></div>
+<div id="cap"></div><div id="pops"></div><div id="toasts"></div>
+
+<section class="scr" id="s-play">
+  <div id="score"><small>お会計</small><b>0</b></div><div id="dist">0 m</div>
+  <button id="pause" data-act="pause" data-snd="tag" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="gauges"><div id="fresh"><span>鮮度</span><p><i></i></p></div><div id="aburi"><span>炙り</span><p><i></i></p></div></div>
+  <div id="combo"><b>二</b><small>皿連続</small></div><div id="pot"><b>+0</b></div><div id="rare"></div>
+  <div id="hint"><div class="finger"></div><p>押すと、曲がる</p></div>
+</section>
+
+<section class="scr" id="s-title">
+  <div class="logo"><span class="l1">寿司<i>、</i></span><span class="l2">曲がれ<i>。</i></span><em>MIDNIGHT NIGIRI DRIFT</em></div>
+  <div class="tinfo"><p><small>称号</small><b id="t-title"></b></p><p><small>最高会計</small><b id="t-best"></b></p></div>
+  <button class="go" data-act="start" data-snd="go"><b>握る</b><small id="t-neta"></small></button>
+  <nav class="tags"><button class="tag" data-act="menu" data-snd="tag"><span>お品書き</span></button><button class="tag" data-act="daily" data-snd="tag"><span>日替わり</span></button><button class="tag" data-act="records" data-snd="tag"><span>死に様</span></button><button class="tag" data-act="settings" data-snd="tag"><span>設え</span></button></nav>
+</section>
+
+<section class="scr" id="s-result">
+  <div id="rcw"><div id="rc"></div></div>
+  <div class="acts"><button class="btn sub" data-act="home" data-snd="tag">帰る</button><button class="btn main" data-act="retry" data-snd="go">もう一貫</button><button class="btn sub" data-act="share" data-snd="paper">見せる</button></div>
+</section>
+
+<section class="scr" id="s-menu">
+  <h1 class="ph">お品書き</h1><button class="nav l" data-act="prev" data-snd="slide" aria-label="前"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button class="nav r" data-act="next" data-snd="slide" aria-label="次"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+  <div id="m-card"></div><div class="acts"><button class="btn sub" data-act="home" data-snd="tag">戻る</button><button class="btn main" id="m-pick" data-act="pick" data-snd="go"></button></div>
+</section>
+
+<section class="scr panel" id="s-daily"><div class="paper"><div id="d-body"></div></div><div class="acts"><button class="btn sub" data-act="home" data-snd="tag">戻る</button><button class="btn main" data-act="dstart" data-snd="go">挑む</button></div></section>
+
+<section class="scr panel" id="s-records"><div id="r-tabs"><button data-act="tab" data-tab="death" data-snd="slide">死因</button><button data-act="tab" data-tab="ach" data-snd="slide">実績</button><button data-act="tab" data-tab="title" data-snd="slide">称号</button><button data-act="tab" data-tab="log" data-snd="slide">帳簿</button></div><div id="r-body"></div><div class="acts"><button class="btn sub" data-act="home" data-snd="tag">戻る</button></div></section>
+
+<section class="scr panel" id="s-settings"><div class="paper"><h2>設え</h2>
+  <label class="sl">音楽<input type="range" id="v-music" min="0" max="100"></label><label class="sl">効果音<input type="range" id="v-sfx" min="0" max="100"></label><label class="sl">声<input type="range" id="v-voice" min="0" max="100"></label>
+  <div class="row"><span>演出をひかえめに</span><button class="sw" id="o-reduce" data-act="reduce" data-snd="tag"><i></i></button></div><div class="row"><span>振動</span><button class="sw" id="o-haptic" data-act="haptic" data-snd="tag"><i></i></button></div>
+  <div class="row"><span>画質</span><div id="o-q" class="seg"><button data-act="q" data-q="auto" data-snd="slide">自動</button><button data-act="q" data-q="2" data-snd="slide">上</button><button data-act="q" data-q="1" data-snd="slide">中</button><button data-act="q" data-q="0" data-snd="slide">並</button></div></div>
+  <button class="lnk" data-act="credits" data-snd="paper">素材と権利</button><button class="lnk" data-act="wipe" data-snd="tag">記録を消す</button></div>
+  <div class="acts"><button class="btn sub" data-act="home" data-snd="tag">戻る</button></div></section>
+
+<section class="scr panel" id="s-credits"><div class="paper long" id="cr-body"></div><div class="acts"><button class="btn sub" data-act="settings" data-snd="tag">戻る</button></div></section>
+<section class="scr panel" id="s-pause"><div class="paper"><h2>お冷</h2><p class="nt">ひと息ついて、どうぞ。</p></div><div class="acts"><button class="btn sub" data-act="home" data-snd="tag">帰る</button><button class="btn main" data-act="resume" data-snd="go">再開</button><button class="btn sub" data-act="retry" data-snd="tag">やり直す</button></div></section>
+
+<div id="gate"><div class="noren a"><i></i><i></i><b>寿</b></div><div class="noren b"><i></i><i></i><b>司</b></div><div class="rod"></div><div id="sign"><p id="sg-1">仕込み中</p><div class="ld"><i></i></div><small id="sg-2">シャリを炊いています</small></div></div>
+<div id="wipe"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="sharev"><img alt="お会計の画像"><p>画像を長押しで保存</p><div class="acts"><button class="btn sub" data-act="shclose" data-snd="tag">閉じる</button><button class="btn main" data-act="shgo" data-snd="go">共有する</button></div></div>
+<label id="hap" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+<script type="module" src="app.js"></script></body></html>
