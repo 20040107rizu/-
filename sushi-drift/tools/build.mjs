@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 const root = new URL('..', import.meta.url).pathname, dist = join(root, 'dist');
 rmSync(dist, { recursive: true, force: true }); mkdirSync(dist, { recursive: true });
 cpSync(join(root, 'public'), dist, { recursive: true });
+writeFileSync(join(dist, 'models.json'), JSON.stringify({ glb: readFileSync(join(dist, 'models.glb')).toString('base64') })); rmSync(join(dist, 'models.glb'));
 await build({ entryPoints: [join(root, 'src/main.js')], bundle: true, minify: true, format: 'esm', target: 'es2021', outfile: join(dist, 'app.js'), legalComments: 'none' });
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [relative(dist, p)]; });
 const files = walk(dist).filter((f) => f !== 'sw.js'); const h = createHash('sha1'); for (const f of files.sort()) h.update(f).update(readFileSync(join(dist, f)));

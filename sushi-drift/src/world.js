@@ -57,7 +57,8 @@ export class World {
     const tl = new THREE.TextureLoader(); let done = 0; const names = ['lane', 'lane_n', 'lane_r', 'nori', 'yunomi', 'chochin', 'chevron', 'neon_sushi', 'neon_kaiten', 'neon_nigiri', 'neon_sake', 'neon_24', 'plate_shiro', 'plate_ao', 'plate_aka', 'plate_kuro', 'plate_kin', ...new Set(Object.values(NETA).map((n) => n.tex).filter(Boolean))];
     const tick = () => onProgress?.(++done / (names.length + 1));
     this.tex = {};
-    const g = new GLTFLoader().loadAsync(base + 'models.glb').then((x) => { tick(); return x; });
+    // the models travel as text: some hosts hand out .glb only as a download
+    const g = fetch(base + 'models.json').then((r) => r.json()).then((j) => { const t = atob(j.glb), u = new Uint8Array(t.length); for (let i = 0; i < u.length; i++) u[i] = t.charCodeAt(i); return new GLTFLoader().parseAsync(u.buffer, ''); }).then((x) => { tick(); return x; });
     await Promise.all(names.map(async (n) => { const t = await tl.loadAsync(`${base}tex/${n}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (!/_n$|_r$/.test(n)) t.colorSpace = THREE.SRGBColorSpace; this.tex[n] = t; tick(); }));
     this.geo = {}; this.gmat = {};
     (await g).scene.traverse((o) => { if (o.isMesh) { const key = o.parent && o.parent.name && o.parent.type === 'Group' && o.parent.parent ? o.parent.name : o.name; (this.geo[key] ||= []).push([o.geometry, o.material.name]); } });
