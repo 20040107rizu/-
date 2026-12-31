@@ -26,7 +26,7 @@ export class Sim {
   }
   next() {
     this.n++; const s = this.s = this.pick(); this.used[s.id] = 1; this.prevK = s.k; const d = this.d = DEPTH[s.k], n = this.n, r = this.r;
-    this.target = d.deg; this.tol = d.tol * (n < 2 ? 1.35 : n < 5 ? 1.12 : Math.max(.36, 1.05 - (n - 5) * .036)); this.need = d.hold * (n < 2 ? .8 : 1);
+    this.target = d.deg; this.tol = d.tol * (n < 2 ? 1.35 : n < 5 ? 1.12 : Math.max(n > FINALE ? .14 : .36, 1.05 - (n - 5) * .036)); this.need = d.hold * (n < 2 ? .8 : 1);
     this.gold = n > 2 && !s.final && r.chance(1 / 22); this.fill = 0; this.press = null; this.flying = false; this.off = 0; this.offT = 0; this.over = 0; this.peak = -1; this.tq = null; this.hush = 0; this.evs = []; this.seenEv = []; this.quirk = null;
     // what will go wrong while he is down there
     const p = n < 2 ? 0 : clamp(.35 + n * .05, 0, .92);
