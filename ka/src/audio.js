@@ -62,9 +62,9 @@ export class Audio {
   // ---- voice --------------------------------------------------------------------
   // length of the line that say(n) will speak next (the ring must close on its last syllable)
   nextLen(n) { const L = this.meta?.voice?.[n]; if (!L) return 0; let b = this.bags['v' + n]; if (!b?.length) b = this.bags['v' + n] = L.map((_, i) => i).sort(() => Math.random() - .5); return L[b[b.length - 1]][1]; }
-  say(n, { prio = 1, chance = 1, gap = 0, pan = 0, hall = 0, rate = 1, delay = 0 } = {}) {
+  say(n, { prio = 1, chance = 1, gap = 0, pan = 0, hall = 0, rate = 1, delay = 0, i = -1 } = {}) {
     if (!this.ready || Math.random() > chance) return false; const L = this.meta.voice[n]; if (!L || !this.buf['voice' + (L[0][3] || '')]) return false; const c = this.ctx, t = c.currentTime + delay; if (this.vcur && this.vcur.end > t && this.vcur.prio >= prio) return false; if (t - (this.lastPlay['v' + n] ?? -99) < gap) return false;
-    let b = this.bags['v' + n]; if (!b?.length) b = this.bags['v' + n] = L.map((_, i) => i).sort(() => Math.random() - .5); const q = L[b.pop()]; this.lastPlay['v' + n] = t; if (this.vcur && this.vcur.end > t) { this.vcur.g.gain.setTargetAtTime(0, t, .03); }
+    let b = this.bags['v' + n]; if (!b?.length) b = this.bags['v' + n] = L.map((_, i) => i).sort(() => Math.random() - .5); const q = L[i >= 0 ? i : b.pop()]; this.lastPlay['v' + n] = t; if (this.vcur && this.vcur.end > t) { this.vcur.g.gain.setTargetAtTime(0, t, .03); }
     const s = c.createBufferSource(); const vb = this.buf['voice' + (q[3] || '')]; s.buffer = vb; s.playbackRate.value = rate; const g = c.createGain(), p = c.createStereoPanner(); p.pan.value = pan; s.connect(g); g.connect(p); p.connect(this.bus.voice); const x = c.createGain(); x.gain.value = hall || .07; p.connect(x); x.connect(hall ? this.rev.hall : this.rev.bar); s.start(t, vb.org + q[0], q[1]); s.onended = () => { p.disconnect(); x.disconnect(); }; const d = q[1] / rate; this.vcur = { end: t + d, prio, g }; this.duckBy(.62, d, t); this.log?.push([t, 'v:' + n]); this.onSay?.(q[2], d + delay, n); return true;
   }
   duckBy(k, d, t = this.ctx.currentTime) { const g = this.duck.gain; g.cancelScheduledValues(t); g.setTargetAtTime(k, t, .03); g.setTargetAtTime(1, t + d, .18); }

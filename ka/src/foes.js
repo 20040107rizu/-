@@ -6,10 +6,10 @@ export const FOE = {
   neda: { T: .95, r: .14, gap: [5, 3], roll: [6.5, 9.5], poses: ['star', 'side', 'hero', 'side2', 'supine', 'belly', 'run'], wake: 1.15, veins: 3, quota: 700, sp: [9, 13], calm: 1 },
   yama: { T: 1.10, r: .185, gap: [5, 3], roll: [17, 24], poses: ['supine', 'star', 'belly'], wake: 1.2, veins: 4, quota: 1000, sp: [8, 11], stock: 1.7, calm: 1 },
   haya: { T: .74, r: .125, gap: [4.2, 2.4], roll: [12, 17], poses: ['run', 'hero', 'supine', 'attn'], wake: .9, veins: 3, quota: 1100, sp: [9, 12], calm: 1, combo: 2 },
-  bou: { T: .90, r: .14, gap: [4.6, 2.8], roll: [20, 28], poses: ['pray', 'attn', 'supine'], wake: 1.0, veins: 3, quota: 1250, sp: [10, 13], calm: 1.1, beat: 1 },
-  gen: { T: .68, r: .075, gap: [3.8, 2.3], roll: [16, 24], poses: ['attn', 'belly', 'supine'], wake: .8, veins: 3, quota: 1300, sp: [11, 15], calm: .95, lead: 1, tool: 'tool_hashi' },
-  haka: { T: .82, r: .15, gap: [4.2, 2.6], roll: [14, 20], poses: ['supine', 'belly', 'star'], wake: .95, veins: 3, quota: 1600, sp: [6, 9], calm: .9, tool: 'tool_racket' },
-  robo: { T: .78, r: .165, gap: [3.8, 2.3], roll: [18, 26], poses: ['attn', 'supine', 'star'], wake: .9, veins: 4, quota: 1800, sp: [6.5, 9], calm: .85 },
+  bou: { T: .90, r: .14, gap: [4.6, 2.8], roll: [20, 28], poses: ['pray', 'attn', 'supine'], wake: 1.0, veins: 3, quota: 1100, sp: [10, 13], calm: 1.1, beat: 1 },
+  gen: { T: .68, r: .075, gap: [3.8, 2.3], roll: [16, 24], poses: ['attn', 'belly', 'supine'], wake: .8, veins: 3, quota: 1100, sp: [11, 15], calm: .95, lead: 1, tool: 'tool_hashi' },
+  haka: { T: .82, r: .15, gap: [4.2, 2.6], roll: [14, 20], poses: ['supine', 'belly', 'star'], wake: .95, veins: 3, quota: 1350, sp: [6, 9], calm: .9, tool: 'tool_racket' },
+  robo: { T: .78, r: .165, gap: [3.8, 2.3], roll: [18, 26], poses: ['attn', 'supine', 'star'], wake: .9, veins: 4, quota: 1700, sp: [6.5, 9], calm: .85 },
 };
 const v = new V3();
 // the special thing, called on its own clock

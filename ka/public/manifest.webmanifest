@@ -1,8 +1,8 @@
 {
  "id": "./",
- "name": "絶対に起きない男",
- "short_name": "起きない男",
- "description": "朝8時59分。会議は9時。残り60秒で、この男を起こしてください。",
+ "name": "人類最後の蚊",
+ "short_name": "最後の蚊",
+ "description": "地球に のこされた、最後の1匹の蚊。眠る巨人に気づかれず、限界まで血を吸え。",
  "lang": "ja",
  "dir": "ltr",
  "start_url": "./",
@@ -13,8 +13,8 @@
   "standalone"
  ],
  "orientation": "portrait",
- "background_color": "#1c8c7a",
- "theme_color": "#1c8c7a",
+ "background_color": "#05070f",
+ "theme_color": "#05070f",
  "categories": [
   "games",
   "entertainment"
@@ -53,9 +53,9 @@
  ],
  "shortcuts": [
   {
-   "name": "本日の寝坊",
-   "short_name": "本日の寝坊",
-   "description": "今日だけの人と道具で、今日だけの朝",
+   "name": "本日の夜",
+   "short_name": "本日の夜",
+   "description": "今日だけの3夜を、今日だけの変異で",
    "url": "./?go=daily",
    "icons": [
     {
