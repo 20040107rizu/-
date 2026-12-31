@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>プリン首都高</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="スポーツカーの屋根に、巨大なプリン。落とさず、崩さず、できるだけ遠くまで。">
+<meta name="theme-color" content="#07060d"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="プリン首都高">
+<meta property="og:title" content="プリン首都高"><meta property="og:description" content="スポーツカーの屋根に、巨大なプリン。落とさず、崩さず、できるだけ遠くまで。"><meta property="og:url" content="https://maikeru.kusoge.workers.dev/purin/"><meta property="og:image" content="https://maikeru.kusoge.workers.dev/purin/icons/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/640x1136.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/750x1334.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/1242x2208.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/1125x2436.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/1170x2532.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/1179x2556.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/1206x2622.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/828x1792.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/1242x2688.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/1260x2736.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/1284x2778.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/1290x2796.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/splash/1320x2868.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:744px) and (device-height:1133px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/1488x2266.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:768px) and (device-height:1024px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/1536x2048.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:810px) and (device-height:1080px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/1620x2160.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:820px) and (device-height:1180px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/1640x2360.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:834px) and (device-height:1112px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/1668x2224.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:834px) and (device-height:1194px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/1668x2388.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:834px) and (device-height:1210px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/1668x2420.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:1024px) and (device-height:1366px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/2048x2732.jpg">
+<link rel="apple-touch-startup-image" media="(device-width:1032px) and (device-height:1376px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/splash/2064x2752.jpg"><link rel="stylesheet" href="style.css"></head>
+<body data-scr="gate">
+<canvas id="c"></canvas><div id="cine"><span>REPLAY</span></div>
+
+<section class="scr" id="s-play">
+  <div id="gauge" data-l="1"><svg viewBox="-36 -36 72 72"><circle r="30" class="bg"/><circle r="30" class="tr"/><circle r="30" id="ga" transform="rotate(-90)"/><circle r="21.4" class="rd"/><path d="M-26 0H26M0-26V26" class="cx"/><circle r="5.4" id="gb"/></svg><span>形<em>100</em></span></div>
+  <div id="score"><b>0</b><small>ぷる</small></div>
+  <div id="speed"><b>0</b><small>km/h</small><div id="mult"><i></i><b>1.0</b><small>倍</small></div></div>
+  <div id="dist">0 m</div>
+  <button id="pause" data-act="pause" aria-label="一時停止"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="led"><p></p></div><div id="stg"><small></small><b></b><em></em></div>
+  <div id="combo"><b>2</b><small>連続</small></div>
+  <div id="edge" data-d="0"><i></i><b>耐えろ</b><i></i></div>
+  <div id="hint"><div class="fg"><i></i></div><p></p></div>
+  <div id="skip">画面をさわると、結果へ</div>
+</section>
+<div id="pops"></div>
+
+<section class="scr" id="s-title">
+  <div class="gantry"><i></i><i></i><div class="sign"><svg class="shield" viewBox="0 0 60 60"><path d="M30 3C41 8 50 9 57 8v22C57 45 44 54 30 58 16 54 3 45 3 30V8c7 1 16 0 27-5z"/><text x="30" y="41">2</text></svg><h1><span>プリン</span><span>首都高</span></h1><small>PURIN EXPRESSWAY</small><svg class="arr" viewBox="0 0 40 60"><path d="M20 2l17 22H26v34H14V24H3z"/></svg></div></div>
+  <div class="tinfo"><p><small>称号</small><b id="t-t"></b></p><p><small>最高</small><b id="t-b"></b></p></div>
+  <button class="go" data-act="start" data-snd="go"><b>出発</b></button>
+  <nav><button data-act="fridge"><span>冷蔵庫</span></button><button data-act="daily"><span>本日の配達</span><small id="t-d"></small></button><button data-act="records"><span>記録</span></button><button data-act="settings"><span>設定</span></button></nav>
+</section>
+
+<section class="scr" id="s-fridge">
+  <header><small id="f-n"></small><h2 id="f-name"></h2><p id="f-kana"></p></header>
+  <button class="nav l" data-act="prev" aria-label="前"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button class="nav r" data-act="next" aria-label="次"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button>
+  <div class="plate"><p id="f-note"></p><div id="f-st"></div><div class="acts"><button class="btn" data-act="home">戻る</button><button class="btn main" id="f-pick" data-act="pick" data-snd="go"></button></div></div>
+</section>
+
+<section class="scr" id="s-result">
+  <div id="slip"><header><b>お届け不能票</b><small>PURIN EXPRESSWAY 配送</small></header>
+    <div class="cs"><small>原因</small><b id="k-cause"></b><p id="k-sub"></p></div>
+    <div class="sc0"><b id="k-score">0</b><small>ぷる</small><em id="k-best"></em></div><p id="k-day"></p>
+    <dl><dt>品名</dt><dd id="k-item"></dd><dt>走行距離</dt><dd id="k-dist"></dd><dt>最高速度</dt><dd id="k-v"></dd><dt>ギリギリ回避</dt><dd id="k-near"></dd><dt>立て直し</dt><dd id="k-save"></dd><dt>発生場所</dt><dd id="k-stage"></dd><dt>担当者</dt><dd id="k-title"></dd></dl><div class="stamp">崩壊</div></div>
+  <div class="acts"><button class="btn" data-act="home">帰る</button><button class="btn main" data-act="retry" data-snd="go">再配達</button><button class="btn" data-act="share">見せる</button></div>
+</section>
+
+<section class="scr pn" id="s-daily"><div class="board"><div id="d-body"></div></div><div class="acts"><button class="btn" data-act="home">戻る</button><button class="btn main" data-act="dstart" data-snd="go">引き受ける</button></div></section>
+<section class="scr pn" id="s-records"><div id="r-tabs"><button data-act="tab" data-tab="ach">実績</button><button data-act="tab" data-tab="title">称号</button><button data-act="tab" data-tab="cause">図鑑</button><button data-act="tab" data-tab="log">記録</button></div><div id="r-body" class="sc"></div><div class="acts"><button class="btn" data-act="home">戻る</button></div></section>
+<section class="scr pn" id="s-settings"><div class="board set"><h2>設定</h2>
+  <label>音楽<input type="range" id="v-music" min="0" max="100"></label><label>効果音<input type="range" id="v-sfx" min="0" max="100"></label><label>声<input type="range" id="v-voice" min="0" max="100"></label>
+  <div class="row"><span>演出をひかえめに</span><button class="sw" id="o-reduce" data-act="reduce"><i></i></button></div><div class="row"><span>振動</span><button class="sw" id="o-haptic" data-act="haptic"><i></i></button></div>
+  <div class="row"><span>画質</span><div id="o-q"><button data-act="q" data-q="auto">自動</button><button data-act="q" data-q="2">上</button><button data-act="q" data-q="1">中</button><button data-act="q" data-q="0">並</button></div></div>
+  <div class="lk"><button data-act="credits">素材と権利</button><button data-act="wipe">記録を消す</button></div></div><div class="acts"><button class="btn" data-act="sback">戻る</button></div></section>
+<section class="scr pn" id="s-credits"><div class="board sc cr"><h2>素材と権利</h2><p>この作品に出てくる道路、店、標識、番組、人物は、すべて架空のものです。実際の道路では、プリンを車内に入れ、制限速度を守ってください。</p><p>音楽：ACE-Step 1.5（MIT）で生成し、編集。<br>声：Irodori-TTS v5 Small（MIT）で生成。<br>効果音：FSD50K の CC0 音源、MuseScore General（MIT）を加工。<br>書体：Dela Gothic One、DotGothic16、ZEN角ゴシック NEW（SIL OFL 1.1）。<br>描画：three.js（MIT）。<br>プリン、車、道路、風景：この作品のために作成。</p></div><div class="acts"><button class="btn" data-act="settings">戻る</button></div></section>
+<section class="scr pn" id="s-pause"><div class="board c"><small>PARKING</small><h2>休憩</h2><p>プリンは、待ってくれます。</p></div><div class="acts"><button class="btn" data-act="home">帰る</button><button class="btn main" data-act="resume" data-snd="go">再開</button><button class="btn" data-act="settings">設定</button></div></section>
+
+<div id="cap"></div><div id="toasts"></div>
+<div id="sharev"><img alt="結果の画像"><p>画像を長押しで保存</p><div class="acts"><button class="btn" data-act="shclose">閉じる</button><button class="btn main" data-act="shgo">共有する</button></div></div>
+<div id="gate"><svg class="dr" viewBox="0 0 390 190" preserveAspectRatio="none"><path d="M-20 0H410V58 H398.0 Q389.0 58 389.0 68 V137.0 A17.0 17.0 0 0 1 355.0 137.0 V68 Q355.0 58 346.0 58 H342.0 Q333.0 58 333.0 68 V101.0 A15.0 15.0 0 0 1 303.0 101.0 V68 Q303.0 58 294.0 58 H290.0 Q281.0 58 281.0 68 V167.0 A19.0 19.0 0 0 1 243.0 167.0 V68 Q243.0 58 234.0 58 H227.0 Q218.0 58 218.0 68 V114.0 A14.0 14.0 0 0 1 190.0 114.0 V68 Q190.0 58 181.0 58 H176.0 Q167.0 58 167.0 68 V145.0 A17.0 17.0 0 0 1 133.0 145.0 V68 Q133.0 58 124.0 58 H121.0 Q112.0 58 112.0 68 V96.0 A14.0 14.0 0 0 1 84.0 96.0 V68 Q84.0 58 75.0 58 H72.0 Q63.0 58 63.0 68 V155.0 A19.0 19.0 0 0 1 25.0 155.0 V68 Q25.0 58 16.0 58 H17.0 Q8.0 58 8.0 68 V104.0 A14.0 14.0 0 0 1 -20.0 104.0 V68 Q-20.0 58 -29.0 58 H-20Z" fill="#3a1206"/><path d="M362.0 72V133.0" stroke="#fff" stroke-opacity=".30" stroke-width="4" stroke-linecap="round"/><path d="M310.0 72V97.0" stroke="#fff" stroke-opacity=".30" stroke-width="4" stroke-linecap="round"/><path d="M250.0 72V163.0" stroke="#fff" stroke-opacity=".30" stroke-width="4" stroke-linecap="round"/><path d="M197.0 72V110.0" stroke="#fff" stroke-opacity=".30" stroke-width="4" stroke-linecap="round"/><path d="M140.0 72V141.0" stroke="#fff" stroke-opacity=".30" stroke-width="4" stroke-linecap="round"/><path d="M91.0 72V92.0" stroke="#fff" stroke-opacity=".30" stroke-width="4" stroke-linecap="round"/><path d="M32.0 72V151.0" stroke="#fff" stroke-opacity=".30" stroke-width="4" stroke-linecap="round"/><path d="M-13.0 72V100.0" stroke="#fff" stroke-opacity=".30" stroke-width="4" stroke-linecap="round"/><path d="M-20 9H410" stroke="#fff" stroke-opacity=".22" stroke-width="7"/></svg><div class="gs"><h1><span>プリン</span><span>首都高</span></h1></div><div class="gl"><p id="sg">プリンを、のせています</p><div class="ld"><i></i></div></div></div>
+<script type="module" src="app.js"></script></body></html>

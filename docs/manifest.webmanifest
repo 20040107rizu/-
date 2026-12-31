@@ -1,2 +1,2 @@
-{ "id": "./", "name": "寿司と謝罪", "short_name": "寿司と謝罪", "description": "スマホですぐ遊べる3Dゲーム、2本。", "lang": "ja", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#070b22", "theme_color": "#070b22",
+{ "id": "./", "name": "寿司と謝罪とプリン", "short_name": "寿司と謝罪とプリン", "description": "スマホですぐ遊べる3Dゲーム、3本。", "lang": "ja", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#070b22", "theme_color": "#070b22",
   "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "icons/mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }] }
