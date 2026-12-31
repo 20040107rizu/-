@@ -229,7 +229,7 @@ function stepSim(dt, rdt) {
 
 // ---- opening the shop ---------------------------------------------------------------------
 const gate = $('#gate'), bar = $('.ld i'); let pw = 0, pa = 0; const prog = () => (bar.style.width = (pw * .6 + pa * .4) * 100 + '%');
-function openGate() { if (!gate.classList.contains('ready') || gate.classList.contains('open')) return; A.init(); gate.classList.add('open'); buzz(20); st = 'title'; const go = () => { A.play('gate', { gain: .95, room: .4, hall: .2 }); A.play('crowdHello', { gain: .35, when: A.now(.3) }); A.playSong('title', 'A', { delay: .55 }); A.say('t_open', { prio: 3, delay: .35, hall: .12 }); }; if (A.running) go(); else A.ctx.resume().then(go).catch(() => {}); show('title'); setTimeout(() => (gate.style.display = 'none'), 1000); }
+function openGate() { if (!gate.classList.contains('ready') || gate.classList.contains('open')) return; A.init(); gate.classList.add('open'); buzz(20); st = 'title'; const go = () => { A.play('gate', { gain: .95, room: .4, hall: .2 }); A.play('crowdHello', { gain: .35, when: A.now(.3) }); A.playSong('title', 'A', { delay: .55 }); A.say('t_open', { prio: 3, delay: .35, hall: .12 }); }; if (A.running) go(); else A.ctx.resume().then(go).catch(() => {}); show('title'); setTimeout(() => (gate.style.display = 'none'), 1000); if (/go=daily/.test(location.search)) act('daily'); }
 async function boot() {
   applySet(); W.resize(); let au = false; A.init(true); requestAnimationFrame(frame);
   const audio = A.load((k) => { pa = k; prog(); }).then(() => A.loadMusic('title')).then(() => { au = true; ['over', 'result', nextSong(), 'record', 'rare'].reduce((p, n) => p.then(() => A.loadMusic(n)).catch(() => {}), Promise.resolve()); }).catch((e) => { console.warn('audio', e); });

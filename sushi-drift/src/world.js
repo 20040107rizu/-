@@ -117,7 +117,7 @@ export class World {
     const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.skyU, vertexShader: 'varying vec3 d; void main(){ d = position; vec4 p = projectionMatrix * vec4(mat3(modelViewMatrix)*position, 1.); gl_Position = p.xyww; }',
       fragmentShader: `uniform vec3 top, haze, fog; uniform float time, dark, off; varying vec3 d;
       float h(vec2 p){ return fract(sin(dot(p, vec2(41.3,289.1)))*45758.5453); }
-      vec3 bokeh(vec2 uv, float n, float sz){ vec2 g = uv*n; vec2 id = floor(g), f = fract(g)-.5; float r = h(id); vec2 o = (vec2(h(id+7.), h(id+13.))-.5)*.55; float d = length(f-o); float rad = sz*(.5+.5*h(id+3.));
+      vec3 bokeh(vec2 uv, float n, float sz){ vec2 g = uv*n; vec2 id = floor(g), f = fract(g)-.5; float r = h(id), rad = sz*(.5+.5*h(id+3.)); vec2 o = (vec2(h(id+7.), h(id+13.))-.5)*2.*max(0., .455-rad); float d = length(f-o);
         float e = smoothstep(rad, rad*.82, d)*(.55+.45*smoothstep(rad*.6, rad, d)); float on = step(.62, r)*(.75+.25*sin(time*(1.+r*2.)+r*40.)); float c = h(id+21.);
         vec3 col = c<.4 ? vec3(1.,.36,.12) : c<.62 ? vec3(1.,.72,.28) : c<.8 ? vec3(.24,.62,1.) : vec3(1.,.22,.5); return col*e*on; }
       void main(){ vec3 v = normalize(d); float y = v.y; float a = atan(v.x, -v.z);

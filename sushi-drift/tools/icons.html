@@ -1,7 +1,0 @@
-<!doctype html><!-- composes the app icon and the link preview from real in-game frames: tools/icons.html?kind=icon|og -->
-<style>@font-face{font-family:Y;src:url(../public/fonts/yuji.woff2)}body{margin:0;overflow:hidden;background:#0b0509}#i{position:absolute;inset:0;background-size:cover;background-position:center}#v{position:absolute;inset:0}.t{position:absolute;font-family:Y;color:#fff;line-height:.95;white-space:nowrap;text-shadow:0 8px 30px #000}</style>
-<div id="i"></div><div id="v"></div><script>
-const q=new URLSearchParams(location.search),k=q.get('kind');i.style.backgroundImage=`url(${q.get('img')})`;
-if(k==='icon'){v.style.background='radial-gradient(circle at 50% 45%,#0000 45%,#0009 100%)';v.innerHTML='<div class="t" style="right:4%;top:3%;font-size:33vw;color:#ff3b22;-webkit-text-stroke:.6vw #ff3b22;text-shadow:0 1vw 0 #3a0400,0 0 5vw #000">曲</div>'}
-else{v.style.background='linear-gradient(90deg,#070306e6,#07030600 62%)';v.innerHTML='<div class="t" style="left:60px;top:120px;font-size:190px;transform:rotate(-3deg)">寿司、<br><span style="color:#ff3b22;display:inline-block;transform:skewX(-13deg) translateX(30px)">曲がれ。</span></div><div class="t" style="left:70px;bottom:52px;font-size:36px;color:#f0b647">深夜の回転寿司で、マグロがドリフトする。</div>'}
-</script>
