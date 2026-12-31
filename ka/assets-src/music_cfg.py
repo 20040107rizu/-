@@ -2,6 +2,7 @@ import json,sys
 # Which bars of which take. Numbers are eighth notes from `ph` (a downbeat); flat=1 pulls every eighth onto the grid (see tools/music.py).
 C=dict(
  title=dict(src='mus/title_12.flac',bpm=100.08,ph=.547,parts=dict(A=[[80,88],[16,64]]),lufs=-16),   # the chorus first, then the verse
+ ending=dict(src='mus/ending_111.flac',bpm=124.0,ph=.443,parts=dict(A=[[0,224]]),lufs=-15.5),
  g1=dict(src='mus/g1_21.flac',bpm=118.95,ph=.540,parts=dict(A=[[0,224]]),lufs=-18),
  g2=dict(src='mus/g2_31.flac',bpm=138.00,ph=1.600,parts=dict(A=[[32,192]]),lufs=-17.5),
  g3=dict(src='mus/g3_41.flac',bpm=108.18,ph=1.100,parts=dict(A=[[0,224]]),lufs=-17.5),
