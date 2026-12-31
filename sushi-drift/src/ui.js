@@ -24,7 +24,10 @@ export class UI {
     this.set('c', sim.combo, (v) => { h.combo.classList.toggle('on', v > 1); if (v > 1) { h.comboN.textContent = kanji(v); h.combo.style.setProperty('--k', Math.min(1, v / 25)); h.combo.classList.remove('hit'); void h.combo.offsetWidth; h.combo.classList.add('hit'); } }); this.set('d', Math.floor(sim.dist / 5) * 5, (v) => (h.dist.textContent = v + ' m'));
     const q = sim.drift, tier = q ? (q.tier ?? -1) : -1; this.set('p', q && q.pot > 25 ? Math.round(q.pot / 10) * 10 : 0, (v) => { h.pot.classList.toggle('on', v > 0); if (v) h.pot.firstElementChild.textContent = '+' + v.toLocaleString('en-US'); }); this.set('pt', tier, (v) => { h.pot.dataset.t = v; }); this.set('pe', q ? sim.edgeMul : 1, (v) => (h.pot.dataset.e = v));
   }
-  pop(text, cls = '', sub = '') { const box = $('#pops'); const p = el(`<div class="pop ${cls}"><span>${text}</span>${sub ? `<em>${sub}</em>` : ''}</div>`); const big = cls.includes('big'); for (const o of [...box.children]) if (big || o.dataset.k === cls || box.children.length > 2) o.remove(); p.dataset.k = cls; box.append(p); p.addEventListener('animationend', (e) => e.target === p && p.remove()); }
+  pop(text, cls = '', sub = '') { const box = $('#pops'); const p = el(`<div class="pop ${cls}"><span>${text}</span>${sub ? `<em>${sub}</em>` : ''}</div>`); const main = (c) => c.includes('big') || c === 'zone'; let low = 0;
+    // one headline (event, zone) and at most one small call-out under it: text never lands on text
+    for (const o of [...box.children]) if (main(cls) || !main(o.dataset.k)) o.remove(); else low = o.dataset.k === 'zone' ? 84 : 132;
+    p.dataset.k = cls; if (low) p.style.top = low + 'px'; box.append(p); p.addEventListener('animationend', (e) => e.target === p && p.remove()); }
   caption(t, d) { const c = $('#cap'); c.textContent = t; c.classList.remove('on'); void c.offsetWidth; c.style.setProperty('--d', Math.max(1.1, d + .35) + 's'); c.classList.add('on'); }
   toast(k, t, s) { const b = el(`<div class="toast"><i>${k}</i><b>${t}</b><small>${s}</small></div>`); $('#toasts').append(b); setTimeout(() => b.classList.add('out'), 2600); setTimeout(() => b.remove(), 3100); }
   // ---- title -----------------------------------------------------------------

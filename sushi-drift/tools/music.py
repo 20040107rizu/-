@@ -1,5 +1,7 @@
 # Turns a rendered song into game music: rigid tempo grid, bar-exact seamless sections, one file per stem.
 # music.py analyse <song.flac> <bpm>            -> prints the bar map (energy, harmony change, best down-beat)
+# Generated songs keep an exact tempo but now and then skip half a beat, so a part is given in eighth notes counted
+# from `ph` seconds at exactly `bpm`, and may be spliced from several runs: parts: {A:[[first eighth, count],...]}
 # music.py cut <cfg.json> <outdir> <meta.json>  -> writes <song>_<stem>.wav + the timing table
 import sys,json,os; import numpy as np, librosa, soundfile as sf, pyloudnorm
 SR=44100
@@ -26,24 +28,28 @@ def analyse(f,bpm0):
     for k,l in enumerate(L): print(f'{k:2d} {t0+k*4*T:6.2f}s '+'#'*int(l*70)+'  same as: '+' '.join(str(j) for j in range(len(L)) if j!=k and B[j]@B[k]>.93))
 def seam(x,a,n,xf=.03):                       # end of the loop melts into what really precedes its start
     k=int(xf*SR); pre=int(.15*SR); z=x[a-pre:a+n+pre].copy(); w=np.sin(np.linspace(0,np.pi/2,k))[:,None]; src=x[a-k:a]; e=pre+n; z[e-k:e]=z[e-k:e]*np.sqrt(1-w**2)+src*w; z[e:e+pre]=x[a:a+pre]; return z,pre
+def splice(x,runs,h,ph,xf=.012):              # joins runs of eighths, each entered a hair early under a short crossfade
+    P=int(.3*SR); x=np.concatenate([np.zeros((P,2),'float32'),x,np.zeros((P,2),'float32')]); at=lambda i:int(round((ph+i*h)*SR))+P; k=int(xf*SR); pre=int(.15*SR)
+    out=[x[at(runs[0][0])-pre:at(runs[0][0])]]; w=np.sin(np.linspace(0,np.pi/2,k))[:,None]
+    for j,(i,n) in enumerate(runs):
+        z=x[at(i):at(i+n)].copy(); nx=runs[(j+1)%len(runs)][0]; z[-k:]=z[-k:]*np.sqrt(1-w**2)+x[at(nx)-k:at(nx)]*w; out.append(z)
+    L=sum(len(o) for o in out[1:]); out.append(x[at(runs[0][0]):at(runs[0][0])+pre]); return np.concatenate(out),pre,L
 def cut(cfg,out,mj):
     os.makedirs(out,exist_ok=True); C=json.load(open(cfg)); M={}
     for n,q in C.items():
-        y=load(q['src']); bpm,ph,c,d=grid(y,q['bpm']); w=warp(y,c,d); b2,ph2,_,_=grid(w,bpm); T,p,*_=bars(w,b2,ph2); p=q.get('downbeat',p); t0=ph2+p*T; bar=4*T
-        st={k:warp(sum(load(f) for f in fs),c,d) for k,fs in q['stems'].items()} if 'stems' in q else {'full':w}; tot=sum(st.values()); parts={}; segs=[]
-        for P,(b0,nb) in q['parts'].items():
-            if q.get('once'): a=int(b0*SR); N=int(nb*SR); nb=round(nb/bar,3)  # one-shot: seconds, not bars
-            else: a=int(round((t0+b0*bar)*SR)); N=int(round(nb*bar*SR)); assert a>int(.16*SR) and a+N+.16*SR<len(tot),(n,P,a/SR,N/SR,len(tot)/SR)
-            segs.append((P,a,N,nb))
-        P0=segs[0]; g=10**((q.get('lufs',-15)-pyloudnorm.Meter(SR).integrated_loudness(tot[P0[1]:P0[1]+P0[2]]))/20); files=[]
-        for k,x in st.items():
-            pos=int(.45*SR); o=[np.zeros((int(.1*SR),2)),np.r_[[[.9,.9],[-.9,-.9]],np.zeros((pos-int(.1*SR)-2,2))]]; 
-            for P,a,N,nb in segs:
-                if q.get('once'): z=np.concatenate([np.zeros((int(.15*SR),2)),x[a:a+N],np.zeros((int(.2*SR),2))]).copy(); pre=int(.15*SR); f=int(.6*SR); z[pre+N-f:pre+N]*=np.linspace(1,0,f)[:,None]**1.5; z[pre+N:]=0
-                else: z,pre=seam(x,a,N)
-                parts[P]=dict(t=round((pos+pre)/SR-.1,5),bars=nb); o.append(z); pos+=len(z)
-            z=np.concatenate(o)*1.; h=int(.4*SR); z[h:]*=g; z[h:]=np.where(np.abs(z[h:])>.8,np.sign(z[h:])*(.8+.2*np.tanh((np.abs(z[h:])-.8)/.2)),z[h:]); fn=f'{n}_{k}'; sf.write(f'{out}/{fn}.wav',z.astype('float32'),SR,subtype='PCM_16'); files.append(fn)
-        M[n]=dict(bpm=round(b2,3),root=q['root'],scale=q['scale'],files=files,parts=parts); print(n,M[n],'gain',round(g,2),flush=True)
+        st={k:sum(load(f) for f in fs) for k,fs in q['stems'].items()} if 'stems' in q else {'full':load(q['src'])}; bpm=q['bpm']; h=30/bpm; parts={}; files=[]; Z={k:[] for k in st}
+        for P,v in q['parts'].items():
+            for k,x in st.items():
+                if q.get('once'):             # one-shot: [start s, length s]
+                    a=int(v[0]*SR); N=int(v[1]*SR); pre=int(.15*SR); z=np.concatenate([np.zeros((pre,2)),x[a:a+N],np.zeros((int(.2*SR),2))]); f=int(.6*SR); z[pre+N-f:pre+N]*=np.linspace(1,0,f)[:,None]**1.5; bars=round(N/SR/(8*h),3)
+                else: z,pre,N=splice(x,v,h,q['ph']); bars=sum(r[1] for r in v)/8; assert bars==int(bars) and abs(N/SR-bars*8*h)<.001; bars=int(bars)
+                Z[k].append((P,z,pre,bars,N))
+        A=[z[0][1][z[0][2]:z[0][2]+z[0][4]] for z in Z.values()]; g=10**((q.get('lufs',-15)-pyloudnorm.Meter(SR).integrated_loudness(sum(A)))/20)
+        for k,zs in Z.items():
+            pos=int(.45*SR); o=[np.zeros((int(.1*SR),2)),np.r_[[[.9,.9],[-.9,-.9]],np.zeros((pos-int(.1*SR)-2,2))]]   # a click marks time zero, whatever the codec delay
+            for P,z,pre,bars,N in zs: parts[P]=dict(t=round((pos+pre)/SR-.1,5),bars=bars); o.append(z); pos+=len(z)
+            z=np.concatenate(o)*1.; c=int(.4*SR); z[c:]*=g; z[c:]=np.where(np.abs(z[c:])>.8,np.sign(z[c:])*(.8+.2*np.tanh((np.abs(z[c:])-.8)/.2)),z[c:]); fn=f'{n}_{k}'; sf.write(f'{out}/{fn}.wav',z.astype('float32'),SR); files.append(fn)
+        M[n]=dict(bpm=bpm,root=q['root'],scale=q['scale'],files=files,parts=parts); print(n,parts,'gain',round(g,2),flush=True)
     json.dump(M,open(mj,'w'))
 if sys.argv[1]=='analyse': analyse(sys.argv[2],float(sys.argv[3]))
 else: cut(*sys.argv[2:5])
