@@ -22,4 +22,6 @@ export function rng(seed) {
 export const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (t) => ((t = clamp(t, 0, 1)), t * t * (3 - 2 * t));
+// springs are stepped finely, or a slow phone (dt .1) makes them blow up
+export const fine = (dt, f) => { const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; for (let i = 0; i < n; i++) f(h); };
 export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));

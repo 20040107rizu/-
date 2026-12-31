@@ -8,7 +8,7 @@ export class Sim {
     this.deck = []; this.ev = null; this.fever = 0; this.r = rng(seed); this.store = { ...STORES[store], ...(rule || {}), id: store }; this.sp = STORES[store].sp * (rule?.sp || 1); this.gun = GUNS[gun]; this.core = this.gun.core * (rule?.core || 1); this.mul = this.gun.mul * (rule?.mul || 1); this.size = size; this.tut = tut;
     this.t = 0; this.left = TIME; this.items = []; this.cust = []; this.boss = null; this.out = []; this.score = 0; this.combo = 0; this.roll = this.gun.roll; this.load = 0; this.cool = 0; this.gauge = 0; this.fever = 0; this.ev = null; this.over = false; this.hold = 0; this.still = 0; this.shield = 0;
     this.s = { hits: 0, cen: 0, miss: 0, teika: 0, dbl: 0, boss: 0, lost: 0, save: 0, maxCombo: 0, fever: 0, sushi: 0, sushiN: 0, wagyu: 0, wagyuN: 0, wagyuAll: 0, gold: 0, zk: {}, top: null, bad: 0, shots: 0, snipe: 0 };
-    this.rows = ROWS.map((y, i) => ({ y, d: i % 2 ? -1 : 1, v: [.62, .78, .70][i] * this.sp, next: i % 2 ? -HW - 1 : HW + 1, k: 1 })); for (const [i, R] of this.rows.entries()) { let x = -HW + .3; while (x < HW + .4) x = this.put(i, x, true); }
+    this.rows = ROWS.map((y, i) => ({ y, d: i % 2 ? -1 : 1, v: [.84, 1.05, .94][i] * this.sp, next: i % 2 ? -HW - 1 : HW + 1, k: 1 })); for (const [i, R] of this.rows.entries()) { let x = -HW + .3; while (x < HW + .4) x = this.put(i, x, true); }
     const ev = this.store.ev.slice(); this.plan = tut ? [] : [[9, ev[0]], [20.5, ev[1]], [31, ev[2]], [41, ev[3]], [50, 'rush']]; this.nextCust = tut ? 99 : 4.5; this.deck = []; this.goldAt = !tut && this.r.chance(.4) ? this.r.range(14, 48) : 999;
   }
   emit(t, o = {}) { this.out.push({ t, ...o }); }
@@ -83,7 +83,7 @@ export class Sim {
   }
   shotBoss(x, y) { const b = this.boss, v = Math.round(5000 * (this.gun.risk || 1) * (1 + this.t / 60)); b.hit = 1.2; this.s.boss++; this.s.bad++; this.score -= v; this.break(); this.gauge = Math.max(0, this.gauge - .4); this.emit('boss', { x, y, v, dx: x - b.x, dy: y - b.y }); return 'boss'; }
   stick(it, x, y, aim = 0, side = false) {
-    const q = this.q(it, x, y), dx = x - it.x, dy = y - it.y;
+    const q = this.q(it, x, y), dx = x - it.x, dy = y - it.y; it.mine = 1;
     if (it.half) { const v = Math.round(it.p * .25 * 2 * (this.gun.risk || 1)); it.quarter = 1; it.own = 1.2; this.score -= v; this.s.dbl++; this.s.bad++; this.break(); this.emit('double', { it, x, y, dx, dy, v }); return 'double'; }
     if (it.teika && !this.fever) { const v = Math.round(it.p * (this.gun.risk || 1)); it.half = 1; it.own = 1.2; it.wrong = 1; it.hitT = this.t; this.score -= v; this.s.teika++; this.s.bad++; this.break(); this.emit('teika', { it, x, y, dx, dy, v }); return 'teika'; }
     const g = q < NEAR * this.core ? 2 : q < GOOD ? 1 : 0; const snipe = g === 2 && aim > .45; this.combo++; this.s.maxCombo = Math.max(this.s.maxCombo, this.combo); let m = [1, 1.5, 3][g] * (snipe ? 1.5 : 1) * this.cm() * this.mul * (this.fever > 0 ? 2 : 1); if (this.boss && Math.abs(this.boss.x - it.x) < 1.15 && this.boss.row === it.row) { m *= 1.5; this.s.dare = (this.s.dare || 0) + 1; var dare = 1; }
@@ -92,6 +92,6 @@ export class Sim {
     this.emit('hit', { it, x, y, dx, dy, g, v, q, snipe, dare, combo: this.combo, want: !!it.want, side }); return 'hit';
   }
   // dragging: every product the sight crosses is stuck at the moment the sight is closest to its middle
-  sweep(x, y) { this.still = 0; if (this.over) return; if (this.bossHit(x, y)) { if (!(this.bossGrace > this.t)) { if (this.ready()) { this.bossGrace = this.t + 1.2; this.fire(x, y, 'sweep', null); } } return; } for (const it of this.items) { if (it.gone || it.own > 0) continue; if (!this.inside(it, x, y)) { if (it.trk) { const k = it.trk; it.trk = null; if (!k.done && this.ready() && !(it.half && !k.t)) { this.fire(it.x + k.dx, it.y + k.dy, 'sweep', it); } } continue; } const q = this.q(it, x, y), k = (it.trk ||= { q: 9 }); if (k.done) continue; if (q < k.q) { k.q = q; k.dx = x - it.x; k.dy = y - it.y; k.t = this.t; } if ((q > k.q + .10 || k.q < NEAR * .55) && this.ready()) { k.done = 1; this.fire(it.x + k.dx, it.y + k.dy, 'sweep', it); } } }
+  sweep(x, y) { this.still = 0; if (this.over) return; if (this.bossHit(x, y)) { if (!(this.bossGrace > this.t)) { if (this.ready()) { this.bossGrace = this.t + 1.2; this.fire(x, y, 'sweep', null); } } return; } for (const it of this.items) { if (it.gone || it.mine) continue; if (!this.inside(it, x, y)) { if (it.trk) { const k = it.trk; it.trk = null; if (!k.done && this.ready() && !(it.half && !k.t)) { this.fire(it.x + k.dx, it.y + k.dy, 'sweep', it); } } continue; } const q = this.q(it, x, y), k = (it.trk ||= { q: 9 }); if (k.done) continue; if (q < k.q) { k.q = q; k.dx = x - it.x; k.dy = y - it.y; k.t = this.t; } if ((q > k.q + .10 || k.q < NEAR * .55) && this.ready()) { k.done = 1; this.fire(it.x + k.dx, it.y + k.dy, 'sweep', it); } } }
   lift() { for (const it of this.items) it.trk = null; }
 }

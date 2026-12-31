@@ -9,10 +9,10 @@ export const ITEMS = {
 export const IKEYS = Object.keys(ITEMS), ONES = IKEYS.filter((k) => ITEMS[k].c === 'one'), GOLD = { n: '黄金の弁当', p: 30000, d: '年に一度だけ、棚に並ぶという。だれが作ったのかは不明。' };
 export const STORES = {
   honten: { n: 'スーパーはんがく屋 本店', s: '本店', d: 'すべては、この売り場から始まった。', rank: 0, sp: 1, teika: .13, half: .09, song: 'p1', items: ['makunouchi', 'karaageben', 'noriben', 'korokke', 'karaage', 'potesala', 'gyoza', 'nigiri', 'yakisoba', 'hamburg', 'purin', 'tempura'], ev: ['sushi', 'boss', 'wagyu', 'horde'] },
-  ichiba: { n: '港の市場 うおいち', s: '市場', d: '氷の上を、寿司が走る。', rank: 2, sp: 1.12, teika: .14, half: .10, song: 'p1', items: ['nigiri', 'salmon', 'futomaki', 'sashimi', 'kaisendon', 'tempura', 'ebifry', 'unaju', 'takoyaki', 'yakitori'], ev: ['sushi', 'horde', 'boss', 'sushi'] },
+  ichiba: { n: '港の市場 うおいち', s: '市場', d: '氷の上を、寿司が走る。', rank: 2, sp: 1.12, teika: .14, half: .10, song: 'p1b', items: ['nigiri', 'salmon', 'futomaki', 'sashimi', 'kaisendon', 'tempura', 'ebifry', 'unaju', 'takoyaki', 'yakitori'], ev: ['sushi', 'horde', 'boss', 'sushi'] },
   doukutsu: { n: '激安の洞窟 24時', s: '洞窟', d: '棚が、止まったり走ったりする。', rank: 4, sp: 1.2, teika: .16, half: .15, song: 'p2', jerk: 1, items: ['takoyaki', 'yakisoba', 'karaage', 'karaageben', 'gyoza', 'korokke', 'yakitori', 'katsudon', 'purin', 'noriben', 'hamburg'], ev: ['horde', 'boss', 'sushi', 'wagyu'] },
-  depachika: { n: 'デパ地下 銀の匙', s: 'デパ地下', d: '高い。まちがえたときの傷も、高い。', rank: 6, sp: 1.15, teika: .24, half: .10, song: 'p1', items: ['wagyu', 'roastbeef', 'unaju', 'sashimi', 'nigiri', 'shortcake', 'kaisendon', 'ebifry', 'futomaki', 'purin'], ev: ['wagyu', 'boss', 'horde', 'wagyu'] },
-  uchu: { n: '宇宙ステーション売店', s: '宇宙', d: '重力がない。弁当が、浮いている。', rank: 8, sp: 1.3, teika: .17, half: .12, song: 'p2', float: 1, items: ['makunouchi', 'unaju', 'wagyu', 'nigiri', 'takoyaki', 'hamburg', 'shortcake', 'katsudon', 'sashimi', 'yakisoba', 'tempura'], ev: ['boss', 'sushi', 'horde', 'wagyu'] },
+  depachika: { n: 'デパ地下 銀の匙', s: 'デパ地下', d: '高い。まちがえたときの傷も、高い。', rank: 6, sp: 1.15, teika: .24, half: .10, song: 'p1b', items: ['wagyu', 'roastbeef', 'unaju', 'sashimi', 'nigiri', 'shortcake', 'kaisendon', 'ebifry', 'futomaki', 'purin'], ev: ['wagyu', 'boss', 'horde', 'wagyu'] },
+  uchu: { n: '宇宙ステーション売店', s: '宇宙', d: '重力がない。弁当が、浮いている。', rank: 8, sp: 1.3, teika: .17, half: .12, song: 'p2b', float: 1, items: ['makunouchi', 'unaju', 'wagyu', 'nigiri', 'takoyaki', 'hamburg', 'shortcake', 'katsudon', 'sashimi', 'yakisoba', 'tempura'], ev: ['boss', 'sushi', 'horde', 'wagyu'] },
 };
 export const SKEYS = Object.keys(STORES);
 // rate = shots per second while sweeping, core = size of the bullseye, roll = stickers per roll, load = seconds to change it, mul = yen multiplier, wide = also reaches neighbours
