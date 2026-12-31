@@ -10,7 +10,7 @@ def comp(x,th=-24,ra=3.2,at=.004,re=.09):
 def loud(x):
     m=pyloudnorm.Meter(SR,block_size=.1); y=np.pad(x,(0,max(0,int(.45*SR)-len(x)))); w=y.copy()
     for f in m._filters.values(): w=f.apply_filter(w)
-    e=np.convolve(w*w,np.ones(int(.3*SR))/(.3*SR),'valid'); return -0.691+10*np.log10(np.percentile(e,92)+1e-12)
+    c=np.r_[0,np.cumsum(w*w)]; k=int(.3*SR); e=(c[k:]-c[:-k])/k; return -0.691+10*np.log10(np.percentile(e,92)+1e-12)
 TONE={'taisho':[(180,-2,1),(2600,3.5,.8),(5200,1.5,1)],'sushi':[(120,2,.8),(420,-2,1),(2300,3,.8),(6500,1.5,1)],'kyaku':[(250,-2,1),(3200,2,.8)]}; LV={'taisho':-17,'sushi':-17,'kyaku':-19}
 out=[np.zeros(int(.1*SR)),np.r_[.9,-.9,np.zeros(int(.25*SR))]]; pos=sum(map(len,out)); M={}; miss=[]
 for ch,G in json.load(open(V)).items():

@@ -166,7 +166,7 @@ add(rev(dec(p(c(375530,1.5,n=0),2),.7)),B*8-1.5,.3); x[:SR]+=x[n:n+SR]; L['pinch
 def loud(x):                                 # K-weighted, on the loudest 400 ms
     m=pyloudnorm.Meter(SR,block_size=.1); y=fit(x,max(len(x),int(.4*SR))); w=y.copy()
     for f in m._filters.values(): w=f.apply_filter(w)
-    e=np.convolve(w*w,np.ones(int(.2*SR))/(.2*SR),'valid'); return -0.691+10*np.log10(e.max()+1e-12)
+    c_=np.r_[0,np.cumsum(w*w)]; k=int(.2*SR); e=(c_[k:]-c_[:-k])/k; return -0.691+10*np.log10(e.max()+1e-12)
 def level(x,lv):
     x=flt(x,32); x=x*10**((lv-loud(x))/20); a=np.abs(x).max(); return np.tanh(x/.95)*.95 if a>.6 else x
 out=[np.zeros(int(.1*SR)),np.r_[.9,-.9,np.zeros(int(.25*SR))]]; pos=len(out[0])+len(out[1]); org=int(.1*SR); meta={'sfx':{},'loops':{}}; rep=[]

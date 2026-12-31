@@ -3,7 +3,7 @@ import { clamp, lerp } from './rng.js';
 
 const now = () => performance.now() / 1000;
 export class Audio {
-  constructor(base) { this.base = base; this.ready = false; this.vol = { music: .8, sfx: .9, voice: .9 }; this.buf = {}; this.loops = {}; this.bags = {}; this.lastPlay = {}; this.song = null; this.state = 'off'; this.combo = 0; this.inten = 0; this.log = null; }
+  constructor(base) { this.base = base; this.ready = false; this.vol = { music: .8, sfx: .9, voice: .9 }; this.buf = {}; this.loops = {}; this.bags = {}; this.lastPlay = {}; this.song = null; this.state = 'off'; this.live = new Set(); this.fevFx = []; this.combo = 0; this.inten = 0; this.log = null; }
   // ---- graph -------------------------------------------------------------
   get running() { return !!this.ready && this.ctx?.state === 'running'; }
   now(d = 0) { return (this.ctx?.currentTime || 0) + d; }
@@ -67,10 +67,10 @@ export class Audio {
   // A song has sections cut on bar lines: { A:{t,bars}, B:{t,bars} }, all stems share the same timeline.
   startPart(part, t, o = {}) {
     const M = this.meta.music[this.song], P = M.parts[part], bar = (240 / M.bpm), len = P.bars * bar; const nodes = [];
-    for (const f of M.files) { const b = this.buf[f]; if (!b) continue; const st = f.split('_').pop(), s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.loop = o.loop !== false; s.loopStart = b.org + P.t; s.loopEnd = s.loopStart + len; g.gain.setValueAtTime(0, Math.max(0, t - .004)); g.gain.linearRampToValueAtTime(1, t + (o.fade ?? .004)); s.connect(g); g.connect(this.stem[st] || this.stem.full); const off = o.offset || 0; s.start(t, s.loopStart + off); nodes.push([s, g]); }
+    for (const f of M.files) { const b = this.buf[f]; if (!b) continue; const st = f.split('_').pop(), s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; s.loop = o.loop !== false; s.loopStart = b.org + P.t; s.loopEnd = s.loopStart + len; g.gain.setValueAtTime(0, Math.max(0, t - .004)); g.gain.linearRampToValueAtTime(1, t + (o.fade ?? .004)); s.connect(g); g.connect(this.stem[st] || this.stem.full); const off = o.offset || 0; s.start(t, s.loopStart + off); nodes.push([s, g]); this.live.add(nodes[nodes.length - 1]); const nd = nodes[nodes.length - 1]; s.addEventListener('ended', () => { this.live.delete(nd); g.disconnect(); }); }
     this.stopPart(t); this.cur = { part, t0: t - (o.offset || 0), len, bar, nodes }; return this.cur;
   }
-  stopPart(t, fade = .012) { if (!this.cur) return; for (const [s, g] of this.cur.nodes) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(1, t); g.gain.linearRampToValueAtTime(0, t + fade); s.stop(t + fade + .02); s.onended = () => g.disconnect(); } this.cur = null; }
+  stopPart(t, fade = .012) { if (!this.cur) return; for (const [s, g] of this.cur.nodes) { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(1, t); g.gain.linearRampToValueAtTime(0, t + fade); s.stop(t + fade + .02); } this.cur = null; }
   playSong(n, part = 'A', o = {}) { if (!this.running) return; const c = this.ctx, t = o.at || c.currentTime + (o.delay ?? .05); if (!this.hasSong(n)) { this.stopPart(t); this.song = null; return; } clearTimeout(this.thenT); this.stopPart(t, o.xfade ?? .05); const was = this.song; this.song = n; this.resetMix(t); this.startPart(part, t, o); this.state = n; if (o.then) this.thenT = setTimeout(() => this.state === n && this.playSong(o.then, 'A', { at: Math.max(c.currentTime + .02, t + this.cur.len) }), (t + this.cur.len - c.currentTime) * 1000 - 250); return t; }
   resetMix(t = this.ctx.currentTime) { for (const [p, v] of [[this.hp.frequency, 20], [this.lp.frequency, 20000], [this.cut.gain, 1], [this.duck.gain, 1], [this.stem.pinch.gain, 0]]) { p.cancelScheduledValues(t); p.setValueAtTime(v, t); } this.inPinch = false; }
   nextBar(min = 0, every = 1) { const c = this.ctx, k = this.cur; if (!k) return c.currentTime + min; const T = k.bar * every, x = c.currentTime + min - k.t0; return k.t0 + Math.ceil(x / T) * T; }
@@ -79,7 +79,7 @@ export class Audio {
   queueFever(song = this.song) {
     const k = this.cur, c = this.ctx, bt = k.bar / 4, t = this.nextBar(bt * 1.15); this.savePos = this.song === song ? (t - k.t0) % k.len : 0; this.song = song; this.state = song;
     this.cut.gain.setValueAtTime(1, t - bt); this.cut.gain.linearRampToValueAtTime(0, t - bt + .015); this.cut.gain.setValueAtTime(0, t - .012); this.cut.gain.linearRampToValueAtTime(1, t); this.stem.pinch.gain.setTargetAtTime(0, t - bt, .02);
-    this.play('riser', { gain: .8, when: t - Math.min(bt * 2, t - c.currentTime), vary: 0, hall: .3 }); this.play('feverHit', { gain: 1.0, when: t, vary: 0, hall: .35 });
+    this.fevFx = [this.play('riser', { gain: .8, when: t - Math.min(bt * 2, t - c.currentTime), vary: 0, hall: .3 }), this.play('feverHit', { gain: 1.0, when: t, vary: 0, hall: .35 })].filter(Boolean);
     this.startPart('B', t); this.inFever = true; for (const s of ['drums', 'bass', 'other', 'vocals']) { const g = this.stem[s].gain; g.cancelScheduledValues(t); g.setValueAtTime(s === 'vocals' ? 1.12 : 1.04, t); } this.olp.frequency.cancelScheduledValues(t); this.olp.frequency.setValueAtTime(19000, t); this.hp.frequency.setTargetAtTime(20, t - .05, .02); return t;
   }
   endFever() { const t = this.nextBar(.02); this.startPart('A', t, { offset: this.savePos || 0, fade: .02 }); this.inFever = false; return t; }
@@ -91,6 +91,6 @@ export class Audio {
   }
   startPinch() { const q = this.meta.loops.pinch; if (!q || !this.cur) return; const M = this.meta.music[this.song], s = this.ctx.createBufferSource(); s.buffer = this.buf.sfx; s.loop = true; s.loopStart = this.buf.sfx.org + q[0]; s.loopEnd = s.loopStart + q[1]; s.playbackRate.value = M.bpm / 150; s.connect(this.stem.pinch); s.start(this.nextBar(0, .25), s.loopStart); this.pin?.stop?.(); this.pin = s; }
   // The record player loses power.
-  tapeStop(d = .55) { const k = this.cur, t = this.ctx.currentTime; if (this.pin) { this.pin.stop(t); this.pin = null; } this.inFever = false; if (!k) return; for (const [s, g] of k.nodes) { s.playbackRate.cancelScheduledValues(t); s.playbackRate.setValueAtTime(1, t); s.playbackRate.exponentialRampToValueAtTime(.08, t + d); g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(1, t + d * .5); g.gain.linearRampToValueAtTime(0, t + d); s.stop(t + d + .05); s.onended = () => g.disconnect(); } this.cur = null; this.lp.frequency.cancelScheduledValues(t); this.lp.frequency.setValueAtTime(12000, t); this.lp.frequency.exponentialRampToValueAtTime(500, t + d); }
+  tapeStop(d = .55) { const k = this.cur, t = this.ctx.currentTime; if (this.pin) { this.pin.stop(t); this.pin = null; } this.inFever = false; for (const x of this.fevFx) try { x.stop(t + .05); } catch {} this.fevFx = []; this.cut.gain.cancelScheduledValues(t); this.cut.gain.setTargetAtTime(1, t, .01); if (!this.live.size) return; for (const [s, g] of this.live) { s.playbackRate.cancelScheduledValues(t); s.playbackRate.setValueAtTime(1, t); s.playbackRate.exponentialRampToValueAtTime(.08, t + d); g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(1, t + d * .5); g.gain.linearRampToValueAtTime(0, t + d); s.stop(t + d + .05); } this.cur = null; this.lp.frequency.cancelScheduledValues(t); this.lp.frequency.setValueAtTime(12000, t); this.lp.frequency.exponentialRampToValueAtTime(500, t + d); }
   stopAll(f = .2) { if (!this.ctx) return; if (this.pin) { this.pin.stop(); this.pin = null; } this.stopPart(this.ctx.currentTime + .01, f); this.inFever = false; }
 }

@@ -63,14 +63,16 @@ function applySet() { W.fx.reduce = save.set.reduce; A.setVol({ music: save.set.
 for (const k of ['music', 'sfx', 'voice']) { const i = $('#v-' + k); i.addEventListener('input', () => { save.set[k] = +i.value; i.style.setProperty('--v', i.value + '%'); applySet(); }); i.addEventListener('change', () => { if (k === 'sfx') A.play('plate2', { gain: .8 }); if (k === 'voice') A.say('t_great', { prio: 5 }); }); i.addEventListener('pointerdown', (e) => e.stopPropagation()); }
 
 function home() {
-  A.stopLoops(); A.muffle(false); st = 'title'; run = null; hold = false; sim = demo(); W.setNeta(save.neta); W.mode = 'title'; W.begin(sim); W.setZone(NETA_KEYS.length ? sim.zone : 'akari', true); show('title'); A.playSong('title'); $('#cine').classList.remove('on'); preload(true);
+  quiet();  A.stopLoops(); A.muffle(false); st = 'title'; run = null; hold = false; sim = demo(); W.setNeta(save.neta); W.mode = 'title'; W.begin(sim); W.setZone(NETA_KEYS.length ? sim.zone : 'akari', true); show('title'); A.playSong('title'); $('#cine').classList.remove('on'); preload(true);
 }
 function nextSong() { return SONGS[songI % 3]; }
 // Decoded audio is big: only the current song lives in memory while playing, the next one is fetched after the run.
 function preload(next) { if (!A.meta) return; const n = nextSong(), keep = () => ['title', 'result', 'record', 'over', 'rare', run?.song, n]; if (!next) return A.freeMusic(['title', 'result', 'record', 'over', 'rare', run?.song]); A.loadMusic(n).then(() => { if (st !== 'play') { if (run && st !== 'title') run.song = n; A.freeMusic(keep()); } }).catch(() => {}); }
 const zig = (n) => (n <= 10 ? n : 7 + ((n - 10) % 4)); // pickup scales climb, then hover at the top instead of squeaking
 
+const quiet = () => run?.timers?.forEach(clearTimeout);
 function begin(daily = false) {
+  quiet();
   const D = daily ? dailyInfo() : null, neta = D ? D.neta : save.neta;
   const song = nextSong(), ok = A.hasSong(song) ? song : SONGS.find((s) => A.hasSong(s)); if (ok === song) songI++;
   const seed = D ? D.seed : Q.has('seed') ? +Q.get('seed') : (Math.random() * 4294967295) >>> 0;
@@ -127,7 +129,7 @@ function plate(e) {
   if (t === 4) A.say('t_god', { prio: 2, chance: .9 }); else if (t === 3) A.say(Math.random() < .6 ? 't_great' : 'k_wow', { prio: 1, chance: .6, gap: 4 }); else if (t === 2) A.say('t_good', { prio: 1, chance: .28, gap: 6 }); if (e.combo === 10 || e.combo === 20 || e.combo === 30) { A.say('t_combo', { prio: 2 }); A.play('crowdCheer', { gain: .5, hall: .2 }); }
   if (e.pts > shotPts && e.pts > 700) { shotPts = e.pts; wantShot = .02; }
 }
-function fever() { const s = run.rareMus ? null : A.cur; if (A.running && run.song && A.cur) { fevAt = A.queueFever(run.song); run.rareMus = false; } else fevAt = -1; fevFall = .8; }
+function fever() { if (A.running && run.song && A.cur) { fevAt = A.queueFever(run.song); run.rareMus = false; } else fevAt = -1; fevFall = .8; }
 function rare(type) {
   const N = { tuna: ['本マグロ降臨', 'お会計 三倍'], shinkansen: ['特急レーン', 'お会計 二倍'], blackout: ['停電', 'お会計 二倍'] }[type]; ui.pop(N[0], 'big', N[1]); $('#rare').textContent = N[0] + '　' + N[1]; $('#rare').className = 'on'; cine(1500); wantShot = 1.2; buzz([60, 40, 60, 40, 120]);
   if (type === 'tuna') { A.play('gong', { gain: .9, hall: .5 }); if (A.hasSong('rare') && !fevAt) { run.rareMus = true; A.playSong('rare', 'A', { delay: .5, xfade: .4 }); } A.say('t_tuna', { prio: 3, delay: .4 }); W.onTunaLand = () => { A.play('tunaLand', { gain: 1, hall: .35 }); buzz(90); kick(70); }; }
