@@ -94,7 +94,7 @@ if (ty < .5) { coat = .25; } else if (ty < 1.5) { sss = pa > .5 ? .35 : 1.; wrap
  vec3 vm = veinmap(vP); em += vec3(2.7,.20,.12)*vm.x*.62 + vec3(2.6,.7,.25)*vm.y; alb = mix(alb, vec3(.8,.10,.08), clamp(vm.x*.5,0.,.7));
 #endif
 }
-else if (ty < 2.5) { sheen = .75; wrap = .22; vec2 a = q*22.; float t0 = texture2D(uDet,a).g; vec2 dh = vec2(texture2D(uDet,a+qx*22.).g, texture2D(uDet,a+qy*22.).g)-t0; n = bump(n,dx,dy,dh,.0042*near); alb *= mix(1.,.74+.36*t0,near);
+else if (ty < 2.5) { sheen = .75; wrap = .22; vec2 a = q*22.; float wf = near*(1.-smoothstep(.22,.55,max(length(dFdx(a)),length(dFdy(a)))*32.)); float t0 = texture2D(uDet,a).g; vec2 dh = vec2(texture2D(uDet,a+qx*22.).g, texture2D(uDet,a+qy*22.).g)-t0; n = bump(n,dx,dy,dh,.0042*wf); alb *= mix(.95,.74+.36*t0,wf);
 #ifdef PJ
  alb = mix(alb, alb*uFx.rgb, pa*step(.01,uFx.w)); if (uFx.w > 1.5 && pa < .5) { float s = fract(vL.x*(uFx.w > 2.5 ? 34. : 17.)); float w = fwidth(vL.x)*34.; alb = mix(alb, alb*uFx.rgb, smoothstep(.5-w,.5+w,abs(s-.5)*2.)*(uFx.w > 2.5 ? .55 : .9)); }
 #endif
