@@ -167,6 +167,8 @@ async function share() {
 async function doShare() {
   const f = new File([blob], 'sushi-magare.jpg', { type: 'image/jpeg' }), D = DEATHS[resultData.cause], text = `【お会計 ${yen(sim.score)}】死因：${D.name}\n${D.text}\n#寿司曲がれ`;
   try { if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], text }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  // Inside someone else's frame neither sharing nor downloading is allowed: point at the way that always works.
+  if (window.self !== window.top) { const n = $('#sharev p'); n.classList.remove('nudge'); void n.offsetWidth; n.classList.add('nudge'); return; }
   const a = document.createElement('a'); a.href = $('#sharev img').src; a.download = f.name; a.click();
 }
 

@@ -51,3 +51,4 @@ p,span,small,b{word-break:auto-phrase;text-wrap:pretty}
 @media(max-height:720px){#pops{top:27%}}
 .btn.sub{font-size:17px;letter-spacing:0;white-space:nowrap;padding:0 4px}
 .logo em{-webkit-text-stroke:4px #0b0508;paint-order:stroke fill}
+#sharev p.nudge{animation:nudge .7s both;color:var(--kin)}@keyframes nudge{30%{transform:scale(1.35)}60%{transform:scale(1.1) rotate(-2deg)}}
