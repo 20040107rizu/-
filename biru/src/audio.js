@@ -9,7 +9,7 @@ export class Audio {
   now(d = 0) { return (this.ctx?.currentTime || 0) + d; }
   hasSong(n) { const m = this.meta?.music?.[n]; return !!m && m.files.every((f) => this.buf[f] && this.buf[f].org !== undefined); }
   beatLen(n = this.song) { const m = this.meta?.music?.[n]; return m ? 60 / m.bpm : .4; }
-  muffle(on) { if (!this.ctx) return; const t = this.ctx.currentTime; this.bus.music.gain.setTargetAtTime(this.vol.music ** 2 * 1.05 * (on ? .3 : 1), t, .08); this.muf = on; }
+  muffle(on) { if (!this.ctx) return; const t = this.ctx.currentTime; this.bus.music.gain.setTargetAtTime(this.vol.music ** 2 * 1.35 * (on ? .3 : 1), t, .08); this.muf = on; }
   dip(d) { const t = this.ctx.currentTime, g = this.cut.gain; g.cancelScheduledValues(t); g.setTargetAtTime(0, t, .02); g.setTargetAtTime(1, t + d, .12); }
   init(quiet) {
     if (this.ctx) { this.used = true; if (this.ctx.state !== 'running') this.ctx.resume(); return; }
@@ -30,7 +30,7 @@ export class Audio {
     document.addEventListener('visibilitychange', () => { if (document.hidden) c.suspend(); else if (this.used) c.resume(); });
   }
   ir(len, dec, pre, bright) { const c = this.ctx, n = (len * c.sampleRate) | 0, b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; const p = (pre * c.sampleRate) | 0; for (let i = p; i < n; i++) { const t = (i - p) / (n - p), a = lerp(bright, .12, t); y += ((Math.random() * 2 - 1) - y) * a; d[i] = y * Math.pow(1 - t, dec); } for (let k = 0; k < 9; k++) { const i = p + ((.002 + Math.random() * .045) * c.sampleRate | 0); d[i] += (Math.random() < .5 ? -1 : 1) * (.7 - k * .06); } } return b; }
-  setVol(v) { Object.assign(this.vol, v); if (!this.ctx) return; const t = this.ctx.currentTime; for (const b in this.bus) this.bus[b].gain.setTargetAtTime(this.vol[b] ** 2 * { music: 1.05, sfx: 1.1, voice: 1.35 }[b], t, .03); }
+  setVol(v) { Object.assign(this.vol, v); if (!this.ctx) return; const t = this.ctx.currentTime; for (const b in this.bus) this.bus[b].gain.setTargetAtTime(this.vol[b] ** 2 * { music: 1.35, sfx: 1.1, voice: 1.25 }[b], t, .03); }
   // ---- loading -------------------------------------------------------------
   async fetchBuf(n) { if (this.buf[n]) return this.buf[n]; const r = await fetch(`${this.base}audio/${n}.mp3`); if (!r.ok) throw new Error(n + ' ' + r.status); const a = await r.arrayBuffer(); return (this.buf[n] = await new Promise((ok, no) => { const p = this.ctx.decodeAudioData(a, ok, no); p?.catch?.(no); })); }
   // Encoders add a few ms of padding that every browser trims differently: a click at 0.1 s gives the true origin.
@@ -65,7 +65,7 @@ export class Audio {
   say(n, { prio = 1, chance = 1, gap = 0, pan = 0, hall = 0, rate = 1, delay = 0 } = {}) {
     if (!this.ready || Math.random() > chance) return false; const L = this.meta.voice[n]; if (!L || !this.buf['voice' + (L[0][3] || '')]) return false; const c = this.ctx, t = c.currentTime + delay; if (this.vcur && this.vcur.end > t && this.vcur.prio >= prio) return false; if (t - (this.lastPlay['v' + n] ?? -99) < gap) return false;
     let b = this.bags['v' + n]; if (!b?.length) b = this.bags['v' + n] = L.map((_, i) => i).sort(() => Math.random() - .5); const q = L[b.pop()]; this.lastPlay['v' + n] = t; if (this.vcur && this.vcur.end > t) { this.vcur.g.gain.setTargetAtTime(0, t, .03); }
-    const s = c.createBufferSource(); const vb = this.buf['voice' + (q[3] || '')]; s.buffer = vb; s.playbackRate.value = rate; const g = c.createGain(), p = c.createStereoPanner(); p.pan.value = pan; s.connect(g); g.connect(p); p.connect(this.bus.voice); const x = c.createGain(); x.gain.value = hall || .07; p.connect(x); x.connect(hall ? this.rev.hall : this.rev.bar); s.start(t, vb.org + q[0], q[1]); s.onended = () => { p.disconnect(); x.disconnect(); }; const d = q[1] / rate; this.vcur = { end: t + d, prio, g }; this.duckBy(.42, d, t); this.log?.push([t, 'v:' + n]); this.onSay?.(q[2], d + delay); return true;
+    const s = c.createBufferSource(); const vb = this.buf['voice' + (q[3] || '')]; s.buffer = vb; s.playbackRate.value = rate; const g = c.createGain(), p = c.createStereoPanner(); p.pan.value = pan; s.connect(g); g.connect(p); p.connect(this.bus.voice); const x = c.createGain(); x.gain.value = hall || .07; p.connect(x); x.connect(hall ? this.rev.hall : this.rev.bar); s.start(t, vb.org + q[0], q[1]); s.onended = () => { p.disconnect(); x.disconnect(); }; const d = q[1] / rate; this.vcur = { end: t + d, prio, g }; this.duckBy(.62, d, t); this.log?.push([t, 'v:' + n]); this.onSay?.(q[2], d + delay); return true;
   }
   duckBy(k, d, t = this.ctx.currentTime) { const g = this.duck.gain; g.cancelScheduledValues(t); g.setTargetAtTime(k, t, .03); g.setTargetAtTime(1, t + d, .18); }
   // ---- music ----------------------------------------------------------------------

@@ -19,6 +19,10 @@ def grid(y,bpm0):
 def warp(y,c,d):                              # out(t) = in(t + dev(t)): <0.5 % speed change, inaudible as pitch
     n=len(y); t=np.arange(n)/SR; s=np.clip((t+np.interp(t,c,d))*SR,1,n-3.001); i=np.clip(s.astype(int),1,n-3); f=(s-i)[:,None]; a,b,e,g=y[i-1],y[i],y[i+1],y[i+2]
     return (b+.5*f*(e-a+f*(2*a-5*b+4*e-g+f*(3*(b-e)+g-a)))).astype('float32')
+def flat(y,bpm,ph,sm=1.6):                     # the player drags and pushes a little: pull every eighth onto the given grid
+    m=librosa.resample(y.mean(1),orig_sr=SR,target_sr=22050); T=60/bpm; o=librosa.onset.onset_strength(y=m,sr=22050,hop_length=128,fmax=9000); t=np.arange(len(o))*128/22050; c=np.arange(1.,t[-1]-1,.5); d=[]
+    for x in c: w=np.exp(-((t-x)/sm)**2); d.append(np.angle((w*o*np.exp(4j*np.pi*(t-ph)/T)).sum())/(4*np.pi)*T)
+    d=np.unwrap(np.array(d),period=T/2); g=np.exp(-np.linspace(-2,2,7)**2); d=np.convolve(np.pad(d,3,'edge'),g/g.sum(),'valid'); return warp(y,c,d)
 def bars(y,bpm,ph):
     m=librosa.resample(y.mean(1),orig_sr=SR,target_sr=22050); T=60/bpm; n=int((len(m)/22050-ph)/T); C=librosa.feature.chroma_cqt(y=m,sr=22050,hop_length=512); L=librosa.feature.rms(y=m,hop_length=512)[0]; fr=22050/512
     b=[C[:,int((ph+k*T)*fr):int((ph+(k+1)*T)*fr)].mean(1) for k in range(n)]; b=np.array([x/np.linalg.norm(x) for x in b]); nov=np.array([0]+[1-b[k-1]@b[k] for k in range(1,n)]); s=[nov[p::4].mean() for p in range(4)]; p=int(np.argmax(s)); return T,p,s,b,[L[int((ph+(p+4*k)*T)*fr):int((ph+(p+4*k+4)*T)*fr)].mean() for k in range((n-p)//4)]
@@ -37,7 +41,7 @@ def splice(x,runs,h,ph,xf=.012):              # joins runs of eighths, each ente
 def cut(cfg,out,mj):
     os.makedirs(out,exist_ok=True); C=json.load(open(cfg)); M={}
     for n,q in C.items():
-        st={k:sum(load(f) for f in fs) for k,fs in q['stems'].items()} if 'stems' in q else {'full':load(q['src'])}; bpm=q['bpm']; h=30/bpm; parts={}; files=[]; Z={k:[] for k in st}
+        st={k:sum(load(f) for f in fs) for k,fs in q['stems'].items()} if 'stems' in q else {'full':load(q['src'])}; bpm=q['bpm']; st={k:flat(x,bpm,q['ph']) for k,x in st.items()} if q.get('flat') else st; h=30/bpm; parts={}; files=[]; Z={k:[] for k in st}
         for P,v in q['parts'].items():
             for k,x in st.items():
                 if q.get('once'):             # one-shot: [start s, length s]
