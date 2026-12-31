@@ -15,6 +15,6 @@ if Z: json.dump(Z, open(O + '/size.json', 'w')); print('food', len(Z))
 for f in sorted(glob.glob(ST + '/*.png')):
     k = os.path.basename(f)[:-4]; im = Image.open(f); im = im.convert('RGBA') if k.endswith('tier') else im.convert('RGB'); im.save(f'{O}/{k}.webp', quality=84, method=6)
 B = {}
-for f in sorted(glob.glob(CR + '/*.png')):
-    k = os.path.basename(f)[:-4]; im = Image.fromarray(bleed(Image.open(f).convert('RGBA'))); im.save(f'{O}/{k}.webp', quality=86, method=6, exact=True)
+for f in sorted(glob.glob(CR + '/[a-z]*.png')):
+    k = os.path.basename(f)[:-4]; im = Image.fromarray(bleed(Image.open(f).convert('RGBA'))).resize((756, 840), Image.LANCZOS); im.save(f'{O}/{k}.webp', quality=88, method=6, exact=True)
 print(round(sum(os.path.getsize(p) for p in glob.glob(O + '/*')) / 1e6, 2), 'MB')

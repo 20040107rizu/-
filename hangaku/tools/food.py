@@ -70,8 +70,10 @@ def sheet(w, d, h, m, C, nx=300, ny=220, mask=None):
     c = C(x, y, z).reshape(-1, 3) if callable(C) else C; return mesh(V, F, m, c)
 def rrsd(x, y, w, d, r): a = np.abs(x) - w / 2 + r; b = np.abs(y) - d / 2 + r; return np.hypot(np.maximum(a, 0), np.maximum(b, 0)) + np.minimum(np.maximum(a, b), 0) - r
 # ---- tableware ---------------------------------------------------------------------------------------------------------
-def tray(w, d, h=.26, r=.16, col=(.012, .011, .013), inner=None, gold=True, walls=(), rough=.16, z0=0.):
-    m = mat(f'tray{rough}', rough, spec=.6, coat=.3, cr=.06); inner = inner or col
+TR = [None]
+def tray(w, d, h=.26, r=.16, col=(.012, .011, .013), inner=None, gold=True, walls=(), rough=.34, z0=0.):
+    TR[0] = (w, d, h, z0, len(bpy.data.objects)); 
+    m = mat(f'tray{rough}', rough, spec=.45, coat=.10, cr=.22); inner = inner or col
     def hh(x, y):
         s = -rrsd(x, y, w, d, r); z = np.where(s < .035, h - .012 * ss(.012, 0, s), h * (1 - ss(.035, .115, s)) + .02); 
         for (x0, y0, x1, y1) in walls: a = np.array([x0, y0]); b = np.array([x1, y1]); q = np.clip(((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2), 0, 1); D = np.hypot(x - x0 - q * (x1 - x0), y - y0 - q * (y1 - y0)); z = np.maximum(z, (h * .72) * (1 - ss(.018, .055, D)) + .02 * (D < .055))
@@ -86,14 +88,14 @@ def baran(x, y, w, z=.02, h=.42, ry=0):
     n = 13; X = np.linspace(-w / 2, w / 2, n * 2 + 1); top = np.where(np.arange(n * 2 + 1) % 2, h, h * .62); V = np.concatenate([np.c_[X, np.zeros(len(X)), np.zeros(len(X))], np.c_[X, np.sin(X * 9) * .015 + .05, top]]) @ rot(0, 0, ry).T + [x, y, z]; k = len(X); mesh(V, np.array([[i, i + 1, i + 1 + k, i + k] for i in range(k - 1)]), mat('baran', .3, trans=.0, sss=.3, rad=(.2, 1, .2), sc=.1, coat=.5), hexc('3fae3a'), smooth=False)
 # ---- ingredients -------------------------------------------------------------------------------------------------------
 _g = None
-def rice(hf, inside, box, n, tint=(1., .985, .94)):
+def rice(hf, inside, box, n, tint=(1., .992, .965)):
     """grains laid on a mound: hf(x,y) height, inside(x,y) mask"""
     global _g
     if _g is None:
         V, F = ico(2); V = V.copy(); V[:, 0] *= 1 + .12 * V[:, 0]; _g = (V * [.052, .0205, .0185], F)
     x0, y0, x1, y1 = box; x = R.uniform(x0, x1, n * 2); y = R.uniform(y0, y1, n * 2); k = inside(x, y); x, y = x[k][:n], y[k][:n]; m = len(x)
-    if not m: mat('rice', .28, sss=.55, rad=(1, .85, .65), sc=.03, coat=.35, cr=.12); return
-    z = np.maximum(hf(x, y) + R.uniform(-.045, .018, m), .05); V, F = many(*_g, np.c_[x, y, z], rrot(m, .5), R.uniform(.85, 1.12, m)); c = np.repeat(np.array(tint) * R.uniform(.93, 1.05, (m, 1)), len(_g[0]), 0); mesh(V, F, mat('rice', .28, sss=.55, rad=(1, .85, .65), sc=.03, coat=.35, cr=.12), c)
+    if not m: mat('rice', .30, sss=.75, rad=(1, .92, .80), sc=.07, coat=.30, cr=.14, glow=.10); return
+    z = np.maximum(hf(x, y) + R.uniform(-.045, .018, m), .05); V, F = many(*_g, np.c_[x, y, z], rrot(m, .5), R.uniform(.85, 1.12, m)); c = np.repeat(np.array(tint) * R.uniform(.965, 1.0, (m, 1)), len(_g[0]), 0); mesh(V, F, mat('rice', .30, sss=.75, rad=(1, .92, .80), sc=.07, coat=.30, cr=.14, glow=.10), c)
     X, Y = np.meshgrid(np.linspace(x0, x1, 60), np.linspace(y0, y1, 60)); q = inside(X, Y).ravel(); Fm = grid(60, 60); Fm = Fm[q[Fm].all(1)]; mesh(np.stack([X, Y, hf(X, Y) - .05], -1).reshape(-1, 3), Fm, mat('rice'), np.array(tint) * .8)
 def sesame(P, col=(.01, .01, .012)): V, F = ico(2); n = len(P); W, G = many(V * [.021, .012, .008], F, P, rrot(n, .3)); mesh(W, G, mat('sesame', .35), np.array(col))
 GOLD = ((0, hexc('5a1f04')), (.32, hexc('a34a0c')), (.58, hexc('d98322')), (.8, hexc('efae48')), (1, hexc('f8d58a')))
@@ -325,14 +327,20 @@ def one(k):
     def f(): nigiri((0, 0, .0), k, .0, 1.5)
     return f
 MENU = dict(makunouchi=makunouchi, karaageben=karaage_bento, noriben=noriben, unaju=unaju, katsudon=katsudon, kaisendon=kaisendon, nigiri=nigiri_pack, salmon=salmon_pack, futomaki=futomaki, korokke=korokke, karaage=karaage_pack, tempura=tempura, yakitori=yakitori, potesala=potesala, gyoza=gyoza, ebifry=ebifry_pack, sashimi=sashimi, wagyu=wagyu, roastbeef=roastbeef, yakisoba=yakisoba, takoyaki=takoyaki, shortcake=shortcake, purin=purin, hamburg=hamburg, n_maguro=one('maguro'), n_salmon=one('salmon'), n_ebi=one('ebi'), n_tamago=one('tamago'), n_ikura=one('ikura'), n_otoro=one('otoro'))
+def tidy():   # nothing may poke through the walls of the pack
+    if TR[0] is None: return
+    w, d, h, z0, _ = TR[0]
+    for o in bpy.context.scene.objects:
+        if o.data.materials and o.data.materials[0].name.startswith('tray'): continue
+        n = len(o.data.vertices); V = np.empty(n * 3, 'f4'); o.data.vertices.foreach_get('co', V); V = V.reshape(-1, 3); k = V[:, 2] < h + z0 + .015; lx, ly = w / 2 - .062, d / 2 - .062; V[k, 0] = np.clip(V[k, 0], -lx, lx); V[k, 1] = np.maximum(V[k, 1], -ly); V[:, 2] = np.maximum(V[:, 2], z0 + .021); o.data.vertices.foreach_set('co', V.ravel()); o.data.update()
 # ---- the studio --------------------------------------------------------------------------------------------------------
 def shoot(k):
-    global R, _g; t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); M.clear(); _g = None; R = np.random.RandomState(abs(hash_(k)) % 99991); S = bpy.context.scene; MENU[k](); S.render.engine = 'CYCLES'; S.cycles.samples = SPP; S.cycles.use_denoising = True; S.cycles.max_bounces = 7; S.cycles.device = 'CPU'; S.render.threads_mode = 'FIXED'; S.render.threads = int(os.environ.get('T', '3')); S.render.film_transparent = True; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.look = 'None'; S.view_settings.exposure = -.62; S.render.image_settings.color_mode = 'RGBA'
+    global R, _g; t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); M.clear(); _g = None; R = np.random.RandomState(abs(hash_(k)) % 99991); S = bpy.context.scene; TR[0] = None; MENU[k](); tidy(); S.render.engine = 'CYCLES'; S.cycles.samples = SPP; S.cycles.use_denoising = True; S.cycles.max_bounces = 7; S.cycles.device = 'CPU'; S.render.threads_mode = 'FIXED'; S.render.threads = int(os.environ.get('T', '3')); S.render.film_transparent = True; S.view_settings.view_transform = 'Khronos PBR Neutral'; S.view_settings.look = 'None'; S.view_settings.exposure = -.30; S.render.image_settings.color_mode = 'RGBA'
     V = np.concatenate([np.array([o.matrix_world @ v.co for v in o.data.vertices][::7]) for o in S.objects]); el = math.radians(56); Rx = np.array([1, 0, 0]); Up = np.array([0, math.sin(el), math.cos(el)]); Fw = np.array([0, -math.cos(el), math.sin(el)]); x = V @ Rx; y = V @ Up; d = V @ Fw; x0, x1, y0, y1 = x.min() - .05, x.max() + .05, y.min() - .05, y.max() + .05; W, H = x1 - x0, y1 - y0
     c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = max(W, H); o = bpy.data.objects.new('c', c); S.collection.objects.link(o); P = Rx * (x0 + x1) / 2 + Up * (y0 + y1) / 2 + Fw * 8; o.location = P; o.rotation_euler = (PI / 2 - el, 0, 0); S.camera = o; c.clip_end = 30
     S.render.resolution_x = int(round(SIZE * min(1, W / H))); S.render.resolution_y = int(round(SIZE * min(1, H / W)))
     def area(loc, sz, e, col): l = bpy.data.lights.new('l', 'AREA'); l.shape = 'RECTANGLE'; l.size, l.size_y = sz; l.energy = e; l.color = col; q = bpy.data.objects.new('l', l); S.collection.objects.link(q); q.location = loc; import mathutils; q.rotation_euler = (mathutils.Vector((0, 0, .1)) - mathutils.Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); return q
-    area((0, 2.2, 3.2), (4.2, .7), 230, (1, .97, .92)); area((-3.2, -.6, 2.4), (1.4, 2.4), 90, (1, .90, .76)); area((3., -1.6, 2.2), (1.2, 1.6), 46, (.85, .93, 1)); area((0, -3., 3.4), (3., 1.), 62, (1, .95, .88))
+    area((0, 2.6, 3.0), (4.6, 1.5), 170, (1, .97, .92)); area((-3.2, -.6, 2.4), (1.4, 2.4), 90, (1, .90, .76)); area((3., -1.6, 2.2), (1.2, 1.6), 46, (.85, .93, 1)); area((0, -3., 3.4), (3., 1.), 62, (1, .95, .88))
     w = bpy.data.worlds.new('w'); S.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, .96, .9, 1); w.node_tree.nodes['Background'].inputs[1].default_value = .34
     S.render.filepath = f'{OUT}/{k}.png'; bpy.ops.render.render(write_still=True)
     m = bpy.data.materials.new('N'); m.use_nodes = True; T = m.node_tree; T.nodes.clear(); L = T.links.new; g = T.nodes.new('ShaderNodeNewGeometry'); vt = T.nodes.new('ShaderNodeVectorTransform'); vt.vector_type = 'NORMAL'; vt.convert_from = 'WORLD'; vt.convert_to = 'CAMERA'; L(g.outputs['Normal'], vt.inputs[0]); s1 = T.nodes.new('ShaderNodeSeparateXYZ'); L(vt.outputs[0], s1.inputs[0]); cd = T.nodes.new('ShaderNodeCameraData'); cb = T.nodes.new('ShaderNodeCombineXYZ')
