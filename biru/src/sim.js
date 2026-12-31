@@ -46,7 +46,7 @@ export class Sim {
   // ---- the driver's hands
   op() { this.ops++; }
   launch(dx, dz, k) {
-    if (this.st !== 'aim' || this.shots >= MAXL) return false; const p = this.p, a = Math.atan2(dx, -dz), d = wrap(a - p.h), back = Math.abs(d) > Math.PI * .55; this.gear = back ? -1 : 1; this.aim = back ? p.h + wrap(d + Math.PI) : p.h + d; this.pow = clamp(k, .12, 1); this.boost = .42; this.st = 'run'; this.still = 0; this.shots++; this.ops++; this.near = 9; this.emit('go', { pw: this.pow, back }); return true;
+    if (this.st !== 'aim' || this.shots >= MAXL || !(Math.abs(dx + dz) < 9) || !(k > 0)) return false; const p = this.p, a = Math.atan2(dx, -dz), d = wrap(a - p.h), back = Math.abs(d) > Math.PI * .55; this.gear = back ? -1 : 1; this.aim = back ? p.h + wrap(d + Math.PI) : p.h + d; this.pow = clamp(k, .12, 1); this.boost = .42; this.st = 'run'; this.still = 0; this.shots++; this.ops++; this.near = 9; this.emit('go', { pw: this.pow, back }); return true;
   }
   tap() { if (this.st !== 'run') return; this.brk = Math.max(this.brk, .5); this.ops++; this.emit('brake'); }
   // ---- one step
@@ -75,7 +75,7 @@ export class Sim {
     if (this.st === 'run' && this.boost <= 0 && !this.air && p.sp < .28 && Math.abs(p.w) < .35 && !(this.steer && p.sp > .15)) { this.still += dt; p.vx = lerp(p.vx, sx, .2); p.vz = lerp(p.vz, sz, .2); p.w *= .8; if (this.still > .32) this.stopped(); } else this.still = 0; if (this.t > 45 && this.st === 'run') this.die('time');
   }
   lev(x, z, y) { const g = this.ground(x, z, y); return g < y - 2.4 ? y : g; }
-  after(dt) { const L = this.L, w = this.K.hz * TAU; if (this.st === 'done') { L.vx += (-w * w * L.x - 2 * .16 * w * L.vx) * dt; L.vz += (-w * w * L.z - 2 * .16 * w * L.vz) * dt; L.x += L.vx * dt; L.z += L.vz * dt; if (this.S.ferry) { this.p.x += this.fer.vx * dt; this.p.z += this.fer.vz * dt; } } else if (this.why === 'topple') { this.top = Math.min(1, (this.top || .02) * (1 + dt * 5.4) + dt * .12); } else if (this.why === 'fall') { this.p.vy -= 13 * Math.max(.2, this.gr) * dt; this.p.y += this.p.vy * dt; this.p.x += this.p.vx * dt; this.p.z += this.p.vz * dt; } this.dt_ = (this.dt_ || 0) + dt; }
+  after(dt) { const L = this.L, w = this.K.hz * TAU; if (this.st === 'done') { L.vx += (-w * w * L.x - 2 * .16 * w * L.vx) * dt; L.vz += (-w * w * L.z - 2 * .16 * w * L.vz) * dt; L.x += L.vx * dt; L.z += L.vz * dt; if (this.S.ferry) { this.p.x += this.fer.vx * dt; this.p.z += this.fer.vz * dt; } } else if (this.why === 'topple') { this.top = Math.min(1, (this.top || .02) * (1 + dt * 5.4) + dt * .12); } else if (this.why === 'fall' && this.p.y > -60 && !this.down) { this.p.vy -= 13 * Math.max(.2, this.gr) * dt; this.p.y += this.p.vy * dt; this.p.x += this.p.vx * dt; this.p.z += this.p.vz * dt; if (this.S.drop === 'pit' && this.p.y < -8.6) { this.p.y = -8.6; this.p.vx = this.p.vz = 0; this.down ||= this.dt_ || .01; } } this.dt_ = (this.dt_ || 0) + dt; }
   kick(x, z, k) { const s = this.K.sway; this.L.vx += x * s * 2; this.L.vz += z * s * 2; this.L.vz += k * s * (this.p.vz > 0 ? 1 : -1); }
   bill(m, why, x, z) { m = Math.round(m); if (m < 1) return; this.cost += m; this.hits.push([this.t, m, why]); this.emit('bill', { m, why, x: x ?? this.p.x, z: z ?? this.p.z }); if (this.cost > BUDGET) this.die('broke'); }
   // ---- other people's property

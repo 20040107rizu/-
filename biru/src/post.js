@@ -13,7 +13,7 @@ export class Post {
     this.levels = 5; this.bloomOn = true; this.samples = 4;
     this.first = mk(`uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
       void main(){ vec3 c = vec3(0.); float w = 0.;
-        for(int i=0;i<4;i++){ vec2 o = vec2(float(i&1)*2.-1., float(i>>1)*2.-1.)*px; vec3 s = texture2D(t, vUv+o).rgb; if(!(s.r+s.g+s.b < 1e5)) s = vec3(0.); s = clamp(s, 0., 24.); float l = max(s.r,max(s.g,s.b)); float k = 1./(1.+l*.35); c += s*k*smoothstep(.93,1.7,l); w += k; }
+        for(int i=0;i<4;i++){ vec2 o = vec2(float(i&1)*2.-1., float(i>>1)*2.-1.)*px; vec3 s = texture2D(t, vUv+o).rgb; if(!(s.r+s.g+s.b < 1e5)) s = vec3(0.); s = clamp(s, 0., 24.); float l = max(s.r,max(s.g,s.b)); float k = 1./(1.+l*.35); c += s*k*smoothstep(1.25,2.9,l); w += k; }
         gl_FragColor = vec4(c/w, 1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });
     this.down = mk(`uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
       void main(){ vec3 c = texture2D(t,vUv).rgb*4.; c += texture2D(t,vUv+px).rgb + texture2D(t,vUv-px).rgb + texture2D(t,vUv+vec2(px.x,-px.y)).rgb + texture2D(t,vUv+vec2(-px.x,px.y)).rgb; gl_FragColor = vec4(c/8.,1.); }`, { t: { value: null }, px: { value: new THREE.Vector2() } });

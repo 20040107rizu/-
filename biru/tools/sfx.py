@@ -137,6 +137,8 @@ L['wind']=(loop(norm(mix((flat(flt(steady(344887,4.6,60),110,5000),.5),0,.8),(fl
 L['rain']=(loop(norm(flat(flt(steady(382752,6.,200),250,9000),.5))),-22)
 L['rumble']=(loop(norm(mix((flt(R.standard_normal(int(4.*SR)),26,120),0,.9),(flat(flt(p(steady(431390,2.6,30),-7),30,400),.6)[:int(4.*SR)],0,.4)))),-18)
 
+_b=60/150/4; L['pinch']=(fit(mix(*[(dec(flt(tk[k%2],50,900),.09)[:int(.3*SR)],k*2*_b,.9 if k%4==0 else .5) for k in range(8)],*[(dec(noise(.06,5000,14000),.016),k*_b,.16 if k%2 else .26) for k in range(16)],*[(dec(inst(PIZZ,[40],.05,.3),.12),k*_b,.35) for k in (3,6,11,14)]),int(16*_b*SR))[:int(16*_b*SR)],-21)
+
 def loud(x):                                 # K-weighted, on the loudest 400 ms
     m=pyloudnorm.Meter(SR,block_size=.1); y=fit(x,max(len(x),int(.4*SR))); w=y.copy()
     for f in m._filters.values(): w=f.apply_filter(w)
