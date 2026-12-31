@@ -14,7 +14,7 @@ export class UI {
     this.set('eg', S.edge > 0 && !S.over ? 1 : 0, (v) => $('#edge').classList.toggle('on', !!v)); if (S.edge > 0) { const d = Math.abs(S.L.x) > Math.abs(S.L.z) * .7 ? Math.sign(S.L.x) : 0; this.set('ed', d, (v) => ($('#edge').dataset.d = v)); }
   }
   led(t, c = '', d = 2.4) { const e = $('#led'); clearTimeout(this.ledT); $('p', e).innerHTML = t; e.className = 'on ' + c; const p = $('p', e); p.classList.remove('sc'); if (p.scrollWidth > e.clientWidth - 18) p.classList.add('sc'); this.ledT = setTimeout(() => (e.className = ''), d * 1000); }
-  pop(t, sub = '', c = '', x = 0) { const p = el(`<div class="pp ${c}" style="--x:${x}"><b>${t}</b>${sub ? `<i>${sub}</i>` : ''}</div>`); const P = $('#pops'); while (P.children.length > 3) P.firstChild.remove(); P.append(p); p.addEventListener('animationend', (e) => e.target === p && p.remove()); }
+  pop(t, sub = '', c = '', x = 0) { const p = el(`<div class="pp ${c}" style="--x:${x}"><b>${t}</b>${sub ? `<i>${sub}</i>` : ''}</div>`); const P = $('#pops'); for (const o of [...P.children]) o.remove(); P.append(p); p.addEventListener('animationend', (e) => e.target === p && p.remove()); }
   cap(t, d) { const c = $('#cap'); c.textContent = t; c.style.setProperty('--d', Math.max(1.2, d + .4) + 's'); c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }
   toast(k, t) { const e = el(`<div class="to"><small>${k}</small><b>${t}</b></div>`); $('#toasts').append(e); setTimeout(() => e.remove(), 3200); }
   stage(n, en, i) { const e = $('#stg'); $('small', e).textContent = i ? `第${i + 1}区間` : '出発'; $('b', e).textContent = n; $('em', e).textContent = en; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); }

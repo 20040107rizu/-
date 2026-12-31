@@ -1,7 +1,7 @@
 // Shared by everything that is drawn: the road's bend, the lamps that fly past, and what a shiny surface sees of them.
 import * as THREE from 'three';
 export const U = {
-  uS: { value: 0 }, uB: { value: new THREE.Vector4() }, uTime: { value: 0 }, uLamp: { value: new THREE.Vector4(1, .62, .3, 1) }, uLampG: { value: new THREE.Vector4(32, 8.4, 6.4, 1) }, uNeon: { value: 1 }, uTun: { value: 0 }, uFlash: { value: 0 }, uFog: { value: new THREE.Color(.02, .02, .05) }, uFogD: { value: .006 }, uWet: { value: 1 }, uTR: { value: new THREE.Vector4(-1e5, -1e5, -1e5, -1e5) },
+  uS: { value: 0 }, uStorm: { value: 0 }, uB: { value: new THREE.Vector4() }, uTime: { value: 0 }, uLamp: { value: new THREE.Vector4(1, .62, .3, 1) }, uLampG: { value: new THREE.Vector4(32, 8.4, 6.4, 1) }, uNeon: { value: 1 }, uTun: { value: 0 }, uFlash: { value: 0 }, uFog: { value: new THREE.Color(.02, .02, .05) }, uFogD: { value: .006 }, uWet: { value: 1 }, uTR: { value: new THREE.Vector4(-1e5, -1e5, -1e5, -1e5) },
   uTail: { value: new THREE.Vector4(1, .05, .02, 0) }, uTailP: { value: new THREE.Vector3(0, .8, 2.2) },
 };
 export const BEND = `uniform vec4 uB; vec3 bend(vec3 p){ float d = max(0., -p.z-6.), e = max(0., p.z-3.); p.x += uB.x*d*d + uB.y*d*d*d + uB.x*e*e*.6; p.y += uB.z*d*d + uB.w*d*d*d; return p; }`;

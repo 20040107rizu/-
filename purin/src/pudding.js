@@ -35,7 +35,7 @@ export const FRAG_LIGHT = `
     { vec3 L = uTailP-vWp; float d2 = dot(L,L); L *= inversesqrt(d2); float b = pow(max(0.,dot(V,-normalize(L+wn*.3))),2.)*.6 + max(0.,dot(wn,L)*.7+.3); add += (uTail.rgb*S*1.4+uTail.rgb*.10)*uTail.a*b*1.5/(d2*.7+.6)*uK*(body*.92+.08); }
     add += S*uGlow*(.012+.05*rim+.015*H)*body*uK; add += S*vec3(1.,1.,1.1)*uFlash*(.35+thin*.9)*body;
     if(uClear>.5){ vec3 rr = refract(-V,wn,.74); float dp = 1.1*nv+.2; vec3 seen = roadRefl(vWp,rr,.12)*1.3+roadRefl(vWp,normalize(rr+vec3(0.,.35,0.)),.4)*.8+uSss*.05; outgoingLight = outgoingLight*.42 + seen*pow(uSss*.96+.02, vec3(dp*.55))*.85 + uSss*tr*.36; float sp = smoothstep(.55,1.,n2(vRest.xy*vec2(40.,14.)))*0.; add += sp; }
-    float ro = mix(uRough*1.1+.04, .07, sM); float f0 = mix(.045,.09,sM); float fr = f0+(1.-f0)*pow(clamp(1.-nv,0.,1.),5.); fr = mix(fr, .55+.45*fr, uMetal*body); vec3 rf = roadRefl(vWp,R,ro)*mix(1.,.75,ro*2.); add += rf*(fr*1.5+.02)*mix(vec3(1.),uCol*1.2,uMetal*body)*(vSkin<.5?.35:1.25);
+    float ro = mix(uRough*1.1+.04, .07, sM); float f0 = mix(.045,.09,sM); float fr = f0+(1.-f0)*pow(clamp(1.-nv,0.,1.),5.); fr = mix(fr, .55+.45*fr, uMetal*body); vec3 rf = roadRefl(vWp,R,ro)*mix(1.,.75,ro*2.)*mix(smoothstep(.16,.62,abs(R.x+.12)), 1., max(sM, uMetal)); add += rf*(fr*1.5+.02)*mix(vec3(1.),uCol*1.2,uMetal*body)*(vSkin<.5?.35:1.25);
     float ao = mix(.45,1.,smoothstep(0.,.22,H)); outgoingLight = outgoingLight*mix(ao,1.,sM*.5)+add*ao; if(vSkin<.5) outgoingLight += uSss*.05*uGlow; outgoingLight *= uFill; }`;
 export function puddingMat(L, uDrip, uH) {
   const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .3, metalness: 0, clearcoat: .7, clearcoatRoughness: .08, envMapIntensity: .55, side: THREE.FrontSide });
@@ -47,7 +47,7 @@ export function puddingMat(L, uDrip, uH) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${FRAG_NORMAL}
         { vec3 flesh = uCol*(.86+.14*vRest.y); flesh = mix(flesh, uCol*vec3(1.,.93,.80), (vSkin<.5?.6:0.)); vec3 sc = mix(uThin, uSauce, smoothstep(.0,.13,sT)); diffuseColor.rgb = mix(flesh, sc, sM); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = uRough;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = uMetal;')
-      .replace('#include <lights_physical_fragment>', 'roughnessFactor = mix(vSkin<.5?.62:roughnessFactor, .06, sM); metalnessFactor *= 1.-sM;\n#include <lights_physical_fragment>\nmaterial.clearcoat = vSkin<.5 ? .15 : material.clearcoat;')
+      .replace('#include <lights_physical_fragment>', 'roughnessFactor = mix(vSkin<.5?.62:roughnessFactor, .06, sM); metalnessFactor *= 1.-sM;\n#include <lights_physical_fragment>\nmaterial.clearcoat = vSkin<.5 ? .15 : material.clearcoat; material.clearcoatRoughness = mix(.36, material.clearcoatRoughness, max(sM, uMetal));')
       .replace('#include <opaque_fragment>', `${FRAG_LIGHT}\n#include <opaque_fragment>`);
   }; m.customProgramCacheKey = () => 'pud'; return m;
 }
