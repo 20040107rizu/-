@@ -32,7 +32,7 @@ def cut(cfg,out,mj):
         y=load(q['src']); bpm,ph,c,d=grid(y,q['bpm']); w=warp(y,c,d); b2,ph2,_,_=grid(w,bpm); T,p,*_=bars(w,b2,ph2); p=q.get('downbeat',p); t0=ph2+p*T; bar=4*T
         st={k:warp(sum(load(f) for f in fs),c,d) for k,fs in q['stems'].items()} if 'stems' in q else {'full':w}; tot=sum(st.values()); parts={}; segs=[]
         for P,(b0,nb) in q['parts'].items():
-            if q.get('once'): a=max(0,int((t0+b0*bar-.02)*SR)) if b0 else 0; N=int(nb*bar*SR)
+            if q.get('once'): a=int(b0*SR); N=int(nb*SR); nb=round(nb/bar,3)  # one-shot: seconds, not bars
             else: a=int(round((t0+b0*bar)*SR)); N=int(round(nb*bar*SR)); assert a>int(.16*SR) and a+N+.16*SR<len(tot),(n,P,a/SR,N/SR,len(tot)/SR)
             segs.append((P,a,N,nb))
         P0=segs[0]; g=10**((q.get('lufs',-15)-pyloudnorm.Meter(SR).integrated_loudness(tot[P0[1]:P0[1]+P0[2]]))/20); files=[]

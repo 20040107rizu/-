@@ -1,9 +1,9 @@
 #!/bin/bash
-# audio.sh <work dir with sfx.wav/json voice.wav/json music/*.wav music.json> : encodes to AAC and writes public/audio/meta.json
+# audio.sh <work dir with sfx.wav/json voice.wav/json music/*.wav music.json> : encodes to MP3 (decodes in every browser) and writes public/audio/meta.json
 set -e; W=$1; P=$(cd "$(dirname "$0")/.." && pwd)/public/audio; mkdir -p "$P"; rm -f "$P"/*
-enc(){ ffmpeg -v error -y -i "$1" -c:a aac -b:a "$3" -movflags +faststart -map_metadata -1 "$P/$2.m4a"; }
+enc(){ ffmpeg -v error -y -i "$1" -c:a libmp3lame -b:a "$3" -compression_level 2 -map_metadata -1 "$P/$2.mp3"; }
 enc "$W/sfx.wav" sfx 112k & enc "$W/voice.wav" voice 80k &
-for f in "$W"/music/*.wav; do n=$(basename "$f" .wav); b=136k; [[ $n == *_vocals ]] && b=96k; enc "$f" "$n" $b; done; wait
+for f in "$W"/music/*.wav; do n=$(basename "$f" .wav); b=160k; [[ $n == *_vocals ]] && b=96k; enc "$f" "$n" $b; done; wait
 python3 - "$W" "$P" <<'P'
 import json,sys; W,P=sys.argv[1:]; s=json.load(open(W+'/sfx.json')); json.dump(dict(**s,voice=json.load(open(W+'/voice.json')),music=json.load(open(W+'/music.json'))),open(P+'/meta.json','w'),ensure_ascii=False,separators=(',',':'))
 P

@@ -82,7 +82,8 @@ function begin(daily = false) {
   tut = save.plays === 0 && !save.tut ? 1 : 0;
   $('#pops').innerHTML = ''; $('#rare').textContent = ''; $('#rare').className = ''; $('#cine').classList.remove('on'); $('#hint').classList.remove('on'); $('#sharev').classList.remove('on');
   W.mode = 'play'; W.setNeta(neta); W.begin(sim); ui.last = {}; ui.tick(sim, 0); ui.screen('play');
-  A.stopLoops(); A.muffle(false); if (ok) A.playSong(ok, 'A', { delay: .12 }); 
+  A.stopLoops(); A.muffle(false); if (ok) A.playSong(ok, 'A', { delay: .12 });
+  else if (A.meta) { A.stopAll(.3); const me = run; A.loadMusic(song).then(() => { if (run !== me || st !== 'play' || sim.fever > 0 || run.rareMus) return; run.song = song; sim.feverTime = A.feverLen(song); A.playSong(song, 'A', { delay: .05 }); }).catch(() => {}); }
   A.play('count', { gain: .8, when: A.now(.16), hall: .12, vary: .02 }); A.play('count', { gain: .8, when: A.now(.16 + A.beatLen()), hall: .12, vary: .02 }); A.play('go', { gain: .9, when: A.now(.16 + A.beatLen() * 2), hall: .25 });
   A.say(Math.random() < .72 ? 't_go' : 's_start', { prio: 1, delay: .2 }); if (D) setTimeout(() => ui.pop(D.rule.name, 'zone', D.rule.desc), 500);
   preload();
