@@ -1,0 +1,8 @@
+{
+  // 寿司と謝罪（docs/ の中身だけ）を公開するための設定。鬼バスターズ本体とは無関係。
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "maikeru",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": { "directory": "./docs" }
+}
