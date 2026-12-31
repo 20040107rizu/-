@@ -78,7 +78,7 @@ export class Sim {
 
     // --- press / release ---------------------------------------------------
     if (hold && !this.hold) {
-      this.drift = { t: 0, pot: 0, flips: 0, edge: 0, s0: this.s };
+      this.drift = { ci: this.ci, t: 0, pot: 0, flips: 0, edge: 0, s0: this.s };
       this.emit('press', { dir: this.dir });
     } else if (!hold && this.hold) {
       this.settle();
@@ -141,7 +141,7 @@ export class Sim {
     else if (this.fever <= 0) {
       const rate = (4.6 + 8.6 * clamp(this.t / 80, 0, 4)) * this.neta.dry * (this.mod.dry || 1);
       const was = this.fresh;
-      this.fresh -= rate * dt;
+      this.fresh -= rate * dt * (0.78 + 0.22 * clamp(this.t / 45, 0, 1));   // the first minute forgives
       if (was > 27 && this.fresh <= 27) this.emit('pinch');
       if (was <= 36 && this.fresh > 36) this.emit('pinchEnd');
       if (this.fresh <= 0) return this.end('dry');
@@ -183,15 +183,17 @@ export class Sim {
     if (!q) return;
     const tier = this.tierOf(q.pot);
     if (tier < 0) return;
-    this.combo++; this.maxCombo = Math.max(this.maxCombo, this.combo); this.comboT = 3.2;
-    const pts = Math.round(q.pot / 10) * 10;
+    // One bend, one plate: chopping a bend into crumbs earns pocket money, not a streak.
+    const again = q.ci === this.plateCi, k = again ? 0.3 : 1; this.plateCi = q.ci; this.comboT = 3.2;
+    if (!again) { this.combo++; this.maxCombo = Math.max(this.maxCombo, this.combo); }
+    const pts = Math.round(q.pot * k / 10) * 10;
     this.score += pts;
     this.stats.plates[tier]++;
     this.stats.best = Math.max(this.stats.best, pts);
-    this.fresh = Math.min(100, this.fresh + PLATES[tier].fresh);
-    this.gauge += PLATES[tier].gauge;
-    this.boost += 3 + tier * 2.4;
-    this.emit('plate', { tier, pts, combo: this.combo, flips: q.flips, t: q.t });
+    this.fresh = Math.min(100, this.fresh + PLATES[tier].fresh * k);
+    this.gauge += PLATES[tier].gauge * k;
+    this.boost += (3 + tier * 2.4) * k;
+    this.emit('plate', { tier, pts, combo: this.combo, flips: q.flips, t: q.t, again });
   }
 
   edges(w, dt, rdt) {

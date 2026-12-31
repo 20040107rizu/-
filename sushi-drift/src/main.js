@@ -124,10 +124,10 @@ function on(e) {
 }
 function plate(e) {
   const t = e.tier, P = PLATES[t]; disp = Math.max(disp, sim.score - e.pts);
-  A.play('plate' + t, { gain: .7 + t * .07, hall: t > 2 ? .3 : 0, vary: .03, pan: panOf(sim.d) * .5 }); if (e.combo > 1) A.note('combo', zig(e.combo - 1), { gain: .22 + Math.min(.2, e.combo * .015), echo: .12, when: A.now(.05) });
-  if (t >= 1) ui.pop(P.name, 'p' + t, '+' + e.pts.toLocaleString()); W.squashV -= 2 + t; W.ringAt(W.sushi.position.x, .2, W.sushi.position.z, ...[[1, 1, 1], [.4, .8, 2.4], [2.4, .5, .4], [1.8, .5, 2.4], [2.6, 1.7, .4]][t], 5 + t * 2);
+  A.play('plate' + t, { gain: .7 + t * .07, hall: t > 2 ? .3 : 0, vary: .03, pan: panOf(sim.d) * .5 }); if (e.combo > 1 && !e.again) A.note('combo', zig(e.combo - 1), { gain: .22 + Math.min(.2, e.combo * .015), echo: .12, when: A.now(.05) });
+  if (t >= 1 && !(e.again && t < 3)) ui.pop(P.name, 'p' + t, '+' + e.pts.toLocaleString()); W.squashV -= 2 + t; W.ringAt(W.sushi.position.x, .2, W.sushi.position.z, ...[[1, 1, 1], [.4, .8, 2.4], [2.4, .5, .4], [1.8, .5, 2.4], [2.6, 1.7, .4]][t], 5 + t * 2);
   if (t >= 2) { kick(18 + t * 16, .14 + t * .1); W.riceBurst(4 + t * 4, .8); } if (t === 4) { W.flash(.35, [1, .85, .4]); W.burstSparks(W.sushi.position.x, 1, W.sushi.position.z, 40, [1, .8, .3]); A.play('crowdOh', { gain: .55, gap: 3, hall: .2 }); } buzz([10, 14, 20, 28, [30, 20, 50]][t]);
-  if (t === 4) A.say('t_god', { prio: 2, chance: .9 }); else if (t === 3) A.say(Math.random() < .6 ? 't_great' : 'k_wow', { prio: 1, chance: .6, gap: 4 }); else if (t === 2) A.say('t_good', { prio: 1, chance: .28, gap: 6 }); if (e.combo === 10 || e.combo === 20 || e.combo === 30) { A.say('t_combo', { prio: 2 }); A.play('crowdCheer', { gain: .5, hall: .2 }); }
+  if (t === 4) A.say('t_god', { prio: 2, chance: .9 }); else if (t === 3) A.say(Math.random() < .6 ? 't_great' : 'k_wow', { prio: 1, chance: .6, gap: 4 }); else if (t === 2) A.say('t_good', { prio: 1, chance: .28, gap: 6 }); if (!e.again && (e.combo === 10 || e.combo === 20 || e.combo === 30)) { A.say('t_combo', { prio: 2 }); A.play('crowdCheer', { gain: .5, hall: .2 }); }
   if (e.pts > shotPts && e.pts > 700) { shotPts = e.pts; wantShot = .02; }
 }
 function fever() { if (A.running && run.song && A.cur) { fevAt = A.queueFever(run.song); run.rareMus = false; } else fevAt = -1; fevFall = .8; }
