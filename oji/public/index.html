@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>おじさん進化論</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="同じおじさんをぶつけると、もっとえらいおじさんが生まれる。勝手に動くおじさんを利用して、全知全能をめざせ。105種類。">
+<meta name="theme-color" content="#1d4236"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="おじさん進化">
+<meta property="og:title" content="おじさん進化論"><meta property="og:description" content="同じおじさんをぶつけると、もっとえらいおじさんが生まれる。勝手に動くおじさんを利用して、全知全能をめざせ。105種類。"><meta property="og:image" content="icons/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<!--SPLASH--><link rel="stylesheet" href="style.css"></head>
+<body data-scr="gate">
+<div id="w"><canvas id="c"></canvas></div>
+<section class="scr" id="s-play"><div id="dim"></div>
+ <div id="hud"><button class="rb" id="b-pause" data-act="pause" aria-label="一時停止"></button><div id="sc"><small id="sc-l">点</small><b id="sc-n">0</b><i id="sc-r"></i></div><div id="nx"><small>つぎ</small><i class="th" id="nx-a"></i></div></div>
+ <div id="fx"></div><div id="pops"></div>
+ <div id="shout"><b></b><p></p></div><div id="find"><i class="th"></i><p><small></small><b></b></p></div>
+ <div id="foot"><div id="say"><i></i><p><b></b><span></span></p></div><button id="pat" data-act="pat" data-snd="none"><i></i><b>肩ポン</b><u><s></s><s></s><s></s></u></button><div id="line"></div></div>
+ <div id="hint"><p></p></div><div id="cap"></div>
+</section>
+<section class="scr on" id="s-gate"><div class="logo"><!--LOGO--></div><div id="load"><i></i></div><p id="g-t">おじさんを、並べています</p></section>
+<section class="scr" id="s-title"><div class="logo"><!--LOGO--></div>
+ <div class="tb0"><div class="tr"><p><small>称号</small><b id="t-rank"></b></p><p><small>最高</small><b><span id="t-best"></span>点</b></p></div>
+ <button class="btn main" data-act="go" data-snd="start">おじさんを落とす</button>
+ <div class="two"><button class="btn day" id="t-day" data-act="daily"><small>きょうの水そう</small><b id="t-dn"></b></button><button class="btn" data-act="zukan"><small>おじさん図鑑</small><b><span id="t-z"></span> / 105</b></button></div>
+ <div class="mini"><button data-act="rec">記録</button><button data-act="settings">設定</button><a href="../">ほかのゲーム</a></div></div></section>
+<section class="scr dk" id="s-pause"><div class="card"><h2>ひとやすみ</h2><p class="sub" id="p-r"></p><button class="btn main" data-act="resume">つづける</button><button class="btn" data-act="settings">設定</button><button class="btn" data-act="again">はじめから</button><button class="btn" data-act="home">やめる</button></div></section>
+<section class="scr" id="s-result"><div class="rp"><h2 id="r-h"></h2><div class="rn"><small>とくてん</small><b id="r-n">0</b><i id="r-w">新記録</i></div><div class="rt"><small>称号</small><b id="r-t"></b></div><div class="rs" id="r-s"></div><div class="rf" id="r-f"></div><button class="btn main" data-act="retry" data-snd="start">もう一回</button><div class="two"><button class="btn" data-act="share">画像で見せる</button><button class="btn" data-act="home">タイトルへ</button></div></div></section>
+<section class="scr pn" id="s-zukan"><header class="hd"><button class="bk" data-act="home" aria-label="もどる"></button><h2>おじさん図鑑</h2><b id="z-n"></b></header><div class="tabs" id="z-t"></div><div class="sc" id="z-b"></div></section>
+<section class="scr" id="s-one"><button class="bk lt" data-act="zback" aria-label="もどる"></button><div class="oc"><small id="o-no"></small><h2 id="o-n"></h2><p id="o-d"></p><div id="o-r"></div><div class="two"><button class="btn" data-act="oprev">まえ</button><button class="btn" id="o-iro" data-act="oiro">色ちがい</button><button class="btn" data-act="onext">つぎ</button></div></div></section>
+<section class="scr dk" id="s-day"><div class="card"><small class="dt" id="d-d"></small><h2 id="d-n"></h2><p class="sub" id="d-t"></p><p class="ds">きょうは、だれがあそんでも 同じ順番で おじさんが来ます。</p><p class="db">きょうの最高 <b id="d-b"></b></p><button class="btn main" data-act="dgo" data-snd="start">はじめる</button><button class="btn" data-act="home">もどる</button></div></section>
+<section class="scr pn" id="s-rec"><header class="hd"><button class="bk" data-act="home" aria-label="もどる"></button><h2>研究の記録</h2></header><div class="sc" id="rec-b"></div></section>
+<section class="scr pn" id="s-settings"><header class="hd"><button class="bk" data-act="sback" aria-label="もどる"></button><h2>設定</h2></header><div class="sc st"><label><span>音楽</span><input type="range" id="v-music" min="0" max="100"></label><label><span>効果音</span><input type="range" id="v-sfx" min="0" max="100"></label><label><span>声</span><input type="range" id="v-voice" min="0" max="100"></label>
+ <button class="tg" id="o-reduce" data-act="reduce"><span>ゆれ・光をひかえめに</span><i></i></button><button class="tg" id="o-haptic" data-act="haptic"><span>振動（対応する機種だけ）</span><i></i></button><div class="qs"><span>画質</span><div id="o-q"><button data-act="q" data-q="auto">自動</button><button data-act="q" data-q="0">軽い</button><button data-act="q" data-q="1">標準</button><button data-act="q" data-q="2">高い</button></div></div>
+ <button class="btn" data-act="tut">あそび方を もう一度見る</button><button class="btn" data-act="credits">素材と権利</button><button class="btn dg" data-act="wipe">記録をすべて消す</button></div></section>
+<section class="scr pn" id="s-credits"><header class="hd"><button class="bk" data-act="settings" aria-label="もどる"></button><h2>素材と権利</h2></header><div class="sc cr" id="cr"></div></section>
+<div id="prom"><div class="card"><small></small><h2></h2><p></p><button class="btn main" data-act="prclose">わかった</button></div></div>
+<div id="toasts"></div><div id="sharev"><img alt="おじさん進化論の結果"><p>長押しで保存できます</p><div class="acts"><button class="btn" data-act="shclose">閉じる</button><button class="btn main" data-act="shgo">送る・保存</button></div></div>
+<div id="flash"></div><div id="rot"><p>たてに持って あそんでください</p></div>
+<script type="module" src="app.js"></script></body></html>
