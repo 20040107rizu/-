@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>神のくしゃみ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="鼻がムズムズする巨大な神様のくしゃみで、ミニチュアの世界を吹きとばせ。田舎町から銀河系まで、8つの世界がくずれて、ころがって、とんでいく。">
+<meta name="theme-color" content="#8fbfe8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="神のくしゃみ">
+<meta property="og:title" content="神のくしゃみ"><meta property="og:description" content="鼻がムズムズする巨大な神様のくしゃみで、ミニチュアの世界を吹きとばせ。"><meta property="og:image" content="icons/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<!--SPLASH--><link rel="stylesheet" href="style.css"></head>
+<body data-scr="gate">
+<div id="w"><canvas id="c"></canvas></div><div id="wipe"></div>
+<section class="scr" id="s-play">
+ <div id="hud"><button class="rb" id="b-pause" data-act="pause" aria-label="一時停止"></button><div id="goal"><p id="g-a"></p><p id="g-k"></p></div><div id="left"><i></i><b id="l-n">3</b></div></div>
+ <div id="wind"><i></i><span></span></div><div id="fx"></div><div id="pops"></div><div id="tags"></div><div id="shout"><b></b><p></p></div><div id="cap"></div><div id="hint"><p></p></div>
+ <div id="foot"><div id="live"><p><small>こわした</small><b id="v-r">0</b><i>%</i></p><p><small>連鎖</small><b id="v-c">0</b></p><p class="fr"><small id="v-fn">とんだ</small><b id="v-f">0</b></p></div><div id="ga"><u></u><s></s><s></s><em></em><i></i></div><p id="ga-t"></p></div>
+ <div id="far"><small></small><b></b></div>
+</section>
+<section class="scr" id="s-watch"><button class="btn sm" data-act="home">おわる</button><p id="w-t"></p></section>
+<section class="scr on" id="s-gate"><div class="logo"><!--LOGO--></div><div id="load"><i></i></div><p id="g-t">雲を あつめています</p></section>
+<section class="scr" id="s-title"><div class="logo"><!--LOGO--></div>
+ <div class="tb0"><div class="tr"><p><small>神格</small><b id="t-rank"></b></p><p class="sr"><i class="si"></i><b><span id="t-st"></span> / 120</b></p></div>
+ <button class="btn main" data-act="go" data-snd="start"><b>くしゃみをする</b><small id="t-nx"></small></button>
+ <div class="two"><button class="btn" data-act="map"><b>世界を えらぶ</b></button><button class="btn day" id="t-day" data-act="daily"><small>今日の くしゃみ予報</small><b id="t-dn"></b></button></div>
+ <div class="mini"><button data-act="nose">鼻の薬味</button><button data-act="zukan">図鑑</button><button data-act="rec">記録</button><button data-act="watch">ながめる</button><button data-act="settings">設定</button></div><a class="ot" href="../">ほかのゲーム</a></div></section>
+<section class="scr dk" id="s-pause"><div class="card"><h2 id="p-h"></h2><div class="gl" id="p-g"></div><button class="btn main" data-act="resume">つづける</button><button class="btn" data-act="retry">はじめから</button><div class="two"><button class="btn" data-act="settings">設定</button><button class="btn" data-act="quit">やめる</button></div></div></section>
+<section class="scr" id="s-result"><div class="rp"><p class="rk" id="r-k"></p><h2 id="r-h"></h2><div class="r3" id="r-3"></div><div class="rs" id="r-s"></div><p class="rf" id="r-f"></p><button class="btn main" id="r-go" data-act="next" data-snd="start"></button><div class="two"><button class="btn" id="r-re" data-act="retry">もう一回</button><button class="btn" data-act="share">画像にする</button><button class="btn" data-act="map">世界へ</button></div></div></section>
+<section class="scr pn" id="s-map"><header class="hd"><button class="bk" data-act="home" aria-label="もどる"></button><h2>くしゃみ 指示書</h2><p class="sr"><i class="si"></i><b id="m-st"></b></p></header><div class="sc" id="map-b"></div></section>
+<section class="scr pn" id="s-nose"><header class="hd"><button class="bk" data-act="home" aria-label="もどる"></button><h2>鼻の薬味</h2><p class="sr"><i class="gi"></i><b id="n-go"></b></p></header><div class="sc" id="nose-b"></div></section>
+<section class="scr pn" id="s-zukan"><header class="hd"><button class="bk" data-act="home" aria-label="もどる"></button><h2>図鑑</h2><b id="z-n"></b></header><div class="tabs"><button data-act="ztab" data-tab="ph">珍しい現象</button><button data-act="ztab" data-tab="th">とばしたもの</button></div><div class="sc" id="z-b"></div></section>
+<section class="scr dk" id="s-day"><div class="card"><small class="dt" id="d-d"></small><h2 id="d-n"></h2><p class="sub" id="d-t"></p><p class="ds">きょうは、だれがあそんでも 同じ世界で 同じ風が ふきます。</p><p class="db">きょうの最高 <b id="d-b"></b></p><button class="btn main" data-act="dgo" data-snd="start">くしゃみをする</button><button class="btn" data-act="home">もどる</button></div></section>
+<section class="scr pn" id="s-rec"><header class="hd"><button class="bk" data-act="home" aria-label="もどる"></button><h2>記録</h2></header><div class="sc" id="rec-b"></div></section>
+<section class="scr pn" id="s-settings"><header class="hd"><button class="bk" data-act="sback" aria-label="もどる"></button><h2>設定</h2></header><div class="sc st"><label><span>音楽</span><input type="range" id="v-music" min="0" max="100"></label><label><span>効果音</span><input type="range" id="v-sfx" min="0" max="100"></label><label><span>声</span><input type="range" id="v-voice" min="0" max="100"></label>
+ <button class="tg" id="o-reduce" data-act="reduce"><span>ゆれ・光をひかえめに</span><i></i></button><button class="tg" id="o-haptic" data-act="haptic"><span>振動（対応する機種だけ）</span><i></i></button><div class="qs"><span>画質</span><div id="o-q"><button data-act="q" data-q="auto">自動</button><button data-act="q" data-q="0">軽い</button><button data-act="q" data-q="1">標準</button><button data-act="q" data-q="2">高い</button></div></div>
+ <button class="btn" data-act="tut">あそび方を もう一度見る</button><button class="btn" data-act="credits">素材と権利</button><button class="btn dg" data-act="wipe">記録をすべて消す</button></div></section>
+<section class="scr pn" id="s-credits"><header class="hd"><button class="bk" data-act="settings" aria-label="もどる"></button><h2>素材と権利</h2></header><div class="sc cr" id="cr"></div></section>
+<div id="toasts"></div><div id="sharev"><img alt="神のくしゃみの結果"><p>長押しで保存できます</p><div class="acts"><button class="btn" data-act="shclose">閉じる</button><button class="btn main" data-act="shgo">送る・保存</button></div></div>
+<div id="flash"></div><div id="rot"><p>たてに持って あそんでください</p></div>
+<script type="module" src="app.js"></script></body></html>
