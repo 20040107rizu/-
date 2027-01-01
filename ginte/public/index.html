@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>銀テ、俺のだ。</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="最後のサビ。銀テープが、降ってくる。誰よりも高くとんで、誰よりも多くつかめ。地下ライブハウスから宇宙まで、7つの会場と8つのオリジナル曲。">
+<meta name="theme-color" content="#07070b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="銀テ俺のだ">
+<meta property="og:title" content="銀テ、俺のだ。"><meta property="og:description" content="最後のサビ。銀テープが、降ってくる。誰よりも高くとんで、誰よりも多くつかめ。"><meta property="og:image" content="icons/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<!--SPLASH--><link rel="stylesheet" href="style.css"></head>
+<body data-scr="gate">
+<div id="w"><canvas id="c"></canvas></div><div id="wipe"></div>
+<section class="scr" id="s-play">
+ <div id="hud"><button class="rb" id="b-pause" data-act="pause" aria-label="一時停止"></button><div id="cnt"><b id="v-n">0</b><span>本</span></div><div id="sco"><b id="v-s">0</b><small id="v-g"></small></div></div>
+ <div id="cmb"><b></b><span>れんぞく</span><i></i></div><div id="ten"><i></i><span>熱気</span></div>
+ <div id="pops"></div><div id="push"><b></b></div><div id="say"></div><div id="shout"><b></b><p></p></div><div id="eye"><small></small><b></b><p></p></div><div id="hint"><p></p></div><div id="chg"><i></i></div>
+ <div id="beat"><i></i><i></i><u></u></div><div id="call"><p>拍に合わせて 手をたたけ</p><div><i></i><u></u></div></div>
+</section>
+<section class="scr" id="s-seat"><div class="tk" id="seat-t"></div></section>
+<section class="scr" id="s-watch"><button class="tape sm" data-act="home">おわる</button><p id="w-t"></p></section>
+<section class="scr on" id="s-gate"><div class="logo"><!--LOGO--></div><div id="load"><i></i></div><p id="g-t">入場列を 整理しています</p></section>
+<section class="scr" id="s-title"><div class="logo"><!--LOGO--></div>
+ <div class="tb0"><p class="fan"><span id="t-fan"></span><b id="t-rank"></b></p>
+ <button class="tk main" data-act="go" data-snd="tear"><div class="tm"><small id="t-tour"></small><b id="t-v"></b><span id="t-song"></span></div><div class="ts"><em>入場</em></div></button>
+ <div class="two"><button class="tape" data-act="map">会場を えらぶ</button><button class="tape mk" id="t-day" data-act="daily"><small>本日の公演</small><b id="t-dn"></b></button></div>
+ <div class="mini"><button data-act="wear">参戦服</button><button data-act="oshi">推し</button><button data-act="col">コレクション</button><button data-act="rec">記録</button><button data-act="watch">配信で見る</button><button data-act="settings">設定</button></div><a class="ot" href="../">ほかのゲーム</a></div></section>
+<section class="scr dk" id="s-pause"><div class="card"><h2>いったん、深呼吸</h2><div class="gl" id="p-g"></div><button class="tape mk" data-act="resume">つづける</button><button class="tape" data-act="retry" data-snd="tear">はじめから</button><div class="two"><button class="tape" data-act="settings">設定</button><button class="tape" data-act="quit">途中退場</button></div></div></section>
+<section class="scr dk" id="s-ask"><div class="card ask"><p id="a-t"></p><button class="tape mk" data-act="mine">俺のだ。</button><button class="tape" data-act="give">あげる</button></div></section>
+<section class="scr" id="s-result"><div class="tk big"><div class="tm"><small id="r-v"></small><h2><b id="r-n">0</b><span>本</span></h2><p id="r-k"></p><div class="r3" id="r-3"></div><div class="rs" id="r-s"></div></div><div class="ts"><p>スコア</p><b id="r-sc"></b><em id="r-new"></em></div></div><p id="r-f"></p>
+ <button class="tape mk go" id="r-go" data-act="retry" data-snd="tear">もう一回だけ</button><div class="two"><button class="tape" data-act="reseat" data-snd="tear" id="r-seat"></button><button class="tape" data-act="share">画像にする</button><button class="tape" data-act="map">次の会場へ</button></div></section>
+<section class="scr pn" id="s-map"><header class="hd"><button class="bk" data-act="home" aria-label="もどる"></button><h2>公演日程</h2><p class="sr"><i class="si"></i><b id="m-st"></b></p></header><div class="sc" id="map-b"></div></section>
+<section class="scr pn" id="s-wear"><header class="hd"><button class="bk" data-act="home" aria-label="もどる"></button><h2>参戦服</h2><div id="w-b"><button data-act="body" data-b="0">体型A</button><button data-act="body" data-b="1">体型B</button></div></header><div id="wear-v"></div><div class="sc" id="wear-b"></div></section>
+<section class="scr pn" id="s-oshi"><header class="hd"><button class="bk" data-act="oback" aria-label="もどる"></button><h2>推しを えらぶ</h2></header><div class="sc" id="oshi-b"></div></section>
+<section class="scr pn" id="s-col"><header class="hd"><button class="bk" data-act="home" aria-label="もどる"></button><h2>銀テープ コレクション</h2><b id="c-n"></b></header><div class="sc" id="col-b"></div></section>
+<section class="scr dk" id="s-day"><div class="card"><small class="dt" id="d-d"></small><h2 id="d-n"></h2><p class="sub" id="d-t"></p><p class="ds">きょうは、だれが見ても 同じ席、同じ風。</p><p class="db">きょうの最高 <b id="d-b"></b></p><button class="tape mk" data-act="dgo" data-snd="tear">入場する</button><button class="tape" data-act="home">もどる</button></div></section>
+<section class="scr pn" id="s-rec"><header class="hd"><button class="bk" data-act="home" aria-label="もどる"></button><h2>ファン歴</h2></header><div class="sc" id="rec-b"></div></section>
+<section class="scr pn" id="s-settings"><header class="hd"><button class="bk" data-act="sback" aria-label="もどる"></button><h2>設定</h2></header><div class="sc st"><label><span>音楽</span><input type="range" id="v-music" min="0" max="100"></label><label><span>効果音・歓声</span><input type="range" id="v-sfx" min="0" max="100"></label><label><span>声</span><input type="range" id="v-voice" min="0" max="100"></label>
+ <button class="tg" id="o-reduce" data-act="reduce"><span>光の点滅・ゆれを ひかえめに</span><i></i></button><button class="tg" id="o-haptic" data-act="haptic"><span>振動（対応する機種だけ）</span><i></i></button><div class="qs"><span>画質</span><div id="o-q"><button data-act="q" data-q="auto">自動</button><button data-act="q" data-q="0">軽い</button><button data-act="q" data-q="1">標準</button><button data-act="q" data-q="2">高い</button></div></div>
+ <button class="tape" data-act="tut">あそび方を もう一度</button><button class="tape" data-act="credits">素材と権利</button><button class="tape dg" data-act="wipe">記録をすべて消す</button></div></section>
+<section class="scr pn" id="s-credits"><header class="hd"><button class="bk" data-act="settings" aria-label="もどる"></button><h2>素材と権利</h2></header><div class="sc cr" id="cr"></div></section>
+<div id="toasts"></div><div id="sharev"><img alt="銀テ、俺のだ。の結果"><p>長押しで保存できます</p><div class="acts"><button class="tape" data-act="shclose">閉じる</button><button class="tape mk" data-act="shgo">送る・保存</button></div></div>
+<div id="rot"><p>たてに持って あそんでください</p></div>
+<script type="module" src="app.js"></script></body></html>
