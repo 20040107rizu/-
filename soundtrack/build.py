@@ -1,6 +1,6 @@
 # build.py <dir with the rendered mp3s and dur.json> <fonts dir> : writes docs/music
-import json,os,sys,shutil,subprocess,re; from tracks import ALBUMS,L
-S,F=sys.argv[1:3]; H=os.path.dirname(os.path.abspath(__file__)); O=H+'/../docs/music'; D=json.load(open(S+'/dur.json')); os.makedirs(O+'/fonts',exist_ok=True)
+import json,os,sys,shutil,subprocess,re; from tracks import ALBUMS
+S,F=sys.argv[1:3]; H=os.path.dirname(os.path.abspath(__file__)); L=json.load(open(H+'/lyrics.json')); O=H+'/../docs/music'; D=json.load(open(S+'/dur.json')); os.makedirs(O+'/fonts',exist_ok=True)
 ks=[f'{g}/{k}' for g,*_,t in ALBUMS for k,_,_ in t]; assert len(ks)==len(set(ks)) and set(ks)==set(D),set(ks)^set(D); assert set(L)<=set(ks)
 J=[dict(k=g,n=n,by=by,b=b,c=c,t=[dict(k=k,n=t,s=s,d=D[f'{g}/{k}'],**({'l':L[f'{g}/{k}']} if f'{g}/{k}' in L else {})) for k,t,s in T]) for g,n,by,b,c,T in ALBUMS]
 js=open(H+'/app.js').read().replace('__ALBUMS__',json.dumps(J,ensure_ascii=False)); open(O+'/app.js','w').write(js); shutil.copy(H+'/index.html',O+'/index.html')
