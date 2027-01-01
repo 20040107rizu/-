@@ -158,14 +158,28 @@ put('both',[mix((slapF(i,0),0,.8),(slapF(i+3,3),.035,.8),(rustle(i,.35),.01,.9),
 put('push',[mix((flt(p(c((164582,164583,164585)[i%3],.3,n=0),-6),45,1800),0,1.),(flt(p(c(13843,.3,n=i),-5),150,3500),0,.5),(low(-2+i,.25),0,.8)) for i in range(4)],-17,.4)
 put('heart',[mix((low(-8,.3),0,1.),(dec(inst(TAIKO,[45],.1,.3),.1),0,.4),(low(-10,.35),.21,.8)) for i in range(1)],-17,.7)
 put('clap1',[mix((c(178889,.25,n=i),0,.0),*[(slapF(k+i,R.uniform(-1,4)),R.uniform(0,.018),R.uniform(.4,.8)) for k in range(7)],(ch(432327,.22,2.6+i*.3),.0,.25)) for i in range(5)],-19,.3)
-put('claps',[mix((shp(ch(a,2.6,b,s),han(2.6,.3)),0,1.)) for a,b,s in ((277019,1.2,0),(277021,1.4,-1),(432327,1.5,0))],-20,2.6)
+put('claps',[mix(*[(slapF(k*7+i,R.uniform(-5,5)),abs(R.normal(0,.022)),R.uniform(.2,.7)) for k in range(46)],(shp(ch((277019,277021,432327)[i%3],.34,1.9+i*.4),ex(.34,.10)),0,.5)) for i in range(5)],-16.5,.5)
+put('applause',[mix((shp(ch(a,5.6,b,s),swl(5.6,.5,3.)),0,1.),(shp(crowd(5.6,-1),swl(5.6,.4,2.)),0,.45)) for a,b,s in ((277019,.9,0),(277021,.9,-1))],-18,5.6)
 # short answers from the seats around you
 put('cheer',[mix((shp(ch(a,1.6,b,s),swl(1.6,.12,.5)),0,1.),(shp(crowd(1.6,i-1),swl(1.6,.2,.5)),0,.5)) for i,(a,b,s) in enumerate(((397434,.9,0),(182825,.5,1),(221567,1.0,-1),(333404,.35,0),(182571,.5,1)))],-20,1.6)
 # the whole house
 def roar(i,d,s): 
     e=swl(d,.35,d*.36); a=crowd(d,s); b=crowd(d,s-3); g=ch((397434,182825,221567)[i%3],min(d,5.),.5,s-1); g=shp(g,swl(len(g)/SR,.3,1.6)); return mix((shp(a,e),0,.8),(shp(b,e),.03,.7),(g,.05,.55),(flt(noise(d,300,3200),300,3200)*e,0,.13))
 put('roar',[roar(i,d,s) for i,(d,s) in enumerate(((4.6,0),(4.2,-1),(4.8,-2)))],-14.5,4.8)
-put('encore',[roar(1,5.5,-1)],-14.5,5.5)
+# the whole hall calling for more, one bar of 120 bpm: every take of the word, thirty-odd people at once
+def chant(k,d,N=42,spr=.045,al=None):
+    import glob; T=[]
+    for f in sorted(glob.glob(f'{HA}/ct_{k}_*.wav')):
+        x,r=sf.read(f); x=x if x.ndim==1 else x.mean(1); x=sg.resample_poly(x,SR,r); e=env(x); q=np.nonzero(e>e.max()*.12)[0]; T.append(norm(x[max(0,q[0]-200):q[-1]+2000]))
+    L_=[]
+    for j in range(N):
+        x=T[j%len(T)]; s_=R.uniform(-4.5,3.5); y=p(x,s_); 
+        if al: y=sg.resample(y,int(al*SR*R.uniform(.96,1.04)))
+        L_.append((flt(fade(y,.01,.05),160,5200),abs(R.normal(0,spr)),R.uniform(.35,1.)))
+    y=mix(*L_); n=int(1.4*SR); ir=R.standard_normal(n)*np.exp(-np.arange(n)/(.3*SR)); ir=flt(ir,250,4200); ir/=np.sqrt((ir**2).sum()); y=norm(y); w=sg.fftconvolve(y,ir); return fit(mix((y,0,.8),(w,.03,.55)),int(d*SR))
+if HA: 
+    put('encore',[mix((chant('encore',1.9,al=.92+i*.02),0,1.),(crowd(1.9,-3)*han(1.9,.4)[:int(1.9*SR)],0,.10)) for i in range(3)],-14.5,1.9)
+    put('oi',[chant('oi',.9,spr=.02) for i in range(4)],-17,.9); put('foo',[chant('foo',1.6,spr=.06) for i in range(2)],-17,1.6); put('hey',[chant('hey',.9,spr=.02) for i in range(3)],-17,.9); put('yell',[chant('yell',1.8,N=18,spr=.25) for i in range(3)],-18,1.8)
 put('murmur',[mix((shp(ch(a,3.,b,-1),han(3.,.4)),0,1.)) for a,b in ((260123,2.),(260122,9.))],-27,3.)
 # pneumatic launchers: a hard low report, a slab of air, the film leaving the barrel, the hall answering
 def launch(i): return mix((p(c((336005,336011,198335,198340)[i%4],1.2,n=0,out=.6),-4-i%2),0,.75),(low(-6,.7),0,1.),(sub(120,34,.8),0,.9),(boomx(i,0,1.4),0,.5),(flt(c(90143,1.,n=0,out=.6),500),.01,.6),(sweep(noise(1.4,300,14000),5200,700)*ex(1.4,.38),.0,.6),(foil(i,.9,2),.10,.45),(foil(i+1,.9,5),.30,.4))

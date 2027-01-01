@@ -3,13 +3,13 @@ import { VEN, VID } from './venue.js'; import { MEM } from './show.js'; import {
 export { VEN, VID, MEM, SEATS }; export const GROUP = '夜明けカタパルト';
 // venue → song key, unlock, three goals, how far the front and the back row are from the stage
 export const LIVE = {
-  chika: { s: 'u1', t: '終電まで、あと一曲', need: 0, g: [['n', 15], ['score', 9000], ['both', 3]], z: [2.9, 7.4], tour: '地下二階から、全世界へ', p: '東京・地下二階', lv: .6 },
-  house: { s: 'u2', t: '爆音パスポート', need: 1, g: [['n', 20], ['score', 15000], ['maxC', 12]], z: [4, 19], tour: '初ワンマン、はじめました。', p: '名古屋・倉庫街', lv: .8 },
-  hall: { s: 'u3', t: 'カーテンコールの向こう', need: 3, g: [['n', 20], ['score', 18000], ['maxH', 3.1]], z: [5.5, 26], tour: '着席推奨（むり）', p: '京都・大きなホール', lv: .9 },
-  arena: { s: 'u4', t: '銀色カタパルト', need: 5, g: [['n', 26], ['score', 26000], ['oshi', 4]], z: [8, 44], tour: '銀色カタパルト 発射公演', p: '横浜・海のアリーナ', lv: 1 },
-  fes: { s: 'u6', t: '夕立サンダー', need: 8, g: [['n', 18], ['score', 22000], ['nori', 16]], z: [8, 48], tour: '土と汗と夕立フェス', p: '山のふもと', lv: 1.1 },
-  dome: { s: 'u5', t: '五万分の一', need: 11, g: [['n', 24], ['score', 30000], ['maxC', 20]], z: [26, 74], tour: '五万人、全員主役', p: '東京・まるい屋根', lv: 1.3 },
-  space: { s: 'u7', t: '無重力ラブコール', need: 14, g: [['n', 28], ['score', 40000], ['maxH', 3.6]], z: [10, 46], tour: '大気圏、解散しません', p: '軌道上ステーション', lv: 1.5 },
+  chika: { s: 'u1', t: '終電まで、あと一曲', need: 0, g: [['n', 20], ['score', 15000], ['both', 4]], z: [2.9, 7.4], tour: '地下二階から、全世界へ', p: '東京・地下二階', lv: .6 },
+  house: { s: 'u2', t: '爆音パスポート', need: 1, g: [['n', 25], ['score', 24000], ['maxC', 12]], z: [4, 19], tour: '初ワンマン、はじめました。', p: '名古屋・倉庫街', lv: .8 },
+  hall: { s: 'u3', t: 'カーテンコールの向こう', need: 3, g: [['n', 25], ['score', 24000], ['maxH', 3.2]], z: [5.5, 26], tour: '着席推奨（むり）', p: '京都・大きなホール', lv: .9 },
+  arena: { s: 'u4', t: '銀色カタパルト', need: 5, g: [['n', 32], ['score', 38000], ['oshi', 6]], z: [8, 44], tour: '銀色カタパルト 発射公演', p: '横浜・海のアリーナ', lv: 1 },
+  fes: { s: 'u6', t: '夕立サンダー', need: 8, g: [['n', 20], ['score', 14000], ['nori', 14]], z: [8, 48], tour: '土と汗と夕立フェス', p: '山のふもと', lv: 1.1 },
+  dome: { s: 'u5', t: '五万分の一', need: 11, g: [['n', 26], ['score', 30000], ['maxC', 15]], z: [26, 74], tour: '五万人、全員主役', p: '東京・まるい屋根', lv: 1.3 },
+  space: { s: 'u7', t: '無重力ラブコール', need: 14, g: [['n', 32], ['score', 28000], ['maxH', 3.3]], z: [10, 46], tour: '大気圏、解散しません', p: '軌道上ステーション', lv: 1.5 },
 }; export const LO = Object.keys(LIVE);
 export const gText = ([k, v]) => ({ n: `${v}本 つかむ`, score: `${v.toLocaleString('en-US')}点`, both: `両手獲り ${v}回`, maxC: `${v}本 つづけて取る`, maxH: `高さ ${v.toFixed(1)}m で取る`, oshi: `推しカラーを ${v}本`, nori: `拍に合わせて ${v}回 とぶ` })[k];
 export const gVal = (r, k) => (k === 'oshi' ? r.cnt.oshi : r[k]); export const gOk = (r, [k, v]) => gVal(r, k) >= v - 1e-6;

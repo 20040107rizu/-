@@ -29,7 +29,7 @@ def bars(y,bpm,ph):
 def analyse(f,bpm0):
     y=load(f); bpm,ph,c,d=grid(y,bpm0); y=warp(y,c,d); b2,ph2,_,d2=grid(y,bpm); T,p,s,b,L=bars(y,b2,ph2); print(os.path.basename(f),f'bpm {bpm:.2f}->{b2:.2f} beat@{ph2:.3f} dev {np.ptp(d)*1000:.0f}->{np.ptp(d2)*1000:.0f}ms downbeat {p}',np.round(s,3)); t0=ph2+p*T
     B=np.array([b[p+4*k:p+4*k+4].ravel() for k in range(len(L))]); B/=np.linalg.norm(B,axis=1,keepdims=True); 
-    for k,l in enumerate(L): print(f'{k:2d} {t0+k*4*T:6.2f}s '+'#'*int(l*70)+'  same as: '+' '.join(str(j) for j in range(len(L)) if j!=k and B[j]@B[k]>.93))
+    for k,l in enumerate(L): print(f'{k:2d} {t0+k*4*T:6.2f}s '+'#'*int(l*70))
 def seam(x,a,n,xf=.03):                       # end of the loop melts into what really precedes its start
     k=int(xf*SR); pre=int(.15*SR); z=x[a-pre:a+n+pre].copy(); w=np.sin(np.linspace(0,np.pi/2,k))[:,None]; src=x[a-k:a]; e=pre+n; z[e-k:e]=z[e-k:e]*np.sqrt(1-w**2)+src*w; z[e:e+pre]=x[a:a+pre]; return z,pre
 def splice(x,runs,h,ph,xf=.012):              # joins runs of eighths, each entered a hair early under a short crossfade
