@@ -13,7 +13,7 @@ import { CREDITS } from './credits.js';
 const BASE = './', Q = new URLSearchParams(location.search), DEBUG = Q.has('debug');
 const SONGS = ['s1', 's2', 's3'];
 const canvas = $('#c'), A = new Audio(BASE), W = new World(canvas, startQuality());
-let st = 'gate', sim = demo(), hold = false, disp = 0, stop = 0, slow = 1, last = 0, run = null, fevAt = 0, fevFall = 0, dieT = 0, beatN = -1, tut = 0, lock = 0, photo = null, shotPts = 0, wantShot = 0, menuKey = save.neta, blob = null, resultData = null, dim = 1;
+let st = 'gate', sim = demo(), hold = false, disp = 0, stop = 0, slow = 1, last = 0, run = null, fevAt = 0, fevFall = 0, dieT = 0, beatN = -1, tut = 0, lesson = 0, lock = 0, photo = null, shotPts = 0, wantShot = 0, menuKey = save.neta, blob = null, resultData = null, dim = 1;
 let songI = (save.plays % 3 + 3) % 3;
 
 function startQuality() { const q = save.set.q; if (q !== 'auto') return +q; if (save.autoQ !== undefined) return save.autoQ; return (navigator.hardwareConcurrency || 4) >= 6 && (devicePixelRatio || 1) >= 2 ? 2 : 1; }
@@ -79,8 +79,8 @@ function begin(daily = false) {
   sim = new Sim({ seed, mod: D ? D.rule.mod : {}, neta: NETA[neta].spec, rarePity: save.pity, feverTime: ok ? A.feverLen(ok) : undefined }); sim.netaKey = neta;
   run = { daily: !!D, song: ok, t: 0, passed: false, warnedBest: save.best > 2500, chat: 4 + Math.random() * 5, rareMus: false, firstPlates: 0, near: 0, lastTier: -1 };
   st = 'play'; hold = false; disp = 0; stop = 0; slow = 1; fevAt = 0; photo = null; shotPts = 0; beatN = -1; W.pinch = 0;
-  tut = save.tut !== 2 ? 1 : 0; drop();
-  $('#pops').innerHTML = ''; $('#rare').textContent = ''; $('#rare').className = ''; $('#cine').classList.remove('on'); $('#hint').classList.remove('on'); $('#sharev').classList.remove('on');
+  tut = save.tut !== 3 ? 1 : 0; if (tut) { sim.fresh = 80; sim.safe = true; } drop();
+  $('#pops').innerHTML = ''; $('#rare').textContent = ''; $('#rare').className = ''; $('#cine').classList.remove('on'); $('#hint').classList.remove('on'); $('#hint').dataset.side = ''; $('#s-play').classList.remove('lesson'); $('#sharev').classList.remove('on');
   W.mode = 'play'; W.setNeta(neta); W.begin(sim); ui.last = {}; ui.tick(sim, 0); ui.screen('play');
   A.stopLoops(); A.muffle(false); if (ok) A.playSong(ok, 'A', { delay: .12 });
   else if (A.meta) { A.stopAll(.3); const me = run; A.loadMusic(song).then(() => { if (run !== me || st !== 'play' || sim.fever > 0 || run.rareMus) return; run.song = song; sim.feverTime = A.feverLen(song); A.playSong(song, 'A', { delay: .05 }); }).catch(() => {}); }
@@ -108,12 +108,12 @@ function on(e) {
     case 'feverEnd': if (A.inFever) A.endFever(run.song); A.play('steam', { gain: .7, hall: .1 }); break;
     case 'rail': A.play('rail', { gain: clamp(.4 + e.f * 2, 0, 1), pan: e.side * .6, gap: .07 }); W.burstSparks(p.x, .5, p.z, 12); W.shake(.18); break;
     case 'teeter': A.play('teeter', { gain: .95, vary: .03, pan: e.side * .4, hall: .2 }); A.say('s_teeter', { prio: 3, chance: .75 }); W.shake(.3); buzz([12, 24, 12, 24, 12]); break;
-    case 'save': ui.pop('生還', 'save', '+' + e.pts.toLocaleString()); A.play('save', { gain: 1, hall: .3 }); A.play('crowdOh', { gain: .5, hall: .2, gap: 2 }); A.say(Math.random() < .5 ? 't_save' : 's_save', { prio: 3, chance: .8 }); W.flash(.3); kick(60, .5); W.riceBurst(10); buzz(40); wantShot = .02; break;
+    case 'save': back(e); ui.pop('生還', 'save', '+' + e.pts.toLocaleString()); A.play('save', { gain: 1, hall: .3 }); A.play('crowdOh', { gain: .5, hall: .2, gap: 2 }); A.say(Math.random() < .5 ? 't_save' : 's_save', { prio: 3, chance: .8 }); W.flash(.3); kick(60, .5); W.riceBurst(10); buzz(40); wantShot = .02; break;
     case 'ikura': A.note('ikura', zig(e.chain), { gain: .34, pan: me, room: .2, gap: .03 }); W.ringAt(p.x, .7, p.z, 1.6, .5, .15, 3); break;
-    case 'wasabi': A.play('wasabi', { gain: .95, hall: .15 }); A.say('s_wasabi', { prio: 2, chance: .8 }); W.flash(.3, [.7, 1, .5]); W.tsun = 1.2; W.shake(.45); ui.pop('ツーン', 'near', '鮮度も鼻も、抜ける'); kick(40); buzz(30); break;
+    case 'wasabi': back(e); A.play('wasabi', { gain: .95, hall: .15 }); A.say('s_wasabi', { prio: 2, chance: .8 }); W.flash(.3, [.7, 1, .5]); W.tsun = 1.2; W.shake(.45); ui.pop('ツーン', 'near', '鮮度も鼻も、抜ける'); kick(40); buzz(30); break;
     case 'hashiWarn': A.play('hashiWarn', { gain: .75, pan: panOf(e.d - sim.d), hall: .12 }); break;
     case 'hashiStab': A.play('hashiStab', { gain: .95, pan: panOf(e.d - sim.d), room: .3, when: A.now(.1) }); buzz(18); break;
-    case 'near': A.play('near', { gain: .85, pan: Math.random() < .5 ? -.5 : .5, echo: .1 }); ui.pop('かすった', 'near', '+' + e.pts.toLocaleString()); A.say(Math.random() < .5 ? 'k_near' : 't_near', { prio: 1, chance: .4, gap: 6 }); kick(38, .2); buzz(16); break;
+    case 'near': back(e); A.play('near', { gain: .85, pan: Math.random() < .5 ? -.5 : .5, echo: .1 }); ui.pop('かすった', 'near', '+' + e.pts.toLocaleString()); A.say(Math.random() < .5 ? 'k_near' : 't_near', { prio: 1, chance: .4, gap: 6 }); kick(38, .2); buzz(16); break;
     case 'bump': A.play('crash', { gain: 1, hall: .15 }); ui.pop('追突', 'p2', e.lost > 100 ? '没収 −' + (Math.round(e.lost / 10) * 10).toLocaleString() : '鮮度 −20'); A.say('s_bump', { prio: 2 }); W.riceBurst(24, 1.1); kick(110, .9); buzz([50, 30, 30]); break;
     case 'smash': A.play('smash', { gain: .9, hall: .15 }); ui.pop('焼却', 'p3', '+' + e.pts.toLocaleString()); W.burstSparks(p.x, 1, p.z, 34); kick(46, .55); buzz(30); break;
     case 'zone': W.setZone(e.zone); ui.pop(ZONE[e.zone].name, 'zone', Math.floor(sim.dist) + ' m 通過'); A.play('zone', { gain: .6, hall: .4 }); A.say('t_zone', { prio: 1, chance: .5, gap: 10 }); break;
@@ -122,8 +122,9 @@ function on(e) {
     case 'over': over(e); break;
   }
 }
+const back = (e) => { if (sim.fever <= 0) ui.fresh(e.back); };
 function plate(e) {
-  const t = e.tier, P = PLATES[t]; disp = Math.max(disp, sim.score - e.pts);
+  const t = e.tier, P = PLATES[t]; if (sim.fever <= 0) ui.fresh(e.back, P.name); if (tut === 2) { tut = 3; lesson = 2.6; $('#s-play').classList.add('lesson'); } disp = Math.max(disp, sim.score - e.pts);
   A.play('plate' + t, { gain: .7 + t * .07, hall: t > 2 ? .3 : 0, vary: .03, pan: panOf(sim.d) * .5 }); if (e.combo > 1 && !e.again) A.note('combo', zig(e.combo - 1), { gain: .22 + Math.min(.2, e.combo * .015), echo: .12, when: A.now(.05) });
   if (t >= 1 && !(e.again && t < 3)) ui.pop(P.name, 'p' + t, '+' + e.pts.toLocaleString()); W.squashV -= 2 + t; W.ringAt(W.sushi.position.x, .2, W.sushi.position.z, ...[[1, 1, 1], [.4, .8, 2.4], [2.4, .5, .4], [1.8, .5, 2.4], [2.6, 1.7, .4]][t], 5 + t * 2);
   if (t >= 2) { kick(18 + t * 16, .14 + t * .1); W.riceBurst(4 + t * 4, .8); } if (t === 4) { W.flash(.35, [1, .85, .4]); W.burstSparks(W.sushi.position.x, 1, W.sushi.position.z, 40, [1, .8, .3]); A.play('crowdOh', { gain: .55, gap: 3, hall: .2 }); } buzz([10, 14, 20, 28, [30, 20, 50]][t]);
@@ -207,11 +208,13 @@ function tick(rdt) {
 }
 function snap() { const c = photo || (photo = document.createElement('canvas')), w = 720, h = Math.round(w * canvas.height / canvas.width); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } c.getContext('2d').drawImage(canvas, 0, 0, w, h); }
 function demoStep(dt) { const T = sim.track, c = T.curves[sim.ci]; const k = T.K(sim.s + 6); const h = Math.abs(k) > .006 && sim.d * c.dir < T.W(sim.s) * .35; const n = Math.ceil(dt / STEP); for (let i = 0; i < n; i++) sim.update(dt / n, h); for (const e of sim.drain()) if (e.t === 'zone') W.setZone(e.zone); }
-// First run only: time waits for the finger, once for the slide and once for letting go.
-function teach() {
-  if (!tut) return 1; const c = sim.track.curves[0], h = $('#hint'), p = $('#hint p'), ok = Math.sign(hold) === c.dir;
-  if (tut === 1) { if (sim.s > c.s0 - 6 && !ok) { h.classList.add('on'); h.dataset.side = c.dir > 0 ? 'r' : 'l'; p.textContent = c.dir > 0 ? '右へスライドすると、右へ曲がる' : '左へスライドすると、左へ曲がる'; return .035; } if (ok) tut = 2; }
-  else if (tut === 2) { h.dataset.side = ''; if (hold && sim.s > c.s1 - 9) { h.classList.add('on'); p.textContent = '離すと、皿になる'; return .05; } h.classList.toggle('on', !!hold && sim.s > c.s0 + 4); p.textContent = 'そのまま、押さえておく'; if (!hold && sim.s > c.s0 + 8) { h.classList.remove('on'); tut = 0; save.tut = 2; persist(); } } return 1;
+// First run only: time waits for the finger. Slide, keep holding, let go for a plate, and see that the plate brought freshness back.
+function teach(rdt) {
+  if (!tut) return 1; const c = sim.track.curves[sim.ci], h = $('#hint'), p = $('#hint p'), q = $('#hint small'), say = (a, b = '') => { h.classList.add('on'); if (p.textContent !== a) p.textContent = a; if (q.textContent !== b) q.textContent = b; }, ok = Math.sign(hold) === c.dir;
+  if (tut === 1) { if (sim.s > c.s0 - 6 && !ok) { h.dataset.side = c.dir > 0 ? 'r' : 'l'; say(c.dir > 0 ? '右へスライドすると、右へ曲がる' : '左へスライドすると、左へ曲がる'); return .035; } if (ok) tut = 2; }
+  else if (tut === 2) { h.dataset.side = ''; if (hold && sim.s > c.s1 - 9) { say('指を離すと、皿がもらえる', '今の数字の色が、皿の色'); return .05; } if (hold && sim.s > c.s0 + 4) say('そのまま、押さえておく', '数字が増えるほど、いい皿になる'); else h.classList.remove('on'); }
+  else if (tut === 3) { say('皿を取ると、鮮度が戻る', 'いい皿ほど多く戻る。0で乾いて終わり'); lesson -= rdt; if (lesson > 0) return .06; h.classList.remove('on'); $('#s-play').classList.remove('lesson'); tut = 0; sim.safe = false; save.tut = 3; persist(); }
+  return 1;
 }
 function stepSim(dt, rdt) {
   run.t += rdt; const n = Math.max(1, Math.ceil(dt / STEP)); for (let i = 0; i < n && !sim.over; i++) sim.update(dt / n, hold);

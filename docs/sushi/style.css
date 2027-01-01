@@ -57,3 +57,9 @@ p,span,small,b{word-break:auto-phrase;text-wrap:pretty}
 #stick i{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffd9b0 0 8%,#ff7a3c 26%,#e0280c 68%,#8d1204);box-shadow:0 6px 14px #0009,inset 0 -5px 9px #6c0d0088}
 #hint p{font-size:23px}#hint[data-side=r] .finger{animation:slr 1.3s infinite}#hint[data-side=l] .finger{animation:sll 1.3s infinite}@keyframes slr{0%,20%{transform:translateX(-46px)}70%,100%{transform:translateX(56px)}}@keyframes sll{0%,20%{transform:translateX(46px)}70%,100%{transform:translateX(-56px)}}
 #hint[data-side=""] .finger{display:none}
+
+#pot span{display:flex;align-items:center;justify-content:center;gap:7px;font-size:25px;line-height:1;margin-top:5px;color:var(--c);-webkit-text-stroke:4px #0b0508;paint-order:stroke fill;white-space:nowrap}#pot span svg{flex:none;filter:drop-shadow(0 1px 2px #000)}
+#back{position:absolute;left:41px;bottom:100%;font:400 23px/1 var(--go);color:#ffcfc7;-webkit-text-stroke:4px #0b0508;paint-order:stroke fill;white-space:nowrap;opacity:0;pointer-events:none}#back.hit{animation:back 1.15s ease-out}@keyframes back{0%{opacity:0;transform:translateY(10px) scale(.8)}14%{opacity:1;transform:none}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+#fresh p.hit{animation:frb .6s ease-out}@keyframes frb{0%,35%{border-color:#fff;box-shadow:0 0 20px 3px #ff8a78;filter:brightness(1.7)}100%{filter:none}}
+#hint small{display:block;font:17px/1.4 var(--fu);margin-top:6px;-webkit-text-stroke:5px #0b0508;paint-order:stroke fill}#hint small:empty{display:none}
+#s-play.lesson #back{opacity:1;animation:none}#s-play.lesson #fresh p{border-color:#fff;box-shadow:0 0 18px #ff8a78}

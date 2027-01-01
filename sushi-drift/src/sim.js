@@ -193,15 +193,16 @@ export class Sim {
     this.score += pts;
     this.stats.plates[tier]++;
     this.stats.best = Math.max(this.stats.best, pts);
-    this.fresh = Math.min(100, this.fresh + PLATES[tier].fresh * k);
+    const back = this.refresh(PLATES[tier].fresh * k);
     this.gauge += PLATES[tier].gauge * k;
     this.boost += (3 + tier * 2.4) * k;
-    this.emit('plate', { tier, pts, combo: this.combo, flips: q.flips, t: q.t, again });
+    this.emit('plate', { tier, pts, combo: this.combo, flips: q.flips, t: q.t, again, back });
   }
+  refresh(n) { const was = this.fresh; this.fresh = Math.min(100, was + n); return this.fresh - was; }   // what really came back
 
   edges(w, dt, rdt) {
     const a = Math.abs(this.d), side = Math.sign(this.d);
-    if (this.demo || this.s < this.track.curves[0].s0 + 4) {        // rolling start: nobody dies before the first bend
+    if (this.demo || this.safe || this.s < this.track.curves[0].s0 + 4) {        // rolling start and first lesson: nobody falls yet
       const lim = w * 0.62; if (a > lim) { this.d = side * lim; if (this.phi * side > 0) this.phi *= 0.8; }
       return;
     }
@@ -220,9 +221,9 @@ export class Sim {
       if (a > w + 1.25) return this.end(side === this.track.curves[this.ci].dir ? 'inside' : 'outside');
     } else if (this.teeter > 0 && a < w - 0.15) {
       this.teeter = 0; this.stats.saves++;
-      this.fresh = Math.min(100, this.fresh + 7); this.gauge += 10;
+      const back = this.refresh(7); this.gauge += 10;
       const pts = Math.round(200 * this.scoreMul() / 10) * 10; this.score += pts;
-      this.emit('save', { pts });
+      this.emit('save', { pts, back });
     }
   }
 
@@ -244,8 +245,8 @@ export class Sim {
         }
       } else if (it.type === 'wasabi') {
         if (!it.got && Math.abs(ds) < 2 && Math.abs(it.d - this.d) < 2.4) {
-          it.got = true; this.stats.wasabi++; this.boost += 17; this.fresh = Math.min(100, this.fresh + 9); this.gauge += 8;
-          this.emit('wasabi', { id: it.id });
+          it.got = true; this.stats.wasabi++; this.boost += 17; const back = this.refresh(9); this.gauge += 8;
+          this.emit('wasabi', { id: it.id, back });
         }
       } else if (it.type === 'hashi') this.hashi(it, ds);
       else if (it.type === 'traffic') this.traffic(it, ds, dt);
@@ -297,8 +298,8 @@ export class Sim {
     if (!it.done && ds < -2.5) { it.done = true; if (Math.abs(it.d - this.d) < 3.6) this.near('traffic'); }
   }
   near(kind) {
-    this.stats.near++; this.fresh = Math.min(100, this.fresh + 6);
-    this.bonus('near', 120, 5, { kind });
+    this.stats.near++; const back = this.refresh(6);
+    this.bonus('near', 120, 5, { kind, back });
   }
   bonus(t, base, g, o = {}) {
     const pts = Math.round(base * this.scoreMul() / 10) * 10; this.score += pts; this.gauge += g;
