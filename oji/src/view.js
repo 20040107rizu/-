@@ -16,7 +16,7 @@ export class View {
   }
   fine() { return (this.fineP ||= load('acch').catch(() => 0)); }
   setQ(q, k = 1) { this.q = q; this.scale = k; this.post.samples = q > 1 ? 4 : q > 0 ? 2 : 0; this.resize(); }
-  resize() { const e = this.R.domElement.parentElement, w = e.clientWidth || innerWidth, h = e.clientHeight || innerHeight, d = Math.min(devicePixelRatio || 1, [1.5, 2, 2.6][this.q]) * this.scale; this.R.setPixelRatio(1); const W = Math.round(w * d), Hh = Math.round(h * d); this.R.setSize(W, Hh, false); this.W = w; this.Hh = h; this.post.resize(W, Hh); this.cam.aspect = w / h; this.frame(); }
+  resize() { const e = this.R.domElement.parentElement, w = e.clientWidth || innerWidth, h = e.clientHeight || innerHeight, d = Math.min(devicePixelRatio || 1, this.pr || [1.5, 2, 2.6][this.q]) * this.scale; this.R.setPixelRatio(1); const W = Math.round(w * d), Hh = Math.round(h * d); this.R.setSize(W, Hh, false); this.W = w; this.Hh = h; this.post.resize(W, Hh); this.cam.aspect = w / h; this.frame(); }
   // how far away the eye must be so that the tank and what falls into it always fit
   frame() { const a = this.W / this.Hh, top = this.padT ?? 74, bot = this.padB ?? 128, f = Math.tan(this.cam.fov * Math.PI / 360) * 2; const vh = 17.5, fr = 1 - (top + bot) / this.Hh, need = Math.max(vh / Math.max(.3, fr), 11.1 / a); this.dist = need / f + 1; this.midY = 16.6 - need * (.5 - top / this.Hh) - Math.max(0, need * fr - vh) * .45; }
   cut(name, o = {}) { this.pose = name; this.po = o; this.pt = 0; }

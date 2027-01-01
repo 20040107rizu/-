@@ -1,3 +1,4 @@
+import { Quality } from '../../shared/quality.js';
 import { Sim, STEP, PLATES } from './sim.js';
 import { World } from './world.js';
 import { Audio } from './audio.js';
@@ -12,11 +13,11 @@ import { CREDITS } from './credits.js';
 
 const BASE = './', Q = new URLSearchParams(location.search), DEBUG = Q.has('debug');
 const SONGS = ['s1', 's2', 's3'];
-const canvas = $('#c'), A = new Audio(BASE), W = new World(canvas, startQuality());
+const canvas = $('#c'), A = new Audio(BASE), W = new World(canvas, 2);
 let st = 'gate', sim = demo(), hold = false, disp = 0, stop = 0, slow = 1, last = 0, run = null, fevAt = 0, fevFall = 0, dieT = 0, beatN = -1, tut = 0, lesson = 0, lock = 0, photo = null, shotPts = 0, wantShot = 0, menuKey = save.neta, blob = null, resultData = null, dim = 1;
 let songI = (save.plays % 3 + 3) % 3;
 
-function startQuality() { const q = save.set.q; if (q !== 'auto') return +q; if (save.autoQ !== undefined) return save.autoQ; return (navigator.hardwareConcurrency || 4) >= 6 && (devicePixelRatio || 1) >= 2 ? 2 : 1; }
+const sharp = (() => { let QL; return (q) => { if (Q.has('q')) return; (QL ||= new Quality({ save, persist, post: W.post, apply: (pr, low) => { W.pr = pr; W.setQuality(low ? 1 : save.set.q === 'auto' ? 2 : +save.set.q); } })).set(q); }; })();
 function demo() { const s = new Sim({ seed: (Math.random() * 1e9) | 0 }); s.demo = true; s.s = 84; return s; }
 const reduce = () => save.set.reduce;
 
@@ -49,7 +50,7 @@ function act(name, b) {
     case 'credits': $('#cr-body').innerHTML = CREDITS; $('#cr-body').scrollTop = 0; return show('credits');
     case 'reduce': save.set.reduce = !save.set.reduce; applySet(); return ui.settings();
     case 'haptic': save.set.haptic = !save.set.haptic; applySet(); buzz(20); return ui.settings();
-    case 'q': save.set.q = b.dataset.q === 'auto' ? 'auto' : +b.dataset.q; delete save.autoQ; W.scaleK = 1; W.setQuality(startQuality()); applySet(); return ui.settings();
+    case 'q': save.set.q = b.dataset.q === 'auto' ? 'auto' : +b.dataset.q; applySet(); return ui.settings();
     case 'wipe': if (b.dataset.sure) return wipe(); b.dataset.sure = 1; b.textContent = 'もう一度押すと、本当に消えます'; setTimeout(() => { delete b.dataset.sure; b.textContent = '記録を消す'; }, 3000); return;
     case 'pause': return pause();
     case 'resume': st = 'play'; ui.screen('play'); hold = false; A.muffle(false); last = 0; return;
@@ -59,7 +60,7 @@ function act(name, b) {
   }
 }
 function show(n) { if (n === 'title') { W.mode = 'title'; W.setNeta(save.neta); ui.title(); } else if (n !== 'menu') W.mode = 'title'; ui.screen(n); }
-function applySet() { W.fx.reduce = save.set.reduce; A.setVol({ music: save.set.music / 100, sfx: save.set.sfx / 100, voice: save.set.voice / 100 }); persist(); }
+function applySet() { W.fx.reduce = save.set.reduce; A.setVol({ music: save.set.music / 100, sfx: save.set.sfx / 100, voice: save.set.voice / 100 }); sharp(save.set.q); persist(); }
 for (const k of ['music', 'sfx', 'voice']) { const i = $('#v-' + k); i.addEventListener('input', () => { save.set[k] = +i.value; i.style.setProperty('--v', i.value + '%'); applySet(); }); i.addEventListener('change', () => { if (k === 'sfx') A.play('plate2', { gain: .8 }); if (k === 'voice') A.say('t_great', { prio: 5 }); }); i.addEventListener('pointerdown', (e) => e.stopPropagation()); }
 
 function home() {
@@ -192,9 +193,8 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() 
 
 // ---- frame -----------------------------------------------------------------------------
 const perf = { t: 0, n: 0, slow: 0, ms: [] };
-function autoQuality(rdt) { if (save.set.q !== 'auto' || st !== 'play' || rdt > .2) return; perf.t += rdt; perf.n++; if (perf.t < 1.5) return; const ms = (perf.t / perf.n) * 1000; perf.t = perf.n = 0; if (ms > 21) { if (++perf.slow >= 2) { perf.slow = 0; const k = W.scaleK || 1; if (k > .75) W.scaleK = k * .82; else if (W.quality > 0) { W.scaleK = 1; W.quality--; save.autoQ = W.quality; } else if (k > .55) W.scaleK = k * .85; W.resize(); } } else perf.slow = 0; }
 function frame(ts) {
-  requestAnimationFrame(frame); const now = ts / 1000; let rdt = last ? Math.min(.05, now - last) : 1 / 60; if (last) autoQuality(now - last); last = now; tick(rdt);
+  requestAnimationFrame(frame); const now = ts / 1000; let rdt = last ? Math.min(.05, now - last) : 1 / 60; last = now; tick(rdt);
 }
 function tick(rdt) {
   if (st === 'pause' || (st === 'gate' && !W.ready)) return;

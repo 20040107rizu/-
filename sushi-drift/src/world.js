@@ -42,7 +42,7 @@ export class World {
   setQuality(q) { this.quality = q; this.resize(); }
   resize() {
     const w = innerWidth, h = innerHeight, q = this.quality;
-    const pr = Math.min(devicePixelRatio || 1, [1, 1.5, 2][q]) * (this.scaleK || 1);
+    const pr = Math.min(devicePixelRatio || 1, this.pr || [1, 1.5, 2][q]) * (this.scaleK || 1);
     this.r.setPixelRatio(pr); this.r.setSize(w, h, false);
     const W = Math.round(w * pr), H = Math.round(h * pr);
     this.post.samples = q === 0 ? 0 : 4; this.post.resize(W, H);
@@ -105,7 +105,8 @@ export class World {
   obj(name, over) { const g = new THREE.Group(); for (const [a, b] of this.parts(name, over)) { const x = new THREE.Mesh(a, b); x.layers.enable(1); g.add(x); } return g; }
 
   build() {
-    const s = this.scene, T = this.tex; this.mats(); s.environment = this.envMap(); this.envK = .9;
+    const s = this.scene, T = this.tex; this.mats(); if (this.geo.egg) this.geo.egg = [[new THREE.SphereGeometry(1, 28, 18), this.geo.egg[0][1]]];   // round even when it fills the screen
+    s.environment = this.envMap(); this.envK = .9;
     s.fog = new THREE.FogExp2(0x201020, 0.0115); s.background = null;
     this.hemi = new THREE.HemisphereLight(0x8090ff, 0x40141a, .55); this.sun = new THREE.DirectionalLight(0xffd0a0, 2.1); this.lamp = new THREE.PointLight(0xff6a30, 0, 26, 1.6); this.fire = new THREE.PointLight(0xff7a18, 0, 22, 1.5);
     this.rim = new THREE.DirectionalLight(0x60a0ff, 1.2);
@@ -235,14 +236,14 @@ export class World {
       vertexShader: 'attribute vec4 a,b,c; varying vec2 u; varying vec4 col; varying vec2 k; void main(){ u = position.xy; col = b; k = c.xw; vec4 p = viewMatrix*vec4(a.xyz,1.); float s = sin(c.y), q = cos(c.y); vec2 o = position.xy*vec2(1.,c.z); o = vec2(o.x*q-o.y*s, o.x*s+o.y*q); p.xy += o*a.w; gl_Position = projectionMatrix*p; }',
       fragmentShader: `varying vec2 u; varying vec4 col; varying vec2 k; float h(vec2 p){ return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5); } float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
       void main(){ float r = length(u); if (r > 1.) discard; float m;
-        if (k.x < .5) { float q = n(u*1.7+k.y*31.)*.6+n(u*3.9+k.y*17.)*.4; m = smoothstep(1.,.15,r+ (q-.5)*.9)*(.45+q*.75); }      // puff
+        if (k.x < .5) { float q = n(u*1.7+k.y*31.)*.6+n(u*3.9+k.y*17.)*.4; m = smoothstep(1.,.15,r+ (q-.5)*.9)*(.45+q*.75)*smoothstep(1.,.55,r); }      // puff
         else if (k.x < 1.5) m = pow(1.-r,2.2)*1.6;                                                                            // glow
         else if (k.x < 2.5) { m = smoothstep(1.,.72,r); vec2 l = u-vec2(-.3,.35); m *= .75+1.8*smoothstep(.42,.0,length(l)); }   // drop
         else m = smoothstep(.16,.0,abs(r-.82));                                                                             // ring
         gl_FragColor = col*m; }` });
     this.pm = new THREE.Mesh(g, m); this.pm.frustumCulled = false; this.pm.renderOrder = 8; this.scene.add(this.pm); this.pp = Array.from({ length: N }, () => ({ l: 0 })); this.pi = 0;
     // tumbling rice
-    const GN = (this.GN = 150); this.grain = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5).scale(.055, .05, .13), new THREE.MeshStandardMaterial({ color: 0xfffaf0, roughness: .35, emissive: 0x504840 }), GN); this.grain.frustumCulled = false; this.grain.layers.enable(1); this.scene.add(this.grain); this.gp = Array.from({ length: GN }, () => ({ l: 0 })); this.gi = 0; for (let i = 0; i < GN; i++) this.grain.setMatrixAt(i, ZERO);
+    const GN = (this.GN = 150); this.grain = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 9).scale(.055, .05, .13), new THREE.MeshStandardMaterial({ color: 0xfffaf0, roughness: .35, emissive: 0x504840 }), GN); this.grain.frustumCulled = false; this.grain.layers.enable(1); this.scene.add(this.grain); this.gp = Array.from({ length: GN }, () => ({ l: 0 })); this.gi = 0; for (let i = 0; i < GN; i++) this.grain.setMatrixAt(i, ZERO);
     // light ribbons from the ikura tail lamps
     this.TN = 46; this.trails = [0, 1].map(() => { const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.TN * 6), 3)); g2.setAttribute('color', new THREE.BufferAttribute(new Float32Array(this.TN * 6), 3)); const ix = []; for (let i = 0; i < this.TN - 1; i++) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g2.setIndex(ix); const t = new THREE.Mesh(g2, new THREE.MeshBasicMaterial({ vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })); t.frustumCulled = false; t.renderOrder = 6; t.layers.enable(1); t.h = []; this.scene.add(t); return t; });
     // soy skid marks
