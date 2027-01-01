@@ -1,6 +1,6 @@
 #!/bin/bash
-# pages.sh : builds the game and copies it to docs/kami, the folder the public site serves.
+# pages.sh : builds the game and copies it to docs/ginte, the folder the public site serves.
 # SITE is the public address, written into the page so that shared links show a picture (SITE= leaves it out).
 SITE="${SITE-https://maikeru.kusoge.workers.dev}"; set -e; cd "$(dirname "$0")/.."
-node tools/build.mjs; rm -rf ../docs/kami; mkdir -p ../docs; cp -r dist ../docs/kami
-if [ -n "$SITE" ]; then U="${SITE%/}/kami/"; sed -i "s#property=\"og:image\" content=\"icons/#property=\"og:url\" content=\"$U\"><meta property=\"og:image\" content=\"${U}icons/#" ../docs/kami/index.html; fi
+node tools/build.mjs; rm -rf ../docs/ginte; mkdir -p ../docs; cp -r dist ../docs/ginte
+if [ -n "$SITE" ]; then U="${SITE%/}/ginte/"; sed -i "s#property=\"og:image\" content=\"icons/#property=\"og:url\" content=\"$U\"><meta property=\"og:image\" content=\"${U}icons/#" ../docs/ginte/index.html; fi
