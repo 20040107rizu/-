@@ -513,15 +513,27 @@
       boss: { name: 'ホネドロ団 黒幕・メテオラ', team: [['zuul', 49], ['nanotyranno', 50], ['dakotaraptor', 49]] } },
   ];
 
+  // ---------- 神話の恐竜（神話ハードの ボス せんよう。ぜったいに 手に 入らない） ----------
+  // SPECIES とは 別の 名簿：図鑑・ガチャ・化石・ランキング・友だちに 送る 番号には 出てこない。DATA.species(id) で だけ 引ける
+  const MYTH_SP = [
+    ['m_silvanodon', '森神シルヴァノドン', 'leaf', 'タンク', 'a colossal quadruped dinosaur forest-god, its body grown from an ancient world tree, living dark bark plates edged with gold, an enormous crown of branching antlers with glowing emerald leaves and hanging golden fruit, roots coiling around its powerful legs, a radiant green heart-crystal in the chest, tiny spirits of light around it', '森の すべての 命を つかさどる 神。その いのちは 森が あるかぎり つきない。', ['せかいじゅの大審判', 58, { all: true }]],
+    ['m_nereusdon', '海神ネレウスドン', 'water', 'サポート', 'a towering spinosaurus-like ocean-god standing on strong legs, deep navy abyssal scales, a gigantic translucent sail shaped like a breaking wave with star-like lights inside, silver and pearl divine armor, a crown of coral and trident-shaped horns, swirling rings of water around the body, glowing cyan eyes', '海の 力を すいあげる 神。その まえでは だれも 力を ためられない。', ['しんかいの大渦', 54, { all: true, stun: 0.15 }]],
+    ['m_muspelgia', '炎神ムスペルギア', 'fire', 'アタッカー', 'a fearsome two-legged tyrannosaur fire-god, cracked black volcanic armor with blinding white-gold magma inside, six burning sword-like horns forming a crown, a huge mane and cape of crimson flame, arms in golden gauntlets with claws of molten metal, a broken sun-shaped halo of fire behind the back', '大地を やきつくし、また 新しく うみだす 神。その 足あとは マグマの 海に なる。', ['しゅうえんの業火', 55, { kind: 'burn', all: true }]],
+  ].map(([id, name, el, role, look, text, [mv, pow, ex]]) => {
+    const R = ROLE[role]; MOVES['sig_' + id] = Object.assign({ name: mv, pow, st: 7, kind: 'atk', el }, ex);
+    const moves = R.moves.map(m => m === 'bite' || m === 'tackle' ? m : EL_MOVES[el][m]); moves[3] = 'sig_' + id;
+    return { id, name, el, rare: 5, grade: 5, myth: true, role, kind: 'dino', home: 'myth', look, text, base: R.base.map((v, i) => Math.round(v * (i === 3 ? 1.1 : 1.85))), moves };
+  });
+
   // ---------- 神話ハード（ウルトラハードの 上）。エリアごとに 特別ルール。まだ ない エリアは「じゅんびちゅう」 ----------
   // rule: regen=敵が 回復 / st=こちらの STが たまりにくい / heat=火タイプ いがい 毎ターン ダメージ。p=[ふつう, ボスの 体力が 半分を きった あと]
   // k=敵の 強さ（進化ずみ Lv99 凸MAXの ★5 3体で ギリ勝てるくらいに 合わせた）。team の はじめが まん中。ボスは 進化した すがた
   const MYTH = {
-    forest: { rule: 'regen', p: [0.05, 0.09], name: '命あふれる森', text: '敵が 毎ターン 回復する', tip: 'やけどや 大技で 一気に たおそう', k: { boss: 1.34, rival: 1.35 },
+    forest: { rule: 'regen', p: [0.05, 0.09], name: '命あふれる森', text: '敵が 毎ターン 回復する', tip: 'やけどや 大技で 一気に たおそう', k: { boss: 1.34, rival: 1.35, god: 1.37 }, god: 'm_silvanodon',
       boss: ['g_castlestego', 'g_yggdratyrant', 'g_jadescythe'], rivals: [['g_colossusargen', 'g_gaiarex', 'g_shippugrif'], ['g_yggdrabrachio', 'g_ryokuryu', 'g_fairypara']] },
-    coast: { rule: 'st', p: [0.6, 0.45], name: '力をうばう海', text: 'こちらの STが たまりにくい', tip: 'STの 少ない 技と 弱点を うまく つかおう', k: { boss: 1.3, rival: 1.35 },
+    coast: { rule: 'st', p: [0.6, 0.45], name: '力をうばう海', text: 'こちらの STが たまりにくい', tip: 'STの 少ない 技と 弱点を うまく つかおう', k: { boss: 1.3, rival: 1.35, god: 1.36 }, god: 'm_nereusdon',
       boss: ['g_poseidonarche', 'g_absoluterex', 'g_abyssmegalo'], rivals: [['g_icebergkera', 'g_tidalkaiser', 'g_aquablade'], ['g_abyssleviathan', 'g_tsunamibaryo', 'g_seraphplesio']] },
-    volcano: { rule: 'heat', p: [0.05, 0.08], name: '灼熱の大地', text: '火タイプ いがいは 毎ターン ダメージを うける', tip: '長びくほど 苦しくなる。弱点を ついて 早く たおそう', k: { boss: 1.44, rival: 1.35 },
+    volcano: { rule: 'heat', p: [0.05, 0.08], name: '灼熱の大地', text: '火タイプ いがいは 毎ターン ダメージを うける', tip: '長びくほど 苦しくなる。弱点を ついて 早く たおそう', k: { boss: 1.44, rival: 1.35, god: 1.5 }, god: 'm_muspelgia',
       boss: ['g_volcastyraco', 'g_homuramusha', 'g_volcarno'], rivals: [['g_lavagorgon', 'g_infernokaiser', 'g_blastvelo'], ['g_volcastyraco', 'g_crimsongiga', 'g_hououarchae']] },
   };
 
@@ -701,7 +713,7 @@
   // その年の イベント（id: テーマ＋始まる年）
   const eventsOf = (y0, y1) => { const out = []; for (let y = y0; y <= y1; y++) for (const t of EVENT_THEMES) out.push({ id: t.theme + y, theme: t.theme, start: `${y}-${t.from}`, end: `${t.to < t.from ? y + 1 : y}-${t.to}` }); return out; };
 
-  const DATA = { MYTH, GUESTS, ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, EVO, EVO_K, COMBOS, UI_ART, EVENT_THEMES, eventsOf, ID_LIST, ID_CUTS, hideNoArt };
-  DATA.species = id => SPECIES.find(s => s.id === id);
+  const DATA = { MYTH, MYTH_SP, GUESTS, ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, EVO, EVO_K, COMBOS, UI_ART, EVENT_THEMES, eventsOf, ID_LIST, ID_CUTS, hideNoArt };
+  DATA.species = id => SPECIES.find(s => s.id === id) || MYTH_SP.find(s => s.id === id);
   if (typeof module !== 'undefined') module.exports = DATA; else root.DATA = DATA;
 })(this);

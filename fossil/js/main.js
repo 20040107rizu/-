@@ -96,7 +96,7 @@
     if (!hb) { hb = Game.el('button', 'hardToggle'); hb.id = 'hardToggle'; box.parentNode.insertBefore(hb, box); }
     hb.style.display = anyClear ? '' : 'none';
     hb.classList.toggle('on', hardMode === 1); hb.classList.toggle('ultra', hardMode === 2); hb.classList.toggle('myth', hardMode === 3);
-    hb.innerHTML = hardMode === 3 ? '<span class="mythLogo">👹 神話ハード</span><small>エリアごとに 特別ルール！ ボスは 進化した ★5が 3体。進化ずみの ★5で 作戦を 立てて いどもう。ダイヤ5ばい（タップで もどす）</small>'
+    hb.innerHTML = hardMode === 3 ? '<span class="mythLogo">👹 神話ハード</span><small>エリアごとに 特別ルール！ 進化ずみの ★5で いどもう。ダイヤ5ばい（タップで もどす）</small>'
       : hardMode === 2 ? '💀 ウルトラハード<small>Lv70いじょうの チームで ちょうせん！ あいては Lv75〜99・とても かしこい。★4〜5の化石が よく出る。ダイヤ4ばい' + (anyMyth ? '（タップで 神話へ）' : '（タップで もどす）') + '</small>'
       : hardMode ? `🔥 ハードモード ON<small>あいてが とても強い・★3〜5の化石が 出やすい・ダイヤ・イベントpt 2ばい${anyHard ? '（タップで ウルトラへ）' : ''}</small>` : '🔥 ハードモード OFF<small>クリアした エリアを もっと むずかしく あそべる</small>';
     hb.onclick = () => { hardMode = hardMode === 0 ? 1 : hardMode === 1 && anyHard ? 2 : hardMode === 2 && anyMyth ? 3 : 0; Sfx.play('tap'); areas(); };

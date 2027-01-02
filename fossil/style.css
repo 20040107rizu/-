@@ -930,3 +930,5 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 .mythLogo img { display: block; width: 70%; max-height: 110px; object-fit: contain; margin: 0 auto 2px; }
 .mythRule { display: block; font-size: .62em; color: #ffd86a; margin-top: 2px; } .mythRule.rage { color: #ff7a5a; }
 #areas.myth { background-size: cover; background-position: center; } .mythOk { display: inline !important; font-size: 1em !important; color: #ffe27a; }
+.unit.god { border-color: #ffcf4a !important; box-shadow: 0 0 18px #ff9a1acc, inset 0 0 16px #ffb03a66; } .unit.god > img { filter: drop-shadow(0 0 6px #ffd25a); }
+.totsu.god { background: linear-gradient(135deg, #ffe27a, #ff5a1a) !important; }

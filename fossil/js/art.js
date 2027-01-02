@@ -10,6 +10,7 @@
     const keys = ['ui/logo', 'bg/title', 'bg/museum', 'chara/player', 'chara/rival', 'chara/rival2', 'chara/shopkeeper', 'chara/professor', 'chara/helper',
       'icon/hammer', 'icon/drill', 'icon/radar', 'icon/gold', 'icon/rock'];
     for (const s of DATA.SPECIES) keys.push('creature/' + s.id, 'fossil/' + s.id, 'creature_shiny/' + s.id); // 化石は1体1枚（768×768 に4つの部位）
+    for (const s of DATA.MYTH_SP) keys.push('creature/' + s.id); // 神話の恐竜（ボス せんよう）
     for (const a of DATA.AREAS) keys.push(`tile/${a.id}_ground`, `tile/${a.id}_block`, `tile/${a.id}_dug`, `rock/${a.id}_1`, `rock/${a.id}_2`, `rock/${a.id}_3`, `rock/${a.id}_inner1`, `rock/${a.id}_inner2`, `bg/${a.id}`, `chara/boss_${a.id}`);
     for (const [k] of DATA.UI_ART) keys.push(k);
     if (window.META) keys.push(...META.META_ART.filter(k => !k.startsWith('scene/'))); // プロフィール・ランキングの絵（オープニングの絵は使うときに読む）
