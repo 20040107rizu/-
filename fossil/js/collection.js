@@ -65,7 +65,7 @@
   const stageName = (d, rev) => !d ? 'まだ 見つけていない' : rev ? (bones(d).n >= 4 ? '完全体！' : `ふっかつ ずみ（骨 ${bones(d).n}/4）`) : `骨 ${bones(d).n}/4・頭が まだ`;
 
   // ---------- 並び替え ----------
-  const SORTS = { grade: '★の数', lv: 'レベル', bones: '骨の数', no: '図鑑の順', name: '名前' };
+  const SORTS = { grade: '★の数', el: '属性', lv: 'レベル', bones: '骨の数', no: '図鑑の順', name: '名前' };
   const state = { team: { sort: 'grade' }, dex: { sort: 'grade', filter: 'all' } };
   const order = id => DATA.SPECIES.findIndex(s => s.id === id);
   function sorted(ids, key) {
@@ -75,6 +75,8 @@
       if (key === 'bones') return -bones(d).n;
       return 0;
     };
+    const E = Object.keys(DATA.ELEMENTS), lv = id => (S.dex[id] && S.dex[id].lv) || 0;
+    if (key === 'el') return ids.slice().sort((a, b) => E.indexOf(sp(a).el) - E.indexOf(sp(b).el) || sp(b).grade - sp(a).grade || lv(b) - lv(a) || order(a) - order(b)); // 属性 → ★ → レベル
     return ids.slice().sort((a, b) => key === 'name' ? sp(a).name.localeCompare(sp(b).name, 'ja') : key === 'no' ? order(a) - order(b) : (v(a) - v(b)) || (sp(b).grade - sp(a).grade) || order(a) - order(b));
   }
   function sortBar(where, redraw) {
@@ -87,8 +89,16 @@
     }
     return bar;
   }
-  // ★の数ごとに 見出しを つけて 入れる（★の順のときだけ）
+  // ★の数・属性ごとに 見出しを つけて 入れる
   function grouped(box, ids, key, make) {
+    if (key === 'el') {
+      for (const [k, e] of Object.entries(DATA.ELEMENTS)) {
+        const list = ids.filter(id => sp(id).el === k); if (!list.length) continue;
+        const h = Game.el('h3', 'gradeHead', `${Art.icon('el_' + k, '')} ${e.name}タイプ <small>${list.length}体</small>`); h.style.borderLeft = `6px solid ${e.color}`;
+        const g = Game.el('div', 'cgrid'); list.forEach(id => g.append(make(id))); box.append(h, g);
+      }
+      return;
+    }
     if (key !== 'grade') { const g = Game.el('div', 'cgrid'); ids.forEach(id => g.append(make(id))); box.append(g); return; }
     for (let gr = 5; gr >= 1; gr--) {
       const list = ids.filter(id => sp(id).grade === gr); if (!list.length) continue;
