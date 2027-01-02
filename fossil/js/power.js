@@ -86,11 +86,13 @@
     const tabs = Game.el('div', 'tabs'); for (const [k, n] of [['combo', '🤝 合体技'], ['evo', '🌟 進化']]) { const b = Game.el('button', tab === k ? 'on' : '', n); b.onclick = () => { Sfx.play('tap'); note(k); }; tabs.append(b); } box.append(tabs);
     const f = found(), pic = (id, show) => `<span class="pn${show ? '' : ' unk'}"><img src="${Art.thumb(Game.isRevived(id) ? Art.myURL(id) : Art.creatureURL(id))}" loading="lazy" alt=""><small>${show ? sp(id).name : '？？？'}</small></span>`;
     if (tab === 'combo') {
-      box.append(Game.el('p', 'hint', `見つけた 合体技 ${Object.keys(f).length}/${DATA.COMBOS.length}<br>なかよし（ライバル？）の 2体を いっしょに チームへ。ST${DATA.MOVES[DATA.COMBOS[0].mid].st}で、1バトルに 1回だけ うてる 大技！（2体とも 行動ずみに なる）`));
-      for (const c of DATA.COMBOS) {
-        const ok = !!f[c.id], have = c.pair.map(id => Game.isRevived(id));
+      box.append(Game.el('p', 'hint', `見つけた 合体技 ${Object.keys(f).length}/${DATA.COMBOS.length}<br>なかよし（ライバル？）の 2体を いっしょに チームへ。ST${DATA.MOVES[DATA.COMBOS[0].mid].st}で、1バトルに 1回だけ うてる 大技！（2体とも 行動ずみに なる）<br>必殺技 2発より ずっと 強くて、かならず 当たる。属性は 2体の うち よく 効く ほうに なるよ。`));
+      // もう うてる → 2体とも いる（まだ ためしていない）→ 1体 いる → その ほか
+      const own = c => c.pair.filter(id => Game.isRevived(id)).length, rk = c => own(c) === 2 ? (f[c.id] ? 3 : 4) : own(c);
+      for (const c of DATA.COMBOS.slice().sort((a, b) => rk(b) - rk(a))) {
+        const ok = !!f[c.id], have = c.pair.map(id => Game.isRevived(id)), both = have[0] && have[1];
         const r = Game.el('div', 'pRow' + (ok ? ' got' : '')); // 相手は 見つけるまで ひみつ（1体めだけ ヒント）
-        r.innerHTML = `${pic(c.pair[0], ok || have[0])}<b>＋</b>${pic(c.pair[1], ok)}<div><b>${ok ? c.name : '？？？'}</b><small>${ok ? `${Art.icon('el_' + c.el, DATA.ELEMENTS[c.el].name)}威力${DATA.MOVES[c.mid].pow}${c.all ? '・全体' : ''}` : 'まだ 見つけていない'}</small></div>`;
+        r.innerHTML = `${pic(c.pair[0], ok || have[0])}<b>＋</b>${pic(c.pair[1], ok || both || (have[1] && !have[0]))}<div><b>${ok ? c.name : '？？？'}</b><small>${ok ? `${c.els.map(e => Art.icon('el_' + e, DATA.ELEMENTS[e].name)).join('')}威力${DATA.MOVES[c.mid].pow}${c.all ? '・全体' : ''}` : both ? '2体とも いる！ いっしょに チームへ 入れて バトルで ためそう' : 'まだ 見つけていない'}</small></div>`;
         box.append(r);
       }
     } else {

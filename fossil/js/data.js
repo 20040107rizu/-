@@ -559,7 +559,7 @@
   }
 
   // ---------- 合体技：決まった 2体が チームに いると 1バトルに 1回だけ つかえる ----------
-  const COMBO_ST = 10;
+  const COMBO_ST = 10, COMBO_POW = { one: [480, 530, 580], all: [290, 320, 350] }; // ガチャ限定が 0・1・2体
   const COMBOS = [
     ['rival', 'flarex', 'greenceratops', 'ライバル・クラッシュ', 'fire', 0], ['steam', 'magmaspino', 'kronoking', 'スチーム・エクスプロージョン', 'water', 1], ['meteor', 'meteorex', 'starfallcera', 'ツイン・メテオ', 'fire', 0],
     ['abyss', 'leviathan', 'shonisaurus', 'しんかいの 大うず', 'water', 1], ['wing', 'skyargent', 'pelagornis', '天空の つばさ', 'leaf', 1], ['quake', 'terratitan', 'jungletitan', '大地と森の 大しんどう', 'none', 1],
@@ -569,7 +569,30 @@
     ['roll', 'supercroc', 'deinosuchus', 'ワニワニ・デスロール', 'water', 0], ['bind', 'titanoboa', 'deepmegalo', 'まきつき ロックバイト', 'none', 0], ['pharaoh', 'pharaotitan', 'sandstormdelta', 'ファラオの すなあらし', 'fire', 1],
     ['fog', 'mistserpent', 'devilfrog', 'ぬまの おばけぎり', 'water', 1], ['hammer', 'clubankylo', 'ashpachy', 'いしあたま ハンマー', 'leaf', 0], ['rhino', 'giantrhino', 'woollyrhino', 'サイサイ とっしん', 'none', 0],
     ['bubble', 'bubbleplesio', 'seaturtle', 'あわあわ パレード', 'water', 1], ['whirl', 'infernoquetz', 'nyctosaurus', 'ほのおの つむじ風', 'fire', 1], ['neck', 'tallbrachio', 'treediplo', 'ロングネック・ウィップ', 'leaf', 0],
-  ].map(([id, a, b, name, el, all]) => { MOVES['combo_' + id] = Object.assign({ name, pow: all ? 145 : 250, st: COMBO_ST, kind: 'atk', combo: [a, b] }, el !== 'none' ? { el } : {}, all ? { all: true } : {}); return { id, pair: [a, b], name, el, all: !!all, mid: 'combo_' + id }; });
+    // ガチャ限定の コンビ（ガチャ限定 70体は かならず どれかに 入っている）。g_＝ガチャ限どうし、x_＝ガチャ限と ふつうの 恐竜
+    ['g_infernokaiser', 'g_infernokaiser', 'g_absoluterex', '氷炎 カイザーインパクト', '', 0], ['g_blazewyvern', 'g_blazewyvern', 'g_stormptera', '炎嵐 ダブルダイブ', '', 1], ['g_solarspino', 'g_solarspino', 'g_ryujinspino', '太陽と海の 帆王斬', '', 0],
+    ['g_tidalkaiser', 'g_tidalkaiser', 'g_abyssmegalo', '深海王の 大津波', '', 1], ['g_abyssleviathan', 'g_abyssleviathan', 'g_krakenammo', 'アビス・ボルテックス', '', 1], ['g_gaiarex', 'g_gaiarex', 'g_yggdratyrant', '大地の 王牙', '', 0],
+    ['g_yggdrabrachio', 'g_yggdrabrachio', 'g_castlestego', '世界樹の 城塞プレス', '', 1], ['g_shadowrex', 'g_shadowrex', 'g_darkknightallo', '漆黒の 双牙', '', 0], ['g_thunderhorn', 'g_thunderhorn', 'g_raijingigas', '雷神 メガボルト', '', 1],
+    ['g_ragnaraptor', 'g_ragnaraptor', 'g_lightstruthio', '光速 クロスブレード', '', 0], ['g_celestialptera', 'g_celestialptera', 'g_fallenptera', '天と闇の 翼', '', 1], ['g_chronodraco', 'g_chronodraco', 'g_dimensiondraco', '時空 崩壊', '', 1],
+    ['g_galaxyrex', 'g_galaxyrex', 'g_novatyrant', 'ビッグバン・ノヴァ', '', 1], ['g_homuramusha', 'g_homuramusha', 'g_tsunamibaryo', '将軍 炎水一閃', '', 0], ['g_crimsongiga', 'g_crimsongiga', 'g_skullking', '紅蓮の 骨くだき', '', 0],
+    ['g_volcarno', 'g_volcarno', 'g_lavagorgon', '大噴火 マグマストーム', '', 1], ['g_blastvelo', 'g_blastvelo', 'g_hellraptor', '爆炎 ソニックブレード', '', 0], ['g_prominence', 'g_prominence', 'g_phoenixornis', '紅炎の 不死鳥', '', 1],
+    ['g_volcastyraco', 'g_volcastyraco', 'g_pyrocerato', '火山角 チャージ', '', 0], ['g_hououarchae', 'g_hououarchae', 'g_seraphplesio', '祈りの 聖なる炎', '', 1], ['g_infernocerbero', 'g_infernocerbero', 'g_cinderdrake', '地獄の ごうか', '', 1],
+    ['g_aquablade', 'g_aquablade', 'g_hydraplesio', '水刃 らんぶ', '', 0], ['g_blizzardazhd', 'g_blizzardazhd', 'g_frostfang', '絶対零度 ブリザード', '', 1], ['g_poseidonarche', 'g_poseidonarche', 'g_coralguard', '海神の 大うず', '', 1],
+    ['g_icebergkera', 'g_icebergkera', 'g_glacierhorn', '氷山 クラッシュ', '', 0], ['g_jadescythe', 'g_jadescythe', 'g_thornblade', '翡翠の いばら鎌', '', 0], ['g_ryokuryu', 'g_ryokuryu', 'g_emeraldquetz', '翠竜 天空落とし', '', 0],
+    ['g_yoroikamagi', 'g_yoroikamagi', 'g_meganeura', '千刃 むし時雨', '', 1], ['g_shinobideino', 'g_shinobideino', 'g_shippugrif', '疾風 忍びの舞', '', 1], ['g_colossusargen', 'g_colossusargen', 'g_jungletitan', '密林 巨人スタンプ', '', 1],
+    ['g_fairypara', 'g_fairypara', 'g_holymonokero', '妖精と一角の 光', '', 1], ['g_hydratitano', 'g_hydratitano', 'g_venomspino', '九頭 ポイズンバイト', '', 0], ['g_mechatyrant', 'g_mechatyrant', 'g_ironmammoth', '鋼鉄 フルバースト', '', 0],
+    ['g_diamondankylo', 'g_diamondankylo', 'g_oricalmammoth', '金剛 オリハルクラッシュ', '', 0], ['g_magmatitan', 'g_magmatitan', 'g_pharaosaur', '砂と溶岩の 大王国', '', 1], ['x_infernokaiser', 'g_infernokaiser', 'flarex', '王者の 火炎ほうしゃ', '', 0],
+    ['x_gaiarex', 'g_gaiarex', 'greenceratops', '森の 大進撃', '', 0], ['x_thunderhorn', 'g_thunderhorn', 'starfallcera', 'いなずま 流星角', '', 0], ['x_shadowrex', 'g_shadowrex', 'kibasmilo', '影の 大キバ', '', 0],
+    ['x_tidalkaiser', 'g_tidalkaiser', 'wavemosa', '大海原 ビッグウェーブ', '', 1], ['x_stormptera', 'g_stormptera', 'aquaptera', 'あらしの 編隊飛行', '', 1], ['x_solarspino', 'g_solarspino', 'magmaspino', 'ソーラー・マグマ', '', 1],
+    ['x_yggdrabrachio', 'g_yggdrabrachio', 'tallbrachio', 'のびのび ネックアタック', '', 0], ['x_abyssleviathan', 'g_abyssleviathan', 'leviathan', '双海竜の うずしお', '', 1], ['x_absoluterex', 'g_absoluterex', 'tundramammo', '氷河期 ストライク', '', 1],
+    ['x_galaxyrex', 'g_galaxyrex', 'meteorex', '銀河 メテオレイン', '', 1], ['x_jadescythe', 'g_jadescythe', 'scythetheri', '草かり 大がま', '', 0], ['x_shinobideino', 'g_shinobideino', 'leafraptor', 'このは がくれ', '', 0],
+    ['x_krakenammo', 'g_krakenammo', 'spiralmonite', 'ぐるぐる アンモナイト', '', 1], ['x_diamondankylo', 'g_diamondankylo', 'clubankylo', 'ダイヤ ハンマー', '', 0],
+  ].map(([id, a, b, name, el, all]) => {
+    // 1バトルに 1回・2体ぶんの 行動なので、ふつうの 必殺技 2発より ずっと 強い。ガチャ限定が いると さらに 強い。属性は 2体の うち 相手に よく 効く ほう
+    const n = [a, b].filter(x => /^g_/.test(x)).length, E = [...new Set([el, ...[a, b].map(x => SPECIES.find(s => s.id === x).el)].filter(Boolean))];
+    MOVES['combo_' + id] = Object.assign({ name, pow: all ? COMBO_POW.all[n] : COMBO_POW.one[n], st: COMBO_ST, kind: 'atk', combo: [a, b], els: E }, all ? { all: true } : {});
+    return { id, pair: [a, b], name, els: E, all: !!all, mid: 'combo_' + id };
+  });
 
   const SHOP = [
     { id: 'drill2', name: 'ドリル Lv2', price: 300, text: 'ドリルの太さが大きくなる' },

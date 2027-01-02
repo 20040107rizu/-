@@ -150,8 +150,15 @@
   }
 
   // 合体技：決まった 2体が 元気で、まだ 行動していない とき（1バトルに 1回。オンライン対戦では なし）
-  function comboPair() { if (!B || B.comboUsed || B.opts.pvp || B.opts.guest) return null; return DATA.COMBOS.find(c => c.pair.every(id => B.me.some(x => x.id === id && alive(x)))) || null; }
-  function comboReady() { const c = comboPair(); return c && c.pair.every(id => { const u = B.me.find(x => x.id === id); return !u.acted && !u.stun; }) ? c : null; }
+  // チームに 2組 いるときは、いまの 相手に いちばん 効く ほう
+  function comboPairs() {
+    if (!B || B.comboUsed || B.opts.pvp || B.opts.guest) return [];
+    const v = c => { const m = DATA.MOVES[c.mid], L = B.foe.filter(alive).map(f => mult(comboEl(m, f.el), f.el)); return m.pow * (m.all ? L.reduce((a, x) => a + x, 0) : Math.max(0, ...L)); };
+    return DATA.COMBOS.filter(c => c.pair.every(id => B.me.some(x => x.id === id && alive(x)))).sort((a, b) => v(b) - v(a));
+  }
+  const comboPair = () => comboPairs()[0] || null;
+  const comboReady = () => comboPairs().find(c => c.pair.every(id => { const u = B.me.find(x => x.id === id); return !u.acted && !u.stun; })) || null;
+  const comboEl = (m, foeEl) => m.els.slice().sort((a, b) => mult(b, foeEl) - mult(a, foeEl))[0]; // 2体の 属性の うち よく 効く ほう
   function tapUnit(u) {
     if (B.busy) return;
     Sfx.play('tap');
@@ -256,7 +263,7 @@
     if (m.kind === 'heal') B.heals[side] = Math.max(0, B.heals[side] - 1);
     if (side === 'me' && m.st >= 6 && window.Meta) Meta.bump('bigmove');
     const mate = m.combo ? B[side].find(x => x !== user && m.combo.includes(x.id)) : null; // 合体技の あいて
-    const power = mate ? (user.atk + mate.atk) / 2 : user.atk;
+    const power = mate ? Math.max(user.atk, mate.atk) : user.atk; // 合体技は こうげきが 高い ほうの 力で うつ
     if (mate) { mate.acted = true; mate.guard = false; B.comboUsed = true; if (window.Power && Power.discover(DATA.COMBOS.find(c => c.mid === mid))) Game.toast(`🤝 新しい 合体技「${m.name}」を 発見！`, 2600); }
     log(`${user.sp.name}${mate ? ' と ' + mate.sp.name : ''} の ${m.name}！${m.kind === 'heal' ? `（回復 のこり${B.heals[side]}回）` : ''}`);
     render();
@@ -273,9 +280,9 @@
       const fx = [];
       const notes = [];
       for (const t of targets) {
-        const el = m.el || user.el;
+        const el = mate ? comboEl(m, t.el) : m.el || user.el;
         const em = mult(el, t.el);
-        if (Math.random() < dodgeP(user, t)) { notes.push(`${t.sp.name} は すばやく よけた！`); fx.push(hitFx(t, 'ミス', 'dmg weak')); continue; }
+        if (!mate && Math.random() < dodgeP(user, t)) { notes.push(`${t.sp.name} は すばやく よけた！`); fx.push(hitFx(t, 'ミス', 'dmg weak')); continue; }
         const crit = Math.random() < critP(user, t), weakened = isWeak(t);
         const wallCut = t.side === 'foe' && B.opts.wall && em <= 1; // 属性のかべ：弱点いがいは あまり 効かない
         let d = m.pow * (power / t.def) * 0.55 * em * ATK_K * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1) * (wallCut ? 0.3 : 1) * weakK(t);
@@ -541,8 +548,8 @@
         B.swapMode = false; B.move = null;
         const cb = comboReady(), cm = cb && DATA.MOVES[cb.mid], left = B.foe.filter(alive);
         if (cb && B.st.me >= cm.st && left.reduce((a, f) => a + f.hp / f.max, 0) > 0.4) { // オートでも 合体技
-          const u = B.me.find(x => x.id === cb.pair[0]), el = cm.el || u.el;
-          B.sel = u; await act(u, cb.mid, cm.all ? null : left.slice().sort((a, b) => effM(el, b) - effM(el, a) || b.hp - a.hp)[0]); continue;
+          const u = B.me.find(x => x.id === cb.pair[0]), ef = t => effM(comboEl(cm, t.el), t);
+          B.sel = u; await act(u, cb.mid, cm.all ? null : left.slice().sort((a, b) => ef(b) - ef(a) || b.hp - a.hp)[0]); continue;
         }
         const ready = B.me.filter(x => alive(x) && !x.acted && !x.stun);
         // あぶない なかまが いたら 回復できる なかまから 先に うごく

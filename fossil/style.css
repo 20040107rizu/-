@@ -922,3 +922,4 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 .gTab:nth-child(n):nth-last-child(n+7), .gTab:nth-last-child(n+7) ~ .gTab { font-size: .68em; padding-left: 0 !important; padding-right: 0 !important; } .gTab:nth-last-child(n+7) ~ .gTab em { font-size: 8px; padding: 3px 4px; }
 .nyv .gcard > div img { max-width: 19%; height: auto; }
 #gachaBody .nyStart:disabled { opacity: 1; filter: saturate(.55) brightness(.62); color: #fff; }
+.ci-combo .ciText.long b { font-size: 1.22em !important; } .ci-combo .ciText small { font-size: .62em; }
