@@ -279,7 +279,7 @@
       box.append(Game.el('div', 'detParts', `<small>集めた骨（${nParts}/4）。部位が そろうほど 強くなって 技が ふえる</small><div>${parts}</div>`));
     }
     const mv = (fr ? fr.moves && fr.moves.every(m => DATA.MOVES[m]) ? fr.moves : (star >= 6 ? Game.evoMoves(id, Game.movesOf(id, nParts)) : Game.movesOf(id, nParts)) : Game.allMoves(id, nParts)).map(m => DATA.MOVES[m]), bookM = !fr && d && d.book && DATA.MOVES[d.book];
-    box.append(Game.el('div', 'detMoves', '<small>わざ</small>' + mv.map(m => `<span${m === bookM ? ' class="book"' : ''}>${m === bookM ? '📕' : ''}${m.name}<small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : { heal: '回復' + (m.all ? '・全体' : ''), guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}</small></span>`).join('')));
+    box.append(Game.el('div', 'detMoves', '<small>わざ</small>' + mv.map(m => `<span${m === bookM ? ' class="book"' : ''}>${m === bookM ? '📕' : ''}${m.name}<small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : m.pow && /burn|stun/.test(m.kind) ? `威力${m.pow}・全体＋${m.kind === 'burn' ? 'やけど' : 'まひ'}` : { heal: '回復' + (m.all ? '・全体' : ''), guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}</small></span>`).join('')));
     box.append(Game.el('p', 'detText', s.text));
     if (!fr && !o.view) {
       const acts = Game.el('div', 'detActs');

@@ -138,7 +138,8 @@
       else u.moves.forEach(mid => {
         const m = DATA.MOVES[mid];
         const el = m.el || u.el;
-        const b = Game.el('button', `move el-${el}${B.move === mid ? ' on' : ''}`, `<b>${Art.icon('el_' + el)}${m.name}</b><small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : { heal: `回復${m.all ? '・全体' : ''} のこり${B.heals.me}回`, guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}${m.st >= 6 && (m.kind === 'burn' || m.kind === 'stun') ? '・全体' : ''}　ST${m.st}</small>`);
+        const status = m.kind === 'burn' || m.kind === 'stun';
+        const b = Game.el('button', `move el-${el}${B.move === mid ? ' on' : ''}`, `<b>${Art.icon('el_' + el)}${m.name}</b><small>${m.kind === 'atk' ? '威力' + m.pow + (m.all ? '・全体' : '') : status && m.pow ? `威力${m.pow}・全体＋${m.kind === 'burn' ? 'やけど' : 'まひ'}` : { heal: `回復${m.all ? '・全体' : ''} のこり${B.heals.me}回`, guard: 'ぼうぎょ', burn: 'やけど', stun: 'まひ' }[m.kind]}${m.st >= 6 && status && !m.pow ? '・全体' : ''}　ST${m.st}</small>`);
         b.disabled = m.st > B.st.me || (m.kind === 'heal' && B.heals.me <= 0);
         b.onclick = () => chooseMove(u, mid);
         box.append(b);
@@ -267,13 +268,14 @@
     if (mate) { mate.acted = true; mate.guard = false; B.comboUsed = true; if (window.Power && Power.discover(DATA.COMBOS.find(c => c.mid === mid))) Game.toast(`🤝 新しい 合体技「${m.name}」を 発見！`, 2600); }
     log(`${user.sp.name}${mate ? ' と ' + mate.sp.name : ''} の ${m.name}！${m.kind === 'heal' ? `（回復 のこり${B.heals[side]}回）` : ''}`);
     render();
-    const big = m.kind === 'atk' && m.st >= 6;
+    const status = m.kind === 'burn' || m.kind === 'stun', hits = m.kind === 'atk' || (status && m.pow > 0); // ★5サポートの 必殺技は ダメージ＋やけど／まひ
+    const big = hits && m.st >= 6;
     if (big) user.lastBig = B.turn;
     if (big) { await cutIn(user, m, mid, mate); if (!B) return; }
     const uc = document.querySelector(`#${side}Row .unit[data-idx="${posOf(user)}"]`); if (uc) uc.classList.add('lunge');
     await wait(350);
     if (!B) return;
-    if (m.kind === 'atk') {
+    if (hits) {
       const targets = m.all ? B[other].filter(alive) : [target];
       Sfx.play('hit');
       if (big) ultFx(targets, m, mid, user);
@@ -306,7 +308,9 @@
       await Promise.all(fx);
     } else if (m.kind === 'guard') {
       user.guard = true; Sfx.play('heal'); render(); await hitFx(user, 'ぼうぎょ', 'heal', 'fx/guard');
-    } else if (m.kind === 'burn' || m.kind === 'stun') {
+    }
+    if (!B) return;
+    if (status && B[other].some(alive)) {
       // まひ・やけど。サポートの 大技（ST6いじょう）は 相手 ぜんぶに かかる
       if (m.kind === 'stun') user.lastStun = B.turn;
       const burn = m.kind === 'burn', all = m.st >= 6, fx = []; let hit = 0;
@@ -318,7 +322,7 @@
         render(); fx.push(hitFx(t, burn ? 'やけど' : 'まひ', ''));
       }
       await Promise.all(fx);
-      log(hit ? 'チャンス！ うける ダメージが 1.3倍！' : burn ? `${target.sp.name} は もう やけどしている！` : 'しかし 効かなかった！'); await wait(500);
+      log(hit ? 'チャンス！ うける ダメージが 1.3倍！' : burn ? `${target ? target.sp.name : 'みんな'} は もう やけどしている！` : 'しかし 効かなかった！'); await wait(500);
     }
     if (!B) return; // 協力バトルが 外から おわった
     for (const s of ['me', 'foe']) for (const u of (B ? B[s] : [])) if (B && u.hp <= 0 && !u.koShown) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(500); }
@@ -488,7 +492,7 @@
       ? foes.slice().sort((a, b) => mult(u.el, b.el) * weakK(b) - mult(u.el, a.el) * weakK(a) || a.hp - b.hp)[0] // 相性が よくて よわっていて HPの 少ない 相手
       : alive(B.me[0]) && Math.random() < 0.65 ? B.me[0] : foes[Math.floor(Math.random() * foes.length)];
     const val = (o, t) => o.m.pow * (o.m.all && foes.length > 1 ? 1.5 * Math.min(3, foes.length) / 2 : 1) * effM(o.m.el || u.el, t) * (smart ? 1 : 0.8 + Math.random() * 0.4);
-    const atkAll = all.filter(o => o.m.kind === 'atk').map(o => ({ ...o, v: val(o, target) })).sort((a, b) => b.v - a.v);
+    const atkAll = all.filter(o => o.m.kind === 'atk' || o.m.pow > 0 && o.m.kind !== 'heal').map(o => ({ ...o, v: val(o, target) })).sort((a, b) => b.v - a.v);
     // --- ST の やりくり：いちばん 強い 一撃を うてる なかまに ST を のこす ---
     let budget = stNow, mark = target; // mark＝まひ・やけどを かける 相手（エースが ねらう 相手）
     if (smart) {

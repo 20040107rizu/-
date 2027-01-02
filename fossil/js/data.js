@@ -557,6 +557,8 @@
     } else EVO[s.id].special = true;
     EVO[s.id].k = s.gacha ? 1.12 : EVO_K[s.grade];
   }
+  // ★5サポートの 必殺技：やけど／まひ だけだと 弱いので、敵 ぜんぶに ダメージも（進化の技は 前の まま に するため、ここで つける）
+  for (const s of SPECIES) { const m = MOVES['sig_' + s.id]; if (m && s.grade === 5 && s.role === 'サポート') Object.assign(m, { pow: 50, all: true }); }
 
   // ---------- 合体技：決まった 2体が チームに いると 1バトルに 1回だけ つかえる ----------
   const COMBO_ST = 10, COMBO_POW = { one: [480, 530, 580, 680], all: [290, 320, 350, 400] }; // ガチャ限定が 0・1・2体・★5どうし
