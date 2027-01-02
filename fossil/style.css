@@ -924,3 +924,9 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 #gachaBody .nyStart:disabled { opacity: 1; filter: saturate(.55) brightness(.62); color: #fff; }
 .ci-combo .ciText.long b { font-size: 1.22em !important; } .ci-combo .ciText small { font-size: .62em; }
 .stunImm { position: relative; font-style: normal; opacity: .75; } .stunImm::after { content: ''; position: absolute; left: -5%; right: -5%; top: 45%; height: 2px; background: #ff4a4a; transform: rotate(-40deg); }
+/* 神話ハード */
+#areas .hardToggle.myth { background: linear-gradient(135deg, #7a1408, #1a0410 55%, #4a2a00) !important; border-image: none !important; color: #ffe9b0 !important; border: 3px solid #ffcf4a !important; border-radius: 14px; box-shadow: 0 0 20px #ff8a1acc; }
+#areas.myth #areaList .area:not(.locked) { border-color: #ffcf4a !important; box-shadow: 0 4px 0 #0008, inset 0 0 22px #ff6a1a88; }
+.mythLogo img { display: block; width: 70%; max-height: 110px; object-fit: contain; margin: 0 auto 2px; }
+.mythRule { display: block; font-size: .62em; color: #ffd86a; margin-top: 2px; } .mythRule.rage { color: #ff7a5a; }
+#areas.myth { background-size: cover; background-position: center; } .mythOk { display: inline !important; font-size: 1em !important; color: #ffe27a; }

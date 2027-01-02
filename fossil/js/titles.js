@@ -60,6 +60,7 @@
   add('hard1', 'ハードの挑戦者', 1, 'area', 'ハードモードの ボスを はじめて たおした', M => Object.keys(M.hardCleared || {}).length >= 1);
   add('ultra1', 'ウルトラの挑戦者', 2, 'area', 'ウルトラハードの ボスを はじめて たおした', M => Object.keys(M.ultraCleared || {}).length >= 1);
   add('ultra_all', '伝説を超えた隊長', 3, 'area', 'ウルトラハードで 9つのエリアを ぜんぶ クリアした', M => D.AREAS.every(a => (M.ultraCleared || {})[a.id]));
+  add('myth1', '神話に いどむ者', 3, 'area', '神話ハードの ボスを はじめて たおした', M => Object.keys(M.mythCleared || {}).length >= 1);
   add('hard_all', '真の探検隊長', 3, 'area', 'ハードモードで 9つのエリアを ぜんぶ クリアした', M => D.AREAS.every(a => (M.hardCleared || {})[a.id]));
   // バトル
   [[1, 'はじめての勝利', 0], [10, 'バトルなれ', 0], [30, 'バトル好き', 1], [50, '歴戦の隊員', 1], [100, 'バトルマスター', 2], [200, '無敵の隊長', 3]]

@@ -73,8 +73,11 @@
     for (const x of sortd) { if (pick.length >= 3) break; if (!pick.includes(x)) pick.push(x); }
     return pick.map(x => [x.id, 99, boss ? 5 : 4]);
   };
-  const hardRival = (rv, boss, h, area) => h === 2 && WALL[area.id] ? { ...rv, name: (boss ? '極・' : '') + rv.name, team: wallTeam(area, boss), wall: WALL[area.id], weak: weakOf(WALL[area.id]) } : ({ ...rv, name: (boss ? (h === 2 ? '極・' : '真・') : '') + rv.name, team: fill3(rv.team, area, h, boss).map(([id, lv, star, shiny]) => [id, Math.min(99, hardLv(lv, h, area) + (boss ? 2 : 0)), Math.max(star || 0, h === 2 ? (boss ? 3 : 2) : boss ? 2 : 1), shiny]) });
-  const hardTable = (t, hard) => hard ? t.map(([id, w]) => { const rr = (DATA.species(id) || {}).rare || 1; return [id, w * (hard === 2 ? (rr >= 4 ? 6 : rr === 3 ? 4 : rr === 2 ? 1 : 0.3) : (rr >= 4 ? 3 : rr === 3 ? 2.5 : rr === 2 ? 1.3 : 0.7))]; }) : t;
+  // 神話ハード：そのエリアの ウルトラを クリア ＋ 1つ前の 神話を クリア
+  const mythOpen = id => { const S = Game.S, i = DATA.AREAS.findIndex(a => a.id === id); return !!DATA.MYTH[id] && !!(S.ultraCleared || {})[id] && (i === 0 || !!(S.mythCleared || {})[DATA.AREAS[i - 1].id]); };
+  const mythRival = (rv, boss, area) => { const m = DATA.MYTH[area.id], t = boss ? m.boss : m.rivals[Math.max(0, area.rivals.indexOf(rv)) % m.rivals.length]; return { ...rv, name: (boss ? '神・' : '') + rv.name, team: t.map(id => [id, 99, boss ? 6 : 5]), myth: { area: area.id, rule: m.rule, p: m.p, k: m.k[boss ? 'boss' : 'rival'], name: m.name, text: m.text } }; };
+  const hardRival = (rv, boss, h, area) => h === 3 ? mythRival(rv, boss, area) : h === 2 && WALL[area.id] ? { ...rv, name: (boss ? '極・' : '') + rv.name, team: wallTeam(area, boss), wall: WALL[area.id], weak: weakOf(WALL[area.id]) } : ({ ...rv, name: (boss ? (h === 2 ? '極・' : '真・') : '') + rv.name, team: fill3(rv.team, area, h, boss).map(([id, lv, star, shiny]) => [id, Math.min(99, hardLv(lv, h, area) + (boss ? 2 : 0)), Math.max(star || 0, h === 2 ? (boss ? 3 : 2) : boss ? 2 : 1), shiny]) });
+  const hardTable = (t, hard) => hard ? t.map(([id, w]) => { const rr = (DATA.species(id) || {}).rare || 1; return [id, w * (hard >= 2 ? (rr >= 4 ? 6 : rr === 3 ? 4 : rr === 2 ? 1 : 0.3) : (rr >= 4 ? 3 : rr === 3 ? 2.5 : rr === 2 ? 1.3 : 0.7))]; }) : t;
 
   // 出る 化石の 表。レーダーが 強いと ★3いじょうが 出やすい。
   // イベントの 恐竜は むずかしさで ふえない 決まった わりあい（イベントの エリアは 多め。骨が ぜんぶ そろった 子は 半分）
@@ -104,7 +107,7 @@
 
   function start(areaId, hard) {
     const area = DATA.AREAS.find(a => a.id === areaId);
-    hard = hard === 2 && ultraOpen(areaId) ? 2 : hard && Game.S.cleared[areaId] ? 1 : 0;
+    hard = hard === 3 && mythOpen(areaId) ? 3 : hard === 2 && ultraOpen(areaId) ? 2 : hard && Game.S.cleared[areaId] ? 1 : 0;
     if (window.Meta) Meta.bump('explores');
     const m = gen(area, hard);
     st = { area, hard, ...m, px: 4, py: H - 2, dx: 4, dy: H - 2, path: [], dug: [], busy: false, ping: 0, sig: 0, last: performance.now() };
@@ -120,7 +123,7 @@
 
   // 画面の 見出し。モードは 2行目（長い 名前でも はみださない）
   function label() {
-    document.getElementById('exploreName').innerHTML = st.under ? `まぼろしの地層<small class="mode">のこり ${Math.max(0, Math.ceil(st.left))}秒</small>` : st.area.name + (st.hard ? `<small class="mode">${st.hard === 2 ? '💀ウルトラ' : '🔥ハード'}</small>` : '');
+    document.getElementById('exploreName').innerHTML = st.under ? `まぼろしの地層<small class="mode">のこり ${Math.max(0, Math.ceil(st.left))}秒</small>` : st.area.name + (st.hard ? `<small class="mode">${st.hard === 3 ? '👹神話' : st.hard === 2 ? '💀ウルトラ' : '🔥ハード'}</small>` : '');
     document.getElementById('explore').classList.toggle('under', !!st.under);
   }
   function setBack(key, dark) { const e = document.getElementById('explore'); Art.when(key, bg => e.style.backgroundImage = `linear-gradient(rgba(0,0,0,${dark}), rgba(0,0,0,${dark})), url(${bg.src})`); }
@@ -212,13 +215,21 @@
     const who = { key: npc.key, color: npc.boss ? '#7a2a8a' : '#5a5a7a' };
     await Game.talk(npc.boss ? [`${npc.rival.name}「ここの化石は ホネドロ団がいただく！」`, 'バトルだ！'] : [`${npc.rival.name}「化石をよこせ！ 勝負だ！」`], who);
     // バトルの 前に チームを 見直せる（ボスからは にげられない）
-    const wl = npc.rival.wall, note = wl ? `🛡 属性のかべ！ ${DATA.ELEMENTS[wl].name}タイプで そろえた チーム。${DATA.ELEMENTS[npc.rival.weak].name}タイプの こうげき しか よく 効かない！${npc.boss ? '　HPが 半分を きると いかって 強くなる。まひ・やけど・ぼうぎょを つかおう' : ''}` : '';
+    const wl = npc.rival.wall, note = wl ? `🛡 属性のかべ！ ${DATA.ELEMENTS[wl].name}タイプで そろえた チーム。${DATA.ELEMENTS[npc.rival.weak].name}タイプの こうげき しか よく 効かない！${npc.boss ? '　HPが 半分を きると いかって 強くなる。まひ・やけど・ぼうぎょを つかおう' : ''}` : npc.rival.myth ? `👹 特別ルール「${npc.rival.myth.name}」：${npc.rival.myth.text}！ ${DATA.MYTH[st.area.id].tip}。${npc.boss ? '　敵の 体力が 半分を きると ルールが もっと きつくなる！' : ''}` : '';
     if (!(await Col.prep(npc.rival, { must: npc.boss, note }))) { st.busy = false; return; }
-    Battle.start({ enemy: npc.rival, area: st.area.id, boss: npc.boss, wall: npc.rival.wall, hard: st.hard === 1, ultra: st.hard === 2 ? 1 + DATA.AREAS.indexOf(st.area) : 0 }, async (win) => {
+    Battle.start({ enemy: npc.rival, area: st.area.id, boss: npc.boss, wall: npc.rival.wall, myth: npc.rival.myth, hard: st.hard === 1, ultra: st.hard === 2 ? 1 + DATA.AREAS.indexOf(st.area) : 0 }, async (win) => {
       Game.show('explore');
       if (win) {
         st.npcs = st.npcs.filter(n => n !== npc);
-        if (npc.boss && st.hard === 2) {
+        if (npc.boss && st.hard === 3) {
+          const S = Game.S, x = Ext.X(), day = new Date().toDateString(); S.mythCleared = S.mythCleared || {};
+          const first = !S.mythCleared[st.area.id]; let line = '神話ハードの ボスに また 勝った！';
+          if (first) { S.mythCleared[st.area.id] = Date.now(); const it = Gacha.roll(5); S.items.push(it); line = `神話ハードの ${st.area.name}を はじめて クリア！ ごほうび：${Ext.give({ gems: 1000, stone: 2 })}・★5の 化石の石 1こ（もちもので けずれるよ）！`; }
+          else if (x.mythDay !== day) { x.mythDay = day; line += ` きょうの ごほうび：${Ext.give({ stone: 1 })}！`; } // 古代の石は 1日 1こ（ぜんぶの エリアで あわせて）
+          Game.save(); Meta.check();
+          const nx = DATA.AREAS[DATA.AREAS.indexOf(st.area) + 1];
+          await Game.talk([`${npc.rival.name}「神話の 力でも… とどかない のか…！」`, line, ...(first && nx && DATA.MYTH[nx.id] ? [`「${nx.name}」の 神話ハードに ちょうせん できるように なった！${mythOpen(nx.id) ? '' : '（ウルトラの クリアも ひつよう）'}`] : [])], who);
+        } else if (npc.boss && st.hard === 2) {
           const S = Game.S; S.ultraCleared = S.ultraCleared || {};
           const first = !S.ultraCleared[st.area.id]; S.ultraCleared[st.area.id] = true;
           if (first) { S.gems = (S.gems || 0) + 1000; S.gold += 30000; }
@@ -387,5 +398,5 @@
   function free() { if (st) return; const c = document.getElementById('exploreCanvas'); ground.cv.width = ground.cv.height = 0; ground.key = ''; ground.block = null; c.width = c.height = 0; }
   window.Explore = { free, spotTable, pityLeft, gotFossil, els: (areaId, h) => { // よく 出る 化石の 属性（多い じゅん。10%より 少ない ものは 出さない）
     const n = {}; let sum = 0; for (const [id, w] of hardTable(DATA.AREAS.find(x => x.id === areaId).table, h)) { const e = DATA.species(id).el; n[e] = (n[e] || 0) + w; sum += w; }
-    return Object.keys(n).filter(e => n[e] >= sum * 0.1).sort((x, y) => n[y] - n[x]); }, start, init, ultraOpen, _rival: (areaId, boss, h) => { const a = DATA.AREAS.find(x => x.id === areaId); return hardRival(boss ? a.boss : a.rivals[1], boss, h, a); }, _st: () => st };
+    return Object.keys(n).filter(e => n[e] >= sum * 0.1).sort((x, y) => n[y] - n[x]); }, start, init, ultraOpen, mythOpen, _rival: (areaId, boss, h) => { const a = DATA.AREAS.find(x => x.id === areaId); return hardRival(boss ? a.boss : a.rivals[1], boss, h, a); }, _st: () => st, _meet: meet };
 })();

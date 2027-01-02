@@ -1,6 +1,6 @@
 # 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 1438 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 1440 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -1326,6 +1326,11 @@ Background illustration for a kids' fossil-digging adventure RPG, bright cel-sha
 Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no creatures, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. A dramatic golden-yellow radiant background for a creature reveal: soft sunburst rays from the center, glowing light, a few sparkles; plain enough that a creature can stand in the middle.
 ```
 
+### `bg/myth.png`
+```
+Background illustration for a kids' fossil-digging adventure RPG, bright cel-shaded painterly style with clean shapes, no characters, no text. Portrait 1024x1536, fills the whole image. Keep the middle and lower parts calm and not too busy because game UI will be placed on top. Scene: the gate to the realm of dinosaur gods, a gigantic ruined golden temple floating in a dark crimson storm sky, two colossal dinosaur-god statues standing symmetrically left and right, a blazing golden halo in the far distance exactly in the horizontal center, black clouds with red and gold lightning, floating broken stone islands. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. Keep the whole image fairly dark and calm in the center, because many buttons and text are placed over it. Vertical image 1024x1536.
+```
+
 ## 6. ボタン・枠・バー（画面のデザイン）
 
 ### `ui/btn_sub.png`
@@ -1672,6 +1677,11 @@ Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy
 ### `icon/bone_off.png`
 ```
 Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. The same small bone but broken in the middle, dull gray, cracked.
+```
+
+### `ui/myth_logo.png`
+```
+Game text logo for a kids' fossil-digging adventure RPG: big chunky rounded Japanese letters with a thick dark-brown outline, bright cel shading and a soft highlight, bold, powerful and easy to read. Only the letters (and the small decoration if asked), on a fully transparent background. The letters must be EXACTLY as written; if they come out wrong, make it again. The logo of the hardest game mode: the Japanese words 「神話ハード」 in huge heavy ancient gold letters with glowing crimson cracks like lava and a thick black-red outline. Behind the letters: a roaring golden dinosaur-god skull with a radiant halo, black and red flames, divine golden lightning. Overwhelming, divine and dangerous, but not gory. Super flashy and exciting like a top mobile gacha game: strong glow, light bursts, sparkles and lens flares. One single line of big letters, readable at small size. Wide image 1536x1024, transparent background.
 ```
 
 ## 10. 新しい機能（ホーム画面アイコン・オープニング・着せかえ・称号・ランキング・ミッション・アジト・イベント）

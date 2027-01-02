@@ -2,7 +2,7 @@
 (function () {
   const $ = id => document.getElementById(id), sp = id => DATA.species(id);
   const NEED = { stone: 20, gold: 200000, lv: 99, score: 95 };
-  window.POWER_ART = ['icon/evo_stone', 'icon/combo', 'tile/under_ground', 'tile/under_block', 'tile/under_dug', 'tile/stairs'];
+  window.POWER_ART = ['ui/myth_logo', 'bg/myth', 'icon/evo_stone', 'icon/combo', 'tile/under_ground', 'tile/under_block', 'tile/under_dug', 'tile/stairs'];
   const stones = () => Ext.X().stone || 0;
   const stoneIcon = () => { const im = Art.img('icon/evo_stone'); return im ? `<img class="pIco" src="${im.src}" alt="">` : '🔮'; };
   const isEvo = id => ((Game.S.dex[id] || {}).star || 0) >= 6;

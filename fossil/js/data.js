@@ -513,6 +513,18 @@
       boss: { name: 'ホネドロ団 黒幕・メテオラ', team: [['zuul', 49], ['nanotyranno', 50], ['dakotaraptor', 49]] } },
   ];
 
+  // ---------- 神話ハード（ウルトラハードの 上）。エリアごとに 特別ルール。まだ ない エリアは「じゅんびちゅう」 ----------
+  // rule: regen=敵が 回復 / st=こちらの STが たまりにくい / heat=火タイプ いがい 毎ターン ダメージ。p=[ふつう, ボスの 体力が 半分を きった あと]
+  // k=敵の 強さ（進化ずみ Lv99 凸MAXの ★5 3体で ギリ勝てるくらいに 合わせた）。team の はじめが まん中。ボスは 進化した すがた
+  const MYTH = {
+    forest: { rule: 'regen', p: [0.05, 0.09], name: '命あふれる森', text: '敵が 毎ターン 回復する', tip: 'やけどや 大技で 一気に たおそう', k: { boss: 1.34, rival: 1.35 },
+      boss: ['g_castlestego', 'g_yggdratyrant', 'g_jadescythe'], rivals: [['g_colossusargen', 'g_gaiarex', 'g_shippugrif'], ['g_yggdrabrachio', 'g_ryokuryu', 'g_fairypara']] },
+    coast: { rule: 'st', p: [0.6, 0.45], name: '力をうばう海', text: 'こちらの STが たまりにくい', tip: 'STの 少ない 技と 弱点を うまく つかおう', k: { boss: 1.3, rival: 1.35 },
+      boss: ['g_poseidonarche', 'g_absoluterex', 'g_abyssmegalo'], rivals: [['g_icebergkera', 'g_tidalkaiser', 'g_aquablade'], ['g_abyssleviathan', 'g_tsunamibaryo', 'g_seraphplesio']] },
+    volcano: { rule: 'heat', p: [0.05, 0.08], name: '灼熱の大地', text: '火タイプ いがいは 毎ターン ダメージを うける', tip: '長びくほど 苦しくなる。弱点を ついて 早く たおそう', k: { boss: 1.44, rival: 1.35 },
+      boss: ['g_volcastyraco', 'g_homuramusha', 'g_volcarno'], rivals: [['g_lavagorgon', 'g_infernokaiser', 'g_blastvelo'], ['g_volcastyraco', 'g_crimsongiga', 'g_hououarchae']] },
+  };
+
   // 掘れるキャラはエリアごとに自動で決める（レア度が高いほど出にくい）
   // 強さの星（★1〜★5）。★4（伝説）のうち 後半のエリアと イベントの 伝説は ★5（神話級）
   const LATE = ['glacier', 'desert', 'cave', 'sky', 'swamp', 'crater', 'event'];
@@ -689,7 +701,7 @@
   // その年の イベント（id: テーマ＋始まる年）
   const eventsOf = (y0, y1) => { const out = []; for (let y = y0; y <= y1; y++) for (const t of EVENT_THEMES) out.push({ id: t.theme + y, theme: t.theme, start: `${y}-${t.from}`, end: `${t.to < t.from ? y + 1 : y}-${t.to}` }); return out; };
 
-  const DATA = { GUESTS, ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, EVO, EVO_K, COMBOS, UI_ART, EVENT_THEMES, eventsOf, ID_LIST, ID_CUTS, hideNoArt };
+  const DATA = { MYTH, GUESTS, ELEMENTS, PARTS, PART_ORDER, MOVES, SPECIES, AREAS, SHOP, EVO, EVO_K, COMBOS, UI_ART, EVENT_THEMES, eventsOf, ID_LIST, ID_CUTS, hideNoArt };
   DATA.species = id => SPECIES.find(s => s.id === id);
   if (typeof module !== 'undefined') module.exports = DATA; else root.DATA = DATA;
 })(this);

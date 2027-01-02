@@ -90,18 +90,22 @@
     const S = Game.S, anyClear = DATA.AREAS.some(a => S.cleared[a.id]);
     const anyHard = Explore.ultraOpen(DATA.AREAS[0].id); // ウルトラは ハードを ぜんぶ クリアしてから
     if (!anyClear) hardMode = 0; if (hardMode === 2 && !anyHard) hardMode = 0;
+    const anyMyth = Explore.mythOpen(DATA.AREAS[0].id); if (hardMode === 3 && !anyMyth) hardMode = 0; // 神話は 森の ウルトラを クリアしてから
     // ハードモード：クリアした エリアを、強い あいて・めずらしい化石で もう一度
     let hb = $('hardToggle');
     if (!hb) { hb = Game.el('button', 'hardToggle'); hb.id = 'hardToggle'; box.parentNode.insertBefore(hb, box); }
     hb.style.display = anyClear ? '' : 'none';
-    hb.classList.toggle('on', hardMode === 1); hb.classList.toggle('ultra', hardMode === 2);
-    hb.innerHTML = hardMode === 2 ? '💀 ウルトラハード<small>Lv70いじょうの チームで ちょうせん！ あいては Lv75〜99・とても かしこい。★4〜5の化石が よく出る。ダイヤ4ばい（タップで もどす）</small>'
+    hb.classList.toggle('on', hardMode === 1); hb.classList.toggle('ultra', hardMode === 2); hb.classList.toggle('myth', hardMode === 3);
+    hb.innerHTML = hardMode === 3 ? '<span class="mythLogo">👹 神話ハード</span><small>エリアごとに 特別ルール！ ボスは 進化した ★5が 3体。進化ずみの ★5で 作戦を 立てて いどもう。ダイヤ5ばい（タップで もどす）</small>'
+      : hardMode === 2 ? '💀 ウルトラハード<small>Lv70いじょうの チームで ちょうせん！ あいては Lv75〜99・とても かしこい。★4〜5の化石が よく出る。ダイヤ4ばい' + (anyMyth ? '（タップで 神話へ）' : '（タップで もどす）') + '</small>'
       : hardMode ? `🔥 ハードモード ON<small>あいてが とても強い・★3〜5の化石が 出やすい・ダイヤ・イベントpt 2ばい${anyHard ? '（タップで ウルトラへ）' : ''}</small>` : '🔥 ハードモード OFF<small>クリアした エリアを もっと むずかしく あそべる</small>';
-    hb.onclick = () => { hardMode = hardMode === 0 ? 1 : hardMode === 1 && anyHard ? 2 : 0; Sfx.play('tap'); areas(); };
-    $('areas').classList.toggle('hard', hardMode === 1); $('areas').classList.toggle('ultra', hardMode === 2);
+    hb.onclick = () => { hardMode = hardMode === 0 ? 1 : hardMode === 1 && anyHard ? 2 : hardMode === 2 && anyMyth ? 3 : 0; Sfx.play('tap'); areas(); };
+    $('areas').classList.toggle('hard', hardMode === 1); $('areas').classList.toggle('ultra', hardMode === 2); $('areas').classList.toggle('myth', hardMode === 3);
+    $('areas').style.backgroundImage = ''; if (hardMode === 3) Art.when('bg/myth', im => { if (hardMode === 3) $('areas').style.backgroundImage = `url(${im.src})`; });
+    if (hardMode === 3) Art.when('ui/myth_logo', im => { const e = hb.querySelector('.mythLogo'); if (e) e.innerHTML = `<img src="${im.src}" alt="神話ハード">`; });
     DATA.AREAS.forEach((a, i) => {
-      const open = hardMode === 2 ? Explore.ultraOpen(a.id) : hardMode ? !!S.cleared[a.id] : i === 0 || S.cleared[DATA.AREAS[i - 1].id];
-      const info = hardMode === 2 ? (open ? ((S.ultraCleared || {})[a.id] ? '💀 ウルトラクリア' : '💀 ボス: 極・' + a.boss.name) : i === 0 ? '🔒 ハードを ぜんぶ クリアしよう' : '🔒 前のエリアを ウルトラで クリアしよう') : hardMode ? (open ? ((S.hardCleared || {})[a.id] ? '🔥 ハードクリア' : '🔥 ボス: 真・' + a.boss.name) : '🔒 ふつうで クリアしよう') : open ? (S.cleared[a.id] ? '✔ クリア' : 'ボス: ' + a.boss.name) : '🔒 前のエリアのボスをたおそう';
+      const my = DATA.MYTH[a.id], open = hardMode === 3 ? Explore.mythOpen(a.id) : hardMode === 2 ? Explore.ultraOpen(a.id) : hardMode ? !!S.cleared[a.id] : i === 0 || S.cleared[DATA.AREAS[i - 1].id];
+      const info = hardMode === 3 ? (!my ? '🔜 じゅんびちゅう…' : open ? `👹 ${(S.mythCleared || {})[a.id] ? '<b class="mythOk">クリア！</b> ' : ''}${my.text}` : !(S.ultraCleared || {})[a.id] ? '🔒 このエリアの ウルトラを クリアしよう' : '🔒 前のエリアを 神話で クリアしよう') : hardMode === 2 ? (open ? ((S.ultraCleared || {})[a.id] ? '💀 ウルトラクリア' : '💀 ボス: 極・' + a.boss.name) : i === 0 ? '🔒 ハードを ぜんぶ クリアしよう' : '🔒 前のエリアを ウルトラで クリアしよう') : hardMode ? (open ? ((S.hardCleared || {})[a.id] ? '🔥 ハードクリア' : '🔥 ボス: 真・' + a.boss.name) : '🔒 ふつうで クリアしよう') : open ? (S.cleared[a.id] ? '✔ クリア' : 'ボス: ' + a.boss.name) : '🔒 前のエリアのボスをたおそう';
       const b = Game.el('button', 'area' + (open ? '' : ' locked'), `<span class="areaEls">化石 ${Explore.els(a.id, hardMode).map(e => `<i class="el el-${e}">${Art.icon('el_' + e, DATA.ELEMENTS[e].name)}</i>${DATA.ELEMENTS[e].name}`).join(' ')}</span><b>${a.name}</b><small>${info}</small>`);
       b.style.background = `linear-gradient(135deg, ${a.color}, ${a.ground})`;
       Art.when('bg/' + a.id, ic => b.style.backgroundImage = `linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.1)), url(${ic.src})`);
@@ -168,6 +172,6 @@
     requestAnimationFrame(() => document.documentElement.classList.remove('booting'));
   }
 
-  window.Main = { museum };
+  window.Main = { museum, areas };
   boot();
 })();
