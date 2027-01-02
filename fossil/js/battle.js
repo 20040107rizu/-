@@ -246,6 +246,7 @@
     if (mate) { const i2 = Game.el('img', 'ciMon ciMate'); i2.src = mate.side === 'me' ? Art.myURL(mate.id) : Art.monURL(mate.id, mate.shiny, mate.star); i2.alt = ''; band.append(i2); ov.classList.add('ci-combo'); }
     band.append(im, Game.el('div', 'ciText' + (m.name.length > 9 ? ' long' : m.name.length > 6 ? ' mid' : ''), `<small>${mate ? `${user.sp.name} ＆ ${mate.sp.name}` : `${user.sp.name} の`}</small><b>${m.name}</b>`));
     ov.append(band); bt.append(ov);
+    { const t = band.lastChild, r = mate ? 0.52 : 0.56, w = Math.max(...[...t.children].map(x => x.scrollWidth)), lim = bt.clientWidth * r; if (w > lim) t.style.fontSize = Math.max(0.5, lim / w) + 'em'; } // 長い 技名も 画面の 中に
     if (window.Sfx && Sfx.tone) { Sfx.tone(180, 0.35, 'sawtooth', 0.07, 0, 900); Sfx.tone(520, 0.5, 'triangle', 0.06, 0.25, 1040); }
     if (navigator.vibrate && user.side === 'me') navigator.vibrate(40);
     await wait(mate ? 1900 : gold ? 1500 : user.side === 'foe' ? 900 : 1150);
@@ -705,5 +706,5 @@
   }
   function raidEnd() { const r = B && B.opts.raid; B = null; document.getElementById('battle').classList.remove('raid', 'fast'); return !!r; }
   const isRaid = () => !!(B && B.opts.raid);
-  window.Battle = { start, init, raidHp, raidEnd, isRaid, unitOf: el => { if (!B || !el) return null; const m = /\bp(\d)\b/.exec(el.className); return m && (el.classList.contains('me') ? B.me : B.foe)[+m[1]] || null; }, startGuest, guestSync, guestTurn, pvpEnd, _B: () => B, _win: () => { if (B) { B.foe.forEach(u => u.hp = 0); checkEnd(); } } };
+  window.Battle = { start, init, raidHp, raidEnd, isRaid, unitOf: el => { if (!B || !el) return null; const m = /\bp(\d)\b/.exec(el.className); return m && (el.classList.contains('me') ? B.me : B.foe)[+m[1]] || null; }, startGuest, guestSync, guestTurn, pvpEnd, _B: () => B, _do: (u, mid, t) => doMove(u, mid, t), _win: () => { if (B) { B.foe.forEach(u => u.hp = 0); checkEnd(); } } };
 })();
