@@ -559,7 +559,7 @@
   }
 
   // ---------- 合体技：決まった 2体が チームに いると 1バトルに 1回だけ つかえる ----------
-  const COMBO_ST = 10, COMBO_POW = { one: [480, 530, 580], all: [290, 320, 350] }; // ガチャ限定が 0・1・2体
+  const COMBO_ST = 10, COMBO_POW = { one: [480, 530, 580, 680], all: [290, 320, 350, 400] }; // ガチャ限定が 0・1・2体・★5どうし
   const COMBOS = [
     ['rival', 'flarex', 'greenceratops', 'ライバル・クラッシュ', 'fire', 0], ['steam', 'magmaspino', 'kronoking', 'スチーム・エクスプロージョン', 'water', 1], ['meteor', 'meteorex', 'starfallcera', 'ツイン・メテオ', 'fire', 0],
     ['abyss', 'leviathan', 'shonisaurus', 'しんかいの 大うず', 'water', 1], ['wing', 'skyargent', 'pelagornis', '天空の つばさ', 'leaf', 1], ['quake', 'terratitan', 'jungletitan', '大地と森の 大しんどう', 'none', 1],
@@ -589,7 +589,7 @@
     ['x_krakenammo', 'g_krakenammo', 'spiralmonite', 'ぐるぐる アンモナイト', '', 1], ['x_diamondankylo', 'g_diamondankylo', 'clubankylo', 'ダイヤ ハンマー', '', 0],
   ].map(([id, a, b, name, el, all]) => {
     // 1バトルに 1回・2体ぶんの 行動なので、ふつうの 必殺技 2発より ずっと 強い。ガチャ限定が いると さらに 強い。属性は 2体の うち 相手に よく 効く ほう
-    const n = [a, b].filter(x => /^g_/.test(x)).length, E = [...new Set([el, ...[a, b].map(x => SPECIES.find(s => s.id === x).el)].filter(Boolean))];
+    const G = [a, b].filter(x => /^g_/.test(x)), n = G.length === 2 && G.every(x => SPECIES.find(s => s.id === x).grade === 5) ? 3 : G.length, E = [...new Set([el, ...[a, b].map(x => SPECIES.find(s => s.id === x).el)].filter(Boolean))];
     MOVES['combo_' + id] = Object.assign({ name, pow: all ? COMBO_POW.all[n] : COMBO_POW.one[n], st: COMBO_ST, kind: 'atk', combo: [a, b], els: E }, all ? { all: true } : {});
     return { id, pair: [a, b], name, els: E, all: !!all, mid: 'combo_' + id };
   });
