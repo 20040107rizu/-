@@ -44,6 +44,7 @@
     };
   }
 
+  const TGEMS = [10, 20, 40, 80, 200, 500]; // 称号の ダイヤ
   // 新しくとれた称号を調べて、とれたら「称号ゲット！」を出す
   const queue = []; let showing = false;
   function check(silent) {
@@ -54,7 +55,7 @@
       for (const t of META.TITLES) if (!m.titles[t.id]) { let ok = false; try { ok = t.cond(M); } catch (e) {} if (ok) { m.titles[t.id] = Date.now(); got.push(t); more = true; } }
       if (!more) break;
     }
-    if (got.length && !silent) { const gm = got.reduce((a, t) => a + [10, 20, 40, 80][t.tier || 0], 0); Game.S.gems = (Game.S.gems || 0) + gm; }
+    if (got.length && !silent) { const gm = got.reduce((a, t) => a + TGEMS[t.tier || 0], 0); Game.S.gems = (Game.S.gems || 0) + gm; }
     if (got.length) { if (!m.title) m.title = got[got.length - 1].id; Game.save(); if (!silent) { queue.push(...got); popNext(); } sync(); }
     return got;
   }
@@ -67,7 +68,7 @@
     const t = queue.shift(), box = $('titleGet');
     const head = Art.img('ui/title_get');
     box.innerHTML = `<div class="tgHead">${head ? `<img src="${head.src}" alt="称号ゲット！">` : '称号ゲット！'}</div>`;
-    box.append(plateEl(t, true), Game.el('p', 'tgDesc', t.desc), Game.el('p', 'tgDesc', `💎ダイヤ +${[10, 20, 40, 80][t.tier || 0]}`));
+    box.append(plateEl(t, true), Game.el('p', 'tgDesc', t.desc), Game.el('p', 'tgDesc', `💎ダイヤ +${TGEMS[t.tier || 0]}`));
     // この称号で 使えるようになった見た目
     const looks = [...META.AVATARS.map(x => ['アバター', x]), ...META.CARD_BGS.map(x => ['カードの背景', x]), ...META.FRAMES.map(x => ['カードの枠', x])].filter(([, x]) => x.need === t.id);
     if (looks.length) box.append(Game.el('p', 'tgLook', '✨ 着せかえ が ふえた！<br>' + looks.map(([k, x]) => `${k}「${x.name}」`).join('<br>') + '<br><small>プロフィールの「着せかえ」で 変えられるよ</small>'));
@@ -78,7 +79,7 @@
   // 称号の札（DOM）
   function plateEl(t, big) {
     const tp = Art.img('ui/tplate_' + t.tier), em = Art.img('icon/tt_' + t.cat);
-    const e = Game.el('div', `tplate tier${t.tier}${big ? ' big' : ''}${tp ? ' art' : ''}`, `${em ? `<img class="tem" src="${em.src}" alt="">` : ''}<span>${t.name}</span>`);
+    const e = Game.el('div', `tplate tier${t.tier}${big ? ' big' : ''}${tp ? ' art' : ''}${t.tier >= 4 ? ' god tt-' + t.id : ''}`, `${t.tier >= 4 ? '<i class="tpGlow"></i>' : ''}${em ? `<img class="tem" src="${em.src}" alt="">` : ''}<span>${t.name}</span>`);
     if (tp) e.style.backgroundImage = `url(${tp.src})`;
     return e;
   }
@@ -112,6 +113,7 @@
     if (r.win === true) {
       bump('wins'); bump('ko', r.ko || 0); if (r.gold) bump('earned', r.gold);
       if (!r.lost) bump('flawless'); if (r.alive === 1) bump('comeback'); if (r.turns <= 2) bump('quick');
+      if (r.myth && r.boss) { bump('mythWins'); if (!r.lost) bump('mythSafe'); if (r.turns <= 8) bump('mythFast'); } // 神話ハードの ボス
     } else if (r.win === false) bump('loses'); else bump('runs');
     if (window.Ext) Ext.onBattle(r);
     Game.save(); check();
@@ -158,10 +160,18 @@
       const tp = Art.img('ui/tplate_' + t.tier), em = Art.img('icon/tt_' + t.cat);
       const PW = 420, PH = 84, px = (CW - PW) / 2, py = 186;
       if (tp) g.drawImage(tp, px, py, PW, PH);
+      else if (t.tier >= 4) { // 神話：黒い 札に 金の ふち
+        const top = t.tier === 5, gr = g.createLinearGradient(px, 0, px + PW, 0); (top ? ['#3a0a5a', '#7a0a1a', '#8a4a00', '#0a4a3a', '#0a2a6a'] : ['#1a0408', '#6a1408', '#1a0408']).forEach((c, i, l) => gr.addColorStop(i / (l.length - 1), c));
+        const gd = g.createLinearGradient(0, py, 0, py + PH); gd.addColorStop(0, '#fff3b0'); gd.addColorStop(0.5, '#ffb81a'); gd.addColorStop(1, '#a85a00');
+        g.save(); g.shadowColor = top ? '#ffe27a' : '#ff7a1a'; g.shadowBlur = top ? 34 : 24; g.fillStyle = gr; roundRect(g, px, py + 8, PW, PH - 16, 18); g.fill(); g.restore();
+        g.lineWidth = 6; g.strokeStyle = gd; g.stroke();
+      }
       else { const c = ['#c98a4a', '#d8dee6', '#ffd23a', '#ff9ad5'][t.tier]; g.fillStyle = c; roundRect(g, px, py + 10, PW, PH - 20, 30); g.fill(); g.lineWidth = 5; g.strokeStyle = '#3a2008'; g.stroke(); }
       if (em) g.drawImage(em, px + 18, py + 14, PH - 28, PH - 28);
       let fs = 32; g.font = F(900, fs); const maxW = PW * (tp ? 0.56 : 0.7); while (fs > 16 && g.measureText(t.name).width > maxW) g.font = F(900, --fs);
-      g.fillStyle = '#3a2008'; g.fillText(t.name, CW / 2 + (em ? 14 : 0), py + PH / 2 + 2);
+      const ty = py + PH / 2 + 2, tx = CW / 2 + (em ? 14 : 0);
+      if (t.tier >= 4) { g.lineWidth = 7; g.strokeStyle = '#2a0600'; g.strokeText(t.name, tx, ty); g.fillStyle = '#ffe9a0'; } else g.fillStyle = '#3a2008';
+      g.fillText(t.name, tx, ty);
     }
     // 数字
     const rows = [['ふっかつ', `${d.revived}/${DATA.SPECIES.length}`], ['大成功', d.great], ['バトル勝利', d.wins], ['称号', `${d.titles}/${META.TITLES.length}`]];
@@ -170,7 +180,7 @@
     rows.forEach(([k, v], i) => {
       const x = 56 + (CW - 112) / 8 * (i * 2 + 1);
       g.textAlign = 'center'; g.font = F(800, 19); g.fillStyle = '#7a5a3a'; g.fillText(k, x, 628);
-      const sv = String(v); g.font = F(900, sv.length > 6 ? 26 : 34); g.fillStyle = '#3a2008'; g.fillText(sv, x, 676);
+      const sv = String(v); g.font = F(900, sv.length > 5 ? 26 : 34); g.fillStyle = '#3a2008'; g.fillText(sv, x, 676);
     });
     g.textAlign = 'center'; g.font = F(800, 17); g.lineWidth = 5; g.strokeStyle = 'rgba(40,20,6,0.7)'; g.strokeText('化石発掘隊　ID ' + (d.id || ''), CW / 2, 742); g.fillStyle = '#fff8ea'; g.fillText('化石発掘隊　ID ' + (d.id || ''), CW / 2, 742);
     g.restore();
@@ -200,7 +210,7 @@
       for (const t of META.TITLES) {
         const has = !!m.titles[t.id];
         const row = Game.el('button', 'titleRow' + (has ? '' : ' locked') + (m.title === t.id ? ' on' : ''));
-        if (has) row.append(plateEl(t)); else row.append(Game.el('div', 'tplate tier' + t.tier + ' unk', '<span>？？？</span>'));
+        if (has) row.append(plateEl(t)); else row.append(Game.el('div', 'tplate tier' + t.tier + (t.tier >= 4 ? ' god' : '') + ' unk', '<span>？？？</span>'));
         row.append(Game.el('small', '', (has ? '' : '🔒 ') + t.desc));
         row.onclick = () => { if (!has) { Game.toast('まだ とれていない称号'); return; } m.title = t.id; Game.save(); Sfx.play('tap'); sync(); profile(); };
         box.append(row);

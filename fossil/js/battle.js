@@ -660,7 +660,7 @@
       const gold = pay * Math.round(B.foe.reduce((a, u) => a + u.lv * 15, 0) * (B.opts.boss ? 3 : 1) * (B.opts.myth ? 4 : B.opts.ultra ? 3 : B.opts.hard ? 1.5 : 1) * (window.Ext ? Ext.goldMul() : 1));
       const exp = pay * Math.round(B.foe.reduce((a, u) => a + 10 + u.lv * 8, 0) * (B.opts.boss ? 2 : 1) * (B.opts.myth ? 4 : B.opts.ultra ? 3 : B.opts.hard ? 1.5 : 1));
       const gm = pay * (B.opts.boss ? 20 : 3) * (B.opts.myth ? 5 : B.opts.ultra ? 4 : B.opts.hard ? 2 : 1); Game.S.gold += gold; Game.S.gems = (Game.S.gems || 0) + gm; Game.save();
-      if (window.Meta) Meta.onBattle({ win: true, boss: !!B.opts.boss, hard: !!B.opts.hard, ultra: !!(B.opts.ultra || B.opts.myth), gold, ko: B.foe.length, lost: B.me.some(u => !alive(u)), alive: B.me.filter(alive).length, turns: B.turn });
+      if (window.Meta) Meta.onBattle({ win: true, boss: !!B.opts.boss, myth: !!B.opts.myth, hard: !!B.opts.hard, ultra: !!(B.opts.ultra || B.opts.myth), gold, ko: B.foe.length, lost: B.me.some(u => !alive(u)), alive: B.me.filter(alive).length, turns: B.turn });
       const lines = pay ? [`しょうぶに 勝った！ ${gold}G と 💎${gm} 手に入れた。`, `なかまは それぞれ ${exp} けいけんちを もらった。`] : ['しょうぶに 勝った！'];
       if (pay) for (const u of B.me) { const nl = Game.giveExp(u.id, exp); if (nl) lines.push(`${u.sp.name} は Lv${nl} に 上がった！`); }
       B = null;

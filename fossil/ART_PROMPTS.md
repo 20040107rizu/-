@@ -1,6 +1,6 @@
 # 化石発掘隊 — 絵の指示文（ChatGPT用）
 
-このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 1449 枚。
+このファイルは `node tools/art-prompts.js` で作っています（キャラを増やしたら作り直す）。全部で 1452 枚。
 
 ## たのみ方
 1. ChatGPT の新しいチャットで、最初にこれを送る：
@@ -6609,7 +6609,7 @@ Splash-art quality game creature illustration for a prehistoric fossil RPG: the 
 Splash-art quality game creature illustration for a prehistoric fossil RPG: the absolute top-tier "ultimate" creature that players dream of pulling. Awe-inspiring, heroic and majestic: long powerful legs, broad chest, SMALL fierce head in realistic proportion (not chibi, not cute), sharp intimidating eyes, a strong instantly readable silhouette, dynamic battle-ready stance with weight and tension. Extremely detailed layered armor, metal and crystal materials with crisp highlights, dramatic rim lighting, glowing energy that lights up the body, rich deep shadows, a limited palette of two main colors plus one accent. Keep bold clean dark outlines and polished cel shading so it fits next to the other creatures of the game. Kid-safe: no blood, no gore. Completely original design, do not imitate any existing franchise. Full body, side view (slight 3/4) facing RIGHT, everything including wings, tail and effects fits inside the image with a small margin and nothing is cut off; keep the effects close to the body so the creature itself stays large and fills most of the image. Square 1024x1024, fully transparent background (real alpha, no glow haze or gradient filling the empty area), only this one creature, no text, no ground, no cast shadow, no frame. This is the EVOLVED "ancient god" form of the creature in the attached image (attach the finished picture creature/g_dimensiondraco.png). Everyone must recognize the same creature: same species, main colors, face and signature features (a strange dracorex, crystal horns that split space like broken glass, floating cube-shaped fragments around it, a body half solid and half glowing purple grid lines, a clock-like third eye on its forehead). Push everything one step further: bigger and more imposing body, the signature horns / blades / armor / wings grow larger and more ornate, white-hot glowing core and eyes, elegant ancient gold ornaments with ammonite and fossil motifs, one large halo-like emblem of light behind the body, a prouder victorious pose. Element and palette feel: cosmic, light and dark: white gold, black and violet.
 ```
 
-## 28. 神話ハード（ボス せんようの 神話の恐竜 → 見出し → 背景）
+## 28. 神話ハード（ボス せんようの 神話の恐竜 → 称号の札2枚・マーク1枚）
 
 ### `creature/m_silvanodon.png`
 ```
@@ -6654,6 +6654,21 @@ Splash-art quality game creature illustration for a prehistoric fossil RPG: the 
 ### `creature/m_astragia.png`
 ```
 Splash-art quality game creature illustration for a prehistoric fossil RPG: the absolute top-tier "ultimate" creature that players dream of pulling. Awe-inspiring, heroic and majestic: long powerful legs, broad chest, SMALL fierce head in realistic proportion (not chibi, not cute), sharp intimidating eyes, a strong instantly readable silhouette, dynamic battle-ready stance with weight and tension. Extremely detailed layered armor, metal and crystal materials with crisp highlights, dramatic rim lighting, glowing energy that lights up the body, rich deep shadows, a limited palette of two main colors plus one accent. Keep bold clean dark outlines and polished cel shading so it fits next to the other creatures of the game. Kid-safe: no blood, no gore. Completely original design, do not imitate any existing franchise. Full body, side view (slight 3/4) facing RIGHT, everything including wings, tail and effects fits inside the image with a small margin and nothing is cut off; keep the effects close to the body so the creature itself stays large and fills most of the image. Square 1024x1024, fully transparent background (real alpha, no glow haze or gradient filling the empty area), only this one creature, no text, no ground, no cast shadow, no frame. This is a MYTHIC BOSS GOD that players can only fight and never own: it must look clearly above every other creature, overwhelming, divine and frightening, twice as massive as a normal dinosaur, with a large ornate radiant halo close behind the body and ancient god-gold ornaments (not gory). The creature: the supreme star-god dinosaur: a gigantic heroic tyrannosaur with black meteorite armor split by blazing orange and magenta starfire, enormous comet-shaped horns and shoulder blades, a flowing mane and tail of burning nebula with tiny stars, small burning planets orbiting the body, a huge golden ring like a galaxy behind the back. Element and palette feel: fire: crimson, black and molten gold.
+```
+
+### `ui/tplate_4.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A title nameplate (a long horizontal plaque where the player's title text goes) for the hardest game mode, made of MYTHIC rank: pitch-black obsidian with glowing crimson lava cracks along the edge, a heavy ornate ancient-gold border, two small roaring golden dinosaur-god heads at the left and right ends, tiny golden flames on top. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. The plate is a wide flat plaque about 4:1. Wide image 1536x1024 with the plate filling the width, transparent around it. Keep the whole middle area a smooth flat very DARK empty area, because bright golden text is placed there by the game. No letters.
+```
+
+### `ui/tplate_5.png`
+```
+Game UI part for a kids' fossil-digging adventure RPG. Theme: an explorer's excavation kit — warm honey-colored wood, sandstone, brass corner rivets, a little rope and tiny bone details. Bold clean dark-brown outline, bright cel shading, soft highlight on top, chunky and friendly. No text, no letters, no numbers, no characters. A title nameplate (a long horizontal plaque where the player's title text goes) for the hardest game mode, made of the SUPREME mythic rank, above everything else: deep black star-filled crystal, a magnificent radiant white-gold border with two spread golden wings at the left and right ends, a small crown with a large rainbow gem at the top center, a thin aurora of rainbow light running along the border. IMPORTANT: this part will be stretched by the game (9-slice), so keep all decoration in the four corners and along the edges, keep the edges straight and even, and keep the center plain and flat. The part fills the image edge to edge; outside the rounded corners is fully transparent. The plate is a wide flat plaque about 4:1. Wide image 1536x1024 with the plate filling the width, transparent around it. Keep the whole middle area a smooth flat very DARK empty area, because bright golden text is placed there by the game. No letters.
+```
+
+### `icon/tt_myth.png`
+```
+Game UI icon, bold clean dark-brown outline, bright cel shading, chunky and easy to read at small size, centered. Square 1024x1024, fully transparent background, no text. A small round emblem badge for a title category: a golden dinosaur-god skull with a crown of horns and a radiant halo, crimson flames behind it.
 ```
 
 ### `ui/myth_logo.png`

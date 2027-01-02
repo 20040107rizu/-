@@ -939,3 +939,18 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 /* カットインの 文字：帯は 画面より 左右 20% 広いので、その分 内がわに おく（端が 切れない） */
 #battle .cutin .ciText { right: 17%; left: auto; max-width: none; } #battle .cutin.ci-foe .ciText { left: 17%; right: auto; } #battle .cutin .ciText small, #battle .cutin .ciText b { white-space: nowrap; width: max-content; } #battle .cutin:not(.ci-foe) .ciText small, #battle .cutin:not(.ci-foe) .ciText b { margin-left: auto; }
 #battle .cutin .ciBand { margin-left: -20%; margin-right: -20%; flex: none; } #battle .cutin.ci-combo .ciMon { left: 13%; max-width: 27%; } #battle .cutin.ci-combo .ciMate { left: 31%; max-width: 25%; } #battle .cutin.ci-combo.ci-foe .ciMon { left: auto; right: 13%; } #battle .cutin.ci-combo.ci-foe .ciMate { left: auto; right: 31%; } #battle .cutin:not(.ci-combo) .ciMon { left: 12%; max-width: 44%; } #battle .cutin.ci-foe:not(.ci-combo) .ciMon { left: auto; right: 12%; }
+/* 神話の 称号（tier 4・5）：黒い 札・金の ふち・流れる 光・光る 金の 文字 */
+.tplate.god { --g1: #ff6a1a; --g2: #6a1408; position: relative; overflow: hidden; isolation: isolate; color: #ffe9a0; min-width: 210px; min-height: 46px; padding: 6px 26px; border: 2px solid #ffc83a; border-radius: 9px; letter-spacing: .06em; text-shadow: 0 0 2px #2a0600, 0 2px 0 #2a0600, 0 0 9px var(--g1);
+  background: radial-gradient(ellipse at 50% 130%, var(--g1), #0000 65%), linear-gradient(90deg, #12020a, var(--g2), #12020a); box-shadow: inset 0 0 0 2px #7a3a00, inset 0 0 14px var(--g1), 0 0 12px var(--g1); animation: godPulse 2.2s ease-in-out infinite alternate; }
+.tplate.god > span, .tplate.god > .tem { position: relative; z-index: 2; }
+.tplate.god:not(.art)::before, .tplate.god:not(.art)::after { content: '◆'; position: absolute; top: 50%; translate: 0 -50%; z-index: 1; color: #ffd24a; font-size: .8em; text-shadow: 0 0 6px #fff, 0 0 10px var(--g1); } .tplate.god::before { left: 7px; } .tplate.god::after { right: 7px; }
+.tpGlow { position: absolute; inset: 0; z-index: 0; background: linear-gradient(105deg, #0000 38%, #fff6c0aa 50%, #0000 62%) no-repeat; background-size: 250% 100%; animation: godShine 2.8s linear infinite; }
+@keyframes godShine { from { background-position: 130% 0; } 55%, to { background-position: -60% 0; } }
+@keyframes godPulse { to { filter: brightness(1.18); } }
+.tplate.tt-myth3 { --g1: #2ae08a; --g2: #06402a; } .tplate.tt-myth6 { --g1: #3aa8ff; --g2: #0a2a6a; } .tplate.tt-myth_fast { --g1: #ffe23a; --g2: #5a4200; } .tplate.tt-myth_safe { --g1: #b8d4ff; --g2: #34405a; }
+.tplate.tier5 { border-width: 3px; border-color: #fff0a8; color: #fff8d8; min-height: 52px; } .tplate.tt-myth30 { --g1: #d04aff; --g2: #3a0a6a; }
+.tplate.tt-myth_all:not(.art) { --g1: #ffd24a; background: radial-gradient(ellipse at 50% 130%, #ffe27acc, #0000 60%), linear-gradient(90deg, #5a0a7a, #a80a2a, #a85a00, #0a6a4a, #0a3a9a, #5a0a7a) 0 0 / 300% 100%; animation: godRain 7s linear infinite; }
+@keyframes godRain { to { background-position: 0 0, 300% 0; } }
+.tplate.god.art { border: none; box-shadow: none; background-color: transparent; background-position: center; } .tplate.god.unk { animation: none; }
+.tplate.god.big { min-width: 280px; min-height: 72px; } .rankRow .who .tplate.god { min-width: 0; min-height: 26px; padding: 3px 20px; } .rankRow .who .tplate.god .tpGlow { animation-duration: 4s; }
+@media (prefers-reduced-motion: reduce) { .tplate.god, .tpGlow { animation: none !important; } }

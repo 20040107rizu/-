@@ -318,8 +318,8 @@ const ELN = { fire: '火', water: '水', leaf: '草', none: '無' }, W2 = (d, el
 for (const el of ['fire', 'water', 'leaf', 'none']) order.push([`25. 新しい ガチャ限定★5【${ELN[el]}】の すがた 10体`, W2('creature', el)]);
 for (const el of ['fire', 'water', 'leaf', 'none']) order.push([`26. 新しい ガチャ限定★5【${ELN[el]}】の 化石 10体（すがたと 化石の 両方が そろうと ゲームに 出る）`, W2('fossil', el)]);
 for (const el of ['fire', 'water', 'leaf', 'none']) order.push([`27. 新しい ガチャ限定★5【${ELN[el]}】の 進化した すがた 10体（できあがった すがたの 絵を いっしょに 見せて。あとまわしでOK）`, W2('creature_evo', el)]);
-const isGod = f => /^(creature\/m_|ui\/myth_|bg\/myth)/.test(f); for (const o of order) { const t = o[1]; o[1] = f => !isGod(f) && t(f); }
-order.push(['28. 神話ハード（ボス せんようの 神話の恐竜 → 見出し → 背景）', isGod]);
+const isGod = f => /^(creature\/m_|ui\/myth_|bg\/myth|ui\/tplate_[45]|icon\/tt_myth)/.test(f); for (const o of order) { const t = o[1]; o[1] = f => !isGod(f) && t(f); }
+order.push(['28. 神話ハード（ボス せんようの 神話の恐竜 → 称号の札2枚・マーク1枚）', isGod]);
 const NEW2 = ['swamp', 'crater'], NEW2_SP = new Set(DATA.SPECIES.filter(x => NEW2.includes(x.home)).map(x => x.id));
 const isNew2 = f => { const m = f.match(/^(creature|fossil)\/([a-z0-9_]+)\.png$/); if (m) return NEW2_SP.has(m[2]); return NEW2.some(a => f.includes(`/${a}_`) || f === `bg/${a}.png` || f === `chara/boss_${a}.png`); };
 for (const o of order) { const t = o[1]; o[1] = f => !isNew2(f) && t(f); }

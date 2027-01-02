@@ -2,7 +2,7 @@
 // 称号の条件は M（その人の記録。meta.js が作る）を見て決める
 (function () {
   const D = typeof DATA !== 'undefined' ? DATA : require('./data.js');
-  // tier: 0=銅 1=銀 2=金 3=虹（称号の札の色）。cat: 称号のマーク（icon/tt_<cat>）
+  // tier: 0=銅 1=銀 2=金 3=虹 4=神話 5=神話・極（称号の札の色）。cat: 称号のマーク（icon/tt_<cat>）
   const T = [];
   const add = (id, name, tier, cat, desc, cond) => T.push({ id, name, tier, cat, desc, cond });
   const cnt = (k, n) => M => (M.st[k] || 0) >= n;
@@ -60,8 +60,15 @@
   add('hard1', 'ハードの挑戦者', 1, 'area', 'ハードモードの ボスを はじめて たおした', M => Object.keys(M.hardCleared || {}).length >= 1);
   add('ultra1', 'ウルトラの挑戦者', 2, 'area', 'ウルトラハードの ボスを はじめて たおした', M => Object.keys(M.ultraCleared || {}).length >= 1);
   add('ultra_all', '伝説を超えた隊長', 3, 'area', 'ウルトラハードで 9つのエリアを ぜんぶ クリアした', M => D.AREAS.every(a => (M.ultraCleared || {})[a.id]));
-  add('myth1', '神話に いどむ者', 3, 'area', '神話ハードの ボスを はじめて たおした', M => Object.keys(M.mythCleared || {}).length >= 1);
-  add('myth_all', '神話を こえし者', 3, 'area', '神話ハードで 9つのエリアを ぜんぶ クリアした', M => D.AREAS.every(a => (M.mythCleared || {})[a.id]));
+  // 神話ハードだけの 特別な 称号（tier 4=神話 5=神話・極。黒い 札に 光が 流れる。色は style.css の .tt-<id>）
+  const mythN = M => Object.keys(M.mythCleared || {}).length;
+  add('myth1', '神話に いどむ者', 4, 'myth', '神話ハードの ボスを はじめて たおした', M => mythN(M) >= 1);
+  add('myth3', '神に みとめられし者', 4, 'myth', '神話ハードで 3つの エリアを クリアした', M => mythN(M) >= 3);
+  add('myth6', '神々の 好敵手', 4, 'myth', '神話ハードで 6つの エリアを クリアした', M => mythN(M) >= 6);
+  add('myth_fast', '神速の 一撃', 4, 'myth', '神話ハードの ボスを 8ターン いないに たおした', cnt('mythFast', 1));
+  add('myth_safe', '神をも 退ける盾', 4, 'myth', '神話ハードの ボスに だれも たおれずに 勝った', cnt('mythSafe', 1));
+  add('myth30', '神話の 支配者', 5, 'myth', '神話ハードの ボスを 30回 たおした', cnt('mythWins', 30));
+  add('myth_all', '神話を こえし者', 5, 'myth', '神話ハードで 9つのエリアを ぜんぶ クリアした', M => D.AREAS.every(a => (M.mythCleared || {})[a.id]));
   add('hard_all', '真の探検隊長', 3, 'area', 'ハードモードで 9つのエリアを ぜんぶ クリアした', M => D.AREAS.every(a => (M.hardCleared || {})[a.id]));
   // バトル
   [[1, 'はじめての勝利', 0], [10, 'バトルなれ', 0], [30, 'バトル好き', 1], [50, '歴戦の隊員', 1], [100, 'バトルマスター', 2], [200, '無敵の隊長', 3]]
@@ -149,8 +156,8 @@
   add('gem6', '宝石コレクター', 1, 'gem', 'キラキラ衣装を 6着 手に入れた', M => M.gems >= 6);
   add('gemall', '宝石王', 2, 'gem', 'お店のキラキラ衣装を ぜんぶ 手に入れた', M => M.gemShopAll);
 
-  const TITLE_CATS = { dig: '発掘', revive: 'ふっかつ', great: '大成功', perfect: '100点', streak: '連続', fail: 'しっぱい', special: 'わざあり', rare: 'レア', el_fire: '炎', el_leaf: '森', el_water: '海', el_none: '大地', parts: '完全体', area: 'エリア', battle: 'バトル', level: '育成', team: 'チーム', gold: 'お金', login: '日数', time: '時間', star: 'とくべつ', gem: 'キラキラ', shiny: '色ちがい', tower: 'アジト', mission: 'ミッション', friend: '友だちバトル', event: 'イベント' };
-  const TIERS = ['銅', '銀', '金', '虹'];
+  const TITLE_CATS = { dig: '発掘', myth: '神話', revive: 'ふっかつ', great: '大成功', perfect: '100点', streak: '連続', fail: 'しっぱい', special: 'わざあり', rare: 'レア', el_fire: '炎', el_leaf: '森', el_water: '海', el_none: '大地', parts: '完全体', area: 'エリア', battle: 'バトル', level: '育成', team: 'チーム', gold: 'お金', login: '日数', time: '時間', star: 'とくべつ', gem: 'キラキラ', shiny: '色ちがい', tower: 'アジト', mission: 'ミッション', friend: '友だちバトル', event: 'イベント' };
+  const TIERS = ['銅', '銀', '金', '虹', '神話', '神話・極'];
 
   // 見た目。need: 使えるようになる称号（null は最初から）
   const AVATARS = [
@@ -220,7 +227,7 @@
     ...AVATARS.filter(a => a.id !== 'player').map(a => a.key),
     ...CARD_BGS.map(b => 'card/bg_' + b.id),
     ...FRAMES.map(f => 'card/frame_' + f.id),
-    'ui/tplate_0', 'ui/tplate_1', 'ui/tplate_2', 'ui/tplate_3',
+    'ui/tplate_0', 'ui/tplate_1', 'ui/tplate_2', 'ui/tplate_3', 'ui/tplate_4', 'ui/tplate_5',
     ...Object.keys(TITLE_CATS).map(c => 'icon/tt_' + c),
     'ui/title_get', 'ui/rank_1', 'ui/rank_2', 'ui/rank_3', 'ui/tut_hand', 'ui/lock',
     'bg/profile', 'bg/ranking',
