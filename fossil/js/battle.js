@@ -517,9 +517,8 @@
     const cheap = atkAll.filter(o => o.m.st <= stNow).sort((a, b) => a.m.st - b.m.st || b.v - a.v)[0];
     if (tac === 'atk') { const g = atk[0] || cheap; return g ? { mid: g.mid, target } : null; } // ガンガン：かならず こうげき（STは チームで いちばん 効く 子に まわす）
     if (tac === 'tech') { // わざ：やけど・まひを まだ かかっていない 相手に
-      const t2 = foes.find(f => !f.burn && !f.stun) || target;
-      const sp = opts.find(o => o.m.st <= budget && ((o.m.kind === 'stun' && !t2.stun && !t2.giant) || (o.m.kind === 'burn' && !t2.burn)));
-      if (sp) return { mid: sp.mid, target: t2 };
+      const sp = techPick(u, mine, target); // プレイヤーが えらんだ さくせんなので、ほかの 子の 大技の ために STを 残さない
+      if (sp) return sp;
     }
     // かしこい オート：まひ・やけどを 先に かけて チームの ダメージを 1.3倍に
     if (smart && mine === 'me') {
@@ -534,6 +533,15 @@
     return pick ? { mid: pick.mid, target } : null;
   }
 
+  // さくせん「わざで しかける」：いま うてる やけど・まひの 技。まだ かかっていない 敵が 2体 いじょうなら 全体の 必殺技、1体なら STの 少ない 技（ボス 1体だけの ときは ダメージも ある 必殺技）
+  function techPick(u, side, prefer) {
+    const foes = B[side === 'me' ? 'foe' : 'me'].filter(alive);
+    const free = (m, f) => m.kind === 'burn' ? !(f.burn > 0) : !f.stun && !f.giant;
+    const L = u.moves.map(mid => ({ mid, m: DATA.MOVES[mid] })).filter(o => o.m && (o.m.kind === 'burn' || o.m.kind === 'stun') && o.m.st <= B.st[side])
+      .map(o => ({ ...o, big: o.m.st >= 6, ts: foes.filter(f => free(o.m, f)) })).filter(o => o.ts.length);
+    const o = L.filter(x => x.big && (x.ts.length > 1 || x.m.pow > 0 && foes.length === 1)).sort((a, b) => b.ts.length - a.ts.length)[0] || L.sort((a, b) => a.m.st - b.m.st)[0];
+    return o ? { mid: o.mid, target: o.ts.includes(prefer) ? prefer : o.ts.find(f => !isWeak(f)) || o.ts[0] } : null;
+  }
   // オート：行動できる なかまが 順番に 技を つかって、終わったら ターン終了
   function autoUI() {
     const b = document.getElementById('autoBtn'), a = B ? B.auto : 0; if (!b) return;
@@ -551,14 +559,16 @@
         if (B.busy) continue;
         B.swapMode = false; B.move = null;
         const cb = comboReady(), cm = cb && DATA.MOVES[cb.mid], left = B.foe.filter(alive);
-        if (cb && B.st.me >= cm.st && left.reduce((a, f) => a + f.hp / f.max, 0) > 0.4) { // オートでも 合体技
+        // 「わざで しかける」の 子は いつも さいしょに うごく（合体技に 出る 子は 合体技が 先）
+        const tech = B.me.find(x => alive(x) && !x.acted && !x.stun && tacOf(x) === 'tech' && !(cb && B.st.me >= cm.st && cb.pair.includes(x.id)) && techPick(x, 'me'));
+        if (!tech && cb && B.st.me >= cm.st && left.reduce((a, f) => a + f.hp / f.max, 0) > 0.4) { // オートでも 合体技
           const u = B.me.find(x => x.id === cb.pair[0]), ef = t => effM(comboEl(cm, t.el), t);
           B.sel = u; await act(u, cb.mid, cm.all ? null : left.slice().sort((a, b) => ef(b) - ef(a) || b.hp - a.hp)[0]); continue;
         }
         const ready = B.me.filter(x => alive(x) && !x.acted && !x.stun);
         // あぶない なかまが いたら 回復できる なかまから 先に うごく
         const danger = B.me.some(x => alive(x) && x.hp < x.max * 0.4) && B.heals.me > 0;
-        const u = (danger && ready.find(x => x.moves.some(mid => DATA.MOVES[mid] && DATA.MOVES[mid].kind === 'heal' && DATA.MOVES[mid].st <= B.st.me)))
+        const u = (!danger && tech) || (danger && ready.find(x => x.moves.some(mid => DATA.MOVES[mid] && DATA.MOVES[mid].kind === 'heal' && DATA.MOVES[mid].st <= B.st.me)))
           || ready.find(x => tacOf(x) !== 'atk' && x.moves.some(mid => DATA.MOVES[mid] && ['stun', 'burn'].includes(DATA.MOVES[mid].kind))) || ready[0]; // まひ・やけどの 子は 先に うごく
         if (!u) { await endTurn(); continue; }
         const plan = aiPick(u, 'me');
