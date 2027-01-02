@@ -87,13 +87,15 @@
       lobby();
     } else if (m.t === 'team' && !R.started) { // 待ち合わせ中に チームを かえた
       const mem = R.members.find(x => x.conn === conn), team = cleanTeam(m.team); if (mem && team.length) { mem.team = team; lobby(); }
+    } else if (m.t === 'ready') { // 結果を 見おわって 待ち合わせに もどってきた
+      const mem = R.members.find(x => x.conn === conn), team = cleanTeam(m.team); if (mem) { mem.wait = false; if (team.length) mem.team = team; lobby(); }
     } else if (m.t === 'dmg' && R.started) {
       const mem = R.members.find(x => x.conn === conn); if (!mem) return;
       hit(mem, Math.max(0, Math.min(99999, Number(m.d) || 0)), String(m.mv || '').slice(0, 16));
     }
   }
   const send = m => { if (R && R.host) for (const c of R.conns) { try { c.send(m); } catch (e) {} } };
-  const pub = () => R.members.map(x => ({ name: x.name, team: x.team, dmg: x.dmg || 0, me: false }));
+  const pub = () => R.members.map(x => ({ name: x.name, team: x.team, dmg: x.dmg || 0, me: false, wait: !!x.wait }));
 
   // ---------- へやに はいる ----------
   async function join(code) {
@@ -109,7 +111,7 @@
       R.conn = conn;
       conn.on('open', () => conn.send(Object.assign({ t: 'hello' }, myInfo())));
       conn.on('data', m => onClientData(m));
-      conn.on('close', () => { if (!R || R.ended) return; const st = R.started; leave(); Game.toast('へやが なくなった（ホストが ぬけた）'); if (st) { Battle.raidEnd(); goMuseum(); } else open(); });
+      conn.on('close', () => { if (!R) return; if (R.ended) { R.gone = true; return; } const st = R.started; leave(); Game.toast('へやが なくなった（ホストが ぬけた）'); if (st) { Battle.raidEnd(); goMuseum(); } else open(); });
     });
   }
   function onClientData(m) {
@@ -120,7 +122,7 @@
     else if (m.t === 'hp') { R.hp = m.hp; R.members = m.members || R.members; seeN(R.members, m.n); Battle.raidHp(m.hp, m.text); hud(); }
     else if (m.t === 'end') finish(m);
   }
-  function netErr(e) { const st = R && R.started; leave(); Game.toast('通信が うまく いかなかった。電波の よい ところで もう一度'); if (st) { Battle.raidEnd(); goMuseum(); } else open(); }
+  function netErr(e) { if (R && R.ended) { R.gone = true; return; } const st = R && R.started; leave(); Game.toast('通信が うまく いかなかった。電波の よい ところで もう一度'); if (st) { Battle.raidEnd(); goMuseum(); } else open(); }
 
   // ---------- まちあわせ ----------
   // ボスの 強さ。いちばん 強い 人の 分＋ほかの 人は 40% ずつ（人が ふえるほど 1人あたりは 楽に なる）
@@ -161,7 +163,7 @@
     const list = Game.el('div', 'raidMembers');
     for (const x of R.members) {
       const lead = x.team[0];
-      list.append(Game.el('div', 'raidMem', `${lead ? `<img data-dino="${lead[1]},${lead[2] || 0},${lead[3] ? 1 : 0},${esc(x.name)} の なかま" src="${Art.creatureURL(lead[0])}" alt="">` : ''}<b>${esc(x.name)}</b><small>Lv${Math.round(avgLv(x.team))}</small>`));
+      list.append(Game.el('div', 'raidMem', `${lead ? `<img data-dino="${lead[1]},${lead[2] || 0},${lead[3] ? 1 : 0},${esc(x.name)} の なかま" src="${Art.creatureURL(lead[0])}" alt="">` : ''}<b>${esc(x.name)}</b><small>${x.wait ? '結果を 見ている' : 'Lv' + Math.round(avgLv(x.team))}</small>`));
     }
     for (let i = R.members.length; i < MAX; i++) list.append(Game.el('div', 'raidMem empty', '<b>…</b><small>まち</small>'));
     box.append(list);
@@ -176,9 +178,15 @@
   function startRaid() {
     if (!R || !R.host || R.started) return;
     Sfx.play('tap');
+    const late = R.members.filter(x => x.wait); // まえの バトルの 結果を まだ 見ている 人
+    if (late.length) {
+      if (!confirm(`${late.map(x => x.name).join('・')} は まだ 結果を 見ているよ。\nまたずに 始める？（その人は へやから ぬける）`)) return;
+      for (const x of late) { try { x.conn.close(); } catch (e) {} }
+      R.conns = R.conns.filter(c => !late.some(x => x.conn === c)); R.members = R.members.filter(x => !late.includes(x));
+    }
     // ボスの 強さ：人数と みんなの レベルで きまる
     const { max, lv } = bossPower(R.members);
-    R.max = max; R.hp = R.max; R.lv = lv; R.endsAt = Date.now() + TIME * 1000;
+    R.max = max; R.hp = R.max; R.lv = lv; R.endsAt = Date.now() + TIME * 1000; R.who = null;
     for (const x of R.members) x.dmg = 0;
     const m = { t: 'start', boss: R.boss, max: R.max, lv, left: TIME, members: pub() };
     send(m); begin(m);
@@ -209,6 +217,7 @@
   function endRaid(win) {
     if (!R || !R.host || R.ended) return;
     const m = { t: 'end', win, members: pub(), n: R.n };
+    for (const x of R.members) x.wait = !x.me;
     send(m); finish(m);
   }
   // 上の ボスの 名前の ところに のこり時間、ログの 上に みんなの ダメージ
@@ -247,10 +256,19 @@
     } else { Sfx.play('bad'); S().gold += 500; lines.push('時間ぎれ… ボスに にげられた。', 'さんかしょう 500G'); }
     lines.push('みんなの ダメージ：' + ms.map((y, i) => `${i === 0 && y.dmg > 0 ? '👑' : ''}${y.name} ${y.dmg}`).join('・'));
     Game.save(); if (window.Gacha) Gacha.updateHead();
-    leave();
+    const r = R;
     await Game.talk(lines);
     if (window.Meta) Meta.check();
     goMuseum();
+    if (R !== r) return;
+    again();
+  }
+  // おわったら 博物館では なく、同じ へやの 待ち合わせに もどる（つづけて 何回でも できる）
+  function again() {
+    if (R.gone || !R.peer) { const gone = R.gone; leave(); if (gone) Game.toast('へやが なくなった（ホストが ぬけた）'); open(); return; }
+    R.started = R.ended = false;
+    if (R.host) Object.assign(R.members[0], myInfo()); else { try { R.conn.send({ t: 'ready', team: myInfo().team }); } catch (e) {} }
+    lobby();
   }
   function goMuseum() { if (window.Main) Main.museum(); }
 
