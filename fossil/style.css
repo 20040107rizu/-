@@ -951,7 +951,11 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 .tplate.tier5 { border-width: 3px; border-color: #fff0a8; color: #fff8d8; min-height: 52px; } .tplate.tt-myth30 { --g1: #d04aff; --g2: #3a0a6a; }
 .tplate.tt-myth_all:not(.art) { --g1: #ffd24a; background: radial-gradient(ellipse at 50% 130%, #ffe27acc, #0000 60%), linear-gradient(90deg, #5a0a7a, #a80a2a, #a85a00, #0a6a4a, #0a3a9a, #5a0a7a) 0 0 / 300% 100%; animation: godRain 7s linear infinite; }
 @keyframes godRain { to { background-position: 0 0, 300% 0; } }
-.tplate.god.art { border: none; box-shadow: none; background-color: transparent; background-position: center; } .tplate.god.unk { animation: none; }
+.tplate.god.art { --pw: 226px; --r: 3.37; --c: .156; box-sizing: border-box; flex-shrink: 0; width: var(--pw); min-width: 0; height: calc(var(--pw) / var(--r)); min-height: 0; padding: calc(var(--pw) / var(--r) * var(--c)) calc(var(--pw) * .145) 0; border: none; border-radius: 0; box-shadow: none; background-color: transparent; background-position: center; background-size: 100% 100%; background-repeat: no-repeat; font-size: calc(var(--pw) * .056); letter-spacing: .02em; white-space: nowrap; gap: 3px; }
+.tplate.god.art::before, .tplate.god.art::after { content: none; }
+.tplate.god.art.tier5 { --r: 3; --c: .242; } .tplate.god.art.big { --pw: 320px; } .rankRow .who .tplate.god.art { --pw: 172px; min-height: 0; padding: calc(var(--pw) / var(--r) * var(--c)) calc(var(--pw) * .145) 0; font-size: calc(var(--pw) * .056); }
+.tplate.god.art .tem { width: calc(var(--pw) * .088); height: calc(var(--pw) * .088); } .tplate.god.art .tpGlow { -webkit-mask: var(--tp) center / 100% 100% no-repeat; mask: var(--tp) center / 100% 100% no-repeat; }
+@media (max-width: 359px) { .tplate.god.art { --pw: 196px; } .tplate.god.art.big { --pw: 290px; } } .tplate.god.unk { animation: none; }
 .tplate.god.big { min-width: 280px; min-height: 72px; } .rankRow .who .tplate.god { min-width: 0; min-height: 26px; padding: 3px 20px; } .rankRow .who .tplate.god .tpGlow { animation-duration: 4s; }
 @media (prefers-reduced-motion: reduce) { .tplate.god, .tpGlow { animation: none !important; } }
 /* パーティ 5つ */

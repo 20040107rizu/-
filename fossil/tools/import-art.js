@@ -26,6 +26,7 @@ const RULES = {
 // 新しい機能（プロフィール・ランキング・オープニング）の絵
 const META_RULE = key =>
   key === 'icon/app' ? [1024, 'keep'] :
+  /^ui\/tplate_[45]$/.test(key) ? [900, 'crop'] : // 神話の 札：炎・冠が あるので 形を かえない
   /^ui\/tplate_\d$/.test(key) ? [[768, 192], 'stretch'] :
   key === 'ui/title_get' ? [768, 'center'] :
   /^ui\/(rank_\d|tut_hand|lock)$/.test(key) ? [256, 'center'] :

@@ -80,7 +80,7 @@
   function plateEl(t, big) {
     const tp = Art.img('ui/tplate_' + t.tier), em = Art.img('icon/tt_' + t.cat);
     const e = Game.el('div', `tplate tier${t.tier}${big ? ' big' : ''}${tp ? ' art' : ''}${t.tier >= 4 ? ' god tt-' + t.id : ''}`, `${t.tier >= 4 ? '<i class="tpGlow"></i>' : ''}${em ? `<img class="tem" src="${em.src}" alt="">` : ''}<span>${t.name}</span>`);
-    if (tp) e.style.backgroundImage = `url(${tp.src})`;
+    if (tp) { e.style.backgroundImage = `url(${tp.src})`; if (t.tier >= 4) e.style.setProperty('--tp', `url(${tp.src})`); }
     return e;
   }
 
@@ -158,8 +158,10 @@
     // 称号の札
     if (t) {
       const tp = Art.img('ui/tplate_' + t.tier), em = Art.img('icon/tt_' + t.cat);
-      const PW = 420, PH = 84, px = (CW - PW) / 2, py = 186;
-      if (tp) g.drawImage(tp, px, py, PW, PH);
+      const god = tp && t.tier >= 4, PW = god ? 372 : 420, PH = 84, px = (CW - PW) / 2, py = god ? 207 : 186; // 神話は 冠・炎が 名前に かからないよう 小さく 下へ
+      const GH = god ? PW * tp.height / tp.width : 0, GC = t.tier === 5 ? 0.621 : 0.578; // GC：黒い ところの まん中（上から）
+      if (god) g.drawImage(tp, px, py + PH / 2 - GH * GC, PW, GH);
+      else if (tp) g.drawImage(tp, px, py, PW, PH);
       else if (t.tier >= 4) { // 神話：黒い 札に 金の ふち
         const top = t.tier === 5, gr = g.createLinearGradient(px, 0, px + PW, 0); (top ? ['#3a0a5a', '#7a0a1a', '#8a4a00', '#0a4a3a', '#0a2a6a'] : ['#1a0408', '#6a1408', '#1a0408']).forEach((c, i, l) => gr.addColorStop(i / (l.length - 1), c));
         const gd = g.createLinearGradient(0, py, 0, py + PH); gd.addColorStop(0, '#fff3b0'); gd.addColorStop(0.5, '#ffb81a'); gd.addColorStop(1, '#a85a00');
@@ -167,9 +169,9 @@
         g.lineWidth = 6; g.strokeStyle = gd; g.stroke();
       }
       else { const c = ['#c98a4a', '#d8dee6', '#ffd23a', '#ff9ad5'][t.tier]; g.fillStyle = c; roundRect(g, px, py + 10, PW, PH - 20, 30); g.fill(); g.lineWidth = 5; g.strokeStyle = '#3a2008'; g.stroke(); }
-      if (em) g.drawImage(em, px + 18, py + 14, PH - 28, PH - 28);
-      let fs = 32; g.font = F(900, fs); const maxW = PW * (tp ? 0.56 : 0.7); while (fs > 16 && g.measureText(t.name).width > maxW) g.font = F(900, --fs);
-      const ty = py + PH / 2 + 2, tx = CW / 2 + (em ? 14 : 0);
+      if (em) g.drawImage(em, px + (god ? 56 : 18), py + (god ? 20 : 14), PH - (god ? 40 : 28), PH - (god ? 40 : 28));
+      let fs = 32; g.font = F(900, fs); const maxW = PW * (god ? 0.54 : tp ? 0.56 : 0.7); while (fs > 16 && g.measureText(t.name).width > maxW) g.font = F(900, --fs);
+      const ty = py + PH / 2 + 2, tx = CW / 2 + (god && em ? 28 : em ? 14 : 0);
       if (t.tier >= 4) { g.lineWidth = 7; g.strokeStyle = '#2a0600'; g.strokeText(t.name, tx, ty); g.fillStyle = '#ffe9a0'; } else g.fillStyle = '#3a2008';
       g.fillText(t.name, tx, ty);
     }
