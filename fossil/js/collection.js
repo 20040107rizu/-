@@ -101,10 +101,41 @@
   const SLOT_ORDER = [1, 0, 2]; // 画面では 左・まん中・右（S.team の 0 が まん中）
   const SLOT_NAME = ['まん中', '左', '右'];
   const power = id => { const st = Game.stats(id, Game.S.dex[id].lv); return Math.round(st.hp * 0.5 + st.atk * 3 + st.def * 2 + st.spd); };
+  // ---------- パーティ（5つ・名前つき） ----------
+  // S.pts = [{ n: 名前, t: [恐竜3体] }…]、S.pi = いま つかっている 番号。いまの パーティの 中身は S.team（pts は 入れかえる ときに 書きこむ）
+  // チャレンジ中は S.team が かりの チーム（本物は ext.wk.bak）なので、パーティは 読むだけ
+  const PT_N = 5;
+  function pts() { const S = Game.S; if (!Array.isArray(S.pts)) S.pts = []; while (S.pts.length < PT_N) S.pts.push({ n: '', t: [] }); if (!(S.pi >= 0 && S.pi < PT_N)) S.pi = 0; return S.pts; }
+  const ptName = i => pts()[i].n || 'パーティ' + (i + 1);
+  const ptTeam = i => { const P = pts(), S = Game.S, bak = S.ext && S.ext.wk && S.ext.wk.bak; return ((i === S.pi ? bak || S.team : P[i].t) || []).filter(id => sp(id) && Game.isRevived(id)); };
+  function usePt(i, o = {}) {
+    const S = Game.S, P = pts(); let t = ptTeam(i); state.slot = null;
+    if (o.temp) { t = t.filter(id => !o.ok || o.ok(id)); if (!t.length) { Sfx.play('bad'); Game.toast('この パーティに つかえる 恐竜が いない'); return; } S.team = t; Sfx.play('tap'); Game.save(); return; }
+    if (i === S.pi) return;
+    P[S.pi].t = S.team.slice(); Sfx.play('tap');
+    if (!t.length) { t = S.team.slice(); Game.toast('いまの チームを コピーしたよ', 1800); }
+    S.pi = i; S.team = t; P[i].t = t.slice(); Game.save();
+  }
+  function partyBar(box, redraw, o) {
+    const S = Game.S; pts();
+    const bar = Game.el('div', 'ptBar');
+    for (let i = 0; i < PT_N; i++) {
+      const t = ptTeam(i), b = Game.el('button', 'ptBtn' + (i === S.pi && !o.temp ? ' on' : '')), ims = Game.el('span', 'ptIms');
+      for (const k of t.length ? SLOT_ORDER : []) if (t[k]) { const im = Game.el('img', k === 0 ? 'c' : ''); im.src = Art.thumb(Art.myURL(t[k])); im.alt = ''; im.draggable = false; ims.append(im); }
+      if (!t.length) ims.append(Game.el('i', '', '＋'));
+      b.append(ims, Game.el('b', '', esc(ptName(i)))); b.onclick = () => { usePt(i, o); redraw(); }; bar.append(b);
+    }
+    box.append(bar);
+    if (o.temp) { box.append(Game.el('small', 'hint', 'パーティを タップで よび出せる（つかえる 恐竜だけ）')); return; }
+    const nm = Game.el('button', 'small ptRename', `<b>${esc(ptName(S.pi))}</b>　✏️ 名前をかえる`);
+    nm.onclick = () => { Sfx.play('tap'); const v = prompt('パーティの 名前（8文字まで）', ptName(S.pi)); if (v == null) return; const n = [...v.trim()].slice(0, 8).join(''); pts()[S.pi].n = n === 'パーティ' + (S.pi + 1) ? '' : n; Game.save(); redraw(); };
+    box.append(nm);
+  }
   // へんせいの 部品（なかま画面・バトル前の じゅんび で つかう）
   function formation(box, redraw, o = {}) {
     const S = Game.S, ids = DATA.SPECIES.filter(s => Game.isRevived(s.id) && (!o.ok || o.ok(s.id))).map(s => s.id);
     if (state.slot != null && state.slot > S.team.length) state.slot = null;
+    partyBar(box, redraw, { temp: !!o.eq, ok: o.ok });
     const row = Game.el('div', 'formRow');
     for (const i of SLOT_ORDER) {
       const id = S.team[i], d = id && S.dex[id];
@@ -121,6 +152,7 @@
         redraw();
       };
       if (id && !o.noDetail) longPress(c, () => detail(id));
+      if (id && !o.eq) { const pw = Game.el('button', 'fsPow', '💪 強化'); pw.onclick = e => { e.stopPropagation(); Sfx.play('tap'); detail(id); }; pw.addEventListener('pointerdown', e => e.stopPropagation()); c.append(pw); }
       row.append(c);
     }
     box.append(row);
@@ -185,8 +217,12 @@
     Game.show('team');
   }
   // バトルの 前の じゅんび：あいてを 見て、へんせいを かえられる。たたかうなら true
+  let over = null, prepEnd = null; // over：バトル前の 画面の 上で 強化している とき（かわったら 下の 画面も 書きなおす）
+  function prepClose() { if (prepEnd) prepEnd(false); } // 外から とじる（オンラインで 始まった とき）
   function prep(enemy, o = {}) {
-    return new Promise(res => {
+    return new Promise(res0 => {
+      const res = v => { over = prepEnd = null; const d = $('detBox'); if (d) d.classList.remove('over'); res0(v); };
+      prepEnd = v => { const b = $('prepBox'); if (b) b.classList.remove('on'); if (over) $('detBox').classList.remove('on'); state.slot = null; res(v); };
       let box = $('prepBox'); if (!box) { box = Game.el('div', 'panel'); box.id = 'prepBox'; document.body.append(box); }
       const draw = () => {
         const y = box.scrollTop; box.innerHTML = '';
@@ -204,7 +240,7 @@
         box.append(bar);
         box.scrollTop = y;
       };
-      state.slot = null; draw(); box.classList.add('on'); box.scrollTop = 0;
+      over = draw; state.slot = null; draw(); box.classList.add('on'); box.scrollTop = 0;
     });
   }
 
@@ -254,7 +290,7 @@
   function detail(id, o = {}) {
     const S = Game.S, s = sp(id); let box = $(o.view ? 'detView' : 'detBox'); // detView：ほかの 画面の 上に かさねる「見るだけ」の 詳細
     if (!box) { box = Game.el('div', 'panel'); box.id = 'detView'; document.body.append(box); }
-    const fr = o.friend, d = fr ? null : S.dex[id];
+    const fr = o.friend, d = fr ? null : S.dex[id]; if (!o.view) box.classList.toggle('over', !!over);
     const lv = fr ? fr.lv : d.lv, star = fr ? fr.star : (d.star || 0);
     const shiny0 = fr ? fr.shiny : d.shiny; // 色ちがいを もっているか
     const st = fr ? fr.st || Game.stats(id, lv, [85, 85, 85, 85], star, shiny0) : Game.stats(id, lv);
@@ -283,6 +319,7 @@
     box.append(Game.el('p', 'detText', s.text));
     if (s.myth) box.append(Game.el('p', 'hint', '👹 神話ハードの ボス。化石も ガチャも なく、なかまには できない'));
     if (!fr && !o.view) {
+      box.append(Game.el('p', 'powMoney', `💰 ${S.gold}G　🧩 万能かけら ${Ext.X().ufrag || 0}`));
       const acts = Game.el('div', 'detActs');
       // とっくん（G）
       if (d.lv < Game.MAX_LV) {
@@ -300,7 +337,8 @@
       const lb = Ext.lbInfo(id);
       if (!lb.max) { const b = Game.el('button', lb.frag + lb.uf >= lb.cost ? 'big' : '', `限界突破 → ${lb.star + 1 >= 5 ? '凸MAX' : '凸' + (lb.star + 1)}<small>🧩 ${lb.frag}＋万能${lb.uf} / ${lb.cost}</small>`); b.onclick = () => { if (Ext.limitBreak(id)) refresh(id); }; acts.append(b); }
       else if (Ext.exchangeable(id)) { const b = Game.el('button', 'big', `🧩 かけら → 万能かけら ${Ext.exchangeable(id)}こ<small>${s.name}のかけら ${lb.frag}こ（${Ext.FRAG_EX}こで 1こ）</small>`); b.onclick = () => { Ext.exchange(id); refresh(id); }; acts.append(b); }
-      if (DATA.EVO[id] && star < 6) { const w = Power.why(id), b = Game.el('button', w ? '' : 'big evoBtn', `🌟 ${w ? '進化' : '進化の試練に いどむ！'}<small>${w || `${Power.stoneIcon()}${Power.NEED.stone}こ・${Power.NEED.gold}G`}</small>`); b.onclick = () => Power.evolve(id); acts.append(b); }
+      if (DATA.EVO[id] && star < 6 && !over) { // バトル前の 画面からは 試練に 行けない
+        const w = Power.why(id), b = Game.el('button', w ? '' : 'big evoBtn', `🌟 ${w ? '進化' : '進化の試練に いどむ！'}<small>${w || `${Power.stoneIcon()}${Power.NEED.stone}こ・${Power.NEED.gold}G`}</small>`); b.onclick = () => Power.evolve(id); acts.append(b); }
       if (star >= 6) { const b = Game.el('button', '', d.look === 'old' ? 'もとの すがた 中' : '🌟 進化の すがた 中'); b.onclick = () => { d.look = d.look === 'old' ? '' : 'old'; Game.save(); refresh(id); }; acts.append(b); }
       if (d.shiny) { const b = Game.el('button', '', d.useShiny !== false ? '✨ 色ちがいで 使う中' : 'ふつうの色で 使う中'); b.onclick = () => { d.useShiny = d.useShiny === false; Game.save(); Meta.sync(); refresh(id); }; acts.append(b); }
       box.append(acts);
@@ -322,7 +360,7 @@
     return { n, cost, lv: d.lv, from };
   }
   function refresh(id) { const box = $('detBox'), y = box.scrollTop; detail(id); box.scrollTop = y; // とっくんしても 画面が 上に もどらない（れんだ できる）
- const g = $('gold'); if (g) g.textContent = Game.S.gold; if ($('team').classList.contains('on')) { const y = window.scrollY; team(); window.scrollTo(0, y); } }
+ if (over) over(); const g = $('gold'); if (g) g.textContent = Game.S.gold; if ($('team').classList.contains('on')) { const y = window.scrollY; team(); window.scrollTo(0, y); } }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- 友だちの チーム（ランキングで 長押し） ----------
@@ -370,5 +408,5 @@
     box.classList.add('on');
   }
 
-  window.Col = { team, dex, detail, friendTeam, longPress, bones, prep };
+  window.Col = { team, dex, detail, friendTeam, longPress, bones, prep, prepClose, pts, ptName, ptTeam, usePt };
 })();

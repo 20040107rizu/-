@@ -954,3 +954,13 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 .tplate.god.art { border: none; box-shadow: none; background-color: transparent; background-position: center; } .tplate.god.unk { animation: none; }
 .tplate.god.big { min-width: 280px; min-height: 72px; } .rankRow .who .tplate.god { min-width: 0; min-height: 26px; padding: 3px 20px; } .rankRow .who .tplate.god .tpGlow { animation-duration: 4s; }
 @media (prefers-reduced-motion: reduce) { .tplate.god, .tpGlow { animation: none !important; } }
+/* パーティ 5つ */
+.ptBar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 2px 0 4px; }
+.ptBar .ptBtn { margin: 0; padding: 4px 2px 5px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #2a1a0e !important; border-image: none !important; border: 2px solid #6a4a28 !important; border-radius: 11px; color: #e8d4b0 !important; box-shadow: none; text-shadow: none; }
+.ptBar .ptBtn.on { background: linear-gradient(#ffcf5a, #f08a1a) !important; border-color: #fff3c0 !important; color: #3a1a00 !important; box-shadow: 0 0 10px #ffb03a99; }
+.ptIms { display: flex; align-items: flex-end; justify-content: center; height: 34px; width: 100%; } .ptIms img { width: 24px; height: 24px; object-fit: contain; margin: 0 -4px; } .ptIms img.c { width: 34px; height: 34px; z-index: 1; } .ptIms i { font-style: normal; font-size: 1.5em; opacity: .5; align-self: center; }
+.ptBar .ptBtn b { display: block; width: 100%; font-size: 10.5px; line-height: 1.15; height: 2.3em; overflow: hidden; word-break: break-all; display: flex; align-items: center; justify-content: center; text-align: center; }
+.ptRename { flex-shrink: 0; align-self: center; display: block; margin: 0 auto 8px !important; width: auto !important; max-width: 100%; padding: 5px 14px !important; font-size: 13px !important; min-height: 0; background: #2a1a0ecc !important; border-image: none !important; border: 2px solid #ffd36a99 !important; border-radius: 99px !important; color: #ffe9b0 !important; box-shadow: none !important; text-shadow: none; }
+@media (max-width: 359px) { .ptIms img { width: 18px; height: 18px; } .ptIms img.c { width: 26px; height: 26px; } .ptBar .ptBtn b { font-size: 9px; } }
+.formSlot .fsPow { margin: 4px 0 0; padding: 4px 2px; width: 100%; font-size: 12px; font-weight: 900; border-image: none !important; background: linear-gradient(#5ad0ff, #1a7ad8) !important; border: 2px solid #d8f4ff !important; border-radius: 9px; color: #fff !important; text-shadow: 0 1px 2px #003; box-shadow: none; }
+#detBox.over { z-index: 36; }

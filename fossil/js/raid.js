@@ -185,7 +185,7 @@
     R.timer = setTimeout(() => endRaid(false), TIME * 1000);
   }
   function begin(m) {
-    const pb = $('prepBox'); if (pb) pb.classList.remove('on'); // チームを えらんでいる とちゅうでも 始まる
+    Col.prepClose(); // チームを えらんでいる とちゅうでも 始まる
     R.started = true; R.n = 0; R.boss = m.boss; R.max = m.max; R.hp = m.max; R.endsAt = Date.now() + m.left * 1000;
     close();
     const bs = DATA.species(m.boss.id);
@@ -237,7 +237,7 @@
     if (m.win) {
       Sfx.play('win'); x.wins = (x.wins || 0) + 1;
       {
-        const first = x.n++ === 0, st = Gacha.roll(first ? 4 : 3); S().items = S().items || []; S().items.push(st);
+        const first = x.n++ === 0, st = Gacha.roll(first ? 4 : 3, 'all', true); S().items = S().items || []; S().items.push(st);
         const got = Ext.give(Object.assign({ gold: rw.gold, gems: rw.gems, ufrag: rw.ufrag }, rw.stone ? { stone: rw.stone } : {}));
         lines.push(num > 1 ? `巨大ボスを ${num}人で たおした！` : '巨大ボスを ひとりで たおした！', `ごほうび（${num}人）：${got}`, `★${st.grade}の 化石の石も 手に入れた！（もちものに 入れた）`);
         if (num < MAX) lines.push(num === 1 ? '2人いじょうで 勝つと、進化に つかう「古代の石」も もらえるよ！' : `もっと 人数が 多いと ごほうびも 豪華に なるよ！（${MAX}人で 古代の石 ${RW.n[MAX].stone}こ）`);
@@ -256,7 +256,7 @@
 
   function leave() {
     if (!R) return;
-    const r = R; R = null;
+    const r = R; R = null; Col.prepClose();
     clearInterval(r.tick); clearTimeout(r.timer);
     const h = $('raidHud'); if (h) h.remove();
     try { if (r.conn) r.conn.close(); } catch (e) {}

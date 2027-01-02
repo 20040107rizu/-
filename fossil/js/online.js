@@ -83,7 +83,7 @@
   function netErr() { const k = C && C.kind, inBattle = C && C.battle && !C.done; leave(); Game.toast('通信が うまく いかなかった。電波の よい ところで もう一度'); if (inBattle) { Battle.pvpEnd(); Main.museum(); } else if (k) room(k); }
   function leave() {
     if (!C) return;
-    const c = C; C = null;
+    const c = C; C = null; Col.prepClose();
     clearTimeout(c.turnTimer);
     try { c.conn && c.conn.close(); } catch (e) {}
     try { c.peer && c.peer.destroy(); } catch (e) {}
@@ -96,7 +96,7 @@
   function onData(m) {
     if (!C || !m || typeof m !== 'object') return;
     if (m.t === 'full') { const k = C.kind; leave(); Game.toast('その へやは もう いっぱい'); room(k); return; }
-    if (m.t === 'hi') { C.other = { name: String(m.name || 'ともだち').slice(0, 8), team: cleanTeam(m.team) }; C.kind === 'vs' ? vsLobby() : trade(); return; }
+    if (m.t === 'hi') { if (C.battle) return; C.other = { name: String(m.name || 'ともだち').slice(0, 8), team: cleanTeam(m.team) }; C.kind === 'vs' ? vsLobby() : trade(); return; }
     if (C.kind === 'vs') vsData(m); else tradeData(m);
   }
 
@@ -114,6 +114,14 @@
     const side = (name, team) => `<div class="vsSide"><b>${esc(name)}</b><div>${team.map(t => `<img data-dino="${t[1]},${t[2] || 0},${t[3] ? 1 : 0},${esc(name)} の なかま" src="${Art.monURL(t[0], t[3], t[2])}" alt=""><small>Lv${t[1]}</small>`).join('')}</div></div>`;
     const vs = Art.img('ui/vs');
     box.append(Game.el('div', 'vsBox', side(myName(), myTeam()) + (vs ? `<img class="vsImg" src="${vs.src}" alt="VS">` : '<i>VS</i>') + side(C.other.name, C.other.team)));
+    const ed = Game.el('button', 'small', '🛡 パーティを かえる・強化する');
+    ed.onclick = async () => {
+      if (!C || C.battle) return; Sfx.play('tap'); const c0 = C;
+      await Col.prep({ name: C.other.name, team: C.other.team }, { must: 1, okText: '✅ この チームに する' });
+      if (C !== c0 || C.battle) return;
+      send({ t: 'hi', name: myName(), team: myTeam() }); vsLobby(); // あいての 画面の チームも かわる
+    };
+    box.append(ed);
     if (C.host) { const go = Game.el('button', 'big', '⚔ しょうぶ！'); go.onclick = () => vsStart(); box.append(go); }
     else box.append(Game.el('p', 'raidNote', 'ホストが 始めるのを まってね'));
   }
@@ -137,7 +145,7 @@
   }
   function vsData(m) {
     if (m.t === 'start' && !C.host) {
-      C.battle = true; C.hostName = String(m.name || 'ともだち').slice(0, 8); close();
+      C.battle = true; C.hostName = String(m.name || 'ともだち').slice(0, 8); Col.prepClose(); close(); // パーティを えらんでいる とちゅうでも 始まる
     } else if (m.t === 'sync' && !C.host && m.sn) {
       if (!C.started) { C.started = true; C.battle = true; close(); Battle.startGuest(m.sn, { area: 'coast', enemy: { name: C.hostName || C.other.name }, guest: { sendPlan: plan => send({ t: 'plan', plan }), quit: () => { send({ t: 'quit' }); result(false, 'こうさんした'); } } }, () => {}); }
       else Battle.guestSync(m.sn, m.text);

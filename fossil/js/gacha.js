@@ -115,11 +115,11 @@
     const m = star && mine.length > 1 ? [[star, STAR], ...base(mine.filter(s => s !== star)).map(([s, w]) => [s, w * (1 - STAR)])] : base(mine);
     return [...m.map(([s, w]) => [s, w * PICK]), ...base(rest).map(([s, w]) => [s, w * (1 - PICK)])];
   }
-  function roll(minG = 1, bn = 'all') {
+  function roll(minG = 1, bn = 'all', noLim) { // noLim：ガチャ限定の ★5を 出さない（協力バトルの ごほうび）
     let g = pickW(RATE.filter(r => r[0] >= minG));
     let list = pool(g); while (!list.length && g > 1) list = pool(--g);
     // ガチャ限定は 同じ★の中で 出やすい（3倍）。ピックアップは その属性が 出やすい
-    const sp = pickW(weights(g, bn));
+    const sp = pickW(noLim && g === 5 ? weights(g, bn).filter(([s]) => !s.gacha) : weights(g, bn));
     // ガチャ限定で もう 頭が ある 恐竜は、まだ ない 部位が 出る
     let part = pickW(PART_RATE);
     if (sp.gacha) { const d = S().dex[sp.id]; if (d && d.parts[part] != null) { const m = DATA.PART_ORDER.filter(p => d.parts[p] == null); if (m.length) part = m[Math.floor(Math.random() * m.length)]; } }
