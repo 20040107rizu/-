@@ -516,7 +516,7 @@
     render(); await Promise.all(fx); if (!B) return;
     for (const u of B[side]) if (u.hp <= 0 && !u.koShown) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(400); if (!B) return; }
   }
-  function mythBar() { const y = B && B.opts.myth, e = document.getElementById('foeName'); if (y) e.innerHTML = `${B.opts.enemy.name}<small class="mythRule${B.rage2 ? ' rage' : ''}">👹 ${y.name}：${B.rage2 && y.rtext || (y.rule === 'dry' ? `回復の 技は あと ${B.heals.me}回` : y.text)}${B.rage2 && !y.rtext ? '（強）' : ''}${y.rule === 'combo' ? `<b>${comboIn() ? `あと ${comboIn()}ターン` : '⚠ このターンに くる！'}</b>` : y.rule === 'shift' && !B.rage2 ? `<b>いま ${DATA.ELEMENTS[B.shiftEl].name} → つぎ ${DATA.ELEMENTS[{ fire: 'water', water: 'leaf', leaf: 'fire' }[B.shiftEl]].name}</b>` : ''}</small>`; }
+  function mythBar() { const y = B && B.opts.myth, e = document.getElementById('foeName'); if (y) e.innerHTML = `${B.opts.enemy.name}<small class="mythRule${B.rage2 ? ' rage' : ''}">👹 ${y.name}：${B.rage2 && y.rtext || (y.rule === 'dry' ? `回復の 技は あと ${B.heals.me}回` : y.bar || y.text)}${B.rage2 && !y.rtext ? '（強）' : ''}${y.rule === 'combo' ? `<b>${comboIn() ? `あと ${comboIn()}ターン` : '⚠ このターンに くる！'}</b>` : y.rule === 'shift' && !B.rage2 ? `<b>いま ${DATA.ELEMENTS[B.shiftEl].name} → つぎ ${DATA.ELEMENTS[{ fire: 'water', water: 'leaf', leaf: 'fire' }[B.shiftEl]].name}</b>` : ''}</small>`; }
 
   function aiPick(u, mine = 'foe') {
     const them = mine === 'foe' ? 'me' : 'foe';

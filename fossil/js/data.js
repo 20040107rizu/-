@@ -545,13 +545,13 @@
       boss: ['g_icebergkera', 'g_aquablade', 'g_tidalkaiser'], rivals: [['g_absoluterex', 'g_icebergkera', 'g_seraphplesio'], ['g_aquablade', 'g_abyssmegalo', 'g_poseidonarche']] },
     desert: { rule: 'dry', short: '回復は 1回だけ', p: [1, 0], name: 'かわきの砂漠', text: '回復の 技が 1回しか つかえない', tip: '回復に たよらず、こうげきと ぼうぎょで 勝とう', k: { boss: 1.45, rival: 1.6, god: 1.48 }, god: 'm_anubidos',
       boss: ['g_diamondankylo', 'g_galaxyrex', 'g_oricalmammoth'], rivals: [['g_fallenptera', 'g_diamondankylo', 'g_galaxyrex'], ['g_oricalmammoth', 'g_dimensiondraco', 'g_fallenptera']] },
-    cave: { rule: 'shift', short: '敵の 属性が かわる', p: [0, 1], name: 'うつろう闇', text: '敵の 属性が 毎ターン かわる（火→水→草）', rtext: '敵の 属性が なにに かわるか わからない', tip: '火・水・草を 1体ずつ つれていこう', k: { boss: 1.48, rival: 1.6, god: 1.45 }, god: 'm_nyxleia',
+    cave: { rule: 'shift', short: '敵の 属性が かわる', bar: '敵の 属性が かわる', p: [0, 1], name: 'うつろう闇', text: '敵の 属性が 毎ターン かわる（火→水→草）', rtext: 'つぎの 属性が わからない', tip: '火・水・草を 1体ずつ つれていこう', k: { boss: 1.48, rival: 1.6, god: 1.45 }, god: 'm_nyxleia',
       boss: ['g_dimensiondraco', 'g_galaxyrex', 'g_fallenptera'], rivals: [['g_dimensiondraco', 'g_fallenptera', 'g_diamondankylo'], ['g_galaxyrex', 'g_oricalmammoth', 'g_dimensiondraco']] },
-    sky: { rule: 'dodge', short: '敵が よく よける', p: [0.25, 0.4], name: '風神の空', text: '敵が こうげきを よく よける（合体技は かならず 当たる）', tip: '合体技の くみあわせを つれていこう', k: { boss: 1.57, rival: 1.6, god: 1.55 }, god: 'm_zephyrodon',
+    sky: { rule: 'dodge', short: '敵が よく よける', bar: '敵が よく よける（合体技は 必中）', p: [0.25, 0.4], name: '風神の空', text: '敵が こうげきを よく よける（合体技は かならず 当たる）', tip: '合体技の くみあわせを つれていこう', k: { boss: 1.57, rival: 1.6, god: 1.55 }, god: 'm_zephyrodon',
       boss: ['g_shippugrif', 'g_ryokuryu', 'g_jadescythe'], rivals: [['g_shippugrif', 'g_jadescythe', 'g_fairypara'], ['g_ryokuryu', 'g_yggdratyrant', 'g_shippugrif']] },
-    swamp: { rule: 'mist', short: '霧で ダメージ半分', p: [0.5, 0.35], name: 'まもりの霧', text: 'まひ・やけどに なっていない 敵には ダメージが 半分', tip: 'まひ・やけどの 技を 先に 当てよう（さくせん「わざで しかける」）', k: { boss: 1.43, rival: 1.45, god: 1.4 }, god: 'm_apsradon',
+    swamp: { rule: 'mist', short: '霧で ダメージ半分', bar: 'まひ・やけど いがいは ダメージ半分', p: [0.5, 0.35], name: 'まもりの霧', text: 'まひ・やけどに なっていない 敵には ダメージが 半分', tip: 'まひ・やけどの 技を 先に 当てよう（さくせん「わざで しかける」）', k: { boss: 1.43, rival: 1.45, god: 1.52 }, god: 'm_apsradon',
       boss: ['g_abyssleviathan', 'g_poseidonarche', 'g_tsunamibaryo'], rivals: [['g_tsunamibaryo', 'g_abyssleviathan', 'g_seraphplesio'], ['g_poseidonarche', 'g_tidalkaiser', 'g_aquablade']] },
-    crater: { rule: 'combo', short: '敵も 合体技', p: [4, 2], name: '神々の合体技', text: '敵も 4ターンごとに 合体技を うつ', rtext: '敵が 2ターンごとに 合体技を うつ', tip: '合体技の 前の ターンに ぼうぎょや 回復で そなえよう', k: { boss: 1.75, rival: 1.6, god: 1.7 }, god: 'm_astragia',
+    crater: { rule: 'combo', short: '敵も 合体技', bar: '敵が 合体技を うつ', p: [4, 2], name: '神々の合体技', text: '敵も 4ターンごとに 合体技を うつ', rtext: '敵が 2ターンごとに 合体技を うつ', tip: '合体技の 前の ターンに ぼうぎょや 回復で そなえよう', k: { boss: 1.75, rival: 1.6, god: 1.7 }, god: 'm_astragia',
       boss: ['g_volcarno', 'g_homuramusha', 'g_infernokaiser'], rivals: [['g_crimsongiga', 'g_infernokaiser', 'g_lavagorgon'], ['g_novatyrant', 'g_homuramusha', 'g_volcarno']] },
   };
   MOVES.combo_myth = { name: '神話終焉・メテオノヴァ', pow: 95, st: 10, kind: 'atk', all: true, el: 'fire', els: ['fire'] }; // 神話ハード（クレーター）の 敵の 合体技

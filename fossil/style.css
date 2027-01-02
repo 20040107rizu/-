@@ -935,7 +935,7 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 .mythRule b { color: #fff; background: #a8200acc; border-radius: 99px; padding: 0 .6em; margin-left: .4em; white-space: nowrap; }
 @media (max-height: 740px) { #areas .mythLogo img { max-height: 74px; } }
 /* 神話の恐竜は 絵を 大きく（文字の うしろに おく） */
-#battle .unit.god { overflow: visible; isolation: isolate; } #battle .unit.god > img:not(.fxImg):not(.raidAura) { position: relative; z-index: -1; align-self: center; width: calc(100% + 10px); max-width: none; margin: -12px -5px -4px; filter: drop-shadow(0 0 2px #ffe9a0); }
+#battle .unit.god { overflow: visible; isolation: isolate; } #battle .unit.god > img:not(.fxImg):not(.raidAura) { position: relative; z-index: -1; align-self: center; width: calc(100% + 10px); max-width: none; margin: -12px -5px -13px; filter: none; }
 /* カットインの 文字：帯は 画面より 左右 20% 広いので、その分 内がわに おく（端が 切れない） */
 #battle .cutin .ciText { right: 17%; left: auto; max-width: none; } #battle .cutin.ci-foe .ciText { left: 17%; right: auto; } #battle .cutin .ciText small, #battle .cutin .ciText b { white-space: nowrap; width: max-content; } #battle .cutin:not(.ci-foe) .ciText small, #battle .cutin:not(.ci-foe) .ciText b { margin-left: auto; }
 #battle .cutin .ciBand { margin-left: -20%; margin-right: -20%; flex: none; } #battle .cutin.ci-combo .ciMon { left: 13%; max-width: 27%; } #battle .cutin.ci-combo .ciMate { left: 31%; max-width: 25%; } #battle .cutin.ci-combo.ci-foe .ciMon { left: auto; right: 13%; } #battle .cutin.ci-combo.ci-foe .ciMate { left: auto; right: 31%; } #battle .cutin:not(.ci-combo) .ciMon { left: 12%; max-width: 44%; } #battle .cutin.ci-foe:not(.ci-combo) .ciMon { left: auto; right: 12%; }
