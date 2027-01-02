@@ -469,7 +469,8 @@
     return { rows, total: rows.reduce((a, r) => a + r[2], 0) };
   }
   // プレゼント：gifts.json に 書いたものを、その人が 次に 博物館に きたとき 1回だけ わたす
-  // [{ id, to: 'all' か プレイヤーIDの 配列, msg, items: { gems, gold, ufrag, charm } }]
+  // [{ id, to: 'all' か プレイヤーIDの 配列, msg, items: { gems, gold, ufrag, charm, stone } }]
+  // 古代の石（stone）を 入れる ときは to では なく ids に IDの 配列を 書く（古い 画面を 開いたままの 人が、石だけ もらえずに 終わるのを ふせぐ）
   let giftBusy = false;
   async function gifts() {
     if (giftBusy || !Game.S.intro || !Game.S.meta.flags.tutorial) return;
@@ -480,11 +481,11 @@
       const f = Game.S.meta.flags, me = Game.S.meta.id;
       for (const g of list) {
         if (!g || !g.id || f['gift_' + g.id] || !$('museum').classList.contains('on')) continue;
-        if (!(g.to === 'all' || (Array.isArray(g.to) && g.to.includes(me)))) continue;
+        if (!(g.to === 'all' || [g.to, g.ids].some(l => Array.isArray(l) && l.includes(me)))) continue;
         const it = g.items || {}, n = k => Math.max(0, Math.min(100000, Number(it[k]) || 0));
         f['gift_' + g.id] = Date.now();
-        const got = give({ gems: n('gems'), gold: n('gold'), ufrag: n('ufrag'), charm: Math.min(5, n('charm')) });
-        Sfx.play('win');
+        const got = give({ gems: n('gems'), gold: n('gold'), ufrag: n('ufrag'), charm: Math.min(5, n('charm')), stone: n('stone') });
+        Game.save(); Sfx.play('win');
         await Game.talk(['🎁 プレゼントが とどいたよ！', String(g.msg || '').slice(0, 80), `${got} を うけとった！`].filter(Boolean));
       }
     } catch (e) {} finally { giftBusy = false; }
