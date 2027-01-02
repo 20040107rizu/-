@@ -519,6 +519,12 @@
     ['m_silvanodon', '森神シルヴァノドン', 'leaf', 'タンク', 'a colossal quadruped dinosaur forest-god, its body grown from an ancient world tree, living dark bark plates edged with gold, an enormous crown of branching antlers with glowing emerald leaves and hanging golden fruit, roots coiling around its powerful legs, a radiant green heart-crystal in the chest, tiny spirits of light around it', '森の すべての 命を つかさどる 神。その いのちは 森が あるかぎり つきない。', ['せかいじゅの大審判', 58, { all: true }]],
     ['m_nereusdon', '海神ネレウスドン', 'water', 'サポート', 'a towering spinosaurus-like ocean-god standing on strong legs, deep navy abyssal scales, a gigantic translucent sail shaped like a breaking wave with star-like lights inside, silver and pearl divine armor, a crown of coral and trident-shaped horns, swirling rings of water around the body, glowing cyan eyes', '海の 力を すいあげる 神。その まえでは だれも 力を ためられない。', ['しんかいの大渦', 54, { all: true, stun: 0.15 }]],
     ['m_muspelgia', '炎神ムスペルギア', 'fire', 'アタッカー', 'a fearsome two-legged tyrannosaur fire-god, cracked black volcanic armor with blinding white-gold magma inside, six burning sword-like horns forming a crown, a huge mane and cape of crimson flame, arms in golden gauntlets with claws of molten metal, a broken sun-shaped halo of fire behind the back', '大地を やきつくし、また 新しく うみだす 神。その 足あとは マグマの 海に なる。', ['しゅうえんの業火', 55, { kind: 'burn', all: true }]],
+    ['m_frosgard', '氷神フロスガルド', 'water', 'スピード', 'a majestic long-legged carnivorous dinosaur ice-god, transparent glacier-crystal armor over dark blue scales, a crown of tall icicle horns, frozen feather-like blades sweeping back from the arms and tail, a silver-white mane of blizzard, pale blue glowing eyes, aurora light shining inside the ice', '時さえも こおらせる 神。だれよりも 先に うごく。', ['ぜったいれいどの裁き', 62, { all: true }]],
+    ['m_anubidos', '砂神アヌビドス', 'none', 'アタッカー', 'a tall proud carnivorous dinosaur desert-god with a jackal-like slender head and long upright ear-like crests, black obsidian skin with bands of gold and lapis-blue inlay, a broad golden pharaoh-style collar, sand swirling around the legs, floating broken golden sun-disk behind the back, glowing amber eyes', '命の おもさを はかる 砂の神。その 砂あらしは いやしの 力を けしさる。', ['おうごんの大砂葬', 62, { all: true }]],
+    ['m_nyxleia', '闇神ニュクスレイア', 'none', 'サポート', 'a mysterious elegant dragon-like dinosaur night-goddess, deep violet and black crystal body, six large floating gems around it in red, blue and green, a long flowing cloak of starry darkness, a crescent-moon shaped horn crown of silver, three glowing violet eyes, purple cavern crystals growing from the back', '姿を かえつづける 闇の神。その ほんとうの 色を 知る ものは いない。', ['むげんの黒夜', 52, { all: true, stun: 0.15 }]],
+    ['m_zephyrodon', '天神ゼピュロドン', 'leaf', 'スピード', 'a colossal feathered sky-god dinosaur standing on powerful legs, two pairs of enormous half-folded wings of white and emerald feathers with golden edges, a crown of wind-shaped golden horns, rings of cloud and green lightning around the body, a long ribbon-like tail of glowing wind', '風 そのものと なった 天空の神。こうげきは 風のように すりぬけていく。', ['てんくうの神風', 62, { all: true }]],
+    ['m_apsradon', '沼神アプスラドン', 'water', 'タンク', 'a monstrously heavy crocodile-and-sauropod-like swamp-god dinosaur on thick legs, dark teal armor scales covered with moss and glowing blue lotus flowers, a giant ancient turtle-like shell with a ruined stone temple on top, curved golden tusks, misty water flowing down from the shell, calm frightening turquoise eyes', '底なしの 沼に ねむる 神。その 霧の まもりは よわみを つくらないと やぶれない。', ['そこなしの大沈降', 58, { all: true }]],
+    ['m_astragia', '星神アストラギア', 'fire', 'アタッカー', 'the supreme star-god dinosaur: a gigantic heroic tyrannosaur with black meteorite armor split by blazing orange and magenta starfire, enormous comet-shaped horns and shoulder blades, a flowing mane and tail of burning nebula with tiny stars, small burning planets orbiting the body, a huge golden ring like a galaxy behind the back', '星と ともに おちてきた さいごの神。すべての 神話は ここから はじまった。', ['ほしのおわり', 64, { all: true }]],
   ].map(([id, name, el, role, look, text, [mv, pow, ex]]) => {
     const R = ROLE[role]; MOVES['sig_' + id] = Object.assign({ name: mv, pow, st: 7, kind: 'atk', el }, ex);
     const moves = R.moves.map(m => m === 'bite' || m === 'tackle' ? m : EL_MOVES[el][m]); moves[3] = 'sig_' + id;
@@ -527,15 +533,28 @@
 
   // ---------- 神話ハード（ウルトラハードの 上）。エリアごとに 特別ルール。まだ ない エリアは「じゅんびちゅう」 ----------
   // rule: regen=敵が 回復 / st=こちらの STが たまりにくい / heat=火タイプ いがい 毎ターン ダメージ。p=[ふつう, ボスの 体力が 半分を きった あと]
-  // k=敵の 強さ（進化ずみ Lv99 凸MAXの ★5 3体で ギリ勝てるくらいに 合わせた）。team の はじめが まん中。ボスは 進化した すがた
+  // k=敵の 強さ（進化ずみ Lv99の ★5チームの 平均 3〜9%、いちばん よい 組み合わせで 5〜9割 勝てるくらい。ウルトラの 最後は 平均 100%）。team の はじめが まん中。ボスは 進化した すがた
   const MYTH = {
-    forest: { rule: 'regen', p: [0.05, 0.09], name: '命あふれる森', text: '敵が 毎ターン 回復する', tip: 'やけどや 大技で 一気に たおそう', k: { boss: 1.34, rival: 1.35, god: 1.37 }, god: 'm_silvanodon',
+    forest: { rule: 'regen', short: '敵が 毎ターン 回復', p: [0.05, 0.09], name: '命あふれる森', text: '敵が 毎ターン 回復する', tip: 'やけどや 大技で 一気に たおそう', k: { boss: 1.44, rival: 1.6, god: 1.47 }, god: 'm_silvanodon',
       boss: ['g_castlestego', 'g_yggdratyrant', 'g_jadescythe'], rivals: [['g_colossusargen', 'g_gaiarex', 'g_shippugrif'], ['g_yggdrabrachio', 'g_ryokuryu', 'g_fairypara']] },
-    coast: { rule: 'st', p: [0.6, 0.45], name: '力をうばう海', text: 'こちらの STが たまりにくい', tip: 'STの 少ない 技と 弱点を うまく つかおう', k: { boss: 1.3, rival: 1.35, god: 1.36 }, god: 'm_nereusdon',
+    coast: { rule: 'st', short: 'STが たまりにくい', p: [0.6, 0.45], name: '力をうばう海', text: 'こちらの STが たまりにくい', tip: 'STの 少ない 技と 弱点を うまく つかおう', k: { boss: 1.49, rival: 1.6, god: 1.52 }, god: 'm_nereusdon',
       boss: ['g_poseidonarche', 'g_absoluterex', 'g_abyssmegalo'], rivals: [['g_icebergkera', 'g_tidalkaiser', 'g_aquablade'], ['g_abyssleviathan', 'g_tsunamibaryo', 'g_seraphplesio']] },
-    volcano: { rule: 'heat', p: [0.05, 0.08], name: '灼熱の大地', text: '火タイプ いがいは 毎ターン ダメージを うける', tip: '長びくほど 苦しくなる。弱点を ついて 早く たおそう', k: { boss: 1.44, rival: 1.35, god: 1.5 }, god: 'm_muspelgia',
+    volcano: { rule: 'heat', short: '毎ターン ダメージ', p: [0.05, 0.08], name: '灼熱の大地', text: '火タイプ いがいは 毎ターン ダメージを うける', tip: '長びくほど 苦しくなる。弱点を ついて 早く たおそう', k: { boss: 1.47, rival: 1.6, god: 1.5 }, god: 'm_muspelgia',
       boss: ['g_volcastyraco', 'g_homuramusha', 'g_volcarno'], rivals: [['g_lavagorgon', 'g_infernokaiser', 'g_blastvelo'], ['g_volcastyraco', 'g_crimsongiga', 'g_hououarchae']] },
+    glacier: { rule: 'first', short: '敵が 先に 動く', p: [2, 4], name: '時こおる大地', text: '敵が 先に 動き、STも 早く たまる', tip: 'さいしょの こうげきに たえて、弱点で うちかえそう', k: { boss: 1.75, rival: 1.6, god: 1.78 }, god: 'm_frosgard',
+      boss: ['g_icebergkera', 'g_aquablade', 'g_tidalkaiser'], rivals: [['g_absoluterex', 'g_icebergkera', 'g_seraphplesio'], ['g_aquablade', 'g_abyssmegalo', 'g_poseidonarche']] },
+    desert: { rule: 'dry', short: '回復は 1回だけ', p: [1, 0], name: 'かわきの砂漠', text: '回復の 技が 1回しか つかえない', tip: '回復に たよらず、こうげきと ぼうぎょで 勝とう', k: { boss: 1.45, rival: 1.6, god: 1.48 }, god: 'm_anubidos',
+      boss: ['g_diamondankylo', 'g_galaxyrex', 'g_oricalmammoth'], rivals: [['g_fallenptera', 'g_diamondankylo', 'g_galaxyrex'], ['g_oricalmammoth', 'g_dimensiondraco', 'g_fallenptera']] },
+    cave: { rule: 'shift', short: '敵の 属性が かわる', p: [0, 1], name: 'うつろう闇', text: '敵の 属性が 毎ターン かわる（火→水→草）', rtext: '敵の 属性が なにに かわるか わからない', tip: '火・水・草を 1体ずつ つれていこう', k: { boss: 1.48, rival: 1.6, god: 1.45 }, god: 'm_nyxleia',
+      boss: ['g_dimensiondraco', 'g_galaxyrex', 'g_fallenptera'], rivals: [['g_dimensiondraco', 'g_fallenptera', 'g_diamondankylo'], ['g_galaxyrex', 'g_oricalmammoth', 'g_dimensiondraco']] },
+    sky: { rule: 'dodge', short: '敵が よく よける', p: [0.25, 0.4], name: '風神の空', text: '敵が こうげきを よく よける（合体技は かならず 当たる）', tip: '合体技の くみあわせを つれていこう', k: { boss: 1.57, rival: 1.6, god: 1.55 }, god: 'm_zephyrodon',
+      boss: ['g_shippugrif', 'g_ryokuryu', 'g_jadescythe'], rivals: [['g_shippugrif', 'g_jadescythe', 'g_fairypara'], ['g_ryokuryu', 'g_yggdratyrant', 'g_shippugrif']] },
+    swamp: { rule: 'mist', short: '霧で ダメージ半分', p: [0.5, 0.35], name: 'まもりの霧', text: 'まひ・やけどに なっていない 敵には ダメージが 半分', tip: 'まひ・やけどの 技を 先に 当てよう（さくせん「わざで しかける」）', k: { boss: 1.43, rival: 1.45, god: 1.4 }, god: 'm_apsradon',
+      boss: ['g_abyssleviathan', 'g_poseidonarche', 'g_tsunamibaryo'], rivals: [['g_tsunamibaryo', 'g_abyssleviathan', 'g_seraphplesio'], ['g_poseidonarche', 'g_tidalkaiser', 'g_aquablade']] },
+    crater: { rule: 'combo', short: '敵も 合体技', p: [4, 2], name: '神々の合体技', text: '敵も 4ターンごとに 合体技を うつ', rtext: '敵が 2ターンごとに 合体技を うつ', tip: '合体技の 前の ターンに ぼうぎょや 回復で そなえよう', k: { boss: 1.75, rival: 1.6, god: 1.7 }, god: 'm_astragia',
+      boss: ['g_volcarno', 'g_homuramusha', 'g_infernokaiser'], rivals: [['g_crimsongiga', 'g_infernokaiser', 'g_lavagorgon'], ['g_novatyrant', 'g_homuramusha', 'g_volcarno']] },
   };
+  MOVES.combo_myth = { name: '神話終焉・メテオノヴァ', pow: 95, st: 10, kind: 'atk', all: true, el: 'fire', els: ['fire'] }; // 神話ハード（クレーター）の 敵の 合体技
 
   // 掘れるキャラはエリアごとに自動で決める（レア度が高いほど出にくい）
   // 強さの星（★1〜★5）。★4（伝説）のうち 後半のエリアと イベントの 伝説は ★5（神話級）

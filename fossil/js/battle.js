@@ -36,11 +36,13 @@
     document.getElementById('battle').dataset.area = opts.area;
     document.getElementById('battle').classList.toggle('raid', !!opts.raid);
     document.getElementById('foeName').textContent = opts.enemy.name;
+    if (opts.myth) { const y = opts.myth; if (y.rule === 'dry') B.heals.me = y.p[0]; if (y.rule === 'shift') { B.shiftEl = 'fire'; for (const f of foe) f.el = 'fire'; } }
     mythBar();
     B.sel = mine.find(alive) || null;
     Game.show('battle');
     render();
     log(opts.raid ? `巨大な ${foe[0].sp.name} が あらわれた！ みんなで たおそう！` : `${opts.enemy.name} が しょうぶをしかけてきた！`);
+    if (opts.myth && opts.myth.rule === 'first') firstStrike();
     B.auto = (Game.S.autoBattle === true ? 1 : Game.S.autoBattle || 0) * !(window.Tut && Game.S.meta && !Game.S.meta.flags.tutBattle); autoUI(); if (B.auto) autoRun();
     if (window.Tut && Game.S.meta && !Game.S.meta.flags.tutBattle) Tut.battle(); // はじめてのバトルだけ 説明
   }
@@ -186,7 +188,8 @@
   }
 
   // 相性＋属性のかべ（かべエリアでは 弱点いがいは 0.3倍）。オートの 計算用
-  const effM = (el, t) => { const e = mult(el, t.el); return e * (t.side === 'foe' && B.opts.wall && e <= 1 ? 0.3 : 1); };
+  const mistK = t => { const y = t.side === 'foe' && B.opts.myth; return y && y.rule === 'mist' && !isWeak(t) ? y.p[B.rage2 ? 1 : 0] : 1; }; // 神話（大湿原）：まひ・やけどで ない 敵には 効きにくい
+  const effM = (el, t) => { const e = mult(el, t.el); return e * mistK(t) * (t.side === 'foe' && B.opts.wall && e <= 1 ? 0.3 : 1); };
   function mult(atkEl, defEl) {
     if (DATA.ELEMENTS[atkEl].beats === defEl) return 1.5;
     if (DATA.ELEMENTS[defEl].beats === atkEl) return 0.7;
@@ -240,7 +243,7 @@
     const band = Game.el('div', 'ciBand'), bandArt = Art.img('fx/cutin_' + el);
     if (bandArt) band.style.backgroundImage = `url(${bandArt.src})`; else band.classList.add('noArt');
     const im = Game.el('img', 'ciMon'); im.src = user.side === 'me' ? Art.myURL(user.id) : Art.monURL(user.id, user.shiny, user.star); im.alt = '';
-    if (mate) { const i2 = Game.el('img', 'ciMon ciMate'); i2.src = Art.myURL(mate.id); i2.alt = ''; band.append(i2); ov.classList.add('ci-combo'); }
+    if (mate) { const i2 = Game.el('img', 'ciMon ciMate'); i2.src = mate.side === 'me' ? Art.myURL(mate.id) : Art.monURL(mate.id, mate.shiny, mate.star); i2.alt = ''; band.append(i2); ov.classList.add('ci-combo'); }
     band.append(im, Game.el('div', 'ciText' + (m.name.length > 9 ? ' long' : m.name.length > 6 ? ' mid' : ''), `<small>${mate ? `${user.sp.name} ＆ ${mate.sp.name}` : `${user.sp.name} の`}</small><b>${m.name}</b>`));
     ov.append(band); bt.append(ov);
     if (window.Sfx && Sfx.tone) { Sfx.tone(180, 0.35, 'sawtooth', 0.07, 0, 900); Sfx.tone(520, 0.5, 'triangle', 0.06, 0.25, 1040); }
@@ -265,11 +268,11 @@
     const m = DATA.MOVES[mid];
     const side = user.side, other = side === 'me' ? 'foe' : 'me';
     B.st[side] -= m.st; user.acted = true; user.guard = false;
-    if (m.kind === 'heal') B.heals[side] = Math.max(0, B.heals[side] - 1);
+    if (m.kind === 'heal') { B.heals[side] = Math.max(0, B.heals[side] - 1); mythBar(); }
     if (side === 'me' && m.st >= 6 && window.Meta) Meta.bump('bigmove');
-    const mate = m.combo ? B[side].find(x => x !== user && m.combo.includes(x.id)) : null; // 合体技の あいて
+    const mate = mid === 'combo_myth' ? B.foe.find(x => x !== user && alive(x)) : m.combo ? B[side].find(x => x !== user && m.combo.includes(x.id)) : null; // 合体技の あいて
     const power = mate ? Math.max(user.atk, mate.atk) : user.atk; // 合体技は こうげきが 高い ほうの 力で うつ
-    if (mate) { mate.acted = true; mate.guard = false; B.comboUsed = true; if (window.Power && Power.discover(DATA.COMBOS.find(c => c.mid === mid))) Game.toast(`🤝 新しい 合体技「${m.name}」を 発見！`, 2600); }
+    if (mate) { mate.acted = true; mate.guard = false; if (side === 'me') B.comboUsed = true; if (side === 'me' && window.Power && Power.discover(DATA.COMBOS.find(c => c.mid === mid))) Game.toast(`🤝 新しい 合体技「${m.name}」を 発見！`, 2600); }
     log(`${user.sp.name}${mate ? ' と ' + mate.sp.name : ''} の ${m.name}！${m.kind === 'heal' ? `（回復 のこり${B.heals[side]}回）` : ''}`);
     render();
     const status = m.kind === 'burn' || m.kind === 'stun', hits = m.kind === 'atk' || (status && m.pow > 0); // ★5サポートの 必殺技は ダメージ＋やけど／まひ
@@ -289,14 +292,16 @@
         const el = mate ? comboEl(m, t.el) : m.el || user.el;
         const em = mult(el, t.el);
         if (!mate && Math.random() < dodgeP(user, t)) { notes.push(`${t.sp.name} は すばやく よけた！`); fx.push(hitFx(t, 'ミス', 'dmg weak')); continue; }
-        const crit = Math.random() < critP(user, t), weakened = isWeak(t);
+        { const y = t.side === 'foe' && B.opts.myth; if (!mate && y && y.rule === 'dodge' && Math.random() < y.p[B.rage2 ? 1 : 0]) { notes.push(`${t.sp.name} は 風に のって よけた！`); fx.push(hitFx(t, 'ミス', 'dmg weak')); continue; } } // 神話（空）
+        const crit = Math.random() < critP(user, t), weakened = isWeak(t), mist = mistK(t);
         const wallCut = t.side === 'foe' && B.opts.wall && em <= 1; // 属性のかべ：弱点いがいは あまり 効かない
-        let d = m.pow * (power / t.def) * 0.55 * em * ATK_K * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1) * (wallCut ? 0.3 : 1) * weakK(t);
+        let d = m.pow * (power / t.def) * 0.55 * em * ATK_K * POS_DEF[posOf(t)] * 1.35 * lvK(user) * (0.9 + Math.random() * 0.2) * (crit ? 1.5 : 1) * (t.guard ? 0.5 : 1) * (wallCut ? 0.3 : 1) * weakK(t) * mist;
         d = Math.max(1, Math.round(d));
         t.hp = Math.max(0, t.hp - d);
         if (t.giant && B.opts.raid) B.opts.raid.hit(d, m.name); // 協力：ボスへの ダメージを みんなに
         if (m.stun && Math.random() < m.stun && !t.giant && !t.stun && !stunImm(t)) { t.stun = true; t.stunT = B.turn; }
         if (wallCut) notes.push('属性のかべで ふせがれた…'); else if (em > 1) notes.push('こうかばつぐん！'); else if (em < 1) notes.push('いまひとつ…');
+        if (mist < 1) notes.push('霧に まもられている…');
         if (crit) notes.push('きゅうしょに当たった！');
         if (weakened) notes.push('よわった ところを ねらった！');
         render();
@@ -390,34 +395,19 @@
     if (!B) return;
     if (await checkEnd()) return;
     // 敵のターン
-    B.st.foe = Math.min(ST_MAX, B.st.foe + (B.turn === 1 ? 0 : stGain(B.turn, 'foe') + (B.opts.ultra || B.opts.myth ? 1 : 0)));
+    B.st.foe = Math.min(ST_MAX, B.st.foe + (B.turn === 1 ? 0 : stGain(B.turn, 'foe') + (B.opts.ultra || B.opts.myth ? 1 : 0)) + (B.opts.myth && B.opts.myth.rule === 'first' ? B.opts.myth.p[B.rage2 ? 1 : 0] : 0));
     log(`${B.opts.enemy.name} のターン`);
     await wait(600);
     if (!B) return;
     if (B.opts.pvp) { if (await pvpFoeTurn()) return; }
-    const order = B.opts.pvp ? [] : B.foe.filter(alive).sort((a, b) => b.spd - a.spd);
-    if (B.opts.raid && order[0]) order.push(order[0]); // 巨大ボスは 2回 うごく
-    for (const u of order) {
-      if (!B) return;
-      if (!alive(u)) continue;
-      if (u.stun) { u.stun = false; log(`${u.sp.name} は まひして動けない！`); render(); await wait(600); continue; }
-      const plan = aiPick(u);
-      if (!plan) continue;
-      await doMove(u, plan.mid, plan.target);
-      if (await checkEnd()) return;
-      if (extraTurn(u)) {
-        log(`${u.sp.name} は すばやい！ もう1回 うごく！ スタミナ +3`); await wait(600); if (!B) return;
-        const p2 = aiPick(u); if (p2) { await doMove(u, p2.mid, p2.target); if (await checkEnd()) return; }
-      }
-    }
-    if (!B) return;
+    if (await foeActs()) return;
     await tickStatus('foe');
     if (!B) return;
     if (await checkEnd()) return;
     // ターンせいげん（週がわりチャレンジ）
     if (B.opts.limit && B.turn >= B.opts.limit) { log(`${B.opts.limit}ターンが おわった… 時間ぎれ！`); await wait(900); if (!B) return; B.timeup = true; await checkEnd(); return; }
     // こちらのターン
-    B.turn++;
+    B.turn++; mythBar();
     B.st.me = Math.min(ST_MAX, B.st.me + stGain(B.turn));
     for (const u of B.foe) u.acted = false;
     for (const u of B.me) u.acted = false;
@@ -426,6 +416,41 @@
     log(`ターン ${B.turn}${B.opts.limit ? '/' + B.opts.limit : ''}　スタミナ +${stGain(B.turn)}`);
     render();
   }
+
+  // 敵 ぜんいんが 1回ずつ うごく。バトルが おわったら true
+  async function foeActs() {
+    let duo = []; // 神話（クレーター）：きまった ターンは 2体で 合体技（その 2体は ほかの ことは しない）
+    if (comboIn() === 0) {
+      const u = B.foe.find(x => alive(x) && !x.stun), v = u && B.foe.find(x => x !== u && alive(x));
+      if (v) { duo = [u, v]; B.st.foe += DATA.MOVES.combo_myth.st; await doMove(u, 'combo_myth', null); if (await checkEnd()) return true; }
+    }
+    const order = B.opts.pvp ? [] : B.foe.filter(u => alive(u) && !duo.includes(u)).sort((a, b) => b.spd - a.spd);
+    if (B.opts.raid && order[0]) order.push(order[0]); // 巨大ボスは 2回 うごく
+    for (const u of order) {
+      if (!B) return true;
+      if (!alive(u)) continue;
+      if (u.stun) { u.stun = false; log(`${u.sp.name} は まひして動けない！`); render(); await wait(600); continue; }
+      const plan = aiPick(u);
+      if (!plan) continue;
+      await doMove(u, plan.mid, plan.target);
+      if (await checkEnd()) return true;
+      if (extraTurn(u)) {
+        log(`${u.sp.name} は すばやい！ もう1回 うごく！ スタミナ +3`); await wait(600); if (!B) return true;
+        const p2 = aiPick(u); if (p2) { await doMove(u, p2.mid, p2.target); if (await checkEnd()) return true; }
+      }
+    }
+    return !B;
+  }
+  // 神話（氷河）：バトルの はじめに 敵が 先に うごく
+  async function firstStrike() {
+    B.busy = true; render(); await wait(900); if (!B) return;
+    log(`時が こおりついた！ ${B.opts.enemy.name} が 先に うごく！`); await wait(800); if (!B) return;
+    if (await foeActs()) return;
+    for (const u of B.foe) u.acted = false;
+    B.busy = false; B.sel = B.me.find(u => alive(u) && !u.stun) || null; log('きみの ばん！'); render();
+  }
+  // 神話（クレーター）：敵の 合体技まで あと 何ターンか（0＝この ターンの 敵の ばんに うつ）
+  function comboIn() { const y = B && B.opts.myth; if (!y || y.rule !== 'combo') return -1; const n = y.p[B.rage2 ? 1 : 0]; return (n - B.turn % n) % n; }
 
   // ホスト：あいて（ゲスト）の きめた 技を じゅんばんに うごかす。おわったら true
   async function pvpFoeTurn() {
@@ -473,9 +498,13 @@
   async function mythTick(side) {
     const y = B.opts.myth, foes = B.foe;
     if (B.opts.boss && !B.rage2 && foes.some(alive) && foes.reduce((a, f) => a + Math.max(0, f.hp), 0) < foes.reduce((a, f) => a + f.max, 0) / 2) {
-      B.rage2 = true; mythBar(); Sfx.play('bad'); log(`神話の 力が あふれだす！「${y.name}」が もっと きつく なった！`); await wait(1100); if (!B) return;
+      B.rage2 = true; if (y.rule === 'dry') B.heals.me = 0; mythBar(); Sfx.play('bad'); log(`神話の 力が あふれだす！「${y.name}」が もっと きつく なった！`); await wait(1100); if (!B) return;
     }
     const p = y.p[B.rage2 ? 1 : 0], fx = [];
+    if (y.rule === 'shift' && side === 'foe') { // 敵の 属性が かわる。半分を きったら ランダム
+      const C = ['fire', 'water', 'leaf'], now = C.indexOf(B.shiftEl), n = B.rage2 ? C.filter(e => e !== B.shiftEl)[Math.floor(Math.random() * 2)] : C[(now + 1) % 3];
+      B.shiftEl = n; for (const u of foes) u.el = n; render(); mythBar(); log(`闇が うつろう… 敵が ${DATA.ELEMENTS[n].name}タイプに なった！`); await wait(700); return;
+    }
     if (y.rule === 'regen' && side === 'foe') {
       const L = foes.filter(u => alive(u) && u.hp < u.max); if (!L.length) return;
       log('森の 命が 敵を いやす！'); for (const u of L) { const h = Math.round(u.max * p); u.hp = Math.min(u.max, u.hp + h); fx.push(hitFx(u, '+' + h, 'heal', 'fx/heal')); }
@@ -486,7 +515,7 @@
     render(); await Promise.all(fx); if (!B) return;
     for (const u of B[side]) if (u.hp <= 0 && !u.koShown) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(400); if (!B) return; }
   }
-  function mythBar() { const y = B && B.opts.myth, e = document.getElementById('foeName'); if (y) e.innerHTML = `${B.opts.enemy.name}<small class="mythRule${B.rage2 ? ' rage' : ''}">👹 ${y.name}：${y.text}${B.rage2 ? '（強）' : ''}</small>`; }
+  function mythBar() { const y = B && B.opts.myth, e = document.getElementById('foeName'); if (y) e.innerHTML = `${B.opts.enemy.name}<small class="mythRule${B.rage2 ? ' rage' : ''}">👹 ${y.name}：${B.rage2 && y.rtext || (y.rule === 'dry' ? `回復の 技は あと ${B.heals.me}回` : y.text)}${B.rage2 && !y.rtext ? '（強）' : ''}${y.rule === 'combo' ? `<b>${comboIn() ? `あと ${comboIn()}ターン` : '⚠ このターンに くる！'}</b>` : y.rule === 'shift' && !B.rage2 ? `<b>いま ${DATA.ELEMENTS[B.shiftEl].name} → つぎ ${DATA.ELEMENTS[{ fire: 'water', water: 'leaf', leaf: 'fire' }[B.shiftEl]].name}</b>` : ''}</small>`; }
 
   function aiPick(u, mine = 'foe') {
     const them = mine === 'foe' ? 'me' : 'foe';
