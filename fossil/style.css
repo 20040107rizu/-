@@ -923,3 +923,4 @@ div.ultFx { border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, 
 .nyv .gcard > div img { max-width: 19%; height: auto; }
 #gachaBody .nyStart:disabled { opacity: 1; filter: saturate(.55) brightness(.62); color: #fff; }
 .ci-combo .ciText.long b { font-size: 1.22em !important; } .ci-combo .ciText small { font-size: .62em; }
+.stunImm { position: relative; font-style: normal; opacity: .75; } .stunImm::after { content: ''; position: absolute; left: -5%; right: -5%; top: 45%; height: 2px; background: #ff4a4a; transform: rotate(-40deg); }

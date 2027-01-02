@@ -49,7 +49,7 @@
   function log(t) { document.getElementById('battleLog').textContent = t; if (B) { B.lastLog = t; if (B.opts.pvp) B.opts.pvp.sync(snap(), t); } }
   // ---------- オンライン対戦 ----------
   // ホストが バトルを 動かして、ようすを あいて（ゲスト）に 送る。ゲストは 左右を 入れかえて 見る
-  const pack = u => ({ id: u.id, lv: u.lv, star: u.star, shiny: u.shiny ? 1 : 0, hp: u.hp, max: u.max, guard: u.guard, burn: u.burn, stun: u.stun, acted: u.acted, moves: u.moves, atk: u.atk, def: u.def, spd: u.spd });
+  const pack = u => ({ id: u.id, lv: u.lv, star: u.star, shiny: u.shiny ? 1 : 0, hp: u.hp, max: u.max, guard: u.guard, burn: u.burn, stun: u.stun, imm: stunImm(u) ? 1 : 0, acted: u.acted, moves: u.moves, atk: u.atk, def: u.def, spd: u.spd });
   function snap() { return { me: B.me.map(pack), foe: B.foe.map(pack), st: B.st, heals: B.heals, turn: B.turn, log: B.lastLog || '' }; }
   const unpack = (x, side) => ({ ...x, sp: DATA.species(x.id), el: DATA.species(x.id).el, side, shiny: !!x.shiny });
   function guestApply(sn) {
@@ -99,7 +99,7 @@
     const unameEl = (h, n) => { const e = Game.el('div', 'uname', h); e.style.setProperty('--fit', Math.min(1, (u.sp && c.classList.contains('p0') ? 7.6 : 5.7) / (n + 1.4))); return e; };
     c.append(Game.el('span', 'lvb', `Lv<b>${u.lv}</b>`), im, Game.el('div', 'ustars', Game.stars(u.sp.grade || u.sp.rare)), unameEl(`<b class="el el-${u.el}">${Art.icon('el_' + u.el, DATA.ELEMENTS[u.el].name)}</b>${u.sp.name}${u.shiny ? '✨' : ''}${Game.totsu(u.star)}`, u.sp.name.length),
       Game.el('div', 'hpbar', `<i style="width:${hpPct}%" class="${hpPct < 30 ? 'low' : ''}"></i>`),
-      Game.el('div', 'hptext', `${Math.max(0, u.hp)}/${u.max}${u.guard ? ' 🛡' : ''}${u.burn ? ' 🔥' : ''}${u.stun ? ' 💫' : ''}`));
+      Game.el('div', 'hptext', `${Math.max(0, u.hp)}/${u.max}${u.guard ? ' 🛡' : ''}${u.burn ? ' 🔥' : ''}${u.stun ? ' 💫' : stunImm(u) ? ' <i class="stunImm">💫</i>' : ''}`));
     c.dataset.side = u.side; c.dataset.idx = idx;
     if (u.side === 'me' && Game.S.dex[u.id] && alive(u)) {
       const t = TACS.find(x => x[0] === tacOf(u)) || TACS[0];
@@ -195,6 +195,8 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const critP = (u, t) => 0.06 + clamp((u.spd / Math.max(1, t.spd) - 1.3) * 0.35, 0, 0.4);   // 相手より 1.3倍いじょう 速いほど きゅうしょ（さいだい +40%）
   const dodgeP = (u, t) => clamp((t.spd / Math.max(1, u.spd) - 1.3) * 0.2, 0, 0.25);        // 相手より 1.3倍いじょう 速いほど よける（さいだい 25%）
+  // まひは つづけて かからない：かかった つぎの ターンは まひしない（敵も みかたも 同じ）。imm＝オンライン対戦で 相手から きた しるし
+  const stunImm = t => !!t.imm || (t.stunT != null && B.turn === t.stunT + 1);
   const isWeak = t => t.stun === 2 || t.burn > 0; // まひ・やけどの 技（こうげきの おまけの まひは ふくまない）に かかっている：うける ダメージ 1.3倍
   const weakK = t => isWeak(t) ? 1.3 : 1;
   // とても 速い子（相手の 平均の 1.3倍いじょう）は ときどき 2回 うごける（1ターンに 1回まで。オンライン対戦では なし）
@@ -291,7 +293,7 @@
         d = Math.max(1, Math.round(d));
         t.hp = Math.max(0, t.hp - d);
         if (t.giant && B.opts.raid) B.opts.raid.hit(d, m.name); // 協力：ボスへの ダメージを みんなに
-        if (m.stun && Math.random() < m.stun && !t.giant) t.stun = true;
+        if (m.stun && Math.random() < m.stun && !t.giant && !t.stun && !stunImm(t)) { t.stun = true; t.stunT = B.turn; }
         if (wallCut) notes.push('属性のかべで ふせがれた…'); else if (em > 1) notes.push('こうかばつぐん！'); else if (em < 1) notes.push('いまひとつ…');
         if (crit) notes.push('きゅうしょに当たった！');
         if (weakened) notes.push('よわった ところを ねらった！');
@@ -313,16 +315,17 @@
     if (status && B[other].some(alive)) {
       // まひ・やけど。サポートの 大技（ST6いじょう）は 相手 ぜんぶに かかる
       if (m.kind === 'stun') user.lastStun = B.turn;
-      const burn = m.kind === 'burn', all = m.st >= 6, fx = []; let hit = 0;
+      const burn = m.kind === 'burn', all = m.st >= 6, fx = []; let hit = 0, im = 0;
       Sfx.play('hit');
       for (const t of all ? B[other].filter(alive) : [target]) {
         // やけど中は かけなおせない。やけどの 強さは かけた恐竜の Lv で きまる
+        if (!burn && !t.stun && stunImm(t)) { im++; continue; }
         if (burn ? t.burn > 0 : t.giant || t.stun === 2 || Math.random() >= (all ? 0.85 : 0.7)) continue;
-        hit++; if (burn) { t.burn = 3; t.burnLv = user.lv; } else t.stun = 2;
+        hit++; if (burn) { t.burn = 3; t.burnLv = user.lv; } else { t.stun = 2; t.stunT = B.turn; }
         render(); fx.push(hitFx(t, burn ? 'やけど' : 'まひ', ''));
       }
       await Promise.all(fx);
-      log(hit ? 'チャンス！ うける ダメージが 1.3倍！' : burn ? `${target ? target.sp.name : 'みんな'} は もう やけどしている！` : 'しかし 効かなかった！'); await wait(500);
+      log(hit ? 'チャンス！ うける ダメージが 1.3倍！' : burn ? `${target ? target.sp.name : 'みんな'} は もう やけどしている！` : im ? 'まひが 治ったばかりの あいては まひしない！' : 'しかし 効かなかった！'); await wait(500);
     }
     if (!B) return; // 協力バトルが 外から おわった
     for (const s of ['me', 'foe']) for (const u of (B ? B[s] : [])) if (B && u.hp <= 0 && !u.koShown) { u.koShown = true; log(`${u.sp.name} は たおれた！`); await wait(500); }
@@ -523,11 +526,11 @@
     // かしこい オート：まひ・やけどを 先に かけて チームの ダメージを 1.3倍に
     if (smart && mine === 'me') {
       const alone = allies.length === 1 && u.lastStun === B.turn - 1; // さいごの 1体は まひばかり くりかえさない（つぎの ターンは こうげき）
-      const free = o => (o.m.kind === 'stun' ? !alone : o.m.kind === 'burn') && !isWeak(mark) && !mark.stun && !(o.m.kind === 'stun' && mark.giant);
+      const free = o => (o.m.kind === 'stun' ? !alone : o.m.kind === 'burn') && !isWeak(mark) && !mark.stun && !(o.m.kind === 'stun' && (mark.giant || stunImm(mark)));
       const sp = opts.slice().sort((a, b) => b.m.st - a.m.st).find(o => free(o) && o.m.st <= budget); // エースの 大技の STは のこす
       if (sp && mark.hp > mark.max * 0.25) return { mid: sp.mid, target: mark };
     }
-    const other = opts.filter(o => o.m.st <= budget && ((o.m.kind === 'burn' && !target.burn) || (o.m.kind === 'stun' && !target.stun && !target.giant)));
+    const other = opts.filter(o => o.m.st <= budget && ((o.m.kind === 'burn' && !target.burn) || (o.m.kind === 'stun' && !target.stun && !target.giant && !stunImm(target))));
     if (other.length && Math.random() < (smart ? 0.15 : 0.2)) return { mid: other[0].mid, target };
     const pick = atk[0] || cheap;
     return pick ? { mid: pick.mid, target } : null;
@@ -536,7 +539,7 @@
   // さくせん「わざで しかける」：いま うてる やけど・まひの 技。まだ かかっていない 敵が 2体 いじょうなら 全体の 必殺技、1体なら STの 少ない 技（ボス 1体だけの ときは ダメージも ある 必殺技）
   function techPick(u, side, prefer) {
     const foes = B[side === 'me' ? 'foe' : 'me'].filter(alive);
-    const free = (m, f) => m.kind === 'burn' ? !(f.burn > 0) : !f.stun && !f.giant;
+    const free = (m, f) => m.kind === 'burn' ? !(f.burn > 0) : !f.stun && !f.giant && !stunImm(f);
     const L = u.moves.map(mid => ({ mid, m: DATA.MOVES[mid] })).filter(o => o.m && (o.m.kind === 'burn' || o.m.kind === 'stun') && o.m.st <= B.st[side])
       .map(o => ({ ...o, big: o.m.st >= 6, ts: foes.filter(f => free(o.m, f)) })).filter(o => o.ts.length);
     const o = L.filter(x => x.big && (x.ts.length > 1 || x.m.pow > 0 && foes.length === 1)).sort((a, b) => b.ts.length - a.ts.length)[0] || L.sort((a, b) => a.m.st - b.m.st)[0];
