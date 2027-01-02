@@ -32,7 +32,26 @@
 
   function myInfo() {
     const team = S().team.slice(0, 3).map(id => { const d = S().dex[id]; return [id, d.lv, d.star || 0, d.shiny && d.useShiny !== false ? 1 : 0]; });
-    return { name: (Meta.ensure().name || 'たいいん').slice(0, 8), team };
+    return { name: (Meta.ensure().name || 'たいいん').slice(0, 8), team, pid: Meta.ensure().id, v: 2 };
+  }
+  // ---------- とぎれにくい 通信（対戦・交換でも つかう）----------
+  // LINE に きりかえたり 画面を けすと、番号を 知らせる サーバーとの つながりが きれる。へやは こわさず、もどってきたら つなぎなおす
+  // mine()：まだ この へやを つかっているか。fatal(e)：ほんとうに つづけられない とき
+  function keep(peer, mine, fatal) {
+    let opened = false, t = null;
+    const re = () => {
+      clearTimeout(t); if (!mine() || peer.destroyed) { document.removeEventListener('visibilitychange', re); return; }
+      if (!peer.disconnected || document.hidden) return;
+      try { peer.reconnect(); } catch (e) {} t = setTimeout(re, 3000);
+    };
+    peer.on('open', () => { opened = true; });
+    peer.on('disconnected', () => { clearTimeout(t); t = setTimeout(re, 800); });
+    document.addEventListener('visibilitychange', re);
+    peer.on('error', e => {
+      if (!mine()) return;
+      if (opened && /^(network|disconnected|socket-error|socket-closed|server-error|unavailable-id)$/.test(e.type)) return; // つなぎなおす
+      fatal(e);
+    });
   }
   const avgLv = team => team.length ? team.reduce((a, t) => a + (Number(t[1]) || 1), 0) / team.length : 1;
 
@@ -67,23 +86,30 @@
     try { await lib(); } catch (e) { Game.toast('通信の じゅんびが できなかった'); return; }
     leave();
     const code = String(Math.floor(1000 + Math.random() * 9000));
-    R = { host: true, code, conns: [], members: [Object.assign({ me: true }, myInfo())], boss: BOSSES[Math.floor(Math.random() * BOSSES.length)], started: false };
+    R = { host: true, code, conns: [], queue: [], members: [Object.assign({ me: true }, myInfo())], boss: BOSSES[Math.floor(Math.random() * BOSSES.length)], started: false };
     R.peer = new Peer(PREFIX + code, peerOpts());
-    R.peer.on('open', () => lobby());
-    R.peer.on('error', e => { if (e.type === 'unavailable-id') { leave(); host(); } else netErr(e); });
+    const r0 = R; R.peer.on('open', () => { if (R === r0 && !r0.shown) { r0.shown = true; lobby(); } });
+    keep(R.peer, () => R === r0, e => { if (e.type === 'unavailable-id') { leave(); host(); } else netErr(e); });
     R.peer.on('connection', conn => {
       conn.on('data', m => onHostData(conn, m));
-      conn.on('close', () => { if (!R) return; R.conns = R.conns.filter(c => c !== conn); R.members = R.members.filter(x => x.conn !== conn); if (!R.started) lobby(); });
+      conn.on('close', () => { if (!R) return; R.queue = R.queue.filter(q => q.conn !== conn); const n = R.members.length; R.conns = R.conns.filter(c => c !== conn); R.members = R.members.filter(x => x.conn !== conn); if (!R.started && R.members.length !== n) lobby(); });
     });
     const box = panel(); box.append(Game.el('p', 'raidNote', 'へやを つくっています…'));
   }
   const cleanTeam = t => (Array.isArray(t) ? t : []).filter(x => Array.isArray(x) && DATA.species(x[0])).slice(0, 3).map(([id, lv, st, sh]) => [id, Math.max(1, Math.min(99, Number(lv) || 1)), Math.max(0, Math.min(6, Number(st) || 0)), sh ? 1 : 0]);
   function onHostData(conn, m) {
     if (!R || !m || typeof m !== 'object') return;
+    conn.seen = Date.now();
+    if (m.t === 'ping') return;
     if (m.t === 'hello') {
+      const drop = x => { R.conns = R.conns.filter(c => c !== x.conn); R.members = R.members.filter(y => y !== x); try { x.conn.close(); } catch (e) {} };
+      // 入りなおした 人の 古い 席は かたづける（のこっていると「いっぱい」に なる）
+      for (const x of R.members.filter(x => x.conn && x.conn !== conn && m.pid && x.pid === m.pid)) drop(x);
+      if (!R.started && R.members.length >= MAX) for (const x of R.members.filter(x => x.pid && x.conn && Date.now() - (x.conn.seen || 0) > 20000)) drop(x); // へんじの ない 席
+      if (R.started && m.v) { R.queue = R.queue.filter(q => q.conn !== conn && q.m.pid !== m.pid).concat({ conn, m }); conn.send({ t: 'busy' }); return; } // バトル中：おわったら 入れる
       if (R.started || R.members.length >= MAX) { conn.send({ t: 'full', started: R.started }); setTimeout(() => conn.close(), 500); return; }
       const team = cleanTeam(m.team);
-      R.conns.push(conn); R.members.push({ name: String(m.name || 'ともだち').slice(0, 8), team, conn, dmg: 0 });
+      R.conns.push(conn); R.members.push({ name: String(m.name || 'ともだち').slice(0, 8), team, conn, dmg: 0, pid: String(m.pid || '').slice(0, 20) });
       lobby();
     } else if (m.t === 'team' && !R.started) { // 待ち合わせ中に チームを かえた
       const mem = R.members.find(x => x.conn === conn), team = cleanTeam(m.team); if (mem && team.length) { mem.team = team; lobby(); }
@@ -98,25 +124,41 @@
   const pub = () => R.members.map(x => ({ name: x.name, team: x.team, dmg: x.dmg || 0, me: false, wait: !!x.wait }));
 
   // ---------- へやに はいる ----------
-  async function join(code) {
-    Sfx.play('tap');
+  // again：とぎれた あとの 入りなおし。n：見つからなかった 回数
+  async function join(code, again) {
+    if (!again) Sfx.play('tap');
     try { await lib(); } catch (e) { Game.toast('通信の じゅんびが できなかった'); return; }
     leave();
-    R = { host: false, code, members: [], started: false };
+    const r0 = R = { host: false, code, members: [], started: false, miss: 0 };
     R.peer = new Peer(peerOpts());
-    const box = panel(); box.append(Game.el('p', 'raidNote', `へや ${code} を さがしています…`));
-    R.peer.on('error', e => { if (e.type === 'peer-unavailable') { leave(); Game.toast('その 番号の へやが 見つからない'); open(); } else netErr(e); });
-    R.peer.on('open', () => {
+    R.ping = setInterval(() => { if (R === r0 && r0.conn && r0.conn.open) try { r0.conn.send({ t: 'ping' }); } catch (e) {} }, 5000);
+    const box = panel(); { const bk = Game.el('button', 'small topClose', '← やめる'); bk.onclick = () => { Sfx.play('tap'); leave(); open(); }; box.append(bk); }
+    box.append(Game.el('p', 'raidNote', again ? `へや ${code} に つなぎなおしています…` : `へや ${code} を さがしています…`));
+    // ホストが LINE などを 見ていると 少しの あいだ 見つからない ことが ある。何回か さがす
+    const miss = () => { if (R !== r0 || r0.inn) return; if (++r0.miss < 6) { r0.re = setTimeout(go, 2000); return; } leave(); Game.toast('へやが 見つからない。番号と、ホストが ゲームを 開いているか たしかめてね', 3200); open(); };
+    keep(R.peer, () => R === r0, e => { if (e.type === 'peer-unavailable') miss(); else netErr(e); });
+    R.peer.on('open', () => go());
+    const go = () => {
+      if (R !== r0 || r0.inn || r0.peer.disconnected) return;
+      clearTimeout(r0.re); r0.re = setTimeout(() => { if (R === r0 && !r0.inn) { try { conn.close(); } catch (e) {} miss(); } }, 9000); // つながらない まま
       const conn = R.peer.connect(PREFIX + code, { reliable: true });
       R.conn = conn;
-      conn.on('open', () => conn.send(Object.assign({ t: 'hello' }, myInfo())));
-      conn.on('data', m => onClientData(m));
-      conn.on('close', () => { if (!R) return; if (R.ended) { R.gone = true; return; } const st = R.started; leave(); Game.toast('へやが なくなった（ホストが ぬけた）'); if (st) { Battle.raidEnd(); goMuseum(); } else open(); });
-    });
+      conn.on('open', () => { if (R !== r0 || r0.conn !== conn) return; r0.inn = true; clearTimeout(r0.re); conn.send(Object.assign({ t: 'hello' }, myInfo())); });
+      conn.on('data', m => { if (R === r0 && r0.conn === conn) onClientData(m); });
+      conn.on('close', () => {
+        if (R !== r0 || r0.conn !== conn || !r0.inn) return;
+        if (r0.ended) { r0.gone = true; return; }
+        if (r0.started) { leave(); Game.toast('へやが なくなった（ホストが ぬけた）'); Battle.raidEnd(); goMuseum(); return; }
+        if (r0.bye) { leave(); Game.toast('へやが なくなった（ホストが ぬけた）'); open(); return; }
+        join(code, true); // 電波や きりかえで とぎれた だけ：入りなおす
+      });
+    };
   }
   function onClientData(m) {
     if (!R || !m || typeof m !== 'object') return;
-    if (m.t === 'full') { leave(); Game.toast(m.started ? 'もう バトルが 始まっている' : 'へやが いっぱい（4人まで）'); open(); }
+    if (m.t === 'bye') R.bye = true;
+    else if (m.t === 'busy') { const box = panel(), bk = Game.el('button', 'small topClose', '← やめる'); bk.onclick = () => { Sfx.play('tap'); leave(); open(); }; box.append(bk, Game.el('h3', '', `🤝 へや <b class="raidCode">${R.code}</b>`), Game.el('p', 'raidNote', 'いま バトル中。おわったら 自動で 入れるよ！ このまま まってね')); }
+    else if (m.t === 'full') { leave(); Game.toast(m.started ? 'もう バトルが 始まっている' : 'へやが いっぱい（4人まで）'); open(); }
     else if (m.t === 'lobby') { R.members = m.members; R.boss = m.boss; lobby(); }
     else if (m.t === 'start') { R.members = m.members; begin(m); }
     else if (m.t === 'hp') { R.hp = m.hp; R.members = m.members || R.members; seeN(R.members, m.n); Battle.raidHp(m.hp, m.text); hud(); }
@@ -265,9 +307,10 @@
   }
   // おわったら 博物館では なく、同じ へやの 待ち合わせに もどる（つづけて 何回でも できる）
   function again() {
+    if (R.gone && !R.host && !R.bye) { join(R.code, true); return; } // とぎれた だけかも しれないので 入りなおす
     if (R.gone || !R.peer) { const gone = R.gone; leave(); if (gone) Game.toast('へやが なくなった（ホストが ぬけた）'); open(); return; }
     R.started = R.ended = false;
-    if (R.host) Object.assign(R.members[0], myInfo()); else { try { R.conn.send({ t: 'ready', team: myInfo().team }); } catch (e) {} }
+    if (R.host) { Object.assign(R.members[0], myInfo()); const q = R.queue; R.queue = []; for (const x of q) onHostData(x.conn, x.m); } else { try { R.conn.send({ t: 'ready', team: myInfo().team }); } catch (e) {} }
     lobby();
   }
   function goMuseum() { if (window.Main) Main.museum(); }
@@ -275,12 +318,16 @@
   function leave() {
     if (!R) return;
     const r = R; R = null; Col.prepClose();
-    clearInterval(r.tick); clearTimeout(r.timer);
+    clearInterval(r.tick); clearTimeout(r.timer); clearInterval(r.ping); clearTimeout(r.re);
     const h = $('raidHud'); if (h) h.remove();
+    if (r.host && r.conns && r.conns.length) { // おわかれを 知らせてから きる
+      for (const c of r.conns) { try { c.send({ t: 'bye' }); } catch (e) {} }
+      setTimeout(() => { for (const c of r.conns) { try { c.close(); } catch (e) {} } try { r.peer.destroy(); } catch (e) {} }, 400); return;
+    }
     try { if (r.conn) r.conn.close(); } catch (e) {}
     try { for (const c of r.conns || []) c.close(); } catch (e) {}
     try { r.peer && r.peer.destroy(); } catch (e) {}
   }
 
-  window.Raid = { open, leave, BOSSES, _finish: m => { R = R || { conns: [], members: [] }; return finish(m); }, _state: () => R, bossPower };
+  window.Raid = { keep, open, leave, BOSSES, _finish: m => { R = R || { conns: [], members: [] }; return finish(m); }, _state: () => R, bossPower };
 })();

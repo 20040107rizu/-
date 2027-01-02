@@ -57,11 +57,13 @@
     const code = String(Math.floor(1000 + Math.random() * 9000));
     C = { kind, host: true, code };
     C.peer = new Peer(PREFIX + kind + '-' + code, peerOpts());
-    C.peer.on('open', () => wait());
-    C.peer.on('error', e => { if (e.type === 'unavailable-id') { leave(); create(kind); } else netErr(); });
+    const c0 = C; C.peer.on('open', () => { if (C === c0 && !c0.shown) { c0.shown = true; wait(); } });
+    Raid.keep(C.peer, () => C === c0, e => { if (e.type === 'unavailable-id') { leave(); create(kind); } else netErr(); });
     C.peer.on('connection', conn => {
+      const pid = conn.metadata && conn.metadata.pid;
+      if (C.conn && !C.battle && (!C.conn.open || (pid && pid === C.pid))) { const old = C.conn; C.conn = null; try { old.close(); } catch (e) {} } // 入りなおした 人の 古い つながり
       if (C.conn) { conn.on('open', () => { conn.send({ t: 'full' }); setTimeout(() => conn.close(), 500); }); return; }
-      C.conn = conn; wire(conn);
+      C.conn = conn; C.pid = pid; wire(conn);
     });
     const box = panel(); box.append(Game.el('p', 'raidNote', 'へやを つくっています…'));
   }
@@ -72,13 +74,16 @@
     C = { kind, host: false, code };
     C.peer = new Peer(peerOpts());
     const box = panel(); box.append(Game.el('p', 'raidNote', `へや ${code} を さがしています…`));
-    C.peer.on('error', e => { if (e.type === 'peer-unavailable') { const k = C.kind; leave(); Game.toast('その 番号の へやが 見つからない'); room(k); } else netErr(); });
-    C.peer.on('open', () => { C.conn = C.peer.connect(PREFIX + kind + '-' + code, { reliable: true }); wire(C.conn); });
+    const c0 = C; let miss = 0;
+    const go = () => { if (C !== c0 || (c0.conn && c0.conn.open) || c0.inn) return; c0.conn = c0.peer.connect(PREFIX + kind + '-' + code, { reliable: true, metadata: { pid: Meta.ensure().id } }); c0.conn.on('open', () => { c0.inn = true; }); wire(c0.conn); };
+    // ホストが LINE などを 見ていると 少しの あいだ 見つからない ことが ある。何回か さがす
+    Raid.keep(C.peer, () => C === c0, e => { if (e.type !== 'peer-unavailable') { netErr(); return; } if (c0.inn) return; if (++miss < 6) { setTimeout(go, 2000); return; } leave(); Game.toast('へやが 見つからない。番号と、ホストが ゲームを 開いているか たしかめてね', 3200); room(kind); });
+    C.peer.on('open', go);
   }
   function wire(conn) {
     conn.on('open', () => send({ t: 'hi', name: myName(), team: myTeam() }));
-    conn.on('data', m => onData(m));
-    conn.on('close', () => { if (!C) return; const k = C.kind, inBattle = C.battle && !C.done; leave(); if (inBattle) { Battle.pvpEnd(); result(true, 'あいてが いなくなった'); } else { Game.toast('あいてが ぬけた'); room(k); } });
+    conn.on('data', m => { if (C && C.conn === conn) onData(m); });
+    conn.on('close', () => { if (!C || C.conn !== conn) return; const k = C.kind, inBattle = C.battle && !C.done; leave(); if (inBattle) { Battle.pvpEnd(); result(true, 'あいてが いなくなった'); } else { Game.toast('あいてが ぬけた'); room(k); } });
   }
   function netErr() { const k = C && C.kind, inBattle = C && C.battle && !C.done; leave(); Game.toast('通信が うまく いかなかった。電波の よい ところで もう一度'); if (inBattle) { Battle.pvpEnd(); Main.museum(); } else if (k) room(k); }
   function leave() {
